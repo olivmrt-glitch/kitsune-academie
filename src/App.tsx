@@ -1,0 +1,1955 @@
+import React, { useState, useEffect } from 'react';
+import confetti from 'canvas-confetti';
+import {
+  Level,
+  Question,
+  QuestionCategory,
+  PS5DayState,
+  AppMode,
+  ForcedModeSetting,
+  MultiplicationChallengeMode,
+} from './types';
+import { FoxMascot, FoxMood, FoxAccessory } from './components/FoxMascot';
+import { InteractiveClock } from './components/exercises/InteractiveClock';
+import { HistoryTimeline } from './components/exercises/HistoryTimeline';
+import { GrammarAnalyzer } from './components/exercises/GrammarAnalyzer';
+import { SentenceReorder } from './components/exercises/SentenceReorder';
+import { GeometryFigure } from './components/exercises/GeometryFigure';
+import { ConversionTable } from './components/exercises/ConversionTable';
+import { EuropeMap } from './components/exercises/EuropeMap';
+import { DictationExercise } from './components/exercises/DictationExercise';
+import { MultiplicationExercise } from './components/exercises/MultiplicationExercise';
+import { MultiplicationSpecialHub } from './components/MultiplicationSpecialHub';
+import { BrevetBlancIntro } from './components/BrevetBlancIntro';
+import { BrevetBlancSummary } from './components/BrevetBlancSummary';
+import { ParentDashboard, ParentTab } from './components/ParentDashboard';
+import { PlayStationTimer } from './components/PlayStationTimer';
+import {
+  speakText,
+  speakSequence,
+  stopSpeech,
+  isAutoSpeechEnabled,
+  setAutoSpeechEnabled,
+} from './utils/speech';
+import { playSuccessChime } from './utils/soundEffects';
+import {
+  getCurrentAppMode,
+  getOrCreateTodayPS5State,
+  applyMinutesDelta,
+  applyRedemptionResult,
+  applyPostGameCatchupResult,
+  recordInitialDayEvaluationMinutes,
+  formatMinutes,
+  getDayName,
+  getScreenTimeRules,
+} from './utils/ps5Calculator';
+import {
+  getWeeklyWords,
+  buildWeeklyWordsSeries,
+  isDictationAnswerCorrect,
+} from './utils/weeklyWords';
+import {
+  isPrimaryLevel,
+  PRIMARY_TABLES_CURRICULUM,
+  buildMultiplicationWorkshopSeries,
+} from './utils/multiplicationWorkshop';
+import {
+  buildQuestionSeries,
+  buildBrevetBlancSeries,
+  buildPostGameCatchupSeries,
+  recordQuestionOutcome,
+  prepareQuestion,
+  shuffleArray,
+} from './utils/spacedRepetition';
+import {
+  BREVET_EXAM_SPECS,
+  getBrevetSpecForCategory,
+  computeBrevetBlancReport,
+} from './utils/brevetExamConfig';
+import { CATEGORY_LABELS } from './data/questionsBank';
+import { APP_VERSION } from './version';
+import {
+  Volume2,
+  VolumeX,
+  Monitor,
+  Lock,
+  CheckCircle2,
+  XCircle,
+  Sparkles,
+  ArrowRight,
+  ShieldAlert,
+  BookOpen,
+  GraduationCap,
+  Star,
+  Play,
+  BookMarked,
+  Headphones,
+  Settings,
+  FileEdit,
+  Clock,
+} from 'lucide-react';
+
+export const App: React.FC = () => {
+  // Niveau scolaire actif
+  const [level, setLevel] = useState<Level>(() => {
+    return (localStorage.getItem('kitsune_active_level') as Level) || 'CE2';
+  });
+
+  // Détection du mode d'application : 'training' (Lun-Mer) vs 'evaluation' (Jeu-Dim)
+  const [appMode, setAppMode] = useState<AppMode>(() => getCurrentAppMode());
+
+  // État PlayStation du jour
+  const [ps5State, setPs5State] = useState<PS5DayState>(() => getOrCreateTodayPS5State());
+
+  // Écran actif de l'application :
+  // 'home' | 'multiplication_hub' | 'brevet_blanc_intro' | 'playing' | 'remediation' | 'summary' | 'brevet_blanc_summary' | 'post_game_summary'
+  const [appScreen, setAppScreen] = useState<
+    | 'home'
+    | 'multiplication_hub'
+    | 'brevet_blanc_intro'
+    | 'playing'
+    | 'remediation'
+    | 'summary'
+    | 'brevet_blanc_summary'
+    | 'post_game_summary'
+  >('home');
+
+  // Affichage du chronomètre PlayStation pleine page
+  const [isTimerOpen, setIsTimerOpen] = useState(false);
+  const [timerDurationMinutes, setTimerDurationMinutes] = useState(60);
+
+  // Mode de la session : 'mixed' | 'targeted' | 'redemption' | 'post_game_catchup' | 'weekly_words' | 'multiplication_special' | 'brevet_blanc'
+  const [sessionMode, setSessionMode] = useState<
+    | 'mixed'
+    | 'targeted'
+    | 'redemption'
+    | 'post_game_catchup'
+    | 'weekly_words'
+    | 'multiplication_special'
+    | 'brevet_blanc'
+  >('mixed');
+  const [brevetCorrectByCat, setBrevetCorrectByCat] = useState<
+    Partial<Record<QuestionCategory, number>>
+  >({});
+  const [brevetElapsedSeconds, setBrevetElapsedSeconds] = useState<number>(0);
+  const [lastMultConfig, setLastMultConfig] = useState<{
+    tables: number[];
+    count: number;
+    focusMode: MultiplicationChallengeMode | 'all';
+  }>({
+    tables: [2, 3, 4, 5],
+    count: 12,
+    focusMode: 'all',
+  });
+  const [activeCategory, setActiveCategory] = useState<QuestionCategory | undefined>(undefined);
+
+  // Règles dynamiques de temps d'écran et compteur de mots de la semaine
+  const [screenRules, setScreenRules] = useState(() => getScreenTimeRules());
+  const [weeklyWordsCount, setWeeklyWordsCount] = useState<number>(() => getWeeklyWords().length);
+
+  // Questions de la série en cours
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  // Tour de rattrapage (fin de série)
+  const [failedQuestionsQueue, setFailedQuestionsQueue] = useState<Question[]>([]);
+  const [isRemediationPhase, setIsRemediationPhase] = useState(false);
+
+  // Statistiques de la série
+  const [initialSuccessCount, setInitialSuccessCount] = useState(0);
+  const [starsEarned, setStarsEarned] = useState<number>(() => {
+    const raw = localStorage.getItem('kitsune_stars_earned');
+    return raw ? parseInt(raw, 10) : 12;
+  });
+
+  // Données de remédiation bloquante
+  const [remediationData, setRemediationData] = useState<{
+    question: Question;
+    userAnswer: any;
+  } | null>(null);
+
+  // État de sélection d'une réponse pour feedback immédiat & anti-focus résiduel
+  const [selectedAnswer, setSelectedAnswer] = useState<any>(null);
+  const [isAnswering, setIsAnswering] = useState(false);
+  const [attemptKey, setAttemptKey] = useState(0);
+
+  // Mascotte Fox
+  const [foxMood, setFoxMood] = useState<FoxMood>('idle');
+  const [foxCustomMessage, setFoxCustomMessage] = useState<string | undefined>(undefined);
+
+  // Espace Parent
+  const [isParentOpen, setIsParentOpen] = useState(false);
+  const [parentInitialTab, setParentInitialTab] = useState<ParentTab>('screen_time');
+
+  const openParentModal = (tab: ParentTab = 'screen_time') => {
+    setParentInitialTab(tab);
+    setIsParentOpen(true);
+  };
+
+  const handleParentConfigUpdated = () => {
+    setScreenRules(getScreenTimeRules());
+    setAppMode(getCurrentAppMode());
+    setWeeklyWordsCount(getWeeklyWords().length);
+  };
+
+  // Lecture vocale automatique (3s après affichage question + auto sur correction)
+  const [autoSpeech, setAutoSpeech] = useState<boolean>(() => isAutoSpeechEnabled());
+
+  const toggleAutoSpeech = () => {
+    setAutoSpeech((prev) => {
+      const next = !prev;
+      setAutoSpeechEnabled(next);
+      if (!next) stopSpeech();
+      return next;
+    });
+  };
+
+  const handleLevelChange = (newLevel: Level) => {
+    stopSpeech();
+    setLevel(newLevel);
+    localStorage.setItem('kitsune_active_level', newLevel);
+    if (
+      appScreen === 'multiplication_hub' ||
+      appScreen === 'brevet_blanc_intro' ||
+      appScreen === 'brevet_blanc_summary'
+    ) {
+      setAppScreen('home');
+    }
+  };
+
+  const handleForcedModeChange = (_newForced: ForcedModeSetting) => {
+    setAppMode(getCurrentAppMode());
+  };
+
+  // Lancement d'une série normale (10 questions)
+  const startSeries = (mode: 'mixed' | 'targeted' | 'redemption', category?: QuestionCategory) => {
+    stopSpeech();
+    const newQuestions = buildQuestionSeries(level, mode, category).map(prepareQuestion);
+    setQuestions(newQuestions);
+    setCurrentIndex(0);
+    setFailedQuestionsQueue([]);
+    setIsRemediationPhase(false);
+    setInitialSuccessCount(0);
+    setSelectedAnswer(null);
+    setIsAnswering(false);
+    setSessionMode(mode);
+    setActiveCategory(category);
+    setAppScreen('playing');
+
+    if (mode === 'redemption') {
+      setFoxMood('redemption');
+      setFoxCustomMessage(
+        `Rattrapage express : 2 questions, 1 seul essai par question (+${screenRules.catchupMinutesPerCorrect} min par bonne réponse) !`
+      );
+    } else {
+      setFoxMood('idle');
+      setFoxCustomMessage(undefined);
+    }
+  };
+
+  // Lancement du mode dictée spécifique « Mots de la semaine » (avec voix automatique !)
+  const startWeeklyWordsDictation = () => {
+    stopSpeech();
+    const wordSeries = buildWeeklyWordsSeries(level);
+    if (wordSeries.length === 0) {
+      openParentModal('weekly_words');
+      return;
+    }
+    setQuestions(wordSeries);
+    setCurrentIndex(0);
+    setFailedQuestionsQueue([]);
+    setIsRemediationPhase(false);
+    setInitialSuccessCount(0);
+    setSelectedAnswer(null);
+    setIsAnswering(false);
+    setSessionMode('weekly_words');
+    setActiveCategory('orthographe_dictee');
+    setAppScreen('playing');
+    setFoxMood('thinking');
+    setFoxCustomMessage(
+      'Écoute bien le mot dicté automatiquement, puis écris-le au clavier ! Tu peux cliquer pour le faire répéter.'
+    );
+  };
+
+  // Lancement d'une séance depuis la section spéciale Tables de multiplication (classes primaires uniquement)
+  const startMultiplicationWorkshop = (
+    selectedTables: number[],
+    questionCount: number,
+    focusMode: MultiplicationChallengeMode | 'all'
+  ) => {
+    if (!isPrimaryLevel(level)) return;
+    stopSpeech();
+    setLastMultConfig({ tables: selectedTables, count: questionCount, focusMode });
+    const multSeries = buildMultiplicationWorkshopSeries(
+      level,
+      selectedTables,
+      questionCount,
+      focusMode
+    ).map(prepareQuestion);
+    setQuestions(multSeries);
+    setCurrentIndex(0);
+    setFailedQuestionsQueue([]);
+    setIsRemediationPhase(false);
+    setInitialSuccessCount(0);
+    setSelectedAnswer(null);
+    setIsAnswering(false);
+    setSessionMode('multiplication_special');
+    setActiveCategory('maths_multiplication');
+    setAppScreen('playing');
+    setFoxMood('thinking');
+    setFoxCustomMessage(
+      selectedTables.length === 1
+        ? `C'est parti pour mémoriser la table de ${selectedTables[0]} avec des jeux variés !`
+        : `C'est parti pour ${questionCount} exercices variés sur les tables (${selectedTables.join(', ')}) !`
+    );
+  };
+
+  // Lancement d'un Brevet Blanc complet de 40 questions organisées par épreuves
+  const startBrevetBlancExam = () => {
+    stopSpeech();
+    const examQuestions = buildBrevetBlancSeries();
+    setQuestions(examQuestions);
+    setCurrentIndex(0);
+    setFailedQuestionsQueue([]);
+    setIsRemediationPhase(false);
+    setInitialSuccessCount(0);
+    setBrevetCorrectByCat({});
+    setBrevetElapsedSeconds(0);
+    setSelectedAnswer(null);
+    setIsAnswering(false);
+    setSessionMode('brevet_blanc');
+    setActiveCategory(undefined);
+    setAppScreen('playing');
+    setFoxMood('thinking');
+    setFoxCustomMessage(
+      'Épreuve 1/6 : Français (12 questions, coeff. 2). Utilise bien ton brouillon avant de valider !'
+    );
+  };
+
+  // Chronomètre de durée écoulée pendant le Brevet Blanc
+  useEffect(() => {
+    if (
+      sessionMode !== 'brevet_blanc' ||
+      (appScreen !== 'playing' && appScreen !== 'remediation')
+    ) {
+      return;
+    }
+    const interval = window.setInterval(() => {
+      setBrevetElapsedSeconds((prev) => prev + 1);
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [sessionMode, appScreen]);
+
+  // Lancement de la série de rattrapage post-session (2 questions, 1 seul essai chacune)
+  const startPostGameCatchup = () => {
+    stopSpeech();
+    setIsTimerOpen(false);
+    const catchupQuestions = buildPostGameCatchupSeries(level).map(prepareQuestion);
+    setQuestions(catchupQuestions);
+    setCurrentIndex(0);
+    setFailedQuestionsQueue([]);
+    setIsRemediationPhase(false);
+    setInitialSuccessCount(0);
+    setSelectedAnswer(null);
+    setIsAnswering(false);
+    setSessionMode('post_game_catchup');
+    setActiveCategory('orthographe_accords');
+    setAppScreen('playing');
+    setFoxMood('thinking');
+    setFoxCustomMessage(
+      `2 questions de rattrapage (1 seul essai chacune) ! +${screenRules.catchupMinutesPerCorrect} minutes par bonne réponse !`
+    );
+  };
+
+  const currentQuestion: Question | undefined = isRemediationPhase
+    ? failedQuestionsQueue[currentIndex]
+    : questions[currentIndex];
+
+  const speakRemediation = (q: Question) => {
+    if (q.type === 'dictation_input') {
+      const rulePart = `${q.ruleTitle || 'Orthographe à retenir'} : ${q.explanation}`;
+      speakSequence([
+        `La bonne écriture est : ${String(q.correctAnswer)}`,
+        rulePart,
+      ]);
+      return;
+    }
+
+    const promptText = q.textToSpeak || q.prompt;
+    let formattedCorrect = '';
+    if (typeof q.correctAnswer === 'object') {
+      if (Array.isArray(q.correctAnswer)) {
+        formattedCorrect = q.correctAnswer.join(' ');
+      } else if (q.clockPayload) {
+        formattedCorrect = `${q.clockPayload.targetHours} heures ${
+          q.clockPayload.targetMinutes > 0 ? q.clockPayload.targetMinutes : ''
+        }`;
+      } else {
+        formattedCorrect = 'la bonne configuration';
+      }
+    } else {
+      formattedCorrect = String(q.correctAnswer);
+    }
+
+    const rulePart = `${q.ruleTitle || 'Règle à retenir'} : ${q.explanation}`;
+    speakSequence([
+      `Énoncé : ${promptText}`,
+      `La bonne réponse est : ${formattedCorrect}`,
+      rulePart,
+    ]);
+  };
+
+  // Lecture automatique de la question 3 secondes après son affichage (uniquement si Voix Auto activée, hors dictées qui ont leur propre lecteur)
+  useEffect(() => {
+    if (
+      appScreen !== 'playing' ||
+      !currentQuestion ||
+      !autoSpeech ||
+      isAnswering ||
+      currentQuestion.type === 'dictation_input'
+    ) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      const toSpeak = currentQuestion.textToSpeak || currentQuestion.prompt;
+      speakText(toSpeak);
+    }, 3000);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [appScreen, currentQuestion?.id, attemptKey, autoSpeech, isAnswering, currentQuestion]);
+
+  // Lecture automatique sur l'écran de correction (si Voix Auto activée OU en mode Mots de la semaine)
+  useEffect(() => {
+    const shouldAutoSpeakCorrection = autoSpeech || sessionMode === 'weekly_words';
+    if (appScreen !== 'remediation' || !remediationData || !shouldAutoSpeakCorrection) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      speakRemediation(remediationData.question);
+    }, 350);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [appScreen, remediationData, autoSpeech, sessionMode]);
+
+  const handleSpeakQuestion = () => {
+    if (!currentQuestion) return;
+    if (currentQuestion.type === 'dictation_input' && currentQuestion.dictationPayload) {
+      speakText(currentQuestion.dictationPayload.targetText, undefined, 0.92);
+      return;
+    }
+    const toSpeak = currentQuestion.textToSpeak || currentQuestion.prompt;
+    speakText(toSpeak);
+  };
+
+  // Validation d'une réponse
+  const handleAnswer = (userAnswer: any) => {
+    if (!currentQuestion || isAnswering) return;
+
+    stopSpeech();
+    setIsAnswering(true);
+    setSelectedAnswer(userAnswer);
+
+    let isCorrect = false;
+
+    if (currentQuestion.type === 'multiple_choice') {
+      isCorrect = userAnswer === currentQuestion.correctAnswer;
+    } else if (currentQuestion.type === 'reorder_sentence') {
+      const correctList: string[] = currentQuestion.correctAnswer;
+      isCorrect =
+        Array.isArray(userAnswer) &&
+        userAnswer.length === correctList.length &&
+        userAnswer.every((w, i) => w.trim() === correctList[i].trim());
+    } else if (currentQuestion.type === 'clic_mots_grammaire') {
+      const correctExpected = currentQuestion.correctAnswer;
+      const assigned: Record<string, string> = userAnswer;
+      let allGood = true;
+
+      ['sujet', 'verbe', 'complement'].forEach((role) => {
+        const expectedWordIds: string[] = correctExpected[role] || [];
+        expectedWordIds.forEach((id) => {
+          if (assigned[id] !== role) allGood = false;
+        });
+      });
+      Object.keys(assigned).forEach((wordId) => {
+        const assignedRole = assigned[wordId];
+        const expectedList = correctExpected[assignedRole] || [];
+        if (!expectedList.includes(wordId)) {
+          allGood = false;
+        }
+      });
+      isCorrect = allGood;
+    } else if (currentQuestion.type === 'interactive_clock') {
+      const target = currentQuestion.correctAnswer as { hours: number; minutes: number };
+      const ans = userAnswer as { hours: number; minutes: number };
+      isCorrect = (ans.hours % 12) === (target.hours % 12) && ans.minutes === target.minutes;
+    } else if (currentQuestion.type === 'interactive_timeline') {
+      const targetPlacements = currentQuestion.correctAnswer as Record<string, string>;
+      const userPlacements = userAnswer as Record<string, string>;
+      isCorrect = Object.keys(targetPlacements).every(
+        (evId) => userPlacements[evId] === targetPlacements[evId]
+      );
+    } else if (currentQuestion.type === 'europe_map') {
+      const targetPlacements = currentQuestion.correctAnswer as Record<string, string>;
+      const userPlacements = userAnswer as Record<string, string>;
+      isCorrect = Object.keys(targetPlacements).every(
+        (countryCode) => userPlacements[countryCode] === targetPlacements[countryCode]
+      );
+    } else if (currentQuestion.type === 'dictation_input') {
+      isCorrect = isDictationAnswerCorrect(
+        String(userAnswer),
+        String(currentQuestion.correctAnswer)
+      );
+    } else if (currentQuestion.type === 'multiplication_challenge') {
+      isCorrect = String(userAnswer).trim() === String(currentQuestion.correctAnswer).trim();
+    } else {
+      isCorrect = userAnswer === currentQuestion.correctAnswer;
+    }
+
+    const isFreePracticeSession =
+      sessionMode === 'weekly_words' ||
+      sessionMode === 'multiplication_special' ||
+      sessionMode === 'brevet_blanc';
+
+    const isScoringSession =
+      appMode === 'evaluation' &&
+      sessionMode !== 'redemption' &&
+      sessionMode !== 'post_game_catchup' &&
+      !isFreePracticeSession;
+
+    if (!isRemediationPhase) {
+      // Enregistrer l'issue en répétition espacée (y compris pendant le Brevet Blanc pour consolider les lacunes)
+      if (sessionMode !== 'weekly_words' && sessionMode !== 'multiplication_special') {
+        recordQuestionOutcome(currentQuestion.id, isCorrect);
+      }
+
+      if (isCorrect) {
+        setInitialSuccessCount((prev) => prev + 1);
+        if (sessionMode === 'brevet_blanc') {
+          const cat = currentQuestion.category;
+          setBrevetCorrectByCat((prev) => ({
+            ...prev,
+            [cat]: (prev[cat] || 0) + 1,
+          }));
+        }
+        setFoxMood('happy');
+        playSuccessChime();
+
+        // En mode Entraînement, Mots de la semaine, Dojo des Tables ou Brevet Blanc : gain d'étoiles
+        if (appMode === 'training' || isFreePracticeSession) {
+          setStarsEarned((prev) => {
+            const next = prev + 1;
+            localStorage.setItem('kitsune_stars_earned', String(next));
+            return next;
+          });
+        }
+
+        // En mode Évaluation (série standard/ciblée) : bonus de temps d'écran
+        if (isScoringSession) {
+          const updatedPS5 = applyMinutesDelta(
+            ps5State,
+            screenRules.bonusFirstTry,
+            `Bonne réponse du 1er coup (+${screenRules.bonusFirstTry} min)`
+          );
+          setPs5State(updatedPS5);
+        }
+
+        setTimeout(() => {
+          goToNextQuestion();
+        }, 1100);
+      } else {
+        // En mode Évaluation : malus sur erreur
+        if (isScoringSession) {
+          const updatedPS5 = applyMinutesDelta(
+            ps5State,
+            screenRules.penaltyError,
+            `Erreur initiale (${screenRules.penaltyError} min)`
+          );
+          setPs5State(updatedPS5);
+        }
+
+        // Ajouter à la file de rattrapage uniquement sur les séries quotidiennes/ciblées (pas en rattrapage de 2 questions ni en Brevet Blanc noté)
+        if (
+          sessionMode !== 'redemption' &&
+          sessionMode !== 'post_game_catchup' &&
+          sessionMode !== 'brevet_blanc'
+        ) {
+          setFailedQuestionsQueue((prev) => [...prev, prepareQuestion(currentQuestion)]);
+        }
+
+        // Afficher l'écran de remédiation bloquant avec la règle
+        setFoxMood('encouraging');
+        setRemediationData({
+          question: currentQuestion,
+          userAnswer,
+        });
+        setAppScreen('remediation');
+      }
+    } else {
+      // Phase de tour de rattrapage (max 2 questions, 1 seule tentative par question !)
+      if (isCorrect) {
+        setFoxMood('happy');
+        playSuccessChime();
+        setTimeout(() => {
+          goToNextQuestion();
+        }, 1100);
+      } else {
+        // Une seule tentative : on affiche la règle puis goToNextQuestion passera directement à la suite / au bilan
+        setFoxMood('encouraging');
+        setRemediationData({
+          question: currentQuestion,
+          userAnswer,
+        });
+        setAppScreen('remediation');
+      }
+    }
+  };
+
+  const goToNextQuestion = () => {
+    setSelectedAnswer(null);
+    setIsAnswering(false);
+    setAttemptKey((k) => k + 1);
+    if (typeof document !== 'undefined') {
+      (document.activeElement as HTMLElement)?.blur();
+    }
+
+    setFoxMood(sessionMode === 'redemption' ? 'redemption' : 'idle');
+    setFoxCustomMessage(undefined);
+
+    if (!isRemediationPhase) {
+      if (currentIndex + 1 < questions.length) {
+        setCurrentIndex((prev) => prev + 1);
+      } else {
+        if (failedQuestionsQueue.length > 0 && sessionMode !== 'redemption' && sessionMode !== 'post_game_catchup') {
+          // Limiter strictement le tour de rattrapage à 2 questions maximum (1 seul essai chacune)
+          const cappedCatchup = shuffleArray(failedQuestionsQueue).slice(
+            0,
+            screenRules.catchupQuestionsCount
+          );
+          setFailedQuestionsQueue(cappedCatchup);
+          setIsRemediationPhase(true);
+          setCurrentIndex(0);
+          setFoxMood('encouraging');
+          setFoxCustomMessage(
+            `Rattrapage express (${cappedCatchup.length} question${
+              cappedCatchup.length > 1 ? 's' : ''
+            }, 1 seul essai chacune) !`
+          );
+        } else {
+          finishSeries();
+        }
+      }
+    } else {
+      // En rattrapage : 1 seule tentative par question, jamais de rebouclage !
+      if (currentIndex + 1 < failedQuestionsQueue.length) {
+        setCurrentIndex((prev) => prev + 1);
+      } else {
+        finishSeries();
+      }
+    }
+  };
+
+  // Fin de série
+  const finishSeries = () => {
+    stopSpeech();
+
+    if (sessionMode === 'brevet_blanc') {
+      const totalByCat: Partial<Record<QuestionCategory, number>> = {};
+      for (const q of questions) {
+        totalByCat[q.category] = (totalByCat[q.category] || 0) + 1;
+      }
+      const report = computeBrevetBlancReport(brevetCorrectByCat, totalByCat);
+      setAppScreen('brevet_blanc_summary');
+      if (report.admitted) {
+        setFoxMood('victory');
+        triggerConfetti();
+      } else {
+        setFoxMood('encouraging');
+      }
+      return;
+    }
+
+    if (sessionMode === 'post_game_catchup') {
+      // Bilan du rattrapage post-jeu (2 questions = +0 à +10 min)
+      const { state: updatedState, bonusMinutes } = applyPostGameCatchupResult(
+        ps5State,
+        initialSuccessCount
+      );
+      setPs5State(updatedState);
+      setAppScreen('post_game_summary');
+      if (bonusMinutes > 0) {
+        setFoxMood('victory');
+        triggerConfetti();
+      } else {
+        setFoxMood('encouraging');
+      }
+      return;
+    }
+
+    setAppScreen('summary');
+
+    if (sessionMode === 'redemption') {
+      const { state: updatedState, succeeded } = applyRedemptionResult(ps5State, initialSuccessCount);
+      setPs5State(updatedState);
+      if (succeeded) {
+        setFoxMood('victory');
+        triggerConfetti();
+      } else {
+        setFoxMood('encouraging');
+      }
+    } else {
+      if (
+        appMode === 'evaluation' &&
+        sessionMode !== 'weekly_words' &&
+        sessionMode !== 'multiplication_special'
+      ) {
+        // Mémoriser le temps initial obtenu
+        const updated = recordInitialDayEvaluationMinutes(ps5State, ps5State.minutes);
+        setPs5State(updated);
+      }
+
+      if (initialSuccessCount >= Math.ceil(questions.length * 0.8)) {
+        setFoxMood('victory');
+        triggerConfetti();
+      } else {
+        setFoxMood('encouraging');
+      }
+    }
+  };
+
+  const triggerConfetti = () => {
+    confetti({
+      particleCount: 100,
+      spread: 70,
+      origin: { y: 0.6 },
+    });
+  };
+
+  // Lancement du timer PlayStation pleine page
+  const handleStartPlayStationSession = (minutesToPlay: number) => {
+    stopSpeech();
+    setTimerDurationMinutes(minutesToPlay);
+    setIsTimerOpen(true);
+  };
+
+  // Détermination de l'accessoire du renard selon le mode et le niveau
+  const currentAccessory: FoxAccessory =
+    level === '3EME'
+      ? 'exam'
+      : appMode === 'training'
+      ? 'school'
+      : appMode === 'evaluation'
+      ? 'exam'
+      : 'none';
+
+  return (
+    <div
+      className={`min-h-screen text-slate-800 flex flex-col justify-between selection:bg-orange-200 transition-colors duration-500 ${
+        appMode === 'training' ? 'bg-[#F4FBF7]' : 'bg-[#FFFDF9]'
+      }`}
+    >
+      {/* ========================================================= */}
+      {/* BANDEAU SUPÉRIEUR (Header Permanent)                       */}
+      {/* ========================================================= */}
+      <header
+        className={`border-b-2 px-4 sm:px-8 py-3 sticky top-0 z-40 shadow-sm backdrop-blur-md ${
+          appMode === 'training'
+            ? 'bg-emerald-50/90 border-emerald-200'
+            : 'bg-white/95 border-amber-200'
+        }`}
+      >
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
+          {/* Logo & Titre */}
+          <div
+            onClick={() => {
+              if (appScreen !== 'home') {
+                if (window.confirm('Revenir à l\'accueil ? Ta série en cours sera interrompue.')) {
+                  setAppScreen('home');
+                }
+              }
+            }}
+            className="flex items-center gap-3 cursor-pointer group select-none"
+          >
+            <div
+              className={`w-11 h-11 rounded-2xl flex items-center justify-center text-2xl shadow-md group-hover:scale-105 transition-transform ${
+                level === '3EME'
+                  ? 'bg-gradient-to-br from-indigo-500 to-slate-800'
+                  : appMode === 'training'
+                  ? 'bg-gradient-to-br from-emerald-400 to-teal-600'
+                  : 'bg-gradient-to-br from-orange-400 to-amber-600'
+              }`}
+            >
+              {level === '3EME' ? '🎓' : '🦊'}
+            </div>
+            <div>
+              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 flex items-center gap-2">
+                Kitsune Académie
+              </h1>
+              <p className="text-xs font-semibold hidden sm:block text-slate-500">
+                {level === '3EME'
+                  ? '3ème – Préparation au Brevet des Collèges (DNB • Cycle 4)'
+                  : "L'aventure d'apprentissage primaire (CE1 à CM2)"}
+              </p>
+            </div>
+          </div>
+
+          {/* SÉLECTEUR DE NIVEAU & BADGE MODE */}
+          <div className="flex items-center gap-3 sm:gap-4">
+            {/* Sélecteur de niveau */}
+            <div className="flex bg-slate-100 p-1 rounded-2xl border border-slate-200 items-center">
+              {(['CE1', 'CE2', 'CM1', 'CM2', '3EME'] as Level[]).map((lvl) => (
+                <button
+                  key={lvl}
+                  onClick={() => handleLevelChange(lvl)}
+                  className={`px-2 sm:px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold transition-all whitespace-nowrap ${
+                    level === lvl
+                      ? lvl === '3EME'
+                        ? 'bg-indigo-600 text-white shadow-sm'
+                        : appMode === 'training'
+                        ? 'bg-emerald-600 text-white shadow-sm'
+                        : 'bg-orange-500 text-white shadow-sm'
+                      : lvl === '3EME'
+                      ? 'text-indigo-700 hover:text-indigo-950 font-black'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                  title={lvl === '3EME' ? '3ème – Préparation au Brevet (DNB)' : `Classe de ${lvl}`}
+                >
+                  {lvl === '3EME' ? '3ème • DNB' : lvl}
+                </button>
+              ))}
+            </div>
+
+            {/* BADGE DU MODE OU COMPTEUR PS5 */}
+            {appMode === 'training' ? (
+              /* Mode Entraînement : Badge École & Étoiles */
+              <div className="flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-2xl bg-emerald-100/80 border-2 border-emerald-300 text-emerald-950 shadow-sm">
+                <Star className="w-4 h-4 text-amber-500 fill-amber-400" />
+                <div className="flex flex-col">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                    Entraînement ({getDayName()})
+                  </span>
+                  <span className="text-xs sm:text-sm font-black">
+                    {starsEarned} étoiles ⭐
+                  </span>
+                </div>
+              </div>
+            ) : (
+              /* Mode Évaluation : Jauge Temps d'écran */
+              <div
+                className={`flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-2xl border-2 transition-all shadow-sm ${
+                  ps5State.minutes >= screenRules.baseMinutes
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                    : 'bg-blue-50 border-blue-300 text-blue-900'
+                }`}
+              >
+                <Monitor className="w-5 h-5 text-blue-600" />
+                <div className="flex flex-col">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    Écran ({getDayName()})
+                  </span>
+                  <span className="text-sm sm:text-base font-black">
+                    {formatMinutes(ps5State.minutes)}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Bouton Lecture Vocale Auto */}
+            <button
+              onClick={toggleAutoSpeech}
+              className={`p-2 sm:px-3 sm:py-2 rounded-2xl border-2 transition-all flex items-center gap-1.5 font-bold text-xs ${
+                autoSpeech
+                  ? 'border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100'
+                  : 'border-slate-200 bg-slate-50 text-slate-400 hover:bg-slate-100'
+              }`}
+              title={
+                autoSpeech
+                  ? 'Lecture vocale automatique activée (cliquer pour couper)'
+                  : 'Lecture vocale automatique désactivée par défaut (cliquer pour activer)'
+              }
+            >
+              {autoSpeech ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              <span className="hidden md:inline">{autoSpeech ? 'Voix Auto' : 'Voix Off'}</span>
+            </button>
+
+            {/* Bouton Espace Parent */}
+            <button
+              onClick={() => openParentModal('screen_time')}
+              className="p-2 sm:px-3 sm:py-2 rounded-2xl border-2 border-slate-200 text-slate-600 hover:border-slate-400 hover:bg-slate-50 transition-all flex items-center gap-1.5 font-bold text-xs"
+              title="Ouvrir l'Espace Parent"
+            >
+              <Lock className="w-4 h-4 text-slate-500" />
+              <span className="hidden sm:inline">Parents</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* ========================================================= */}
+      {/* CORPS PRINCIPAL DE L'APPLICATION                           */}
+      {/* ========================================================= */}
+      <main className="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-8 flex flex-col justify-center">
+        {/* ========================================================= */}
+        {/* ÉCRAN 1 : ACCUEIL / TABLEAU DE BORD                        */}
+        {/* ========================================================= */}
+        {appScreen === 'home' && (
+          <div className="flex flex-col gap-8 animate-fade-in">
+            {/* BANDEAU EXPLICITE DU MODE ACTIF */}
+            {appMode === 'training' ? (
+              <div className="bg-gradient-to-r from-emerald-500 via-teal-600 to-emerald-700 text-white rounded-3xl p-5 shadow-md flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl">
+                    📚
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-black flex items-center gap-2">
+                      Mode Entraînement — Exercices comme à l'école ({getDayName()})
+                    </h3>
+                    <p className="text-xs sm:text-sm text-emerald-100">
+                      Entraîne-toi sereinement sans stress de chrono ! Chaque bonne réponse te fait gagner des étoiles et valide tes notions.
+                    </p>
+                  </div>
+                </div>
+                <div className="hidden sm:flex items-center gap-1 bg-white/20 px-3 py-1.5 rounded-xl font-bold text-xs">
+                  <Sparkles className="w-4 h-4 text-amber-300" />
+                  Zéro malus
+                </div>
+              </div>
+            ) : (
+              <div className="bg-gradient-to-r from-purple-700 via-indigo-700 to-blue-800 text-white rounded-3xl p-5 shadow-lg flex items-center justify-between gap-4 animate-pulse-glow">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl">
+                    🖥️
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-black flex items-center gap-2">
+                      Mode Évaluation — Défi Temps d&apos;écran ({getDayName()})
+                    </h3>
+                    <p className="text-xs sm:text-sm text-purple-100">
+                      Tes 20 réponses déterminent directement ton temps d&apos;écran du jour (base {formatMinutes(screenRules.baseMinutes)}, de {formatMinutes(screenRules.minMinutes)} à {formatMinutes(screenRules.maxMinutes)}). Donne le meilleur de toi-même !
+                    </p>
+                  </div>
+                </div>
+                <div className="hidden sm:flex items-center gap-1 bg-white/20 px-3 py-1.5 rounded-xl font-bold text-xs whitespace-nowrap">
+                  <Monitor className="w-4 h-4 text-blue-300" />
+                  +{screenRules.bonusFirstTry} min / {screenRules.penaltyError} min
+                </div>
+              </div>
+            )}
+
+            {/* CARTE HERO : MASCOTTE & BOUTON SÉRIE DU JOUR */}
+            <div
+              className={`border-2 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col lg:flex-row items-center justify-between gap-6 ${
+                appMode === 'training'
+                  ? 'bg-gradient-to-br from-emerald-500/10 via-teal-500/10 to-blue-500/10 border-emerald-200'
+                  : 'bg-gradient-to-br from-amber-500/10 via-purple-500/10 to-orange-500/10 border-amber-200'
+              }`}
+            >
+              <div className="flex-1 flex flex-col gap-4 text-center lg:text-left">
+                <div
+                  className={`inline-flex items-center gap-2 text-xs font-black uppercase px-3 py-1.5 rounded-full self-center lg:self-start ${
+                    level === '3EME'
+                      ? 'bg-indigo-100 text-indigo-900'
+                      : appMode === 'training'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-purple-100 text-purple-800'
+                  }`}
+                >
+                  <Sparkles className="w-4 h-4 text-orange-500" />
+                  {level === '3EME'
+                    ? '3ème • Exercice Quotidien proportionnel aux durées d’épreuves'
+                    : `Niveau ${level} • 40 % Orthographe & Dictée renforcée`}
+                </div>
+
+                <h2 className="text-3xl sm:text-4xl font-black text-slate-900 leading-tight">
+                  {level === '3EME'
+                    ? 'Exercice quotidien du Brevet (20 questions)'
+                    : 'Prêt à relever le défi du jour ?'}
+                </h2>
+
+                <p className="text-slate-600 text-base sm:text-lg max-w-xl">
+                  {level === '3EME'
+                    ? appMode === 'evaluation'
+                      ? `Entraînement quotidien calibré sur la durée des épreuves : 6 Français (3h), 4 Maths (2h), 4 Histoire-Géo-EMC (2h), 2 Sciences (1h), 2 Anglais LV1 et 2 Espagnol LV2 (+${screenRules.bonusFirstTry} min de temps d'écran par réussite).`
+                      : `Ta routine quotidienne de 20 questions réparties selon la durée officielle des épreuves : 6 Français (3h), 4 Maths (2h), 4 Histoire-Géo-EMC (2h), 2 Sciences (1h), 2 Anglais LV1 et 2 Espagnol LV2.`
+                    : appMode === 'evaluation'
+                    ? `Chaque bonne réponse du 1er coup t'ajoute +${screenRules.bonusFirstTry} min de temps d'écran (de ${formatMinutes(screenRules.minMinutes)} à ${formatMinutes(screenRules.maxMinutes)}). Une fois la série finie, tu pourras lancer ton chronomètre !`
+                    : `Séance d'entraînement au calme : révise l'orthographe, la dictée, les tables, la grammaire et la géographie pour être un champion !`}
+                </p>
+
+                {/* BOUTON PRINCIPAL D'ACTION */}
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+                  <button
+                    onClick={() => startSeries('mixed')}
+                    className={`active:scale-95 text-white font-black text-lg sm:text-xl px-8 py-4 rounded-2xl shadow-lg transition-all flex items-center gap-3 ${
+                      level === '3EME'
+                        ? 'bg-indigo-600 hover:bg-indigo-700 hover:shadow-indigo-200'
+                        : appMode === 'training'
+                        ? 'bg-emerald-600 hover:bg-emerald-700 hover:shadow-emerald-200'
+                        : 'bg-orange-500 hover:bg-orange-600 hover:shadow-orange-200'
+                    }`}
+                  >
+                    <span>
+                      {level === '3EME'
+                        ? '📅 Lancer mon exercice quotidien (20 questions)'
+                        : '🚀 Lancer ma série du jour (20 questions)'}
+                    </span>
+                    <ArrowRight className="w-6 h-6" />
+                  </button>
+
+                  {/* Bouton Démarrer la session de Temps d'écran si temps disponible en mode évaluation */}
+                  {appMode === 'evaluation' && ps5State.minutes > 0 && (
+                    <button
+                      onClick={() => handleStartPlayStationSession(ps5State.minutes)}
+                      className="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-base px-6 py-4 rounded-2xl shadow-md transition-all flex items-center gap-2"
+                    >
+                      <Monitor className="w-5 h-5 text-indigo-200" />
+                      <span>Démarrer mon temps d&apos;écran ({formatMinutes(ps5State.minutes)})</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* MASCOTTE HERO (Kitsune Cartoon en Primaire / Coach DNB en 3ème) */}
+              <div className="flex-shrink-0">
+                <FoxMascot
+                  level={level}
+                  mood={ps5State.isRedemptionUnlocked ? 'redemption' : 'idle'}
+                  accessory={currentAccessory}
+                  size="hero"
+                  showSpeechBubble={true}
+                />
+              </div>
+            </div>
+
+            {/* MODE EXAMEN COMPLET : BREVET BLANC 40 QUESTIONS (UNIQUEMENT 3ÈME) */}
+            {level === '3EME' && (
+              <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-indigo-900 text-white border-2 border-indigo-400/40 rounded-3xl p-6 sm:p-7 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-5">
+                <div className="flex items-start sm:items-center gap-4">
+                  <div className="w-14 h-14 rounded-2xl bg-indigo-500/30 border border-indigo-300/30 text-white flex items-center justify-center shadow-md flex-shrink-0">
+                    <FileEdit className="w-7 h-7 text-amber-300" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="text-xl sm:text-2xl font-black text-white">
+                        🎓 Mode Examen : Brevet Blanc Complet (40 questions)
+                      </h3>
+                      <span className="text-xs font-extrabold bg-amber-400 text-slate-950 px-3 py-0.5 rounded-full">
+                        Brouillon requis • Notes /20 &amp; Coefficients officiels
+                      </span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-indigo-100 mt-1.5 max-w-2xl leading-relaxed">
+                      Prépare ton brouillon et ta calculatrice : 40 questions organisées par thèmes en proportion des durées d’épreuves (12 Français, 8 Maths, 8 Histoire-Géo-EMC, 4 Sciences, 4 Anglais LV1, 4 Espagnol LV2), avec relevé de notes sur 20 par matière, moyenne générale coefficientée et mention DNB !
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setAppScreen('brevet_blanc_intro')}
+                  className="w-full lg:w-auto bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-black text-base px-7 py-4 rounded-2xl shadow-lg flex items-center justify-center gap-2.5 transition-all whitespace-nowrap"
+                >
+                  <span>Préparer mon Brevet Blanc (40 questions)</span>
+                  <ArrowRight className="w-5 h-5" />
+                </button>
+              </div>
+            )}
+
+            {/* CARTE DÉDIÉE : DICTÉE DES MOTS DE LA SEMAINE (UNIQUEMENT PRIMAIRE CE1 à CM2) */}
+            {isPrimaryLevel(level) && (
+              <div className="bg-gradient-to-r from-indigo-50 via-blue-50 to-purple-50 border-2 border-indigo-200 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+                <div className="flex items-start sm:items-center gap-4">
+                  <div className="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md flex-shrink-0">
+                    <BookMarked className="w-7 h-7" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="text-lg sm:text-xl font-black text-indigo-950">
+                        Dictée : Mots de la semaine à apprendre à l&apos;école
+                      </h3>
+                      <span className="text-xs font-extrabold bg-indigo-100 text-indigo-800 px-2.5 py-0.5 rounded-full">
+                        {weeklyWordsCount} mot{weeklyWordsCount > 1 ? 's' : ''} • Voix auto activée
+                      </span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                      Écoute chaque mot dicté automatiquement (avec boutons pour faire répéter la consigne, la phrase ou le mot), écris-le au clavier et vérifie immédiatement ta correction !
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto justify-end">
+                  <button
+                    type="button"
+                    onClick={() => openParentModal('weekly_words')}
+                    className="bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-300 font-bold text-xs sm:text-sm px-4 py-3 rounded-2xl flex items-center gap-1.5 transition-all"
+                  >
+                    <Settings className="w-4 h-4 text-slate-500" />
+                    <span>Gérer les mots</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={startWeeklyWordsDictation}
+                    className="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-black text-sm sm:text-base px-5 py-3 rounded-2xl shadow-md flex items-center gap-2 transition-all"
+                  >
+                    <Headphones className="w-5 h-5" />
+                    <span>S&apos;entraîner aux mots ({weeklyWordsCount})</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* SECTION SPÉCIALE : TABLES DE MULTIPLICATION (UNIQUEMENT CLASSES PRIMAIRES CE1 à CM2) */}
+            {isPrimaryLevel(level) && (
+              <div className="bg-gradient-to-r from-amber-50 via-orange-50 to-rose-50 border-2 border-orange-300 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+                <div className="flex items-start sm:items-center gap-4">
+                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 text-white font-black text-2xl flex items-center justify-center shadow-md flex-shrink-0">
+                    ✖️
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="text-lg sm:text-xl font-black text-orange-950">
+                        Spécial Classes Primaires : Dojo des Tables de Multiplication ({level})
+                      </h3>
+                      <span className="text-xs font-extrabold bg-orange-100 text-orange-900 border border-orange-200 px-2.5 py-0.5 rounded-full">
+                        Tables {PRIMARY_TABLES_CURRICULUM[level].recommendedTables[0]} à{' '}
+                        {
+                          PRIMARY_TABLES_CURRICULUM[level].recommendedTables[
+                            PRIMARY_TABLES_CURRICULUM[level].recommendedTables.length - 1
+                          ]
+                        }{' '}
+                        • 6 jeux variés &amp; Fiches Mémo
+                      </span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-700 mt-1">
+                      Quadrillages visuels, pavé mémoire, multiplications à trous, mémo-paires, chemin des multiples, mode cache-cache vocal et table de Pythagore interactive pour retenir facilement toutes tes tables !
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setAppScreen('multiplication_hub')}
+                    className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 active:scale-95 text-white font-black text-sm sm:text-base px-6 py-3.5 rounded-2xl shadow-md flex items-center gap-2 transition-all whitespace-nowrap"
+                  >
+                    <span>Ouvrir l&apos;atelier des tables ✖️</span>
+                    <ArrowRight className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* BANNIÈRE RATTRAPAGE EXPRESS (SI ÉLIGIBLE) */}
+            {appMode === 'evaluation' && ps5State.isRedemptionUnlocked && (
+              <div className="bg-gradient-to-r from-red-500 via-rose-600 to-red-700 text-white rounded-3xl p-6 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4 animate-pulse-glow">
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-3xl">
+                    {level === '3EME' ? '⚡' : '🦸‍♂️'}
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-black flex items-center gap-2">
+                      {level === '3EME'
+                        ? 'Session de rattrapage express DNB (2 questions)'
+                        : 'Rattrapage express avec Super-Kitsune (2 questions) !'}
+                    </h3>
+                    <p className="text-sm text-red-100">
+                      Ton temps d&apos;écran est à {formatMinutes(ps5State.minutes)}. Réponds à 2 questions (1 seule tentative par question) pour récupérer +{screenRules.catchupMinutesPerCorrect} min par bonne réponse (sans obligation de remonter à {formatMinutes(screenRules.baseMinutes)}) !
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => startSeries('redemption')}
+                  className="bg-white text-red-600 hover:bg-red-50 active:scale-95 font-black text-base px-6 py-3.5 rounded-2xl shadow-md transition-all whitespace-nowrap"
+                >
+                  Tenter les 2 questions ⚡
+                </button>
+              </div>
+            )}
+
+            {/* ENTRAÎNEMENT THÉMATIQUE PAR DOMAINES */}
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xl font-black text-slate-800 flex items-center gap-2">
+                {level === '3EME' ? (
+                  <>
+                    <GraduationCap className="w-6 h-6 text-indigo-600" />
+                    <span>Révisions par épreuve &amp; matière — 3ème Brevet (DNB)</span>
+                  </>
+                ) : (
+                  <>
+                    <BookOpen className="w-5 h-5 text-orange-500" />
+                    <span>Entraînements thématiques ciblés ({level})</span>
+                  </>
+                )}
+              </h3>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {(Object.keys(CATEGORY_LABELS) as QuestionCategory[])
+                  .filter((cat) =>
+                    level === '3EME' ? cat.startsWith('brevet_') : !cat.startsWith('brevet_')
+                  )
+                  .map((cat) => {
+                    const meta = CATEGORY_LABELS[cat];
+                    const isBrevetCard = cat.startsWith('brevet_');
+                    return (
+                      <button
+                        key={cat}
+                        onClick={() => startSeries('targeted', cat)}
+                        className={`bg-white border-2 p-5 rounded-2xl shadow-sm text-left transition-all active:scale-[0.98] flex items-start gap-4 group ${
+                          isBrevetCard
+                            ? 'border-indigo-100 hover:border-indigo-500 hover:bg-indigo-50/40'
+                            : 'border-slate-200 hover:border-orange-400 hover:bg-orange-50/50'
+                        }`}
+                      >
+                        <span className="text-3xl p-2 bg-slate-50 rounded-xl group-hover:scale-110 transition-transform">
+                          {meta.icon}
+                        </span>
+                        <div className="flex-1">
+                          <span
+                            className={`text-[11px] font-bold uppercase tracking-wide ${
+                              isBrevetCard ? 'text-indigo-600' : 'text-orange-600'
+                            }`}
+                          >
+                            {meta.subject}
+                          </span>
+                          <h4
+                            className={`font-extrabold text-slate-900 text-base transition-colors ${
+                              isBrevetCard
+                                ? 'group-hover:text-indigo-700'
+                                : 'group-hover:text-orange-600'
+                            }`}
+                          >
+                            {meta.label}
+                          </h4>
+                          <span className="text-xs text-slate-500 mt-1 block">
+                            {isBrevetCard
+                              ? 'Série DNB de 20 questions (100+ en banque)'
+                              : 'Série ciblée de 20 questions'}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================= */}
+        {/* ÉCRAN SPÉCIAL : DOJO DES TABLES DE MULTIPLICATION (PRIMAIRE) */}
+        {/* ========================================================= */}
+        {appScreen === 'multiplication_hub' && isPrimaryLevel(level) && (
+          <MultiplicationSpecialHub
+            level={level}
+            onStartTraining={startMultiplicationWorkshop}
+            onBack={() => setAppScreen('home')}
+          />
+        )}
+
+        {/* ========================================================= */}
+        {/* ÉCRAN PRÉPARATION : SALLE D'EXAMEN BREVET BLANC (40 Q)     */}
+        {/* ========================================================= */}
+        {appScreen === 'brevet_blanc_intro' && level === '3EME' && (
+          <BrevetBlancIntro
+            onStartExam={startBrevetBlancExam}
+            onBack={() => setAppScreen('home')}
+          />
+        )}
+
+        {/* ========================================================= */}
+        {/* ÉCRAN 2 : EN JEU (Question Active)                         */}
+        {/* ========================================================= */}
+        {appScreen === 'playing' && currentQuestion && (
+          <div className="flex flex-col gap-6 animate-fade-in max-w-4xl mx-auto w-full">
+            {/* BARRE DE PROGRESSION DE LA SÉRIE */}
+            <div className="bg-white p-4 rounded-2xl border-2 border-slate-200 shadow-sm flex flex-col gap-2">
+              <div className="flex items-center justify-between text-xs sm:text-sm font-extrabold text-slate-600">
+                <span className="flex items-center gap-2">
+                  {sessionMode === 'post_game_catchup' ? (
+                    <span className="bg-purple-100 text-purple-900 px-3 py-1 rounded-lg">
+                      ⭐ Rattrapage fin de session : {currentIndex + 1} / {questions.length} (+{screenRules.catchupMinutesPerCorrect} min / bonne réponse, 1 seul essai)
+                    </span>
+                  ) : sessionMode === 'redemption' ? (
+                    <span className="bg-rose-100 text-rose-900 px-3 py-1 rounded-lg">
+                      ⚡ Rattrapage Super-Renard : {currentIndex + 1} / {questions.length} (+{screenRules.catchupMinutesPerCorrect} min / bonne réponse, 1 seul essai)
+                    </span>
+                  ) : sessionMode === 'weekly_words' ? (
+                    <span className="bg-indigo-100 text-indigo-900 px-3 py-1 rounded-lg">
+                      📝 Dictée des Mots de la semaine : {currentIndex + 1} / {questions.length}
+                    </span>
+                  ) : sessionMode === 'multiplication_special' ? (
+                    <span className="bg-orange-100 text-orange-950 px-3 py-1 rounded-lg">
+                      ✖️ Dojo des Tables ({level}) : {currentIndex + 1} / {questions.length}
+                    </span>
+                  ) : sessionMode === 'brevet_blanc' ? (
+                    <span className="bg-indigo-100 text-indigo-950 px-3 py-1 rounded-lg flex items-center gap-2 flex-wrap">
+                      <span>
+                        🎓 Brevet Blanc —{' '}
+                        {getBrevetSpecForCategory(currentQuestion.category)?.shortName || 'Épreuve'}{' '}
+                        (Coeff. {getBrevetSpecForCategory(currentQuestion.category)?.coefficient ?? 1})
+                      </span>
+                      <span className="text-indigo-700">• Question {currentIndex + 1} / {questions.length}</span>
+                    </span>
+                  ) : isRemediationPhase ? (
+                    <span className="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-lg">
+                      🔁 Tour de rattrapage (1 seul essai) : {currentIndex + 1} / {failedQuestionsQueue.length}
+                    </span>
+                  ) : (
+                    <span>
+                      Question {currentIndex + 1} sur {questions.length}
+                    </span>
+                  )}
+                </span>
+
+                <span className="text-orange-600 font-bold flex items-center gap-3">
+                  {sessionMode === 'brevet_blanc' && (
+                    <span className="text-slate-500 font-extrabold flex items-center gap-1 text-xs">
+                      <Clock className="w-3.5 h-3.5" />
+                      {Math.floor(brevetElapsedSeconds / 60)}:
+                      {String(brevetElapsedSeconds % 60).padStart(2, '0')}
+                    </span>
+                  )}
+                  <span>
+                    {initialSuccessCount} réussie{initialSuccessCount > 1 ? 's' : ''} du 1er coup
+                  </span>
+                </span>
+              </div>
+
+              {/* FRISES DES 6 ÉPREUVES EN MODE BREVET BLANC */}
+              {sessionMode === 'brevet_blanc' && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  {BREVET_EXAM_SPECS.map((spec) => {
+                    const isCurrentPole = currentQuestion.category === spec.category;
+                    const firstIdx = questions.findIndex((q) => q.category === spec.category);
+                    const isPassedPole = firstIdx >= 0 && firstIdx < currentIndex && !isCurrentPole;
+                    return (
+                      <span
+                        key={spec.category}
+                        className={`text-[11px] font-extrabold px-2.5 py-1 rounded-lg border transition-all ${
+                          isCurrentPole
+                            ? 'bg-indigo-600 text-white border-indigo-700 shadow-sm'
+                            : isPassedPole
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                            : 'bg-slate-50 text-slate-400 border-slate-200'
+                        }`}
+                      >
+                        {spec.order}. {spec.shortName} ({spec.brevetBlancQuota40})
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* JAUGE DE PROGRESSION */}
+              <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                <div
+                  className={`h-full transition-all duration-300 rounded-full ${
+                    sessionMode === 'brevet_blanc'
+                      ? 'bg-indigo-600'
+                      : sessionMode === 'post_game_catchup'
+                      ? 'bg-purple-600'
+                      : isRemediationPhase
+                      ? 'bg-amber-500'
+                      : 'bg-orange-500'
+                  }`}
+                  style={{
+                    width: isRemediationPhase
+                      ? `${((currentIndex + 1) / failedQuestionsQueue.length) * 100}%`
+                      : `${((currentIndex + 1) / questions.length) * 100}%`,
+                  }}
+                ></div>
+              </div>
+            </div>
+
+            {/* CADRE CENTRAL DE LA QUESTION & RENARD COMPAGNON */}
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+              {/* ESPACE DE LA QUESTION (3 COLONNES) */}
+              <div className="lg:col-span-3 bg-white p-6 sm:p-8 rounded-3xl border-2 border-slate-200 shadow-sm flex flex-col gap-6">
+                {/* ÉNONCÉ & BOUTON AUDIO */}
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-black text-orange-600 uppercase tracking-widest">
+                        {CATEGORY_LABELS[currentQuestion.category]?.label || 'Exercice'}
+                      </span>
+                      {currentQuestion.level !== level && (
+                        <span className="text-[10px] font-extrabold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full uppercase">
+                          Révision {currentQuestion.level}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="text-lg sm:text-2xl font-black text-slate-900 mt-1 leading-snug whitespace-pre-line">
+                      {currentQuestion.prompt}
+                    </h3>
+                  </div>
+
+                  <button
+                    onClick={handleSpeakQuestion}
+                    className="bg-orange-100 hover:bg-orange-200 text-orange-700 p-3 rounded-2xl shadow-sm transition-transform active:scale-95 flex-shrink-0"
+                    title="Écouter la consigne"
+                  >
+                    <Volume2 className="w-6 h-6" />
+                  </button>
+                </div>
+
+                {/* ZONE D'INTERACTION SELON LE TYPE D'EXERCICE */}
+                <div className="pt-2">
+                  {currentQuestion.type === 'multiple_choice' && (
+                    <div className="flex flex-col gap-4">
+                      {currentQuestion.clockPayload && (
+                        <InteractiveClock
+                          payload={currentQuestion.clockPayload}
+                          onAnswerSubmit={() => {}}
+                          disabled={true}
+                        />
+                      )}
+                      {currentQuestion.geometryPayload && (
+                        <GeometryFigure payload={currentQuestion.geometryPayload} />
+                      )}
+                      {currentQuestion.conversionPayload && (
+                        <ConversionTable payload={currentQuestion.conversionPayload} />
+                      )}
+                      {currentQuestion.europeMapPayload && (
+                        <EuropeMap payload={currentQuestion.europeMapPayload} disabled={true} />
+                      )}
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+                        {currentQuestion.options?.map((opt, idx) => {
+                          const isSelected = selectedAnswer === opt;
+                          let btnStyle =
+                            'bg-slate-50 hover:bg-orange-50 border-2 border-slate-200 hover:border-orange-400 text-slate-800';
+
+                          if (isSelected) {
+                            if (opt === currentQuestion.correctAnswer) {
+                              btnStyle =
+                                'bg-emerald-100 border-2 border-emerald-500 text-emerald-950 shadow-md ring-2 ring-emerald-300';
+                            } else {
+                              btnStyle =
+                                'bg-red-100 border-2 border-red-500 text-red-950 shadow-md ring-2 ring-red-300';
+                            }
+                          }
+
+                          return (
+                            <button
+                              key={`${currentQuestion.id}_${attemptKey}_mc_${idx}_${opt}`}
+                              onClick={() => handleAnswer(opt)}
+                              disabled={isAnswering}
+                              className={`${btnStyle} active:scale-95 font-extrabold text-lg sm:text-xl p-4 sm:p-5 rounded-2xl shadow-sm transition-all text-center min-h-[58px] flex items-center justify-center outline-none focus:outline-none focus:ring-0 disabled:cursor-not-allowed`}
+                            >
+                              {opt}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {currentQuestion.type === 'interactive_clock' && currentQuestion.clockPayload && (
+                    <InteractiveClock
+                      key={`${currentQuestion.id}_${attemptKey}`}
+                      payload={currentQuestion.clockPayload}
+                      onAnswerSubmit={handleAnswer}
+                    />
+                  )}
+
+                  {currentQuestion.type === 'clic_mots_grammaire' && currentQuestion.grammarWords && (
+                    <GrammarAnalyzer
+                      key={`${currentQuestion.id}_${attemptKey}`}
+                      words={currentQuestion.grammarWords}
+                      onAnswerSubmit={handleAnswer}
+                    />
+                  )}
+
+                  {currentQuestion.type === 'reorder_sentence' && currentQuestion.options && (
+                    <SentenceReorder
+                      key={`${currentQuestion.id}_${attemptKey}`}
+                      words={currentQuestion.options}
+                      onAnswerSubmit={handleAnswer}
+                    />
+                  )}
+
+                  {currentQuestion.type === 'interactive_timeline' && currentQuestion.timelinePayload && (
+                    <HistoryTimeline
+                      key={`${currentQuestion.id}_${attemptKey}`}
+                      payload={currentQuestion.timelinePayload}
+                      onAnswerSubmit={handleAnswer}
+                    />
+                  )}
+
+                  {currentQuestion.type === 'europe_map' && currentQuestion.europeMapPayload && (
+                    <EuropeMap
+                      key={`${currentQuestion.id}_${attemptKey}`}
+                      payload={currentQuestion.europeMapPayload}
+                      onAnswerSubmit={handleAnswer}
+                    />
+                  )}
+
+                  {currentQuestion.type === 'dictation_input' && currentQuestion.dictationPayload && (
+                    <DictationExercise
+                      key={`${currentQuestion.id}_${attemptKey}`}
+                      payload={currentQuestion.dictationPayload}
+                      onAnswerSubmit={handleAnswer}
+                    />
+                  )}
+
+                  {currentQuestion.type === 'multiplication_challenge' &&
+                    currentQuestion.multiplicationPayload && (
+                      <MultiplicationExercise
+                        key={`${currentQuestion.id}_${attemptKey}`}
+                        payload={currentQuestion.multiplicationPayload}
+                        onAnswerSubmit={handleAnswer}
+                      />
+                    )}
+
+                  {currentQuestion.type === 'geometry_identification' && currentQuestion.geometryPayload && (
+                    <div className="flex flex-col gap-4">
+                      <GeometryFigure payload={currentQuestion.geometryPayload} />
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+                        {currentQuestion.options?.map((opt, idx) => {
+                          const isSelected = selectedAnswer === opt;
+                          let btnStyle =
+                            'bg-slate-50 hover:bg-orange-50 border-2 border-slate-200 hover:border-orange-400 text-slate-800';
+
+                          if (isSelected) {
+                            if (opt === currentQuestion.correctAnswer) {
+                              btnStyle =
+                                'bg-emerald-100 border-2 border-emerald-500 text-emerald-950 shadow-md ring-2 ring-emerald-300';
+                            } else {
+                              btnStyle =
+                                'bg-red-100 border-2 border-red-500 text-red-950 shadow-md ring-2 ring-red-300';
+                            }
+                          }
+
+                          return (
+                            <button
+                              key={`${currentQuestion.id}_${attemptKey}_geom_${idx}_${opt}`}
+                              onClick={() => handleAnswer(opt)}
+                              disabled={isAnswering}
+                              className={`${btnStyle} active:scale-95 font-extrabold text-lg p-4 rounded-2xl shadow-sm transition-all text-center outline-none focus:outline-none focus:ring-0 disabled:cursor-not-allowed`}
+                            >
+                              {opt}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* COMPAGNON / COACH D'ÉTUDE */}
+              <div
+                className={`lg:col-span-1 border-2 rounded-3xl p-4 flex flex-col items-center text-center ${
+                  level === '3EME'
+                    ? 'bg-indigo-50/70 border-indigo-200'
+                    : 'bg-amber-50/70 border-amber-200'
+                }`}
+              >
+                <FoxMascot
+                  level={level}
+                  mood={foxMood}
+                  accessory={currentAccessory}
+                  customMessage={foxCustomMessage}
+                  size="md"
+                  showSpeechBubble={true}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================= */}
+        {/* ÉCRAN 3 : BOUCLE DE REMÉDIATION OBLIGATOIRE (RÈGLE & ASTUCE) */}
+        {/* ========================================================= */}
+        {appScreen === 'remediation' && remediationData && (
+          <div className="max-w-3xl mx-auto w-full bg-white rounded-3xl border-3 border-red-300 shadow-2xl p-6 sm:p-10 flex flex-col gap-6 animate-scale-up">
+            <div className="flex items-center gap-3 text-red-600">
+              <div className="p-3 bg-red-100 rounded-2xl">
+                <ShieldAlert className="w-8 h-8" />
+              </div>
+              <div>
+                <h3 className="text-2xl font-black">
+                  {level === '3EME' ? 'Point à corriger' : 'Oups, petit piège !'}
+                </h3>
+                <p className="text-sm text-slate-500">
+                  {level === '3EME'
+                    ? 'Analyse le corrigé et le rappel de méthode ci-dessous avant de continuer.'
+                    : 'Prends le temps de bien lire la règle ci-dessous pour ne plus te faire avoir.'}
+                </p>
+              </div>
+            </div>
+
+            {/* ÉNONCÉ RAPPELE */}
+            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <span className="text-xs font-bold text-slate-400 uppercase">Énoncé :</span>
+              <p className="text-base sm:text-lg font-bold text-slate-800 mt-1 whitespace-pre-line">
+                {remediationData.question.prompt}
+              </p>
+            </div>
+
+            {/* COMPARAISON TA RÉPONSE VS BONNE RÉPONSE */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-4 rounded-2xl bg-red-50 border-2 border-red-200 flex flex-col gap-1">
+                <span className="text-xs font-bold text-red-700 flex items-center gap-1">
+                  <XCircle className="w-4 h-4" />
+                  Ta réponse :
+                </span>
+                <span className="text-lg font-bold text-red-950 line-through">
+                  {typeof remediationData.userAnswer === 'object'
+                    ? Array.isArray(remediationData.userAnswer)
+                      ? remediationData.userAnswer.join(' ')
+                      : remediationData.question.type === 'europe_map'
+                      ? 'Placement incorrect sur la carte'
+                      : 'Configuration incorrecte'
+                    : String(remediationData.userAnswer)}
+                </span>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300 flex flex-col gap-1">
+                <span className="text-xs font-bold text-emerald-700 flex items-center gap-1">
+                  <CheckCircle2 className="w-4 h-4" />
+                  Bonne réponse :
+                </span>
+                <span className="text-xl font-black text-emerald-950">
+                  {typeof remediationData.question.correctAnswer === 'object'
+                    ? Array.isArray(remediationData.question.correctAnswer)
+                      ? remediationData.question.correctAnswer.join(' ')
+                      : remediationData.question.type === 'europe_map'
+                      ? 'Voir la carte corrigée ci-dessous 👇'
+                      : 'Configuration correcte'
+                    : String(remediationData.question.correctAnswer)}
+                </span>
+              </div>
+            </div>
+
+            {/* ENCADRÉ « RÈGLE À RETENIR » RENFORCÉ AVEC BOUTON AUDIO & CARTE CORRIGÉE */}
+            <div className="p-5 bg-amber-50 rounded-2xl border-2 border-amber-300 flex flex-col gap-4 shadow-inner">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-black text-amber-900 uppercase tracking-wider flex items-center gap-2">
+                  <GraduationCap className="w-4 h-4 text-amber-600" />
+                  {remediationData.question.ruleTitle || 'Règle à retenir'}
+                </span>
+                <button
+                  onClick={() => speakRemediation(remediationData.question)}
+                  className="flex items-center gap-1.5 text-xs font-bold bg-amber-200 hover:bg-amber-300 text-amber-900 px-3 py-1.5 rounded-xl transition-colors shadow-sm"
+                >
+                  <Volume2 className="w-4 h-4" />
+                  Tout réécouter 🔊
+                </button>
+              </div>
+
+              <p className="text-base text-slate-900 font-semibold leading-relaxed">
+                {remediationData.question.explanation}
+              </p>
+
+              {/* FIGURE GÉOMÉTRIQUE RAPPELÉE LORS D'UNE ERREUR EN GÉOMÉTRIE */}
+              {remediationData.question.geometryPayload && (
+                <div className="pt-1">
+                  <GeometryFigure payload={remediationData.question.geometryPayload} />
+                </div>
+              )}
+
+              {/* CARTE D'EUROPE CORRIGÉE LORS D'UNE ERREUR EN GÉOGRAPHIE (PRIMAIRE OU BREVET) */}
+              {remediationData.question.europeMapPayload && (
+                <div className="pt-1">
+                  <EuropeMap
+                    payload={remediationData.question.europeMapPayload}
+                    disabled={true}
+                    showSolution={true}
+                  />
+                </div>
+              )}
+
+              {remediationData.question.foxTip && (
+                <div
+                  className={`mt-1 pt-2 border-t border-amber-200 text-xs font-extrabold flex items-start gap-2 ${
+                    level === '3EME' ? 'text-indigo-800' : 'text-orange-700'
+                  }`}
+                >
+                  <span className="whitespace-nowrap">
+                    {level === '3EME' ? '🎓 Point Méthode Brevet :' : '🦊 Astuce de Kitsune :'}
+                  </span>
+                  <span>{remediationData.question.foxTip}</span>
+                </div>
+              )}
+            </div>
+
+            {/* BOUTON OBLIGATOIRE « J'AI COMPRIS » */}
+            <button
+              onClick={() => {
+                stopSpeech();
+                setAppScreen('playing');
+                goToNextQuestion();
+              }}
+              className="w-full bg-emerald-500 hover:bg-emerald-600 active:scale-98 text-white font-black text-lg py-4 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2"
+            >
+              <span>J'ai compris, question suivante !</span>
+              <ArrowRight className="w-5 h-5" />
+            </button>
+          </div>
+        )}
+
+        {/* ========================================================= */}
+        {/* ÉCRAN 4 : BILAN DE FIN DE SÉRIE STANDARD                   */}
+        {/* ========================================================= */}
+        {appScreen === 'summary' && (
+          <div className="max-w-2xl mx-auto w-full bg-white rounded-3xl border-2 border-slate-200 shadow-xl p-6 sm:p-10 flex flex-col items-center text-center gap-6 animate-scale-up">
+            <FoxMascot
+              level={level}
+              mood={
+                sessionMode === 'redemption'
+                  ? initialSuccessCount > 0
+                    ? 'victory'
+                    : 'encouraging'
+                  : initialSuccessCount >= 16
+                  ? 'victory'
+                  : 'encouraging'
+              }
+              accessory={currentAccessory}
+              size="lg"
+              showSpeechBubble={true}
+            />
+
+            <div>
+              <h3 className="text-3xl font-black text-slate-900">
+                {sessionMode === 'redemption'
+                  ? initialSuccessCount > 0
+                    ? '🎉 Rattrapage réussi !'
+                    : '👏 Bien essayé !'
+                  : initialSuccessCount >= 16
+                  ? level === '3EME'
+                    ? '🎉 Excellente session Brevet !'
+                    : '🎉 Félicitations !'
+                  : '👏 Belle persévérance !'}
+              </h3>
+              <p className="text-slate-600 mt-1">
+                {sessionMode === 'redemption'
+                  ? 'Tu as terminé tes 2 questions de rattrapage !'
+                  : `Tu as terminé ta série de ${questions.length} questions !`}
+              </p>
+            </div>
+
+            {/* CARTES DE STATISTIQUES */}
+            <div className="grid grid-cols-2 gap-4 w-full">
+              <div className="p-4 bg-orange-50 border-2 border-orange-200 rounded-2xl flex flex-col items-center">
+                <span className="text-xs font-bold text-orange-700 uppercase">Score du 1er coup</span>
+                <span className="text-3xl font-black text-orange-950 mt-1">
+                  {initialSuccessCount} / {questions.length}
+                </span>
+                <span className="text-xs text-orange-600 mt-1">
+                  {initialSuccessCount >= Math.ceil(questions.length * 0.8) ? '⭐⭐⭐ Maîtrise' : '⭐⭐ En progrès'}
+                </span>
+              </div>
+
+              <div
+                className={`p-4 border-2 rounded-2xl flex flex-col items-center ${
+                  appMode === 'training' ||
+                  sessionMode === 'weekly_words' ||
+                  sessionMode === 'multiplication_special'
+                    ? 'bg-emerald-50 border-emerald-200'
+                    : 'bg-blue-50 border-blue-200'
+                }`}
+              >
+                <span className="text-xs font-bold uppercase text-slate-700">
+                  {appMode === 'training' ||
+                  sessionMode === 'weekly_words' ||
+                  sessionMode === 'multiplication_special'
+                    ? 'Étoiles cumulées'
+                    : "Temps d'écran"}
+                </span>
+                <span className="text-3xl font-black mt-1 text-slate-900">
+                  {appMode === 'training' ||
+                  sessionMode === 'weekly_words' ||
+                  sessionMode === 'multiplication_special'
+                    ? `${starsEarned} ⭐`
+                    : formatMinutes(ps5State.minutes)}
+                </span>
+                <span className="text-xs mt-1 text-slate-500">
+                  {appMode === 'training' ||
+                  sessionMode === 'weekly_words' ||
+                  sessionMode === 'multiplication_special'
+                    ? "Entraînement sans malus"
+                    : "Débloqué pour aujourd'hui"}
+                </span>
+              </div>
+            </div>
+
+            {/* BOUTON SPÉCIAL LANCER LA SESSION TEMPS D'ÉCRAN (EN MODE ÉVALUATION) */}
+            {appMode === 'evaluation' &&
+              sessionMode !== 'weekly_words' &&
+              sessionMode !== 'multiplication_special' &&
+              ps5State.minutes > 0 && (
+                <button
+                  onClick={() => handleStartPlayStationSession(ps5State.minutes)}
+                  className="w-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-black text-lg py-4 rounded-2xl shadow-xl transition-all flex items-center justify-center gap-3 animate-pulse-glow"
+                >
+                  <Play className="w-6 h-6 fill-white" />
+                  <span>Démarrer mon temps d&apos;écran ({formatMinutes(ps5State.minutes)})</span>
+                </button>
+              )}
+
+            {/* BOUTONS RETOUR / REJOUER */}
+            <div className="flex flex-col sm:flex-row gap-4 w-full pt-2">
+              <button
+                onClick={() =>
+                  setAppScreen(
+                    sessionMode === 'multiplication_special' ? 'multiplication_hub' : 'home'
+                  )
+                }
+                className="w-full sm:w-1/2 py-3.5 rounded-2xl border-2 border-slate-300 hover:border-slate-400 text-slate-700 font-extrabold text-base transition-colors"
+              >
+                {sessionMode === 'multiplication_special'
+                  ? 'Retour au Dojo des Tables ✖️'
+                  : "Retour à l'Académie"}
+              </button>
+              <button
+                onClick={() => {
+                  if (sessionMode === 'weekly_words') {
+                    startWeeklyWordsDictation();
+                  } else if (sessionMode === 'multiplication_special') {
+                    startMultiplicationWorkshop(
+                      lastMultConfig.tables,
+                      lastMultConfig.count,
+                      lastMultConfig.focusMode
+                    );
+                  } else {
+                    startSeries(
+                      sessionMode === 'post_game_catchup' || sessionMode === 'brevet_blanc'
+                        ? 'mixed'
+                        : sessionMode,
+                      activeCategory
+                    );
+                  }
+                }}
+                className="w-full sm:w-1/2 py-3.5 rounded-2xl bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-black text-base shadow-lg transition-all"
+              >
+                {sessionMode === 'weekly_words'
+                  ? 'Refaire les mots de la semaine 🎧'
+                  : sessionMode === 'multiplication_special'
+                  ? 'Nouveaux exercices de ces tables ✖️'
+                  : 'Rejouer une série 🚀'}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================= */}
+        {/* ÉCRAN 4 BIS : RELEVÉ DE NOTES OFFICIEL BREVET BLANC (40 Q) */}
+        {/* ========================================================= */}
+        {appScreen === 'brevet_blanc_summary' && (
+          <BrevetBlancSummary
+            report={computeBrevetBlancReport(
+              brevetCorrectByCat,
+              questions.reduce<Partial<Record<QuestionCategory, number>>>((acc, q) => {
+                acc[q.category] = (acc[q.category] || 0) + 1;
+                return acc;
+              }, {})
+            )}
+            durationSeconds={brevetElapsedSeconds}
+            onRetakeExam={() => setAppScreen('brevet_blanc_intro')}
+            onTrainCategory={(cat) => startSeries('targeted', cat)}
+            onBackHome={() => setAppScreen('home')}
+          />
+        )}
+
+        {/* ========================================================= */}
+        {/* ÉCRAN 5 : BILAN DU RATTRAPAGE FIN DE SESSION               */}
+        {/* ========================================================= */}
+        {appScreen === 'post_game_summary' && (
+          <div className="max-w-2xl mx-auto w-full bg-white rounded-3xl border-2 border-purple-200 shadow-xl p-6 sm:p-10 flex flex-col items-center text-center gap-6 animate-scale-up">
+            <FoxMascot
+              level={level}
+              mood={initialSuccessCount > 0 ? 'victory' : 'encouraging'}
+              size="lg"
+              showSpeechBubble={true}
+            />
+
+            <div>
+              <h3 className="text-3xl font-black text-slate-900">
+                {initialSuccessCount > 0 ? '🎉 Bonus débloqué !' : 'Bilan du rattrapage'}
+              </h3>
+              <p className="text-slate-600 mt-1">
+                Tu as répondu aux 2 questions de rattrapage (1 seule tentative par question).
+              </p>
+            </div>
+
+            {/* CARTE DES MINUTES GAGNÉES */}
+            <div className="p-6 bg-purple-50 border-2 border-purple-200 rounded-2xl flex flex-col items-center w-full">
+              <span className="text-xs font-bold text-purple-700 uppercase">
+                Temps d&apos;écran supplémentaire gagné
+              </span>
+              <span className="text-5xl font-black text-purple-900 mt-2">
+                +{initialSuccessCount * screenRules.catchupMinutesPerCorrect} min
+              </span>
+              <span className="text-xs text-purple-600 mt-1">
+                ({initialSuccessCount} bonne{initialSuccessCount > 1 ? 's' : ''} réponse{initialSuccessCount > 1 ? 's' : ''} sur {screenRules.catchupQuestionsCount})
+              </span>
+            </div>
+
+            {/* RELANCE DU CHRONOMÈTRE SI BONUS > 0 */}
+            {initialSuccessCount > 0 ? (
+              <button
+                onClick={() => handleStartPlayStationSession(initialSuccessCount * screenRules.catchupMinutesPerCorrect)}
+                className="w-full bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-black text-lg py-4 rounded-2xl shadow-xl transition-all flex items-center justify-center gap-3 animate-pulse-glow"
+              >
+                <Play className="w-6 h-6 fill-white" />
+                <span>Profiter de mes +{initialSuccessCount * screenRules.catchupMinutesPerCorrect} minutes maintenant !</span>
+              </button>
+            ) : null}
+
+            <button
+              onClick={() => setAppScreen('home')}
+              className="w-full py-3.5 rounded-2xl border-2 border-slate-300 text-slate-700 font-extrabold text-base hover:bg-slate-50 transition-colors"
+            >
+              Retour à l&apos;accueil
+            </button>
+          </div>
+        )}
+      </main>
+
+      {/* ========================================================= */}
+      {/* COMPTEUR DE TEMPS D'ÉCRAN PLEINE PAGE                      */}
+      {/* ========================================================= */}
+      {isTimerOpen && (
+        <PlayStationTimer
+          initialMinutes={timerDurationMinutes}
+          initialDayMinutes={ps5State.initialDayMinutes ?? ps5State.minutes}
+          postGameCatchupAttempted={ps5State.postGameCatchupAttempted}
+          onLaunchPostGameCatchup={startPostGameCatchup}
+          onClose={() => setIsTimerOpen(false)}
+        />
+      )}
+
+      {/* ========================================================= */}
+      {/* MODALE ESPACE PARENT                                      */}
+      {/* ========================================================= */}
+      {isParentOpen && (
+        <ParentDashboard
+          currentLevel={level}
+          onLevelChange={handleLevelChange}
+          ps5State={ps5State}
+          onPS5StateChange={setPs5State}
+          onForcedModeChange={handleForcedModeChange}
+          onConfigUpdated={handleParentConfigUpdated}
+          initialTab={parentInitialTab}
+          onClose={() => setIsParentOpen(false)}
+        />
+      )}
+
+      {/* ========================================================= */}
+      {/* PIED DE PAGE DISCRET                                       */}
+      {/* ========================================================= */}
+      <footer className="text-center py-4 text-xs text-slate-400 border-t border-slate-100">
+        Kitsune Académie <span className="font-bold text-slate-500">v{APP_VERSION}</span> • Apprentissage interactif &amp; Gestion du temps d&apos;écran
+      </footer>
+    </div>
+  );
+};
+
+export default App;

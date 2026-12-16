@@ -1,0 +1,9 @@
+node_modules/
+dist/
+installer/_staging/
+installer/*.exe
+installer/*.zip
+release/*.exe
+release/*.zip
+.DS_Store
+Thumbs.db

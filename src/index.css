@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Lexend', system-ui, sans-serif;
+    letter-spacing: 0.03em;
+    line-height: 1.6;
+  }
+
+  body {
+    background-color: #FFFDF9;
+    color: #1E293B;
+  }
+}
+
+/* Animations sur-mesure pour la mascotte renard et les interactions */
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes bounceSoft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 15px rgba(239, 68, 68, 0.4); }
+  50% { box-shadow: 0 0 25px rgba(239, 68, 68, 0.8); }
+}
+
+@keyframes scaleUp {
+  0% { transform: scale(0.92); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes fadeIn {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.animate-wiggle {
+  animation: wiggle 1s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-bounce-soft {
+  animation: bounceSoft 1.8s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+.animate-scale-up {
+  animation: scaleUp 0.25s ease-out forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out forwards;
+}
+
+@keyframes tailWag {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(8deg); }
+}
+
+@keyframes earTwitch {
+  0%, 86%, 100% { transform: rotate(0deg); }
+  90% { transform: rotate(7deg); }
+  95% { transform: rotate(-3deg); }
+}
+
+@keyframes shineSweep {
+  0%, 75%, 100% { opacity: 0.55; }
+  85% { opacity: 0.95; }
+}
+
+.animate-tail-wag {
+  animation: tailWag 2.2s ease-in-out infinite;
+}
+
+.animate-ear-twitch {
+  animation: earTwitch 4.5s ease-in-out infinite;
+}
+
+.animate-shine {
+  animation: shineSweep 3.2s ease-in-out infinite;
+}

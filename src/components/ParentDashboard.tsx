@@ -1,0 +1,1111 @@
+import React, { useState, useEffect } from 'react';
+import { Level, PS5DayState, ForcedModeSetting, WeeklyDictationWord } from '../types';
+import {
+  getActiveRemediationQuestions,
+  removeQuestionFromQueue,
+  clearSpacedRepetitionQueue,
+  getSpacedRepetitionQueue,
+} from '../utils/spacedRepetition';
+import {
+  resetTodayPS5Time,
+  formatMinutes,
+  getForcedModeSetting,
+  setForcedModeSetting,
+  getScreenTimeConfig,
+  saveScreenTimeConfig,
+  getScreenTimeRules,
+  formatAllowedDaysLabel,
+} from '../utils/ps5Calculator';
+import {
+  getWeeklyWords,
+  addWeeklyWord,
+  addBulkWeeklyWords,
+  removeWeeklyWord,
+  clearWeeklyWords,
+  addDuboisBuyseSampleToWeeklyWords,
+} from '../utils/weeklyWords';
+import {
+  getAvailableFrenchVoices,
+  getSelectedVoiceName,
+  setSelectedVoiceName,
+  speakText,
+} from '../utils/speech';
+import {
+  Lock,
+  Unlock,
+  RotateCcw,
+  Download,
+  Upload,
+  CheckCircle,
+  AlertTriangle,
+  Monitor,
+  Trash2,
+  Settings,
+  BarChart3,
+  Sliders,
+  Volume2,
+  BookMarked,
+  Plus,
+  Calendar,
+} from 'lucide-react';
+
+export type ParentTab = 'stats' | 'lacunes' | 'screen_time' | 'weekly_words' | 'settings';
+
+interface ParentDashboardProps {
+  currentLevel: Level;
+  onLevelChange: (level: Level) => void;
+  ps5State: PS5DayState;
+  onPS5StateChange: (state: PS5DayState) => void;
+  onForcedModeChange?: (mode: ForcedModeSetting) => void;
+  onConfigUpdated?: () => void;
+  initialTab?: ParentTab;
+  onClose: () => void;
+}
+
+const WEEK_DAYS_ORDERED: { dayIndex: number; shortLabel: string; fullLabel: string }[] = [
+  { dayIndex: 1, shortLabel: 'Lun', fullLabel: 'Lundi' },
+  { dayIndex: 2, shortLabel: 'Mar', fullLabel: 'Mardi' },
+  { dayIndex: 3, shortLabel: 'Mer', fullLabel: 'Mercredi' },
+  { dayIndex: 4, shortLabel: 'Jeu', fullLabel: 'Jeudi' },
+  { dayIndex: 5, shortLabel: 'Ven', fullLabel: 'Vendredi' },
+  { dayIndex: 6, shortLabel: 'Sam', fullLabel: 'Samedi' },
+  { dayIndex: 0, shortLabel: 'Dim', fullLabel: 'Dimanche' },
+];
+
+const DURATION_PRESETS = [30, 45, 60, 75, 90, 120];
+
+export const ParentDashboard: React.FC<ParentDashboardProps> = ({
+  currentLevel,
+  onLevelChange,
+  ps5State,
+  onPS5StateChange,
+  onForcedModeChange,
+  onConfigUpdated,
+  initialTab = 'stats',
+  onClose,
+}) => {
+  const [pinInput, setPinInput] = useState('');
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [pinError, setPinError] = useState(false);
+  const [savedPin, setSavedPin] = useState(() => {
+    return localStorage.getItem('kitsune_parent_pin') || '1234';
+  });
+  const [newPinInput, setNewPinInput] = useState('');
+  const [forcedMode, setForcedMode] = useState<ForcedModeSetting>(() => getForcedModeSetting());
+  const [activeTab, setActiveTab] = useState<ParentTab>(initialTab);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+
+  // Réglages Temps d'écran & Jours d'écran
+  const [baseMinutesInput, setBaseMinutesInput] = useState<number>(() => getScreenTimeConfig().baseMinutes);
+  const [allowedDaysInput, setAllowedDaysInput] = useState<number[]>(() => getScreenTimeConfig().allowedDays);
+
+  // Gestion des Mots de la semaine
+  const [weeklyWords, setWeeklyWords] = useState<WeeklyDictationWord[]>(() => getWeeklyWords());
+  const [singleWordInput, setSingleWordInput] = useState('');
+  const [singleSentenceInput, setSingleSentenceInput] = useState('');
+  const [bulkWordsInput, setBulkWordsInput] = useState('');
+
+  // Voix TTS
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [selectedVoice, setSelectedVoice] = useState<string>(() => getSelectedVoiceName());
+
+  useEffect(() => {
+    const refreshVoices = () => {
+      setVoices(getAvailableFrenchVoices());
+    };
+    refreshVoices();
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.addEventListener('voiceschanged', refreshVoices);
+      return () => {
+        window.speechSynthesis.removeEventListener('voiceschanged', refreshVoices);
+      };
+    }
+  }, []);
+
+  const showNotice = (msg: string) => {
+    setStatusMessage(msg);
+    setTimeout(() => setStatusMessage(null), 3000);
+  };
+
+  const handleVoiceChange = (voiceName: string) => {
+    setSelectedVoice(voiceName);
+    setSelectedVoiceName(voiceName);
+    showNotice('Voix française mise à jour !');
+  };
+
+  const activeRemediations = getActiveRemediationQuestions();
+  const rawSpacedQueue = getSpacedRepetitionQueue();
+
+  const previewRules = getScreenTimeRules({
+    baseMinutes: baseMinutesInput || 60,
+    allowedDays: allowedDaysInput,
+  });
+
+  const toggleAllowedDay = (dayIdx: number) => {
+    setAllowedDaysInput((prev) =>
+      prev.includes(dayIdx) ? prev.filter((d) => d !== dayIdx) : [...prev, dayIdx]
+    );
+  };
+
+  const handleSaveScreenTimeConfig = (alsoResetToday: boolean) => {
+    const saved = saveScreenTimeConfig({
+      baseMinutes: baseMinutesInput || 60,
+      allowedDays: allowedDaysInput,
+    });
+    setBaseMinutesInput(saved.baseMinutes);
+    setAllowedDaysInput(saved.allowedDays);
+
+    if (alsoResetToday) {
+      const reset = resetTodayPS5Time();
+      onPS5StateChange(reset);
+    }
+
+    if (onConfigUpdated) {
+      onConfigUpdated();
+    }
+    showNotice(
+      alsoResetToday
+        ? `Paramètres enregistrés et compteur du jour mis à ${formatMinutes(saved.baseMinutes)} !`
+        : 'Paramètres de temps d’écran et jours enregistrés !'
+    );
+  };
+
+  const handleAddSingleWord = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!singleWordInput.trim()) return;
+    const updated = addWeeklyWord(singleWordInput, singleSentenceInput);
+    setWeeklyWords(updated);
+    setSingleWordInput('');
+    setSingleSentenceInput('');
+    if (onConfigUpdated) onConfigUpdated();
+    showNotice('Mot ajouté à la liste de la semaine !');
+  };
+
+  const handleAddBulkWords = () => {
+    if (!bulkWordsInput.trim()) return;
+    const updated = addBulkWeeklyWords(bulkWordsInput);
+    setWeeklyWords(updated);
+    setBulkWordsInput('');
+    if (onConfigUpdated) onConfigUpdated();
+    showNotice('Liste de mots ajoutée avec succès !');
+  };
+
+  const handleDeleteWeeklyWord = (id: string) => {
+    const updated = removeWeeklyWord(id);
+    setWeeklyWords(updated);
+    if (onConfigUpdated) onConfigUpdated();
+  };
+
+  const handleClearAllWeeklyWords = () => {
+    if (window.confirm('Vider tous les mots de la semaine pour préparer une nouvelle semaine ?')) {
+      const updated = clearWeeklyWords();
+      setWeeklyWords(updated);
+      if (onConfigUpdated) onConfigUpdated();
+      showNotice('Liste des mots de la semaine vidée.');
+    }
+  };
+
+  const handleForcedModeSwitch = (mode: ForcedModeSetting) => {
+    setForcedModeSetting(mode);
+    setForcedMode(mode);
+    if (onForcedModeChange) {
+      onForcedModeChange(mode);
+    }
+    if (onConfigUpdated) {
+      onConfigUpdated();
+    }
+    const label =
+      mode === 'auto'
+        ? `Mode automatique selon vos jours d'écran (${formatAllowedDaysLabel(allowedDaysInput)})`
+        : mode === 'training'
+        ? 'Mode Entraînement forcé (Exercices école, étoiles)'
+        : 'Mode Évaluation forcé (Défi Temps d’écran)';
+    showNotice(`Mode mis à jour : ${label}`);
+  };
+
+  const handleResetPostGameCatchup = () => {
+    const updated = {
+      ...ps5State,
+      postGameCatchupAttempted: false,
+      postGameBonusMinutes: 0,
+    };
+    onPS5StateChange(updated);
+    localStorage.setItem(`kitsune_ps5_state_${ps5State.date}`, JSON.stringify(updated));
+    showNotice('Droit au rattrapage de fin de session réinitialisé pour aujourd’hui !');
+  };
+
+  const handlePinSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pinInput === savedPin) {
+      setIsAuthenticated(true);
+      setPinError(false);
+    } else {
+      setPinError(true);
+      setPinInput('');
+    }
+  };
+
+  const handleResetScreenTime = () => {
+    const updated = resetTodayPS5Time();
+    onPS5StateChange(updated);
+    showNotice(`Temps d'écran du jour réinitialisé à ${formatMinutes(updated.minutes)} !`);
+  };
+
+  const handleRemoveLacune = (questionId: string) => {
+    removeQuestionFromQueue(questionId);
+    showNotice('Notion retirée de la file de révision.');
+  };
+
+  const handleClearAllLacunes = () => {
+    if (window.confirm('Voulez-vous vraiment effacer toutes les lacunes enregistrées ?')) {
+      clearSpacedRepetitionQueue();
+      showNotice('File de révision vidée.');
+    }
+  };
+
+  const handleChangePin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newPinInput.length === 4) {
+      localStorage.setItem('kitsune_parent_pin', newPinInput);
+      setSavedPin(newPinInput);
+      setNewPinInput('');
+      showNotice('Code PIN modifié avec succès !');
+    }
+  };
+
+  const handleExportData = () => {
+    const kitsuneStorage: Record<string, string> = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('kitsune_')) {
+        const val = localStorage.getItem(key);
+        if (val !== null) {
+          kitsuneStorage[key] = val;
+        }
+      }
+    }
+
+    const backupData = {
+      version: '1.1',
+      exportedAt: new Date().toISOString(),
+      parentPin: savedPin,
+      currentLevel,
+      ps5State,
+      spacedQueue: rawSpacedQueue,
+      allLocalStorage: kitsuneStorage,
+    };
+
+    const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `kitsune_academie_sauvegarde_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportData = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const data = JSON.parse(event.target?.result as string);
+        if (data && typeof data.allLocalStorage === 'object' && data.allLocalStorage !== null) {
+          Object.keys(data.allLocalStorage).forEach((k) => {
+            const val = data.allLocalStorage[k];
+            if (k.startsWith('kitsune_') && typeof val === 'string') {
+              localStorage.setItem(k, val);
+            }
+          });
+          setStatusMessage('Sauvegarde restaurée avec succès ! Rechargement en cours...');
+          setTimeout(() => window.location.reload(), 1500);
+        } else {
+          alert('Fichier de sauvegarde non reconnu.');
+        }
+      } catch {
+        alert('Erreur lors de la lecture du fichier JSON.');
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  // ÉCRAN DE VERROUILLAGE PAR CODE PIN
+  if (!isAuthenticated) {
+    return (
+      <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl border-2 border-slate-100 flex flex-col items-center gap-6 animate-scale-up">
+          <div className="w-16 h-16 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center">
+            <Lock className="w-8 h-8" />
+          </div>
+
+          <div className="text-center">
+            <h3 className="text-2xl font-black text-slate-800">Espace Parent</h3>
+            <p className="text-sm text-slate-500 mt-1">
+              Entre ton code PIN à 4 chiffres (défaut :{' '}
+              <span className="font-mono font-bold text-slate-700">1234</span>)
+            </p>
+          </div>
+
+          <form onSubmit={handlePinSubmit} className="w-full flex flex-col gap-4">
+            <input
+              type="password"
+              maxLength={4}
+              value={pinInput}
+              onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ''))}
+              placeholder="••••"
+              className={`w-full text-center text-3xl font-mono tracking-widest py-3 px-4 rounded-2xl border-2 outline-none transition-all ${
+                pinError
+                  ? 'border-red-400 bg-red-50 text-red-600 ring-2 ring-red-200'
+                  : 'border-slate-300 focus:border-orange-500 focus:ring-4 focus:ring-orange-100'
+              }`}
+              autoFocus
+            />
+
+            {pinError && (
+              <p className="text-xs text-red-500 text-center font-bold">
+                Code PIN incorrect. Réessaie !
+              </p>
+            )}
+
+            <div className="flex gap-3 mt-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-1/2 py-3 rounded-xl border-2 border-slate-200 text-slate-600 font-bold hover:bg-slate-50 transition-colors"
+              >
+                Retour
+              </button>
+              <button
+                type="submit"
+                disabled={pinInput.length !== 4}
+                className="w-1/2 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-bold transition-all disabled:opacity-50"
+              >
+                Déverrouiller
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  // TABLEAU DE BORD PARENT DÉVERROUILLÉ
+  return (
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+      <div className="bg-white rounded-3xl max-w-4xl w-full shadow-2xl border border-slate-100 flex flex-col max-h-[92vh] overflow-hidden">
+        {/* EN-TÊTE */}
+        <div className="p-5 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-xl bg-orange-500/20 text-orange-400 border border-orange-500/30">
+              <Unlock className="w-6 h-6" />
+            </div>
+            <div>
+              <h2 className="text-xl font-black">Espace Parents &amp; Supervision</h2>
+              <p className="text-xs text-slate-400">
+                Personnalisation du temps d&apos;écran, des mots de la semaine et suivi des progrès
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="text-slate-400 hover:text-white px-3 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-700 text-sm font-bold transition-colors"
+          >
+            Fermer ✕
+          </button>
+        </div>
+
+        {/* NOTIFICATION D'ACTION */}
+        {statusMessage && (
+          <div className="bg-emerald-500 text-white text-sm font-bold px-4 py-2 text-center animate-fade-in flex items-center justify-center gap-2">
+            <CheckCircle className="w-4 h-4" />
+            {statusMessage}
+          </div>
+        )}
+
+        {/* ONGLETS DE NAVIGATION */}
+        <div className="flex border-b border-slate-200 px-4 sm:px-6 pt-3 gap-1.5 overflow-x-auto bg-slate-50">
+          <button
+            onClick={() => setActiveTab('screen_time')}
+            className={`pb-3 px-3.5 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-1.5 whitespace-nowrap ${
+              activeTab === 'screen_time'
+                ? 'border-orange-500 text-orange-600'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <Monitor className="w-4 h-4" />
+            Temps d&apos;écran &amp; Jours
+          </button>
+
+          {currentLevel !== '3EME' && (
+            <button
+              onClick={() => setActiveTab('weekly_words')}
+              className={`pb-3 px-3.5 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                activeTab === 'weekly_words'
+                  ? 'border-orange-500 text-orange-600'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <BookMarked className="w-4 h-4" />
+              Mots de la semaine ({weeklyWords.length})
+            </button>
+          )}
+
+          <button
+            onClick={() => setActiveTab('stats')}
+            className={`pb-3 px-3.5 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-1.5 whitespace-nowrap ${
+              activeTab === 'stats'
+                ? 'border-orange-500 text-orange-600'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <BarChart3 className="w-4 h-4" />
+            Progression
+          </button>
+
+          <button
+            onClick={() => setActiveTab('lacunes')}
+            className={`pb-3 px-3.5 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-1.5 whitespace-nowrap ${
+              activeTab === 'lacunes'
+                ? 'border-orange-500 text-orange-600'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <AlertTriangle className="w-4 h-4" />
+            Révisions ({activeRemediations.length})
+          </button>
+
+          <button
+            onClick={() => setActiveTab('settings')}
+            className={`pb-3 px-3.5 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-1.5 whitespace-nowrap ${
+              activeTab === 'settings'
+                ? 'border-orange-500 text-orange-600'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <Settings className="w-4 h-4" />
+            Réglages
+          </button>
+        </div>
+
+        {/* CONTENU SELON ONGLET */}
+        <div className="p-6 overflow-y-auto flex-1">
+          {/* ========================================================= */}
+          {/* ONGLET 1 : TEMPS D'ÉCRAN & JOURS D'ÉCRAN                  */}
+          {/* ========================================================= */}
+          {activeTab === 'screen_time' && (
+            <div className="flex flex-col gap-6">
+              {/* CONFIGURATION DES JOURS ET DE LA DURÉE DE BASE */}
+              <div className="p-5 bg-slate-50 border-2 border-blue-200 rounded-2xl flex flex-col gap-5">
+                <div>
+                  <h4 className="font-black text-slate-900 text-base flex items-center gap-2">
+                    <Calendar className="w-5 h-5 text-blue-600" />
+                    Paramètres des jours et de la durée de temps d&apos;écran
+                  </h4>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Choisissez quels jours déclenchent le <strong>Mode Évaluation (Temps d&apos;écran)</strong> et la durée de référence accordée. Les autres jours basculent automatiquement en <strong>Mode Entraînement</strong>.
+                  </p>
+                </div>
+
+                {/* SÉLECTION DES JOURS DE LA SEMAINE */}
+                <div className="flex flex-col gap-2">
+                  <span className="text-xs font-bold text-slate-700 uppercase">
+                    1. Jours autorisés pour le temps d&apos;écran :
+                  </span>
+                  <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
+                    {WEEK_DAYS_ORDERED.map((d) => {
+                      const isChecked = allowedDaysInput.includes(d.dayIndex);
+                      return (
+                        <button
+                          key={d.dayIndex}
+                          type="button"
+                          onClick={() => toggleAllowedDay(d.dayIndex)}
+                          className={`py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition-all flex flex-col items-center gap-0.5 ${
+                            isChecked
+                              ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                              : 'bg-white text-slate-500 border-slate-200 hover:border-blue-300'
+                          }`}
+                        >
+                          <span>{d.shortLabel}</span>
+                          <span className="text-[9px] font-semibold opacity-85">
+                            {isChecked ? 'Écran ✓' : 'École'}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* SÉLECTION DE LA DURÉE DE BASE */}
+                <div className="flex flex-col gap-2">
+                  <span className="text-xs font-bold text-slate-700 uppercase">
+                    2. Durée de base par séance d&apos;écran :
+                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {DURATION_PRESETS.map((mins) => (
+                      <button
+                        key={mins}
+                        type="button"
+                        onClick={() => setBaseMinutesInput(mins)}
+                        className={`px-3.5 py-2 rounded-xl font-black text-xs sm:text-sm border-2 transition-all ${
+                          baseMinutesInput === mins
+                            ? 'bg-orange-500 text-white border-orange-500 shadow-sm'
+                            : 'bg-white text-slate-700 border-slate-200 hover:border-orange-300'
+                        }`}
+                      >
+                        {formatMinutes(mins)}
+                      </button>
+                    ))}
+
+                    <div className="flex items-center gap-1.5 ml-auto">
+                      <span className="text-xs font-bold text-slate-500">Personnalisé :</span>
+                      <input
+                        type="number"
+                        min={10}
+                        max={240}
+                        value={baseMinutesInput}
+                        onChange={(e) => setBaseMinutesInput(Number(e.target.value))}
+                        className="w-20 px-3 py-1.5 rounded-xl border-2 border-slate-300 text-center font-black text-sm outline-none focus:border-orange-500"
+                      />
+                      <span className="text-xs font-bold text-slate-500">min</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* APERÇU AUTOMATIQUE DU BARÈME */}
+                <div className="bg-white p-3.5 rounded-xl border border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                  <div>
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Base départ</span>
+                    <span className="text-sm font-black text-slate-800">{formatMinutes(previewRules.baseMinutes)}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Min / Max (20 q.)</span>
+                    <span className="text-sm font-black text-blue-700">
+                      {formatMinutes(previewRules.minMinutes)} → {formatMinutes(previewRules.maxMinutes)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Bonne réponse</span>
+                    <span className="text-sm font-black text-emerald-600">+{previewRules.bonusFirstTry} min</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Par erreur</span>
+                    <span className="text-sm font-black text-red-600">{previewRules.penaltyError} min</span>
+                  </div>
+                </div>
+
+                {/* BOUTONS D'ENREGISTREMENT */}
+                <div className="flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleSaveScreenTimeConfig(false)}
+                    className="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black px-5 py-2.5 rounded-xl text-sm shadow-sm transition-all"
+                  >
+                    Enregistrer ces paramètres
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSaveScreenTimeConfig(true)}
+                    className="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm transition-all"
+                  >
+                    Enregistrer &amp; Appliquer au compteur d&apos;aujourd&apos;hui
+                  </button>
+                </div>
+              </div>
+
+              {/* COMPTEUR DU JOUR */}
+              <div className="p-4 bg-blue-50 border border-blue-200 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                  <h4 className="font-bold text-blue-950">Compteur de Temps d&apos;écran du jour</h4>
+                  <p className="text-xs text-blue-700">
+                    Actuellement :{' '}
+                    <span className="font-bold text-lg">{formatMinutes(ps5State.minutes)}</span>{' '}
+                    (Valeur exacte : {ps5State.minutes} min)
+                  </p>
+                </div>
+                <button
+                  onClick={handleResetScreenTime}
+                  className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition-all shadow-md"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  Réinitialiser à {formatMinutes(getScreenTimeConfig().baseMinutes)}
+                </button>
+              </div>
+
+              {/* HISTORIQUE DU JOUR */}
+              <div>
+                <h5 className="font-bold text-sm text-slate-700 mb-2">
+                  Historique des gains/pertes de la journée ({ps5State.date}) :
+                </h5>
+                <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                  {ps5State.logs.map((log, idx) => (
+                    <div
+                      key={idx}
+                      className="text-xs p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between"
+                    >
+                      <span className="text-slate-700 font-medium">{log.reason}</span>
+                      <span
+                        className={`font-black ${
+                          log.deltaMinutes > 0
+                            ? 'text-emerald-600'
+                            : log.deltaMinutes < 0
+                            ? 'text-red-500'
+                            : 'text-slate-400'
+                        }`}
+                      >
+                        {log.deltaMinutes > 0 ? `+${log.deltaMinutes} min` : `${log.deltaMinutes} min`} (
+                        Total : {formatMinutes(log.currentTotal)})
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ========================================================= */}
+          {/* ONGLET 2 : MOTS DE LA SEMAINE (DICTÉE ÉCOLE)              */}
+          {/* ========================================================= */}
+          {activeTab === 'weekly_words' && (
+            <div className="flex flex-col gap-6">
+              <div className="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 flex flex-col gap-4">
+                <div>
+                  <h4 className="font-black text-indigo-950 text-base">
+                    📝 Ajouter les mots de la semaine (Dictée de l&apos;école)
+                  </h4>
+                  <p className="text-xs text-indigo-700 mt-0.5">
+                    L&apos;enfant s&apos;entraînera à écrire ces mots au clavier avec lecture vocale automatique et boutons pour faire répéter le mot, la phrase ou la consigne.
+                  </p>
+                </div>
+
+                {/* AJOUT UNITAIRE AVEC PHRASE OPTIONNELLE */}
+                <form onSubmit={handleAddSingleWord} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                  <input
+                    type="text"
+                    value={singleWordInput}
+                    onChange={(e) => setSingleWordInput(e.target.value)}
+                    placeholder="Mot à apprendre (ex: aujourd'hui)"
+                    className="sm:col-span-4 px-3.5 py-2.5 rounded-xl border border-indigo-300 bg-white text-sm font-bold outline-none focus:border-indigo-600"
+                  />
+                  <input
+                    type="text"
+                    value={singleSentenceInput}
+                    onChange={(e) => setSingleSentenceInput(e.target.value)}
+                    placeholder="Phrase de dictée optionnelle (ex: Aujourd'hui, il fait beau.)"
+                    className="sm:col-span-6 px-3.5 py-2.5 rounded-xl border border-indigo-200 bg-white text-sm outline-none focus:border-indigo-600"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!singleWordInput.trim()}
+                    className="sm:col-span-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-black py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1 transition-colors"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Ajouter
+                  </button>
+                </form>
+
+                {/* AJOUT RAPIDE EN LISTE */}
+                <div className="pt-2 border-t border-indigo-200/70 flex flex-col gap-2">
+                  <span className="text-xs font-bold text-indigo-900">
+                    Ajout rapide de plusieurs mots d&apos;un coup (séparés par une virgule ou un par ligne) :
+                  </span>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <textarea
+                      rows={2}
+                      value={bulkWordsInput}
+                      onChange={(e) => setBulkWordsInput(e.target.value)}
+                      placeholder="Ex: autrefois, un château, merveilleux, soudain, à travers"
+                      className="flex-1 px-3.5 py-2 rounded-xl border border-indigo-200 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
+                    />
+                    <button
+                      type="button"
+                      disabled={!bulkWordsInput.trim()}
+                      onClick={handleAddBulkWords}
+                      className="bg-white hover:bg-indigo-100 text-indigo-800 border-2 border-indigo-300 disabled:opacity-50 font-extrabold px-4 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap transition-colors"
+                    >
+                      Importer la liste
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* LISTE ACTUELLE DES MOTS DE LA SEMAINE */}
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h5 className="font-extrabold text-slate-800 text-sm">
+                    Mots enregistrés pour cette semaine ({weeklyWords.length}) :
+                  </h5>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const updated = addDuboisBuyseSampleToWeeklyWords(currentLevel, 8);
+                        setWeeklyWords(updated);
+                        if (onConfigUpdated) onConfigUpdated();
+                        showNotice(
+                          currentLevel === '3EME'
+                            ? '8 mots de vocabulaire Brevet (3ème) ajoutés à la semaine !'
+                            : `8 mots Dubois-Buyse (${currentLevel}) ajoutés à la semaine !`
+                        );
+                      }}
+                      className="text-xs font-bold text-indigo-700 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-xl transition-colors"
+                    >
+                      {currentLevel === '3EME'
+                        ? '+ Piocher 8 mots Brevet (3ème)'
+                        : `+ Piocher 8 mots Dubois-Buyse (${currentLevel})`}
+                    </button>
+                    {weeklyWords.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={handleClearAllWeeklyWords}
+                        className="text-xs font-bold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Nouvelle semaine (Tout vider)
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {weeklyWords.length === 0 ? (
+                  <div className="text-center py-10 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 text-slate-500 text-sm">
+                    Aucun mot enregistré pour le moment. Ajoutez les mots du carnet d&apos;école ci-dessus !
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {weeklyWords.map((item) => (
+                      <div
+                        key={item.id}
+                        className="p-3 bg-white rounded-xl border border-slate-200 shadow-sm flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-black text-slate-900 text-base truncate">
+                            {item.word}
+                          </div>
+                          {item.sentence && (
+                            <div className="text-xs text-slate-500 truncate">
+                              « {item.sentence} »
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1 flex-shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => speakText(item.word)}
+                            className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                            title="Écouter la prononciation"
+                          >
+                            <Volume2 className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteWeeklyWord(item.id)}
+                            className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                            title="Retirer ce mot"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* ========================================================= */}
+          {/* ONGLET 3 : PROGRESSION                                    */}
+          {/* ========================================================= */}
+          {activeTab === 'stats' && (
+            <div className="flex flex-col gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="bg-orange-50 border border-orange-200 p-4 rounded-2xl flex flex-col">
+                  <span className="text-xs font-bold text-orange-700 uppercase">Niveau actif</span>
+                  <span className="text-2xl font-black text-orange-950 mt-1">
+                    {currentLevel === '3EME' ? '3ème (DNB)' : currentLevel}
+                  </span>
+                  <span className="text-xs text-orange-600 mt-2">
+                    {currentLevel === '3EME' ? 'Préparation au Brevet (Cycle 4)' : 'Adapté au cycle primaire'}
+                  </span>
+                </div>
+
+                <div className="bg-blue-50 border border-blue-200 p-4 rounded-2xl flex flex-col">
+                  <span className="text-xs font-bold text-blue-700 uppercase">Temps d&apos;écran du jour</span>
+                  <span className="text-2xl font-black text-blue-950 mt-1">
+                    {formatMinutes(ps5State.minutes)}
+                  </span>
+                  <span className="text-xs text-blue-600 mt-2">
+                    Jours : {formatAllowedDaysLabel(getScreenTimeConfig().allowedDays)}
+                  </span>
+                </div>
+
+                <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl flex flex-col">
+                  <span className="text-xs font-bold text-emerald-700 uppercase">Mots de la semaine</span>
+                  <span className="text-2xl font-black text-emerald-950 mt-1">
+                    {weeklyWords.length} mots
+                  </span>
+                  <span className="text-xs text-emerald-600 mt-2">
+                    {activeRemediations.length} notion(s) en révision espacée
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ========================================================= */}
+          {/* ONGLET 4 : NOTIONS EN COURS DE RÉVISION                   */}
+          {/* ========================================================= */}
+          {activeTab === 'lacunes' && (
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="font-bold text-slate-800">
+                    Questions dans la file de répétition espacée
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Ces questions réapparaissent automatiquement jusqu&apos;à 2 réussites consécutives du 1er coup.
+                  </p>
+                </div>
+                {activeRemediations.length > 0 && (
+                  <button
+                    onClick={handleClearAllLacunes}
+                    className="flex items-center gap-1.5 text-xs text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-xl font-bold transition-colors"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Vider la file
+                  </button>
+                )}
+              </div>
+
+              {activeRemediations.length === 0 ? (
+                <div className="text-center py-12 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
+                  <CheckCircle className="w-10 h-10 text-emerald-500 mx-auto mb-2" />
+                  <p className="font-bold text-slate-700">Aucune lacune active !</p>
+                  <p className="text-xs text-slate-400 mt-1">
+                    Toutes les notions travaillées ont été validées du 1er coup.
+                  </p>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-2">
+                  {activeRemediations.map((q) => {
+                    const itemData = rawSpacedQueue[q.id];
+                    return (
+                      <div
+                        key={q.id}
+                        className="p-4 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-4 shadow-sm"
+                      >
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-bold uppercase">
+                              {q.level}
+                            </span>
+                            <span className="text-xs text-slate-400">
+                              Échecs : {itemData?.failuresCount ?? 1} | Réussites d&apos;affilée :{' '}
+                              {itemData?.consecutiveSuccesses ?? 0}/2
+                            </span>
+                          </div>
+                          <p className="text-sm font-bold text-slate-800">{q.prompt}</p>
+                          <p className="text-xs text-slate-500 mt-1">💡 Règle : {q.explanation}</p>
+                        </div>
+                        <button
+                          onClick={() => handleRemoveLacune(q.id)}
+                          className="text-xs text-slate-400 hover:text-red-500 p-2 rounded-lg hover:bg-slate-100 transition-colors"
+                          title="Supprimer manuellement cette question de la file"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ========================================================= */}
+          {/* ONGLET 5 : RÉGLAGES GÉNÉRAUX & SAUVEGARDE                 */}
+          {/* ========================================================= */}
+          {activeTab === 'settings' && (
+            <div className="flex flex-col gap-6">
+              {/* SÉLECTEUR DE MODE ENTRAÎNEMENT VS ÉVALUATION */}
+              <div className="p-4 bg-slate-50 rounded-2xl border-2 border-indigo-200 flex flex-col gap-3">
+                <div className="flex items-center gap-2">
+                  <Sliders className="w-5 h-5 text-indigo-600" />
+                  <h4 className="font-bold text-slate-800 text-sm">
+                    Mode actif de l&apos;application (Simulation &amp; Tests)
+                  </h4>
+                </div>
+                <p className="text-xs text-slate-500">
+                  En mode Automatique, l&apos;application active le Mode Évaluation (Temps d&apos;écran) les jours configurés dans l&apos;onglet « Temps d&apos;écran &amp; Jours » ({formatAllowedDaysLabel(allowedDaysInput)}).
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                  <button
+                    onClick={() => handleForcedModeSwitch('auto')}
+                    className={`py-3 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all border-2 flex flex-col items-center gap-1 ${
+                      forcedMode === 'auto'
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-md ring-2 ring-indigo-200'
+                        : 'bg-white text-slate-700 border-slate-300 hover:border-indigo-300'
+                    }`}
+                  >
+                    <span>🔄 Automatique</span>
+                    <span className="text-[10px] opacity-80">Selon vos jours d&apos;écran</span>
+                  </button>
+                  <button
+                    onClick={() => handleForcedModeSwitch('training')}
+                    className={`py-3 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all border-2 flex flex-col items-center gap-1 ${
+                      forcedMode === 'training'
+                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-md ring-2 ring-emerald-200'
+                        : 'bg-white text-slate-700 border-slate-300 hover:border-emerald-300'
+                    }`}
+                  >
+                    <span>📚 Forcer Entraînement</span>
+                    <span className="text-[10px] opacity-80">Comme à l&apos;école (Étoiles)</span>
+                  </button>
+                  <button
+                    onClick={() => handleForcedModeSwitch('evaluation')}
+                    className={`py-3 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all border-2 flex flex-col items-center gap-1 ${
+                      forcedMode === 'evaluation'
+                        ? 'bg-amber-600 text-white border-amber-600 shadow-md ring-2 ring-amber-200'
+                        : 'bg-white text-slate-700 border-slate-300 hover:border-amber-300'
+                    }`}
+                  >
+                    <span>🖥️ Forcer Évaluation</span>
+                    <span className="text-[10px] opacity-80">Défi Temps d&apos;écran</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* GESTION RATTRAPAGE FIN DE SESSION */}
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div>
+                  <h4 className="font-bold text-slate-800 text-sm">
+                    Rattrapage de fin de session
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Statut du jour : {ps5State.postGameCatchupAttempted ? 'Déjà tenté' : 'Disponible si éligible'}{' '}
+                    (Bonus actuel : +{ps5State.postGameBonusMinutes || 0} min)
+                  </p>
+                </div>
+                <button
+                  onClick={handleResetPostGameCatchup}
+                  className="bg-white border-2 border-slate-300 hover:border-slate-400 text-slate-700 font-bold px-3 py-2 rounded-xl text-xs transition-all shadow-sm flex items-center gap-1.5"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Réinitialiser le droit au rattrapage
+                </button>
+              </div>
+
+              {/* SÉLECTEUR DE NIVEAU */}
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col gap-3">
+                <h4 className="font-bold text-slate-800 text-sm">Niveau scolaire par défaut</h4>
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                  {(['CE1', 'CE2', 'CM1', 'CM2', '3EME'] as Level[]).map((lvl) => (
+                    <button
+                      key={lvl}
+                      onClick={() => onLevelChange(lvl)}
+                      className={`py-3 px-2 rounded-xl font-black text-sm sm:text-base transition-all ${
+                        currentLevel === lvl
+                          ? lvl === '3EME'
+                            ? 'bg-indigo-600 text-white shadow-md ring-2 ring-indigo-200'
+                            : 'bg-orange-500 text-white shadow-md ring-2 ring-orange-200'
+                          : 'bg-white border-2 border-slate-300 text-slate-700 hover:border-orange-300'
+                      }`}
+                    >
+                      {lvl === '3EME' ? '3ème (DNB)' : lvl}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* CHOIX DE LA VOIX FRANÇAISE (TTS) */}
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col gap-3">
+                <div>
+                  <h4 className="font-bold text-slate-800 text-sm flex items-center gap-2">
+                    <Volume2 className="w-4 h-4 text-orange-500" />
+                    Voix de synthèse vocale (fr-FR)
+                  </h4>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Les voix « Natural / Online » (Edge) et « Google » offrent le rendu le plus fluide.
+                  </p>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <select
+                    value={selectedVoice}
+                    onChange={(e) => handleVoiceChange(e.target.value)}
+                    className="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 outline-none focus:border-orange-500"
+                  >
+                    <option value="">✨ Automatique (Meilleure voix neurale disponible)</option>
+                    {voices.map((v) => (
+                      <option key={v.name} value={v.name}>
+                        {v.name} ({v.lang})
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      speakText('Bonjour ! Je suis Kitsune et je vais lire tes dictées avec une voix claire et naturelle.')
+                    }
+                    className="bg-orange-500 hover:bg-orange-600 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5"
+                  >
+                    <Volume2 className="w-4 h-4" />
+                    Tester la voix
+                  </button>
+                </div>
+              </div>
+
+              {/* MODIFICATION DU PIN */}
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col gap-3">
+                <h4 className="font-bold text-slate-800 text-sm">Modifier le code PIN Parent</h4>
+                <form onSubmit={handleChangePin} className="flex gap-3">
+                  <input
+                    type="password"
+                    maxLength={4}
+                    value={newPinInput}
+                    onChange={(e) => setNewPinInput(e.target.value.replace(/\D/g, ''))}
+                    placeholder="Nouveau PIN (4 chiffres)"
+                    className="px-4 py-2 rounded-xl border border-slate-300 font-mono text-center tracking-widest text-lg outline-none focus:border-orange-500"
+                  />
+                  <button
+                    type="submit"
+                    disabled={newPinInput.length !== 4}
+                    className="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2 rounded-xl text-sm transition-colors disabled:opacity-50"
+                  >
+                    Enregistrer
+                  </button>
+                </form>
+              </div>
+
+              {/* EXPORT ET IMPORT JSON */}
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col gap-3">
+                <h4 className="font-bold text-slate-800 text-sm">Sauvegarde &amp; Restauration (JSON)</h4>
+                <div className="flex flex-wrap gap-3">
+                  <button
+                    onClick={handleExportData}
+                    className="flex items-center gap-2 bg-white border-2 border-slate-300 hover:border-slate-400 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-sm transition-all shadow-sm"
+                  >
+                    <Download className="w-4 h-4 text-slate-500" />
+                    Exporter les données
+                  </button>
+
+                  <label className="flex items-center gap-2 bg-white border-2 border-slate-300 hover:border-slate-400 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-sm transition-all shadow-sm cursor-pointer">
+                    <Upload className="w-4 h-4 text-slate-500" />
+                    Importer une sauvegarde
+                    <input
+                      type="file"
+                      accept=".json"
+                      onChange={handleImportData}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
