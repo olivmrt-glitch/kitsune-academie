@@ -1,6 +1,13 @@
-import { Question, Level, QuestionCategory } from '../types';
+import { Question, Level, QuestionCategory, isCollegeLevel } from '../types';
 import { generateVariedMultiplicationQuestion, isPrimaryLevel } from './multiplicationWorkshop';
 import { generateBrevetProceduralQuestion } from './brevetProceduralGenerators';
+import {
+  generateCollegeMathsProceduralQuestion,
+  generateCollegeSciencesProceduralQuestion,
+  generateFrenchConjugationProceduralQuestion,
+  generatePrimaryExtendedMeasuresProceduralQuestion,
+  generatePrimaryMentalMathProceduralQuestion,
+} from './curriculumProceduralGenerators';
 
 let proceduralCounter = 1;
 
@@ -16,6 +23,24 @@ function randomInt(min: number, max: number): number {
  */
 function shuffle<T>(array: T[]): T[] {
   return [...array].sort(() => 0.5 - Math.random());
+}
+
+function buildUniqueFourOptions(correct: string, candidates: string[]): string[] {
+  const wrongs = new Set<string>();
+  for (const c of candidates) {
+    if (c && c !== correct) wrongs.add(c);
+    if (wrongs.size >= 3) break;
+  }
+  let delta = 1;
+  while (wrongs.size < 3) {
+    const numMatch = correct.match(/^(-?\d+)(.*)$/);
+    const extra = numMatch
+      ? `${Math.max(1, parseInt(numMatch[1], 10) + delta * 3)}${numMatch[2]}`
+      : `${correct} (${delta})`;
+    if (extra !== correct) wrongs.add(extra);
+    delta++;
+  }
+  return shuffle([correct, ...Array.from(wrongs).slice(0, 3)]);
 }
 
 /**
@@ -47,12 +72,12 @@ export function generateMultiplicationQuestion(level: Level): Question {
     const wrong1 = product + randomInt(1, 4) * (Math.random() > 0.5 ? 1 : -1);
     const wrong2 = product + 10;
     const wrong3 = (a + 1) * b;
-    const distinctWrongs = Array.from(new Set([wrong1, wrong2, wrong3].filter(n => n > 0 && n !== product)));
-    while (distinctWrongs.length < 3) {
-      distinctWrongs.push(product + distinctWrongs.length + 2);
-    }
+    const wrong4 = Math.max(2, (a - 1) * b);
 
-    const options = shuffle([String(product), String(distinctWrongs[0]), String(distinctWrongs[1]), String(distinctWrongs[2])]);
+    const options = buildUniqueFourOptions(
+      String(product),
+      [wrong1, wrong2, wrong3, wrong4].filter(n => n > 0).map(String)
+    );
 
     return {
       id,
@@ -69,14 +94,10 @@ export function generateMultiplicationQuestion(level: Level): Question {
     };
   } else if (questionType === 2) {
     // Multiplication à trous : a * ? = product
-    const wrongAnswers = shuffle([
-      b + 1,
-      b - 1 > 0 ? b - 1 : b + 2,
-      b + 2,
-      b + 3
-    ]).filter(n => n !== b).slice(0, 3);
-
-    const options = shuffle([String(b), String(wrongAnswers[0]), String(wrongAnswers[1]), String(wrongAnswers[2])]);
+    const options = buildUniqueFourOptions(
+      String(b),
+      [b + 1, b - 1 > 0 ? b - 1 : b + 4, b + 2, b + 3].map(String)
+    );
 
     return {
       id,
@@ -485,21 +506,43 @@ export function generateMeasuresQuestion(level: Level): Question {
 }
 
 /**
- * Fonction centrale pour générer une question procédurale selon la catégorie et le niveau
+ * Fonction centrale pour générer une question procédurale selon la catégorie et le niveau (CE1 → 3ème)
  */
 export function generateProceduralQuestion(level: Level, category: QuestionCategory): Question {
-  if (level === '3EME' || category.startsWith('brevet_')) {
-    return generateBrevetProceduralQuestion(category);
+  if (isCollegeLevel(level)) {
+    if (category === 'brevet_francais') {
+      return generateFrenchConjugationProceduralQuestion(level, 'brevet_francais');
+    }
+    if (category === 'brevet_sciences') {
+      if (level === '3EME' && Math.random() > 0.45) {
+        return generateBrevetProceduralQuestion('brevet_sciences');
+      }
+      return generateCollegeSciencesProceduralQuestion(level);
+    }
+    // brevet_maths (et fallback Collège)
+    if (level === '3EME' && Math.random() > 0.4) {
+      return generateBrevetProceduralQuestion('brevet_maths');
+    }
+    return generateCollegeMathsProceduralQuestion(level);
   }
 
   switch (category) {
     case 'maths_multiplication':
       return generateMultiplicationQuestion(level);
+    case 'maths_calcul_mental':
+      return generatePrimaryMentalMathProceduralQuestion(level);
     case 'maths_heure':
       return generateClockQuestion(level);
     case 'maths_grandeurs_mesures':
-      return generateMeasuresQuestion(level);
+      return Math.random() > 0.45
+        ? generatePrimaryExtendedMeasuresProceduralQuestion(level)
+        : generateMeasuresQuestion(level);
+    case 'conjugaison_present_general':
+    case 'conjugaison_imparfait':
+      return generateFrenchConjugationProceduralQuestion(level, category);
     default:
-      return generateMultiplicationQuestion(level);
+      return Math.random() > 0.5
+        ? generatePrimaryMentalMathProceduralQuestion(level)
+        : generateMultiplicationQuestion(level);
   }
 }

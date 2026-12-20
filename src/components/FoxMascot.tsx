@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Volume2 } from 'lucide-react';
 import { speakText } from '../utils/speech';
-import { Level } from '../types';
+import { Level, isCollegeLevel } from '../types';
 
 export type FoxMood =
   | 'idle'
@@ -133,10 +133,10 @@ const COLLEGE_COACH_QUOTES: Record<FoxMood, string[]> = {
 
 function detectDefaultVariant(level?: Level, explicitVariant?: 'primary' | 'college'): 'primary' | 'college' {
   if (explicitVariant) return explicitVariant;
-  if (level) return level === '3EME' ? 'college' : 'primary';
+  if (level) return isCollegeLevel(level) ? 'college' : 'primary';
   if (typeof window !== 'undefined') {
-    const saved = localStorage.getItem('kitsune_active_level');
-    if (saved === '3EME') return 'college';
+    const saved = localStorage.getItem('kitsune_active_level') as Level | null;
+    if (saved && isCollegeLevel(saved)) return 'college';
   }
   return 'primary';
 }
@@ -1216,7 +1216,15 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({
 
           {isCollege && (
             <div className="text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-1">
-              Coach Brevet • DNB
+              {level === '3EME'
+                ? 'Coach Brevet • DNB'
+                : level === '6EME'
+                ? 'Coach Collège • 6ème (Cycle 3)'
+                : level === '5EME'
+                ? 'Coach Collège • 5ème (Cycle 4)'
+                : level === '4EME'
+                ? 'Coach Collège • 4ème (Cycle 4)'
+                : 'Coach Collège & Brevet'}
             </div>
           )}
 

@@ -9,6 +9,10 @@ import { GEOGRAPHY_QUESTIONS } from './geographyQuestions';
 import { DICTATION_QUESTIONS } from './dictationQuestions';
 import { MENTAL_MATH_QUESTIONS } from './mentalMathQuestions';
 import { ENGLISH_QUESTIONS } from './englishQuestions';
+import { PRIMARY_REFERENTIEL_QUESTIONS } from './primaryReferentielQuestions';
+import { COLLEGE_6EME_QUESTIONS } from './college/college6emeQuestions';
+import { COLLEGE_5EME_QUESTIONS } from './college/college5emeQuestions';
+import { COLLEGE_4EME_QUESTIONS } from './college/college4emeQuestions';
 import { BREVET_MATHS_QUESTIONS } from './brevet/brevetMathsQuestions';
 import { BREVET_FRANCAIS_QUESTIONS } from './brevet/brevetFrancaisQuestions';
 import { BREVET_HISTOIRE_GEO_EMC_QUESTIONS } from './brevet/brevetHistoireGeoEmcQuestions';
@@ -16,7 +20,7 @@ import { BREVET_SCIENCES_QUESTIONS } from './brevet/brevetSciencesQuestions';
 import { BREVET_ANGLAIS_QUESTIONS } from './brevet/brevetAnglaisQuestions';
 import { BREVET_ESPAGNOL_QUESTIONS } from './brevet/brevetEspagnolQuestions';
 
-// Banque statique complète combinée (Primaire CE1-CM2 + Collège 3ème Brevet DNB)
+// Banque statique complète combinée (Primaire CE1-CM2 + Collège 6ème, 5ème, 4ème & 3ème Brevet DNB)
 export const ALL_QUESTIONS: Question[] = [
   ...FRENCH_QUESTIONS,
   ...MATH_GEOMETRY_QUESTIONS,
@@ -28,6 +32,10 @@ export const ALL_QUESTIONS: Question[] = [
   ...GENERAL_KNOWLEDGE_QUESTIONS,
   ...GEOGRAPHY_QUESTIONS,
   ...ENGLISH_QUESTIONS,
+  ...PRIMARY_REFERENTIEL_QUESTIONS,
+  ...COLLEGE_6EME_QUESTIONS,
+  ...COLLEGE_5EME_QUESTIONS,
+  ...COLLEGE_4EME_QUESTIONS,
   ...BREVET_MATHS_QUESTIONS,
   ...BREVET_FRANCAIS_QUESTIONS,
   ...BREVET_HISTOIRE_GEO_EMC_QUESTIONS,

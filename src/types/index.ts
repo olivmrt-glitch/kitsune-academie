@@ -1,5 +1,15 @@
 export type PrimaryLevel = 'CE1' | 'CE2' | 'CM1' | 'CM2';
-export type Level = PrimaryLevel | '3EME';
+export type CollegeLevel = '6EME' | '5EME' | '4EME' | '3EME';
+export type Level = PrimaryLevel | CollegeLevel;
+export type CurriculumCycle = 'CYCLE_2' | 'CYCLE_3' | 'CYCLE_4';
+
+export const PRIMARY_LEVELS: PrimaryLevel[] = ['CE1', 'CE2', 'CM1', 'CM2'];
+export const COLLEGE_LEVELS: CollegeLevel[] = ['6EME', '5EME', '4EME', '3EME'];
+export const ALL_LEVELS: Level[] = ['CE1', 'CE2', 'CM1', 'CM2', '6EME', '5EME', '4EME', '3EME'];
+
+export function isCollegeLevel(level: Level): level is CollegeLevel {
+  return level === '6EME' || level === '5EME' || level === '4EME' || level === '3EME';
+}
 
 export type AppMode = 'training' | 'evaluation';
 export type ForcedModeSetting = 'auto' | 'training' | 'evaluation';
@@ -217,6 +227,8 @@ export interface Question {
   multiplicationPayload?: MultiplicationChallengePayload;
   isProcedural?: boolean;
   subType?: 'infinitif_participe' | 'accords_gn' | 'homophones' | 'mots_invariables' | 'general';
+  /** Code officiel du référentiel intégré (ex: 'C2-CE2-MA-NUM', 'C3-6E-FR-GRAM', 'C4-4E-MA-PYTH') */
+  competenceCode?: string;
 }
 
 export interface QuestionAttempt {

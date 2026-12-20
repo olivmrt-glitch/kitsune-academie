@@ -8,7 +8,15 @@ import {
   AppMode,
   ForcedModeSetting,
   MultiplicationChallengeMode,
+  PRIMARY_LEVELS,
+  COLLEGE_LEVELS,
+  isCollegeLevel,
 } from './types';
+import {
+  LEVEL_CURRICULUM_META,
+  getCategoryDisplayForLevel,
+  resolveQuestionCompetence,
+} from './data/curriculumReferentiel';
 import { FoxMascot, FoxMood, FoxAccessory } from './components/FoxMascot';
 import { InteractiveClock } from './components/exercises/InteractiveClock';
 import { HistoryTimeline } from './components/exercises/HistoryTimeline';
@@ -739,7 +747,7 @@ export const App: React.FC = () => {
 
   // Détermination de l'accessoire du renard selon le mode et le niveau
   const currentAccessory: FoxAccessory =
-    level === '3EME'
+    isCollegeLevel(level)
       ? 'exam'
       : appMode === 'training'
       ? 'school'
@@ -777,49 +785,58 @@ export const App: React.FC = () => {
           >
             <div
               className={`w-11 h-11 rounded-2xl flex items-center justify-center text-2xl shadow-md group-hover:scale-105 transition-transform ${
-                level === '3EME'
+                isCollegeLevel(level)
                   ? 'bg-gradient-to-br from-indigo-500 to-slate-800'
                   : appMode === 'training'
                   ? 'bg-gradient-to-br from-emerald-400 to-teal-600'
                   : 'bg-gradient-to-br from-orange-400 to-amber-600'
               }`}
             >
-              {level === '3EME' ? '🎓' : '🦊'}
+              {isCollegeLevel(level) ? '🎓' : '🦊'}
             </div>
             <div>
               <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 flex items-center gap-2">
                 Kitsune Académie
               </h1>
               <p className="text-xs font-semibold hidden sm:block text-slate-500">
-                {level === '3EME'
-                  ? '3ème – Préparation au Brevet des Collèges (DNB • Cycle 4)'
-                  : "L'aventure d'apprentissage primaire (CE1 à CM2)"}
+                {LEVEL_CURRICULUM_META[level].fullTitle}
               </p>
             </div>
           </div>
 
-          {/* SÉLECTEUR DE NIVEAU & BADGE MODE */}
-          <div className="flex items-center gap-3 sm:gap-4">
-            {/* Sélecteur de niveau */}
-            <div className="flex bg-slate-100 p-1 rounded-2xl border border-slate-200 items-center">
-              {(['CE1', 'CE2', 'CM1', 'CM2', '3EME'] as Level[]).map((lvl) => (
+          {/* SÉLECTEUR DE NIVEAU (CE1 → 3ème) & BADGE MODE */}
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
+            {/* Sélecteur des 8 niveaux (Primaire | Collège) */}
+            <div className="flex bg-slate-100 p-1 rounded-2xl border border-slate-200 items-center flex-wrap gap-0.5">
+              {PRIMARY_LEVELS.map((lvl) => (
                 <button
                   key={lvl}
                   onClick={() => handleLevelChange(lvl)}
-                  className={`px-2 sm:px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold transition-all whitespace-nowrap ${
+                  className={`px-2 sm:px-2.5 py-1 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
                     level === lvl
-                      ? lvl === '3EME'
-                        ? 'bg-indigo-600 text-white shadow-sm'
-                        : appMode === 'training'
+                      ? appMode === 'training'
                         ? 'bg-emerald-600 text-white shadow-sm'
                         : 'bg-orange-500 text-white shadow-sm'
-                      : lvl === '3EME'
-                      ? 'text-indigo-700 hover:text-indigo-950 font-black'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
-                  title={lvl === '3EME' ? '3ème – Préparation au Brevet (DNB)' : `Classe de ${lvl}`}
+                  title={LEVEL_CURRICULUM_META[lvl].fullTitle}
                 >
-                  {lvl === '3EME' ? '3ème • DNB' : lvl}
+                  {lvl}
+                </button>
+              ))}
+              <span className="h-4 w-px bg-slate-300 mx-1 hidden sm:inline-block" aria-hidden="true" />
+              {COLLEGE_LEVELS.map((lvl) => (
+                <button
+                  key={lvl}
+                  onClick={() => handleLevelChange(lvl)}
+                  className={`px-2 sm:px-2.5 py-1 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
+                    level === lvl
+                      ? 'bg-indigo-600 text-white shadow-sm'
+                      : 'text-indigo-700 hover:text-indigo-950 font-black'
+                  }`}
+                  title={LEVEL_CURRICULUM_META[lvl].fullTitle}
+                >
+                  {LEVEL_CURRICULUM_META[lvl].shortBadge}
                 </button>
               ))}
             </div>
@@ -953,7 +970,7 @@ export const App: React.FC = () => {
               <div className="flex-1 flex flex-col gap-4 text-center lg:text-left">
                 <div
                   className={`inline-flex items-center gap-2 text-xs font-black uppercase px-3 py-1.5 rounded-full self-center lg:self-start ${
-                    level === '3EME'
+                    isCollegeLevel(level)
                       ? 'bg-indigo-100 text-indigo-900'
                       : appMode === 'training'
                       ? 'bg-emerald-100 text-emerald-800'
@@ -962,13 +979,17 @@ export const App: React.FC = () => {
                 >
                   <Sparkles className="w-4 h-4 text-orange-500" />
                   {level === '3EME'
-                    ? '3ème • Exercice Quotidien proportionnel aux durées d’épreuves'
-                    : `Niveau ${level} • 40 % Orthographe & Dictée renforcée`}
+                    ? '3ème • Exercice Quotidien DNB • Référentiels Éduscol & CECRL A2/B1'
+                    : isCollegeLevel(level)
+                    ? `${LEVEL_CURRICULUM_META[level].cycleLabel} • ${LEVEL_CURRICULUM_META[level].boReference}`
+                    : `${LEVEL_CURRICULUM_META[level].cycleLabel} • ${level} • Attendus Éduscol & Dubois-Buyse`}
                 </div>
 
                 <h2 className="text-3xl sm:text-4xl font-black text-slate-900 leading-tight">
                   {level === '3EME'
                     ? 'Exercice quotidien du Brevet (20 questions)'
+                    : isCollegeLevel(level)
+                    ? `Exercice quotidien ${LEVEL_CURRICULUM_META[level].label} (20 questions)`
                     : 'Prêt à relever le défi du jour ?'}
                 </h2>
 
@@ -977,9 +998,13 @@ export const App: React.FC = () => {
                     ? appMode === 'evaluation'
                       ? `Entraînement quotidien calibré sur la durée des épreuves : 6 Français (3h), 4 Maths (2h), 4 Histoire-Géo-EMC (2h), 2 Sciences (1h), 2 Anglais LV1 et 2 Espagnol LV2 (+${screenRules.bonusFirstTry} min de temps d'écran par réussite).`
                       : `Ta routine quotidienne de 20 questions réparties selon la durée officielle des épreuves : 6 Français (3h), 4 Maths (2h), 4 Histoire-Géo-EMC (2h), 2 Sciences (1h), 2 Anglais LV1 et 2 Espagnol LV2.`
+                    : level === '6EME'
+                    ? `20 questions alignées sur les attendus de fin de Cycle 3 (6ème) : 6 Français, 5 Maths, 4 Histoire-Géo-EMC, 3 Sciences & Technologie et 2 Anglais LV1.`
+                    : isCollegeLevel(level)
+                    ? `20 questions alignées sur les repères annuels Éduscol de ${LEVEL_CURRICULUM_META[level].label} (Cycle 4) : 5 Français, 5 Maths, 4 Histoire-Géo-EMC, 2 Sciences, 2 Anglais LV1 et 2 Espagnol LV2.`
                     : appMode === 'evaluation'
                     ? `Chaque bonne réponse du 1er coup t'ajoute +${screenRules.bonusFirstTry} min de temps d'écran (de ${formatMinutes(screenRules.minMinutes)} à ${formatMinutes(screenRules.maxMinutes)}). Une fois la série finie, tu pourras lancer ton chronomètre !`
-                    : `Séance d'entraînement au calme : révise l'orthographe, la dictée, les tables, la grammaire et la géographie pour être un champion !`}
+                    : `Séance d'entraînement au calme : révise l'orthographe, la dictée, les tables, la grammaire et la géographie selon les attendus Éduscol de ${level} !`}
                 </p>
 
                 {/* BOUTON PRINCIPAL D'ACTION */}
@@ -987,7 +1012,7 @@ export const App: React.FC = () => {
                   <button
                     onClick={() => startSeries('mixed')}
                     className={`active:scale-95 text-white font-black text-lg sm:text-xl px-8 py-4 rounded-2xl shadow-lg transition-all flex items-center gap-3 ${
-                      level === '3EME'
+                      isCollegeLevel(level)
                         ? 'bg-indigo-600 hover:bg-indigo-700 hover:shadow-indigo-200'
                         : appMode === 'training'
                         ? 'bg-emerald-600 hover:bg-emerald-700 hover:shadow-emerald-200'
@@ -995,7 +1020,7 @@ export const App: React.FC = () => {
                     }`}
                   >
                     <span>
-                      {level === '3EME'
+                      {isCollegeLevel(level)
                         ? '📅 Lancer mon exercice quotidien (20 questions)'
                         : '🚀 Lancer ma série du jour (20 questions)'}
                     </span>
@@ -1149,12 +1174,12 @@ export const App: React.FC = () => {
               <div className="bg-gradient-to-r from-red-500 via-rose-600 to-red-700 text-white rounded-3xl p-6 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4 animate-pulse-glow">
                 <div className="flex items-center gap-4">
                   <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-3xl">
-                    {level === '3EME' ? '⚡' : '🦸‍♂️'}
+                    {isCollegeLevel(level) ? '⚡' : '🦸‍♂️'}
                   </div>
                   <div>
                     <h3 className="text-xl font-black flex items-center gap-2">
-                      {level === '3EME'
-                        ? 'Session de rattrapage express DNB (2 questions)'
+                      {isCollegeLevel(level)
+                        ? `Session de rattrapage express ${LEVEL_CURRICULUM_META[level].label} (2 questions)`
                         : 'Rattrapage express avec Super-Kitsune (2 questions) !'}
                     </h3>
                     <p className="text-sm text-red-100">
@@ -1174,67 +1199,74 @@ export const App: React.FC = () => {
 
             {/* ENTRAÎNEMENT THÉMATIQUE PAR DOMAINES */}
             <div className="flex flex-col gap-4">
-              <h3 className="text-xl font-black text-slate-800 flex items-center gap-2">
-                {level === '3EME' ? (
-                  <>
-                    <GraduationCap className="w-6 h-6 text-indigo-600" />
-                    <span>Révisions par épreuve &amp; matière — 3ème Brevet (DNB)</span>
-                  </>
-                ) : (
-                  <>
-                    <BookOpen className="w-5 h-5 text-orange-500" />
-                    <span>Entraînements thématiques ciblés ({level})</span>
-                  </>
-                )}
-              </h3>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h3 className="text-xl font-black text-slate-800 flex items-center gap-2">
+                  {isCollegeLevel(level) ? (
+                    <>
+                      <GraduationCap className="w-6 h-6 text-indigo-600" />
+                      <span>
+                        {level === '3EME'
+                          ? 'Révisions par épreuve & matière — 3ème Brevet (DNB)'
+                          : `Révisions par matière — Collège ${LEVEL_CURRICULUM_META[level].label} (${LEVEL_CURRICULUM_META[level].cycle === 'CYCLE_3' ? 'Fin Cycle 3' : 'Cycle 4'})`}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <BookOpen className="w-5 h-5 text-orange-500" />
+                      <span>Entraînements thématiques ciblés ({level})</span>
+                    </>
+                  )}
+                </h3>
+                <span className="text-xs font-bold text-slate-500 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full self-start sm:self-auto">
+                  Réf. : {LEVEL_CURRICULUM_META[level].boReference}
+                </span>
+              </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {(Object.keys(CATEGORY_LABELS) as QuestionCategory[])
-                  .filter((cat) =>
-                    level === '3EME' ? cat.startsWith('brevet_') : !cat.startsWith('brevet_')
-                  )
-                  .map((cat) => {
-                    const meta = CATEGORY_LABELS[cat];
-                    const isBrevetCard = cat.startsWith('brevet_');
-                    return (
-                      <button
-                        key={cat}
-                        onClick={() => startSeries('targeted', cat)}
-                        className={`bg-white border-2 p-5 rounded-2xl shadow-sm text-left transition-all active:scale-[0.98] flex items-start gap-4 group ${
-                          isBrevetCard
-                            ? 'border-indigo-100 hover:border-indigo-500 hover:bg-indigo-50/40'
-                            : 'border-slate-200 hover:border-orange-400 hover:bg-orange-50/50'
-                        }`}
-                      >
-                        <span className="text-3xl p-2 bg-slate-50 rounded-xl group-hover:scale-110 transition-transform">
-                          {meta.icon}
+                {LEVEL_CURRICULUM_META[level].activeCategories.map((cat) => {
+                  const meta = getCategoryDisplayForLevel(cat, level);
+                  const isCollegeCard = isCollegeLevel(level);
+                  return (
+                    <button
+                      key={cat}
+                      onClick={() => startSeries('targeted', cat)}
+                      className={`bg-white border-2 p-5 rounded-2xl shadow-sm text-left transition-all active:scale-[0.98] flex items-start gap-4 group ${
+                        isCollegeCard
+                          ? 'border-indigo-100 hover:border-indigo-500 hover:bg-indigo-50/40'
+                          : 'border-slate-200 hover:border-orange-400 hover:bg-orange-50/50'
+                      }`}
+                    >
+                      <span className="text-3xl p-2 bg-slate-50 rounded-xl group-hover:scale-110 transition-transform">
+                        {meta.icon}
+                      </span>
+                      <div className="flex-1">
+                        <span
+                          className={`text-[11px] font-bold uppercase tracking-wide ${
+                            isCollegeCard ? 'text-indigo-600' : 'text-orange-600'
+                          }`}
+                        >
+                          {meta.subject}
                         </span>
-                        <div className="flex-1">
-                          <span
-                            className={`text-[11px] font-bold uppercase tracking-wide ${
-                              isBrevetCard ? 'text-indigo-600' : 'text-orange-600'
-                            }`}
-                          >
-                            {meta.subject}
-                          </span>
-                          <h4
-                            className={`font-extrabold text-slate-900 text-base transition-colors ${
-                              isBrevetCard
-                                ? 'group-hover:text-indigo-700'
-                                : 'group-hover:text-orange-600'
-                            }`}
-                          >
-                            {meta.label}
-                          </h4>
-                          <span className="text-xs text-slate-500 mt-1 block">
-                            {isBrevetCard
-                              ? 'Série DNB de 20 questions (100+ en banque)'
-                              : 'Série ciblée de 20 questions'}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
+                        <h4
+                          className={`font-extrabold text-slate-900 text-base transition-colors ${
+                            isCollegeCard
+                              ? 'group-hover:text-indigo-700'
+                              : 'group-hover:text-orange-600'
+                          }`}
+                        >
+                          {meta.label}
+                        </h4>
+                        <span className="text-xs text-slate-500 mt-1 block">
+                          {level === '3EME'
+                            ? 'Série DNB de 20 questions (banque + automatismes)'
+                            : isCollegeCard
+                            ? `Série ${LEVEL_CURRICULUM_META[level].label} de 20 questions (attendus Éduscol)`
+                            : 'Série ciblée de 20 questions (attendus Éduscol)'}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -1375,11 +1407,24 @@ export const App: React.FC = () => {
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-xs font-black text-orange-600 uppercase tracking-widest">
-                        {CATEGORY_LABELS[currentQuestion.category]?.label || 'Exercice'}
+                        {getCategoryDisplayForLevel(currentQuestion.category, currentQuestion.level)?.label ||
+                          CATEGORY_LABELS[currentQuestion.category]?.label ||
+                          'Exercice'}
                       </span>
+                      {(() => {
+                        const comp = resolveQuestionCompetence(currentQuestion);
+                        return (
+                          <span
+                            className="text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 px-2 py-0.5 rounded-full"
+                            title={comp.officialAttendu}
+                          >
+                            {comp.externalCode || comp.code}
+                          </span>
+                        );
+                      })()}
                       {currentQuestion.level !== level && (
                         <span className="text-[10px] font-extrabold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full uppercase">
-                          Révision {currentQuestion.level}
+                          Révision {LEVEL_CURRICULUM_META[currentQuestion.level].label}
                         </span>
                       )}
                     </div>
@@ -1546,7 +1591,7 @@ export const App: React.FC = () => {
               {/* COMPAGNON / COACH D'ÉTUDE */}
               <div
                 className={`lg:col-span-1 border-2 rounded-3xl p-4 flex flex-col items-center text-center ${
-                  level === '3EME'
+                  isCollegeLevel(level)
                     ? 'bg-indigo-50/70 border-indigo-200'
                     : 'bg-amber-50/70 border-amber-200'
                 }`}
@@ -1575,10 +1620,10 @@ export const App: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-2xl font-black">
-                  {level === '3EME' ? 'Point à corriger' : 'Oups, petit piège !'}
+                  {isCollegeLevel(level) ? 'Point à corriger' : 'Oups, petit piège !'}
                 </h3>
                 <p className="text-sm text-slate-500">
-                  {level === '3EME'
+                  {isCollegeLevel(level)
                     ? 'Analyse le corrigé et le rappel de méthode ci-dessous avant de continuer.'
                     : 'Prends le temps de bien lire la règle ci-dessous pour ne plus te faire avoir.'}
                 </p>
@@ -1630,11 +1675,21 @@ export const App: React.FC = () => {
 
             {/* ENCADRÉ « RÈGLE À RETENIR » RENFORCÉ AVEC BOUTON AUDIO & CARTE CORRIGÉE */}
             <div className="p-5 bg-amber-50 rounded-2xl border-2 border-amber-300 flex flex-col gap-4 shadow-inner">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-amber-900 uppercase tracking-wider flex items-center gap-2">
-                  <GraduationCap className="w-4 h-4 text-amber-600" />
-                  {remediationData.question.ruleTitle || 'Règle à retenir'}
-                </span>
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-xs font-black text-amber-900 uppercase tracking-wider flex items-center gap-2">
+                    <GraduationCap className="w-4 h-4 text-amber-600" />
+                    {remediationData.question.ruleTitle || 'Règle à retenir'}
+                  </span>
+                  {(() => {
+                    const comp = resolveQuestionCompetence(remediationData.question);
+                    return (
+                      <span className="text-[11px] font-semibold text-amber-800/80">
+                        Référentiel : {comp.sourceRef} ({comp.code})
+                      </span>
+                    );
+                  })()}
+                </div>
                 <button
                   onClick={() => speakRemediation(remediationData.question)}
                   className="flex items-center gap-1.5 text-xs font-bold bg-amber-200 hover:bg-amber-300 text-amber-900 px-3 py-1.5 rounded-xl transition-colors shadow-sm"
@@ -1669,11 +1724,15 @@ export const App: React.FC = () => {
               {remediationData.question.foxTip && (
                 <div
                   className={`mt-1 pt-2 border-t border-amber-200 text-xs font-extrabold flex items-start gap-2 ${
-                    level === '3EME' ? 'text-indigo-800' : 'text-orange-700'
+                    isCollegeLevel(level) ? 'text-indigo-800' : 'text-orange-700'
                   }`}
                 >
                   <span className="whitespace-nowrap">
-                    {level === '3EME' ? '🎓 Point Méthode Brevet :' : '🦊 Astuce de Kitsune :'}
+                    {level === '3EME'
+                      ? '🎓 Point Méthode Brevet :'
+                      : isCollegeLevel(level)
+                      ? '🎓 Point Méthode Collège :'
+                      : '🦊 Astuce de Kitsune :'}
                   </span>
                   <span>{remediationData.question.foxTip}</span>
                 </div>
@@ -1725,6 +1784,8 @@ export const App: React.FC = () => {
                   : initialSuccessCount >= 16
                   ? level === '3EME'
                     ? '🎉 Excellente session Brevet !'
+                    : isCollegeLevel(level)
+                    ? `🎉 Excellente session ${LEVEL_CURRICULUM_META[level].label} !`
                     : '🎉 Félicitations !'
                   : '👏 Belle persévérance !'}
               </h3>

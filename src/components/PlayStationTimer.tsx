@@ -291,7 +291,9 @@ export const PlayStationTimer: React.FC<PlayStationTimerProps> = ({
               </p>
               <p className="text-sm text-red-200 mt-1">
                 {typeof window !== 'undefined' &&
-                localStorage.getItem('kitsune_active_level') === '3EME'
+                ['6EME', '5EME', '4EME', '3EME'].includes(
+                  localStorage.getItem('kitsune_active_level') || ''
+                )
                   ? 'Pense à sauvegarder ta session en cours avant de fermer ton écran.'
                   : 'Pense à sauvegarder ce que tu faisais et à éteindre ton écran comme un grand.'}
               </p>

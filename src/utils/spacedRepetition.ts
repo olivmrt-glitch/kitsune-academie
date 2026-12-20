@@ -1,7 +1,8 @@
-import { Question, SpacedItemData, Level, QuestionCategory } from '../types';
+import { Question, SpacedItemData, Level, QuestionCategory, isCollegeLevel } from '../types';
 import { ALL_QUESTIONS } from '../data/questionsBank';
 import { generateProceduralQuestion } from './proceduralGenerators';
 import { BREVET_EXAM_SPECS } from './brevetExamConfig';
+import { LEVEL_CURRICULUM_META, resolveQuestionCompetence } from '../data/curriculumReferentiel';
 
 const SPACED_STORAGE_KEY = 'kitsune_spaced_repetition_queue';
 
@@ -23,13 +24,15 @@ export function shuffleArray<T>(array: T[]): T[] {
  * pour que la bonne réponse ne soit jamais toujours en première position !
  */
 export function prepareQuestion(q: Question): Question {
+  const resolvedCode = q.competenceCode || resolveQuestionCompetence(q).code;
   if ((q.type === 'multiple_choice' || q.type === 'geometry_identification') && q.options && q.options.length > 1) {
     return {
       ...q,
+      competenceCode: resolvedCode,
       options: shuffleArray(q.options),
     };
   }
-  return { ...q };
+  return { ...q, competenceCode: resolvedCode };
 }
 
 /**
@@ -138,13 +141,19 @@ export function clearSpacedRepetitionQueue(): void {
  * - Toutes les questions ont leurs options aléatoirement mélangées !
  */
 /**
- * Renvoie le niveau scolaire immédiatement inférieur (CE1 étant le plancher)
+ * Renvoie le niveau scolaire immédiatement inférieur au sein du même cycle d'enseignement
+ * (cloisonnement strict entre Primaire CE1-CM2 et Collège 6EME-3EME)
  */
 export function getLowerLevel(level: Level): Level {
   switch (level) {
     case '3EME':
-      // Cloisonnement strict Collège (DNB) vs Primaire : on n'injecte pas de questions CM2 en 3ème
       return '3EME';
+    case '4EME':
+      return '5EME';
+    case '5EME':
+      return '6EME';
+    case '6EME':
+      return '6EME';
     case 'CM2':
       return 'CM1';
     case 'CM1':
@@ -158,17 +167,18 @@ export function getLowerLevel(level: Level): Level {
 }
 
 /**
- * Sélectionne `quota` questions pour une matière du Brevet (3EME) en garantissant :
+ * Sélectionne `quota` questions pour une matière du Collège (6ème, 5ème, 4ème, 3ème / DNB) en garantissant :
  * - la prise en compte prioritaire d'une lacune active éventuelle dans cette matière,
- * - en Français : la présence d'extraits d'annales sur les figures de style,
- * - en Maths : la présence de questions de géométrie avec figure SVG + un automatisme MathALÉA,
- * - en Sciences (quota >= 4) : l'équilibre Physique-Chimie / SVT / Technologie.
+ * - en Français 3ème : la présence d'extraits d'annales sur les figures de style,
+ * - en Maths Collège : la présence de questions de géométrie avec figure SVG + un automatisme procédural calibré,
+ * - en Sciences : l'équilibre Physique-Chimie / SVT / Technologie + un calcul procédural si quota >= 3.
  */
-function pickBrevetSubjectQuestions(
+function pickCollegeSubjectQuestions(
+  level: '6EME' | '5EME' | '4EME' | '3EME',
   category: QuestionCategory,
   quota: number,
   usedIds: Set<string>,
-  spacedQueue3eme: Question[],
+  spacedQueueCollege: Question[],
   useSpacedRepetition: boolean
 ): Question[] {
   const picked: Question[] = [];
@@ -180,23 +190,27 @@ function pickBrevetSubjectQuestions(
   };
 
   if (useSpacedRepetition) {
-    const spacedForCat = shuffleArray(spacedQueue3eme.filter(q => q.category === category));
+    const spacedForCat = shuffleArray(spacedQueueCollege.filter(q => q.category === category));
     if (spacedForCat.length > 0) {
       addIfValid(spacedForCat[0]);
     }
   }
 
   const catBank = ALL_QUESTIONS.filter(
-    q => q.level === '3EME' && q.category === category && !usedIds.has(q.id)
+    q => q.level === level && q.category === category && !usedIds.has(q.id)
   );
 
   if (category === 'brevet_francais') {
-    const annalesExcerpts = shuffleArray(
-      catBank.filter(q => q.prompt.startsWith('EXTRAIT D’ANNALE DNB'))
-    );
-    const minExcerpts = quota >= 10 ? 3 : 1;
-    for (let i = 0; i < minExcerpts && i < annalesExcerpts.length; i++) {
-      addIfValid(annalesExcerpts[i]);
+    if (level === '3EME') {
+      const annalesExcerpts = shuffleArray(
+        catBank.filter(q => q.prompt.startsWith('EXTRAIT D’ANNALE DNB'))
+      );
+      const minExcerpts = quota >= 10 ? 3 : 1;
+      for (let i = 0; i < minExcerpts && i < annalesExcerpts.length; i++) {
+        addIfValid(annalesExcerpts[i]);
+      }
+    } else if (quota >= 5 && picked.length < quota) {
+      addIfValid(generateProceduralQuestion(level, 'brevet_francais'));
     }
   } else if (category === 'brevet_maths') {
     const withFigures = shuffleArray(catBank.filter(q => Boolean(q.geometryPayload)));
@@ -204,22 +218,45 @@ function pickBrevetSubjectQuestions(
     for (let i = 0; i < minFigures && i < withFigures.length; i++) {
       addIfValid(withFigures[i]);
     }
-    if (picked.length < quota) {
-      const procMath = generateProceduralQuestion('3EME', 'brevet_maths');
-      addIfValid(procMath);
+    const procCount = quota >= 12 ? 3 : 1;
+    for (let p = 0; p < procCount && picked.length < quota; p++) {
+      addIfValid(generateProceduralQuestion(level, 'brevet_maths'));
     }
-  } else if (category === 'brevet_sciences' && quota >= 4) {
-    const pc = shuffleArray(catBank.filter(q => q.ruleTitle?.startsWith('Physique-Chimie')));
-    const svt = shuffleArray(catBank.filter(q => q.ruleTitle?.startsWith('SVT')));
-    const tech = shuffleArray(catBank.filter(q => q.ruleTitle?.startsWith('Technologie')));
-    addIfValid(pc[0]);
-    addIfValid(svt[0]);
-    addIfValid(tech[0]);
+  } else if (category === 'brevet_sciences') {
+    if (quota >= 3) {
+      const pc = shuffleArray(catBank.filter(q => /physique|chimie|ohm|circuit|atome|matière|énergie/i.test(q.ruleTitle || '')));
+      const svt = shuffleArray(catBank.filter(q => /svt|vivant|cellule|corps|séisme|génétique|digestion/i.test(q.ruleTitle || '')));
+      const tech = shuffleArray(catBank.filter(q => /techno|réseau|capteur|algorithme|objet/i.test(q.ruleTitle || '')));
+      addIfValid(pc[0]);
+      addIfValid(svt[0]);
+      addIfValid(tech[0]);
+    }
+    if (quota >= 6 && picked.length < quota) {
+      addIfValid(generateProceduralQuestion(level, 'brevet_sciences'));
+    }
+  }
+
+  // En 5ème et 4ème, consolider éventuellement avec 1 question du niveau collège inférieur
+  const lowerCol = getLowerLevel(level);
+  if (
+    useSpacedRepetition &&
+    lowerCol !== level &&
+    quota >= 5 &&
+    !(level === '5EME' && category === 'brevet_espagnol')
+  ) {
+    const lowerCandidates = shuffleArray(
+      ALL_QUESTIONS.filter(
+        q => q.level === lowerCol && q.category === category && !usedIds.has(q.id)
+      )
+    );
+    if (lowerCandidates.length > 0 && picked.length < quota) {
+      addIfValid(lowerCandidates[0]);
+    }
   }
 
   const remainingPool = shuffleArray(
     ALL_QUESTIONS.filter(
-      q => q.level === '3EME' && q.category === category && !usedIds.has(q.id)
+      q => q.level === level && q.category === category && !usedIds.has(q.id)
     )
   );
   for (const q of remainingPool) {
@@ -228,7 +265,7 @@ function pickBrevetSubjectQuestions(
   }
 
   while (picked.length < quota) {
-    const procFallback = generateProceduralQuestion('3EME', category);
+    const procFallback = generateProceduralQuestion(level, category);
     addIfValid(procFallback);
   }
 
@@ -252,7 +289,8 @@ export function buildBrevetBlancSeries(): Question[] {
   const orderedExamQuestions: Question[] = [];
 
   for (const spec of BREVET_EXAM_SPECS) {
-    const subjectBlock = pickBrevetSubjectQuestions(
+    const subjectBlock = pickCollegeSubjectQuestions(
+      '3EME',
       spec.category,
       spec.brevetBlancQuota40,
       usedIds,
@@ -281,23 +319,33 @@ export function buildQuestionSeries(
   const rawSeries: Question[] = [];
   const usedIds = new Set<string>();
 
-  // Mode spécial 3ème – Préparation au Brevet (DNB) :
-  // - Série ciblée : 20 questions de la matière choisie (avec figures en Maths & extraits d'annales en Français)
-  // - Exercice Quotidien ('mixed', 20 questions) : répartition strictement proportionnelle à la durée des épreuves
-  //   (6 Français [3h], 4 Maths [2h], 4 Histoire-Géo-EMC [2h], 2 Sciences [1h], 2 Anglais LV1, 2 Espagnol LV2)
-  if (level === '3EME') {
-    const spacedQueue3eme = getActiveRemediationQuestions('3EME');
+  // Mode Collège (6ème, 5ème, 4ème, 3ème – Préparation au Brevet DNB) :
+  // - Série ciblée : 20 questions de la matière choisie (avec figures SVG & automatismes procéduraux calibrés)
+  // - Exercice Quotidien ('mixed', 20 questions) : répartition équilibrée selon les quotas horaires officiels du niveau
+  if (isCollegeLevel(level)) {
+    const spacedQueueCollege = getActiveRemediationQuestions(level);
 
     if (mode === 'targeted' && category) {
-      return pickBrevetSubjectQuestions(category, TARGET_COUNT, usedIds, spacedQueue3eme, true);
+      return pickCollegeSubjectQuestions(level, category, TARGET_COUNT, usedIds, spacedQueueCollege, true);
     }
 
-    for (const spec of BREVET_EXAM_SPECS) {
-      const subjectQuestions = pickBrevetSubjectQuestions(
-        spec.category,
-        spec.dailyQuota20,
+    const quotas = LEVEL_CURRICULUM_META[level].collegeDailyQuotas || {
+      brevet_francais: 6,
+      brevet_maths: 4,
+      brevet_histoire_geo_emc: 4,
+      brevet_sciences: 2,
+      brevet_anglais: 2,
+      brevet_espagnol: 2,
+    };
+
+    for (const [catKey, quota] of Object.entries(quotas) as [QuestionCategory, number][]) {
+      if (!quota || quota <= 0) continue;
+      const subjectQuestions = pickCollegeSubjectQuestions(
+        level,
+        catKey,
+        quota,
         usedIds,
-        spacedQueue3eme,
+        spacedQueueCollege,
         true
       );
       rawSeries.push(...subjectQuestions);
@@ -420,26 +468,55 @@ export function buildQuestionSeries(
       usedIds.add(orthoPool[i].id);
     }
 
-    // Garantir la présence des domaines clés variés (Géographie, Savoirs généraux, Calcul mental, Anglais)
-    const guaranteedCategories: QuestionCategory[] = [
-      'geographie_europe',
-      'savoirs_generaux',
-      'maths_calcul_mental',
-      'anglais_initiation',
-    ];
-    for (const guaranteedCat of guaranteedCategories) {
-      if (rawSeries.some(q => q.category === guaranteedCat)) continue;
-      const catPool = shuffleArray(
-        ALL_QUESTIONS.filter(
-          q => q.level === level && q.category === guaranteedCat && !usedIds.has(q.id)
-        )
-      );
-      if (catPool.length > 0 && rawSeries.length < TARGET_COUNT) {
-        rawSeries.push(catPool[0]);
-        usedIds.add(catPool[0].id);
+      // Garantir la présence des domaines clés variés + 2 automatismes procéduraux calibrés au niveau
+      const guaranteedCategories: QuestionCategory[] = [
+        'geographie_europe',
+        'savoirs_generaux',
+        'maths_calcul_mental',
+        'anglais_initiation',
+      ];
+      for (const guaranteedCat of guaranteedCategories) {
+        if (rawSeries.some(q => q.category === guaranteedCat)) continue;
+        const catPool = shuffleArray(
+          ALL_QUESTIONS.filter(
+            q => q.level === level && q.category === guaranteedCat && !usedIds.has(q.id)
+          )
+        );
+        if (catPool.length > 0 && rawSeries.length < TARGET_COUNT) {
+          rawSeries.push(catPool[0]);
+          usedIds.add(catPool[0].id);
+        }
+      }
+
+      const mixedProcCats = shuffleArray<QuestionCategory>([
+        'maths_calcul_mental',
+        'maths_grandeurs_mesures',
+        'conjugaison_present_general',
+        'maths_heure',
+        'maths_multiplication',
+      ]).slice(0, 2);
+      for (const pCat of mixedProcCats) {
+        if (rawSeries.length < TARGET_COUNT) {
+          const pq = generateProceduralQuestion(level, pCat);
+          rawSeries.push(pq);
+          usedIds.add(pq.id);
+        }
+      }
+    } else if (
+      category &&
+      (category === 'maths_multiplication' ||
+        category === 'maths_calcul_mental' ||
+        category === 'maths_grandeurs_mesures' ||
+        category === 'maths_heure' ||
+        category === 'conjugaison_present_general' ||
+        category === 'conjugaison_imparfait')
+    ) {
+      for (let p = 0; p < 4 && rawSeries.length < TARGET_COUNT; p++) {
+        const pq = generateProceduralQuestion(level, category);
+        rawSeries.push(pq);
+        usedIds.add(pq.id);
       }
     }
-  }
 
   // 3. Questions de la banque selon le niveau et la catégorie
   let candidatePool = ALL_QUESTIONS.filter(q => q.level === level && !usedIds.has(q.id));
@@ -490,10 +567,12 @@ export function buildQuestionSeries(
     usedIds.add(q.id);
   }
 
-  // Si mode ciblé et pas encore 20 questions dans ce niveau, compléter avec d'autres niveaux de la même catégorie
+  // Si mode ciblé et pas encore 20 questions dans ce niveau, compléter avec d'autres niveaux primaires de la même catégorie
   if (category && rawSeries.length < TARGET_COUNT) {
     const otherLevelsPool = shuffleArray(
-      ALL_QUESTIONS.filter(q => q.category === category && !usedIds.has(q.id))
+      ALL_QUESTIONS.filter(
+        q => !isCollegeLevel(q.level) && q.category === category && !usedIds.has(q.id)
+      )
     );
 
     for (const q of otherLevelsPool) {
@@ -542,7 +621,7 @@ export function buildPostGameCatchupSeries(level: Level): Question[] {
       ALL_QUESTIONS.filter(
         q =>
           q.level === level &&
-          (level === '3EME'
+          (isCollegeLevel(level)
             ? q.category === 'brevet_francais' ||
               q.category === 'brevet_maths' ||
               q.category === 'brevet_histoire_geo_emc' ||

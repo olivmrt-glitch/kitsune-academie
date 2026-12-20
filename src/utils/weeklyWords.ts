@@ -1,4 +1,4 @@
-import { Question, Level, PrimaryLevel, WeeklyDictationWord } from '../types';
+import { Question, Level, PrimaryLevel, WeeklyDictationWord, isCollegeLevel } from '../types';
 import { shuffleArray } from './spacedRepetition';
 import { DUBOIS_BUYSE_WORDS, DUBOIS_BUYSE_SENTENCES } from '../data/duboisBuyseData';
 
@@ -170,7 +170,7 @@ export function addDuboisBuyseSampleToWeeklyWords(level: Level, count: number = 
   const current = getWeeklyWords();
   const existingNorm = new Set(current.map((w) => normalizeDictationText(w.word)));
 
-  if (level === '3EME') {
+  if (isCollegeLevel(level)) {
     const brevetCandidates = shuffleArray(BREVET_DICTATION_SAMPLE).filter(
       (item) => !existingNorm.has(normalizeDictationText(item.word))
     );
@@ -222,7 +222,7 @@ export function buildWeeklyWordsSeries(level: Level): Question[] {
     return {
       id: `weekly_dict_${item.id}_${idx}`,
       level,
-      category: level === '3EME' ? 'brevet_francais' : 'orthographe_dictee',
+      category: isCollegeLevel(level) ? 'brevet_francais' : 'orthographe_dictee',
       type: 'dictation_input',
       prompt: '📝 Mot de la semaine : écoute bien puis écris le mot au clavier.',
       textToSpeak: item.sentence

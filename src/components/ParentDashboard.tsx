@@ -1,5 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { Level, PS5DayState, ForcedModeSetting, WeeklyDictationWord } from '../types';
+import {
+  Level,
+  PS5DayState,
+  ForcedModeSetting,
+  WeeklyDictationWord,
+  ALL_LEVELS,
+  isCollegeLevel,
+} from '../types';
+import { ALL_QUESTIONS } from '../data/questionsBank';
+import {
+  CURRICULUM_COMPETENCES,
+  LEVEL_CURRICULUM_META,
+  resolveQuestionCompetence,
+} from '../data/curriculumReferentiel';
 import {
   getActiveRemediationQuestions,
   removeQuestionFromQueue,
@@ -47,9 +60,10 @@ import {
   BookMarked,
   Plus,
   Calendar,
+  GraduationCap,
 } from 'lucide-react';
 
-export type ParentTab = 'stats' | 'lacunes' | 'screen_time' | 'weekly_words' | 'settings';
+export type ParentTab = 'stats' | 'lacunes' | 'screen_time' | 'weekly_words' | 'referentiel' | 'settings';
 
 interface ParentDashboardProps {
   currentLevel: Level;
@@ -438,7 +452,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
             Temps d&apos;écran &amp; Jours
           </button>
 
-          {currentLevel !== '3EME' && (
+          {!isCollegeLevel(currentLevel) && (
             <button
               onClick={() => setActiveTab('weekly_words')}
               className={`pb-3 px-3.5 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-1.5 whitespace-nowrap ${
@@ -474,6 +488,18 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
           >
             <AlertTriangle className="w-4 h-4" />
             Révisions ({activeRemediations.length})
+          </button>
+
+          <button
+            onClick={() => setActiveTab('referentiel')}
+            className={`pb-3 px-3.5 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-1.5 whitespace-nowrap ${
+              activeTab === 'referentiel'
+                ? 'border-orange-500 text-orange-600'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <GraduationCap className="w-4 h-4" />
+            Référentiels &amp; Audit
           </button>
 
           <button
@@ -744,15 +770,15 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                         setWeeklyWords(updated);
                         if (onConfigUpdated) onConfigUpdated();
                         showNotice(
-                          currentLevel === '3EME'
-                            ? '8 mots de vocabulaire Brevet (3ème) ajoutés à la semaine !'
+                          isCollegeLevel(currentLevel)
+                            ? `8 mots de vocabulaire Collège (${LEVEL_CURRICULUM_META[currentLevel].label}) ajoutés à la semaine !`
                             : `8 mots Dubois-Buyse (${currentLevel}) ajoutés à la semaine !`
                         );
                       }}
                       className="text-xs font-bold text-indigo-700 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-xl transition-colors"
                     >
-                      {currentLevel === '3EME'
-                        ? '+ Piocher 8 mots Brevet (3ème)'
+                      {isCollegeLevel(currentLevel)
+                        ? `+ Piocher 8 mots Collège (${LEVEL_CURRICULUM_META[currentLevel].label})`
                         : `+ Piocher 8 mots Dubois-Buyse (${currentLevel})`}
                     </button>
                     {weeklyWords.length > 0 && (
@@ -824,10 +850,10 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                 <div className="bg-orange-50 border border-orange-200 p-4 rounded-2xl flex flex-col">
                   <span className="text-xs font-bold text-orange-700 uppercase">Niveau actif</span>
                   <span className="text-2xl font-black text-orange-950 mt-1">
-                    {currentLevel === '3EME' ? '3ème (DNB)' : currentLevel}
+                    {LEVEL_CURRICULUM_META[currentLevel].shortBadge}
                   </span>
                   <span className="text-xs text-orange-600 mt-2">
-                    {currentLevel === '3EME' ? 'Préparation au Brevet (Cycle 4)' : 'Adapté au cycle primaire'}
+                    {LEVEL_CURRICULUM_META[currentLevel].cycleLabel}
                   </span>
                 </div>
 
@@ -849,6 +875,144 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                   <span className="text-xs text-emerald-600 mt-2">
                     {activeRemediations.length} notion(s) en révision espacée
                   </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ========================================================= */}
+          {/* ONGLET RÉFÉRENTIELS OFFICIELS & AUDIT DE COUVERTURE        */}
+          {/* ========================================================= */}
+          {activeTab === 'referentiel' && (
+            <div className="flex flex-col gap-6">
+              <div className="p-4 bg-indigo-50/70 border-2 border-indigo-200 rounded-2xl flex flex-col gap-2">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <h4 className="font-black text-indigo-950 text-base flex items-center gap-2">
+                    <GraduationCap className="w-5 h-5 text-indigo-600" />
+                    Couverture des Référentiels Officiels (CE1 → 3ème • DNB)
+                  </h4>
+                  <span className="text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300 px-3 py-1 rounded-full">
+                    {ALL_QUESTIONS.length} questions statiques + générateurs procéduraux infinis
+                  </span>
+                </div>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Chaque question est rattachée à un attendu officiel : <strong>Éduscol / BO Éducation nationale</strong> (Cycles 2, 3 et 4),{' '}
+                  <strong>MathALÉA / CoopMaths</strong>, <strong>CECRL (Pré-A1 à B1)</strong> et <strong>Échelle Dubois-Buyse</strong>. Cliquez sur un niveau ci-dessous pour inspecter le détail des compétences couvertes.
+                </p>
+              </div>
+
+              {/* SYNTHÈSE DES 8 NIVEAUX */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {ALL_LEVELS.map((lvl) => {
+                  const count = ALL_QUESTIONS.filter((q) => q.level === lvl).length;
+                  const comps = CURRICULUM_COMPETENCES.filter((c) => c.level === lvl);
+                  const isSelected = currentLevel === lvl;
+                  return (
+                    <button
+                      key={lvl}
+                      type="button"
+                      onClick={() => onLevelChange(lvl)}
+                      className={`p-3.5 rounded-2xl border-2 text-left transition-all flex flex-col gap-1 ${
+                        isSelected
+                          ? isCollegeLevel(lvl)
+                            ? 'bg-indigo-600 text-white border-indigo-700 shadow-md'
+                            : 'bg-orange-500 text-white border-orange-600 shadow-md'
+                          : 'bg-white border-slate-200 hover:border-indigo-300 text-slate-800'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-black text-base">
+                          {LEVEL_CURRICULUM_META[lvl].shortBadge}
+                        </span>
+                        <span
+                          className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                            isSelected
+                              ? 'bg-white/20 text-white'
+                              : 'bg-slate-100 text-slate-600'
+                          }`}
+                        >
+                          {LEVEL_CURRICULUM_META[lvl].cycle.replace('_', ' ')}
+                        </span>
+                      </div>
+                      <span className={`text-sm font-extrabold ${isSelected ? 'text-white' : 'text-indigo-700'}`}>
+                        {count} questions
+                      </span>
+                      <span className={`text-[11px] ${isSelected ? 'text-white/85' : 'text-slate-500'}`}>
+                        {comps.length} compétences BO + procédural
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* DÉTAIL DES COMPÉTENCES DU NIVEAU SÉLECTIONNÉ */}
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <h5 className="font-black text-slate-900 text-sm">
+                    Attendus officiels couverts — {LEVEL_CURRICULUM_META[currentLevel].fullTitle}
+                  </h5>
+                  <span className="text-xs font-bold text-slate-500">
+                    CECRL : {LEVEL_CURRICULUM_META[currentLevel].cecrlTarget}
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-2.5">
+                  {CURRICULUM_COMPETENCES.filter((c) => c.level === currentLevel).map((comp) => {
+                    const matchingCount = ALL_QUESTIONS.filter(
+                      (q) => q.level === currentLevel && resolveQuestionCompetence(q).code === comp.code
+                    ).length;
+                    const hasProcedural = [
+                      'maths_multiplication',
+                      'maths_calcul_mental',
+                      'maths_grandeurs_mesures',
+                      'maths_heure',
+                      'conjugaison_present_general',
+                      'conjugaison_imparfait',
+                      'brevet_maths',
+                      'brevet_sciences',
+                      'brevet_francais',
+                    ].includes(comp.category);
+
+                    return (
+                      <div
+                        key={comp.code}
+                        className="p-3.5 bg-white border border-slate-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm"
+                      >
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-[11px] font-black bg-indigo-50 text-indigo-800 border border-indigo-200 px-2 py-0.5 rounded-md">
+                              {comp.code}
+                            </span>
+                            <span className="text-xs font-extrabold text-slate-900">
+                              {comp.domain}
+                            </span>
+                            {comp.externalCode && (
+                              <span className="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">
+                                {comp.externalCode}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                            {comp.officialAttendu}
+                          </p>
+                          <span className="text-[11px] text-slate-400 mt-0.5 block">
+                            Source : {comp.sourceRef}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2 flex-shrink-0">
+                          <span className="text-xs font-black bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl whitespace-nowrap">
+                            {matchingCount} statiques
+                          </span>
+                          {hasProcedural && (
+                            <span className="text-[11px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1.5 rounded-xl whitespace-nowrap">
+                              + ∞ Procédural
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -997,23 +1161,23 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                 </button>
               </div>
 
-              {/* SÉLECTEUR DE NIVEAU */}
+              {/* SÉLECTEUR DES 8 NIVEAUX (CE1 → 3ÈME) */}
               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col gap-3">
-                <h4 className="font-bold text-slate-800 text-sm">Niveau scolaire par défaut</h4>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                  {(['CE1', 'CE2', 'CM1', 'CM2', '3EME'] as Level[]).map((lvl) => (
+                <h4 className="font-bold text-slate-800 text-sm">Niveau scolaire par défaut (Primaire &amp; Collège)</h4>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {ALL_LEVELS.map((lvl) => (
                     <button
                       key={lvl}
                       onClick={() => onLevelChange(lvl)}
-                      className={`py-3 px-2 rounded-xl font-black text-sm sm:text-base transition-all ${
+                      className={`py-2.5 px-2 rounded-xl font-black text-sm transition-all ${
                         currentLevel === lvl
-                          ? lvl === '3EME'
+                          ? isCollegeLevel(lvl)
                             ? 'bg-indigo-600 text-white shadow-md ring-2 ring-indigo-200'
                             : 'bg-orange-500 text-white shadow-md ring-2 ring-orange-200'
                           : 'bg-white border-2 border-slate-300 text-slate-700 hover:border-orange-300'
                       }`}
                     >
-                      {lvl === '3EME' ? '3ème (DNB)' : lvl}
+                      {LEVEL_CURRICULUM_META[lvl].shortBadge}
                     </button>
                   ))}
                 </div>
