@@ -1,12 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import {
+  ChildProfile,
   Level,
   PS5DayState,
   ForcedModeSetting,
+  QuestionCategory,
   WeeklyDictationWord,
   ALL_LEVELS,
   isCollegeLevel,
 } from '../types';
+import { Cm1LessonSheet } from '../data/cm1LessonSheets';
+import { ParentStatsView } from './ParentStatsView';
 import { ALL_QUESTIONS } from '../data/questionsBank';
 import {
   CURRICULUM_COMPETENCES,
@@ -20,6 +24,8 @@ import {
   getSpacedRepetitionQueue,
 } from '../utils/spacedRepetition';
 import {
+  getOrCreateTodayPS5State,
+  savePS5State,
   resetTodayPS5Time,
   formatMinutes,
   getForcedModeSetting,
@@ -44,6 +50,26 @@ import {
   speakText,
 } from '../utils/speech';
 import {
+  PARENT_PIN_KEY,
+  PROFILES_KEY,
+  PROFILE_AVATAR_COLORS,
+  getGlobalItem,
+  setGlobalItem,
+  getProfileItem,
+  setProfileItem,
+  createProfile,
+  updateProfile,
+  deleteProfile,
+  importLegacyEntriesIntoProfile,
+} from '../utils/profileStorage';
+import {
+  DiskSyncState,
+  collectKitsuneEntries,
+  flushDiskSyncNow,
+  getDiskSyncState,
+  subscribeDiskSyncState,
+} from '../utils/diskSync';
+import {
   Lock,
   Unlock,
   RotateCcw,
@@ -63,17 +89,25 @@ import {
   GraduationCap,
   Delete,
   Sparkles,
+  Users,
+  HardDrive,
+  UserPlus,
+  Pencil,
+  Check,
+  X,
 } from 'lucide-react';
 
 export type ParentTab = 'stats' | 'lacunes' | 'screen_time' | 'weekly_words' | 'referentiel' | 'settings';
 
 interface ParentDashboardProps {
-  currentLevel: Level;
-  onLevelChange: (level: Level) => void;
-  ps5State: PS5DayState;
-  onPS5StateChange: (state: PS5DayState) => void;
+  profiles: ChildProfile[];
+  activeProfileId: string | null;
+  onProfilesChanged: () => void;
   onForcedModeChange?: (mode: ForcedModeSetting) => void;
   onConfigUpdated?: () => void;
+  onLaunchTargetedSubject?: (profile: ChildProfile, category: QuestionCategory) => void;
+  onStartFirstSeries?: (profile: ChildProfile) => void;
+  onOpenCm1Sheet?: (profile: ChildProfile, sheet: Cm1LessonSheet) => void;
   initialTab?: ParentTab;
   onClose: () => void;
 }
@@ -91,12 +125,14 @@ const WEEK_DAYS_ORDERED: { dayIndex: number; shortLabel: string; fullLabel: stri
 const DURATION_PRESETS = [30, 45, 60, 75, 90, 120];
 
 export const ParentDashboard: React.FC<ParentDashboardProps> = ({
-  currentLevel,
-  onLevelChange,
-  ps5State,
-  onPS5StateChange,
+  profiles,
+  activeProfileId,
+  onProfilesChanged,
   onForcedModeChange,
   onConfigUpdated,
+  onLaunchTargetedSubject,
+  onStartFirstSeries,
+  onOpenCm1Sheet,
   initialTab = 'stats',
   onClose,
 }) => {
@@ -104,42 +140,106 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [pinError, setPinError] = useState(false);
   const [savedPin, setSavedPin] = useState(() => {
-    return localStorage.getItem('kitsune_parent_pin') || '1234';
+    return getGlobalItem(PARENT_PIN_KEY) || '1234';
   });
   const [newPinInput, setNewPinInput] = useState('');
-  const [forcedMode, setForcedMode] = useState<ForcedModeSetting>(() => getForcedModeSetting());
+
+  // Profil enfant actuellement inspecté dans l'Espace Parents
+  const [selectedProfileId, setSelectedProfileId] = useState<string | null>(() => {
+    if (activeProfileId && profiles.some((p) => p.id === activeProfileId)) {
+      return activeProfileId;
+    }
+    return profiles[0]?.id || null;
+  });
+
+  useEffect(() => {
+    if (selectedProfileId && profiles.some((p) => p.id === selectedProfileId)) {
+      return;
+    }
+    if (activeProfileId && profiles.some((p) => p.id === activeProfileId)) {
+      setSelectedProfileId(activeProfileId);
+    } else {
+      setSelectedProfileId(profiles[0]?.id || null);
+    }
+  }, [profiles, activeProfileId, selectedProfileId]);
+
+  const selectedProfile = profiles.find((p) => p.id === selectedProfileId) || null;
+  const currentLevel: Level = selectedProfile?.level || 'CE2';
+  const [referentielLevel, setReferentielLevel] = useState<Level>(currentLevel);
+
+  useEffect(() => {
+    setReferentielLevel(currentLevel);
+  }, [currentLevel]);
+
+  const [ps5State, setPs5State] = useState<PS5DayState>(() =>
+    getOrCreateTodayPS5State(undefined, selectedProfileId)
+  );
+  const [forcedMode, setForcedMode] = useState<ForcedModeSetting>(() =>
+    getForcedModeSetting(selectedProfileId)
+  );
   const [activeTab, setActiveTab] = useState<ParentTab>(initialTab);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [, setLacunesTick] = useState(0);
+
+  // État de la sauvegarde disque automatique
+  const [diskSyncState, setDiskSyncState] = useState<DiskSyncState>(() => getDiskSyncState());
+  useEffect(() => subscribeDiskSyncState(setDiskSyncState), []);
 
   // Réglages Temps d'écran & Jours d'écran
-  const [baseMinutesInput, setBaseMinutesInput] = useState<number>(() => getScreenTimeConfig().baseMinutes);
-  const [allowedDaysInput, setAllowedDaysInput] = useState<number[]>(() => getScreenTimeConfig().allowedDays);
+  const [baseMinutesInput, setBaseMinutesInput] = useState<number>(
+    () => getScreenTimeConfig(selectedProfileId).baseMinutes
+  );
+  const [allowedDaysInput, setAllowedDaysInput] = useState<number[]>(
+    () => getScreenTimeConfig(selectedProfileId).allowedDays
+  );
 
   // Gestion des Mots de la semaine
-  const [weeklyWords, setWeeklyWords] = useState<WeeklyDictationWord[]>(() => getWeeklyWords());
+  const [weeklyWords, setWeeklyWords] = useState<WeeklyDictationWord[]>(() =>
+    getWeeklyWords(selectedProfileId)
+  );
   const [singleWordInput, setSingleWordInput] = useState('');
   const [singleSentenceInput, setSingleSentenceInput] = useState('');
   const [bulkWordsInput, setBulkWordsInput] = useState('');
+
+  // Gestion des profils enfants (onglet Réglages)
+  const [newChildName, setNewChildName] = useState('');
+  const [newChildLevel, setNewChildLevel] = useState<Level>('CE2');
+  const [newChildColor, setNewChildColor] = useState<string>(
+    PROFILE_AVATAR_COLORS[profiles.length % PROFILE_AVATAR_COLORS.length]
+  );
+  const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
+  const [editProfileName, setEditProfileName] = useState('');
+  const [editProfileLevel, setEditProfileLevel] = useState<Level>('CE2');
 
   // Voix TTS & Accessibilité mascotte
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoice, setSelectedVoice] = useState<string>(() => getSelectedVoiceName());
   const [calmMascot, setCalmMascot] = useState<boolean>(() => {
     try {
-      return localStorage.getItem('kitsune_calm_mascot') === 'true';
+      return getProfileItem('calm_mascot', selectedProfileId) === 'true';
     } catch {
       return false;
     }
   });
 
+  // Synchroniser les états locaux lorsque le parent change d'enfant dans le sélecteur
+  useEffect(() => {
+    const cfg = getScreenTimeConfig(selectedProfileId);
+    setBaseMinutesInput(cfg.baseMinutes);
+    setAllowedDaysInput(cfg.allowedDays);
+    setForcedMode(getForcedModeSetting(selectedProfileId));
+    setPs5State(getOrCreateTodayPS5State(undefined, selectedProfileId));
+    setWeeklyWords(getWeeklyWords(selectedProfileId));
+    setCalmMascot(getProfileItem('calm_mascot', selectedProfileId) === 'true');
+    if (selectedProfile && isCollegeLevel(selectedProfile.level) && activeTab === 'weekly_words') {
+      setActiveTab('screen_time');
+    }
+  }, [selectedProfileId]);
+
   const handleToggleCalmMascot = () => {
     setCalmMascot((prev) => {
       const next = !prev;
-      try {
-        localStorage.setItem('kitsune_calm_mascot', String(next));
-      } catch {
-        // ignore
-      }
+      setProfileItem('calm_mascot', String(next), selectedProfileId);
       if (onConfigUpdated) onConfigUpdated();
       showNotice(
         next
@@ -174,8 +274,8 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
     showNotice('Voix française mise à jour !');
   };
 
-  const activeRemediations = getActiveRemediationQuestions();
-  const rawSpacedQueue = getSpacedRepetitionQueue();
+  const activeRemediations = getActiveRemediationQuestions(undefined, selectedProfileId);
+  const rawSpacedQueue = getSpacedRepetitionQueue(selectedProfileId);
 
   const previewRules = getScreenTimeRules({
     baseMinutes: baseMinutesInput || 60,
@@ -189,16 +289,19 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   };
 
   const handleSaveScreenTimeConfig = (alsoResetToday: boolean) => {
-    const saved = saveScreenTimeConfig({
-      baseMinutes: baseMinutesInput || 60,
-      allowedDays: allowedDaysInput,
-    });
+    const saved = saveScreenTimeConfig(
+      {
+        baseMinutes: baseMinutesInput || 60,
+        allowedDays: allowedDaysInput,
+      },
+      selectedProfileId
+    );
     setBaseMinutesInput(saved.baseMinutes);
     setAllowedDaysInput(saved.allowedDays);
 
     if (alsoResetToday) {
-      const reset = resetTodayPS5Time();
-      onPS5StateChange(reset);
+      const reset = resetTodayPS5Time(selectedProfileId);
+      setPs5State(reset);
     }
 
     if (onConfigUpdated) {
@@ -214,7 +317,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   const handleAddSingleWord = (e: React.FormEvent) => {
     e.preventDefault();
     if (!singleWordInput.trim()) return;
-    const updated = addWeeklyWord(singleWordInput, singleSentenceInput);
+    const updated = addWeeklyWord(singleWordInput, singleSentenceInput, selectedProfileId);
     setWeeklyWords(updated);
     setSingleWordInput('');
     setSingleSentenceInput('');
@@ -224,7 +327,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
 
   const handleAddBulkWords = () => {
     if (!bulkWordsInput.trim()) return;
-    const updated = addBulkWeeklyWords(bulkWordsInput);
+    const updated = addBulkWeeklyWords(bulkWordsInput, selectedProfileId);
     setWeeklyWords(updated);
     setBulkWordsInput('');
     if (onConfigUpdated) onConfigUpdated();
@@ -232,14 +335,14 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   };
 
   const handleDeleteWeeklyWord = (id: string) => {
-    const updated = removeWeeklyWord(id);
+    const updated = removeWeeklyWord(id, selectedProfileId);
     setWeeklyWords(updated);
     if (onConfigUpdated) onConfigUpdated();
   };
 
   const handleClearAllWeeklyWords = () => {
     if (window.confirm('Vider tous les mots de la semaine pour préparer une nouvelle semaine ?')) {
-      const updated = clearWeeklyWords();
+      const updated = clearWeeklyWords(selectedProfileId);
       setWeeklyWords(updated);
       if (onConfigUpdated) onConfigUpdated();
       showNotice('Liste des mots de la semaine vidée.');
@@ -247,7 +350,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   };
 
   const handleForcedModeSwitch = (mode: ForcedModeSetting) => {
-    setForcedModeSetting(mode);
+    setForcedModeSetting(mode, selectedProfileId);
     setForcedMode(mode);
     if (onForcedModeChange) {
       onForcedModeChange(mode);
@@ -270,8 +373,9 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
       postGameCatchupAttempted: false,
       postGameBonusMinutes: 0,
     };
-    onPS5StateChange(updated);
-    localStorage.setItem(`kitsune_ps5_state_${ps5State.date}`, JSON.stringify(updated));
+    setPs5State(updated);
+    savePS5State(updated, selectedProfileId);
+    if (onConfigUpdated) onConfigUpdated();
     showNotice('Droit au rattrapage de fin de session réinitialisé pour aujourd’hui !');
   };
 
@@ -325,19 +429,24 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   }, [isAuthenticated, pinInput, savedPin, onClose]);
 
   const handleResetScreenTime = () => {
-    const updated = resetTodayPS5Time();
-    onPS5StateChange(updated);
+    const updated = resetTodayPS5Time(selectedProfileId);
+    setPs5State(updated);
+    if (onConfigUpdated) onConfigUpdated();
     showNotice(`Temps d'écran du jour réinitialisé à ${formatMinutes(updated.minutes)} !`);
   };
 
   const handleRemoveLacune = (questionId: string) => {
-    removeQuestionFromQueue(questionId);
+    removeQuestionFromQueue(questionId, selectedProfileId);
+    setLacunesTick((t) => t + 1);
+    if (onConfigUpdated) onConfigUpdated();
     showNotice('Notion retirée de la file de révision.');
   };
 
   const handleClearAllLacunes = () => {
-    if (window.confirm('Voulez-vous vraiment effacer toutes les lacunes enregistrées ?')) {
-      clearSpacedRepetitionQueue();
+    if (window.confirm('Voulez-vous vraiment effacer toutes les lacunes enregistrées pour cet enfant ?')) {
+      clearSpacedRepetitionQueue(selectedProfileId);
+      setLacunesTick((t) => t + 1);
+      if (onConfigUpdated) onConfigUpdated();
       showNotice('File de révision vidée.');
     }
   };
@@ -345,32 +454,73 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   const handleChangePin = (e: React.FormEvent) => {
     e.preventDefault();
     if (newPinInput.length === 4) {
-      localStorage.setItem('kitsune_parent_pin', newPinInput);
+      setGlobalItem(PARENT_PIN_KEY, newPinInput);
       setSavedPin(newPinInput);
       setNewPinInput('');
       showNotice('Code PIN modifié avec succès !');
     }
   };
 
-  const handleExportData = () => {
-    const kitsuneStorage: Record<string, string> = {};
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && key.startsWith('kitsune_')) {
-        const val = localStorage.getItem(key);
-        if (val !== null) {
-          kitsuneStorage[key] = val;
-        }
-      }
+  const handleCreateChildProfile = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newChildName.trim();
+    if (!trimmed) return;
+    const created = createProfile({
+      firstName: trimmed,
+      level: newChildLevel,
+      avatarColor: newChildColor,
+    });
+    setNewChildName('');
+    setNewChildColor(
+      PROFILE_AVATAR_COLORS[(profiles.length + 1) % PROFILE_AVATAR_COLORS.length]
+    );
+    setSelectedProfileId(created.id);
+    onProfilesChanged();
+    showNotice(`Profil « ${created.firstName} » (${LEVEL_CURRICULUM_META[created.level].shortBadge}) créé !`);
+  };
+
+  const handleStartEditProfile = (profile: ChildProfile) => {
+    setEditingProfileId(profile.id);
+    setEditProfileName(profile.firstName);
+    setEditProfileLevel(profile.level);
+  };
+
+  const handleSaveEditProfile = (id: string) => {
+    const trimmed = editProfileName.trim();
+    if (!trimmed) return;
+    updateProfile(id, { firstName: trimmed, level: editProfileLevel });
+    setEditingProfileId(null);
+    onProfilesChanged();
+    if (onConfigUpdated) onConfigUpdated();
+    showNotice('Profil enfant mis à jour !');
+  };
+
+  const handleDeleteChildProfile = (profile: ChildProfile) => {
+    if (
+      !window.confirm(
+        `Supprimer définitivement le profil « ${profile.firstName} » et toutes ses données (révisions, temps d'écran, mots de la semaine, historique) ?`
+      )
+    ) {
+      return;
     }
+    const remaining = deleteProfile(profile.id);
+    if (selectedProfileId === profile.id) {
+      setSelectedProfileId(remaining[0]?.id || null);
+    }
+    onProfilesChanged();
+    if (onConfigUpdated) onConfigUpdated();
+    showNotice(`Profil « ${profile.firstName} » supprimé.`);
+  };
+
+  const handleExportData = () => {
+    const kitsuneStorage = collectKitsuneEntries();
 
     const backupData = {
-      version: '1.1',
+      version: '2.0',
+      schemaVersion: 1,
       exportedAt: new Date().toISOString(),
-      parentPin: savedPin,
-      currentLevel,
-      ps5State,
-      spacedQueue: rawSpacedQueue,
+      profiles,
+      activeProfileId,
       allLocalStorage: kitsuneStorage,
     };
 
@@ -388,18 +538,43 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
     if (!file) return;
 
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = async (event) => {
       try {
         const data = JSON.parse(event.target?.result as string);
         if (data && typeof data.allLocalStorage === 'object' && data.allLocalStorage !== null) {
-          Object.keys(data.allLocalStorage).forEach((k) => {
-            const val = data.allLocalStorage[k];
-            if (k.startsWith('kitsune_') && typeof val === 'string') {
-              localStorage.setItem(k, val);
+          const entries = data.allLocalStorage as Record<string, string>;
+          const isMultiProfileBackup = typeof entries[PROFILES_KEY] === 'string';
+
+          if (isMultiProfileBackup) {
+            // Remplacer proprement tout le coffre-fort multi-profils
+            const existingKeys: string[] = [];
+            for (let i = 0; i < localStorage.length; i++) {
+              const k = localStorage.key(i);
+              if (k && k.startsWith('kitsune_')) existingKeys.push(k);
             }
-          });
+            existingKeys.forEach((k) => localStorage.removeItem(k));
+            Object.keys(entries).forEach((k) => {
+              const val = entries[k];
+              if (k.startsWith('kitsune_') && typeof val === 'string') {
+                localStorage.setItem(k, val);
+              }
+            });
+          } else if (selectedProfileId) {
+            // Rétrocompatibilité : import d'un ancien fichier mono-profil v1.1 dans le profil enfant sélectionné
+            importLegacyEntriesIntoProfile(entries, selectedProfileId);
+          } else {
+            // Aucun profil existant : restaurer les clés brutes pour déclencher l'écran de migration
+            Object.keys(entries).forEach((k) => {
+              const val = entries[k];
+              if (k.startsWith('kitsune_') && typeof val === 'string') {
+                localStorage.setItem(k, val);
+              }
+            });
+          }
+
+          await flushDiskSyncNow();
           setStatusMessage('Sauvegarde restaurée avec succès ! Rechargement en cours...');
-          setTimeout(() => window.location.reload(), 1500);
+          setTimeout(() => window.location.reload(), 1200);
         } else {
           alert('Fichier de sauvegarde non reconnu.');
         }
@@ -513,6 +688,11 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
     hidden?: boolean;
   }> = [
     {
+      id: 'stats',
+      label: 'Statistiques & Suivi',
+      icon: <BarChart3 className="w-4 h-4 flex-shrink-0" />,
+    },
+    {
       id: 'screen_time',
       label: "Temps d'écran",
       icon: <Monitor className="w-4 h-4 flex-shrink-0" />,
@@ -523,11 +703,6 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
       icon: <BookMarked className="w-4 h-4 flex-shrink-0" />,
       badge: weeklyWords.length,
       hidden: isCollegeLevel(currentLevel),
-    },
-    {
-      id: 'stats',
-      label: 'Progression',
-      icon: <BarChart3 className="w-4 h-4 flex-shrink-0" />,
     },
     {
       id: 'lacunes',
@@ -573,6 +748,43 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
             Fermer ✕
           </button>
         </div>
+
+        {/* SÉLECTEUR DE PROFIL ENFANT EN HAUT DE L'ESPACE PARENTS */}
+        {profiles.length > 0 && (
+          <div className="px-4 sm:px-5 py-2.5 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center gap-2 shrink-0">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5 mr-1">
+              <Users className="w-3.5 h-3.5" />
+              Enfant suivi :
+            </span>
+            {profiles.map((p) => {
+              const isSelected = p.id === selectedProfileId;
+              const initial = (p.firstName.trim()[0] || '?').toUpperCase();
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setSelectedProfileId(p.id)}
+                  className={`min-h-[38px] pl-1.5 pr-3 py-1 rounded-full border-2 text-xs font-black flex items-center gap-2 transition-all ${
+                    isSelected
+                      ? 'bg-white border-orange-500 text-slate-900 shadow-sm ring-2 ring-orange-200'
+                      : 'bg-white/70 border-slate-200 text-slate-600 hover:border-slate-300'
+                  }`}
+                >
+                  <span
+                    className="w-6 h-6 rounded-full text-white text-[11px] font-black flex items-center justify-center flex-shrink-0"
+                    style={{ backgroundColor: p.avatarColor }}
+                  >
+                    {initial}
+                  </span>
+                  <span>{p.firstName}</span>
+                  <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                    {LEVEL_CURRICULUM_META[p.level].shortBadge}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* NOTIFICATION D'ACTION */}
         {statusMessage && (
@@ -795,7 +1007,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                     className="min-h-[44px] flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition-all shadow-md"
                   >
                     <RotateCcw className="w-4 h-4" />
-                    Réinitialiser à {formatMinutes(getScreenTimeConfig().baseMinutes)}
+                    Réinitialiser à {formatMinutes(getScreenTimeConfig(selectedProfileId).baseMinutes)}
                   </button>
                 </div>
 
@@ -905,7 +1117,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        const updated = addDuboisBuyseSampleToWeeklyWords(currentLevel, 8);
+                        const updated = addDuboisBuyseSampleToWeeklyWords(currentLevel, 8, selectedProfileId);
                         setWeeklyWords(updated);
                         if (onConfigUpdated) onConfigUpdated();
                         showNotice(
@@ -981,42 +1193,31 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
           )}
 
           {/* ========================================================= */}
-          {/* ONGLET 3 : PROGRESSION                                    */}
+          {/* ONGLET 3 : STATISTIQUES & SUIVI                           */}
           {/* ========================================================= */}
           {activeTab === 'stats' && (
-            <div className="flex flex-col gap-6">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="bg-orange-50 border border-orange-200 p-4 rounded-2xl flex flex-col">
-                  <span className="text-xs font-bold text-orange-700 uppercase">Niveau actif</span>
-                  <span className="text-2xl font-black text-orange-950 mt-1">
-                    {LEVEL_CURRICULUM_META[currentLevel].shortBadge}
-                  </span>
-                  <span className="text-xs text-orange-600 mt-2">
-                    {LEVEL_CURRICULUM_META[currentLevel].cycleLabel}
-                  </span>
-                </div>
-
-                <div className="bg-blue-50 border border-blue-200 p-4 rounded-2xl flex flex-col">
-                  <span className="text-xs font-bold text-blue-700 uppercase">Temps d&apos;écran du jour</span>
-                  <span className="text-2xl font-black text-blue-950 mt-1">
-                    {formatMinutes(ps5State.minutes)}
-                  </span>
-                  <span className="text-xs text-blue-600 mt-2">
-                    Jours : {formatAllowedDaysLabel(getScreenTimeConfig().allowedDays)}
-                  </span>
-                </div>
-
-                <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl flex flex-col">
-                  <span className="text-xs font-bold text-emerald-700 uppercase">Mots de la semaine</span>
-                  <span className="text-2xl font-black text-emerald-950 mt-1">
-                    {weeklyWords.length} mots
-                  </span>
-                  <span className="text-xs text-emerald-600 mt-2">
-                    {activeRemediations.length} notion(s) en révision espacée
-                  </span>
-                </div>
+            selectedProfile ? (
+              <ParentStatsView
+                profile={selectedProfile}
+                onLaunchTargetedSubject={(prof, cat) => {
+                  if (onLaunchTargetedSubject) {
+                    onLaunchTargetedSubject(prof, cat);
+                  }
+                }}
+                onStartFirstSeries={(prof) => {
+                  if (onStartFirstSeries) {
+                    onStartFirstSeries(prof);
+                  } else {
+                    onClose();
+                  }
+                }}
+                onOpenCm1Sheet={onOpenCm1Sheet}
+              />
+            ) : (
+              <div className="text-center py-12 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 text-slate-600 text-sm">
+                Créez d&apos;abord un profil enfant dans l&apos;onglet <strong>Réglages</strong> pour consulter ses statistiques de progression.
               </div>
-            </div>
+            )
           )}
 
           {/* ========================================================= */}
@@ -1045,12 +1246,12 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                 {ALL_LEVELS.map((lvl) => {
                   const count = ALL_QUESTIONS.filter((q) => q.level === lvl).length;
                   const comps = CURRICULUM_COMPETENCES.filter((c) => c.level === lvl);
-                  const isSelected = currentLevel === lvl;
+                  const isSelected = referentielLevel === lvl;
                   return (
                     <button
                       key={lvl}
                       type="button"
-                      onClick={() => onLevelChange(lvl)}
+                      onClick={() => setReferentielLevel(lvl)}
                       className={`p-3.5 rounded-2xl border-2 text-left transition-all flex flex-col gap-1 ${
                         isSelected
                           ? isCollegeLevel(lvl)
@@ -1088,17 +1289,17 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <h5 className="font-black text-slate-900 text-sm">
-                    Attendus officiels couverts — {LEVEL_CURRICULUM_META[currentLevel].fullTitle}
+                    Attendus officiels couverts — {LEVEL_CURRICULUM_META[referentielLevel].fullTitle}
                   </h5>
                   <span className="text-xs font-bold text-slate-500">
-                    CECRL : {LEVEL_CURRICULUM_META[currentLevel].cecrlTarget}
+                    CECRL : {LEVEL_CURRICULUM_META[referentielLevel].cecrlTarget}
                   </span>
                 </div>
 
                 <div className="flex flex-col gap-2.5">
-                  {CURRICULUM_COMPETENCES.filter((c) => c.level === currentLevel).map((comp) => {
+                  {CURRICULUM_COMPETENCES.filter((c) => c.level === referentielLevel).map((comp) => {
                     const matchingCount = ALL_QUESTIONS.filter(
-                      (q) => q.level === currentLevel && resolveQuestionCompetence(q).code === comp.code
+                      (q) => q.level === referentielLevel && resolveQuestionCompetence(q).code === comp.code
                     ).length;
                     const hasProcedural = [
                       'maths_multiplication',
@@ -1280,26 +1481,147 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                 </div>
               </div>
 
-              {/* SÉLECTEUR DES 8 NIVEAUX (CE1 → 3ÈME) */}
-              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col gap-3">
-                <h4 className="font-bold text-slate-800 text-sm">Niveau scolaire par défaut</h4>
-                <div className="grid grid-cols-4 gap-2">
-                  {ALL_LEVELS.map((lvl) => (
-                    <button
-                      key={lvl}
-                      onClick={() => onLevelChange(lvl)}
-                      className={`min-h-[44px] py-2 px-1.5 rounded-xl font-black text-xs sm:text-sm transition-all ${
-                        currentLevel === lvl
-                          ? isCollegeLevel(lvl)
-                            ? 'bg-indigo-600 text-white shadow-md ring-2 ring-indigo-200'
-                            : 'bg-orange-500 text-white shadow-md ring-2 ring-orange-200'
-                          : 'bg-white border-2 border-slate-300 text-slate-700 hover:border-orange-300'
-                      }`}
-                    >
-                      {LEVEL_CURRICULUM_META[lvl].shortBadge}
-                    </button>
-                  ))}
+              {/* GESTION DES PROFILS ENFANTS (PLEINE LARGEUR) */}
+              <div className="lg:col-span-2 p-4 bg-slate-50 rounded-2xl border-2 border-orange-200 flex flex-col gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Users className="w-5 h-5 text-orange-600" />
+                    <div>
+                      <h4 className="font-bold text-slate-800 text-sm">
+                        Gestion des profils enfants (Prénom &amp; Classe)
+                      </h4>
+                      <p className="text-xs text-slate-500">
+                        La classe de chaque enfant se règle ici pour éviter qu&apos;il ne contourne son niveau.
+                      </p>
+                    </div>
+                  </div>
                 </div>
+
+                {/* LISTE DES PROFILS EXISTANTS */}
+                {profiles.length > 0 && (
+                  <div className="flex flex-col gap-2">
+                    {profiles.map((p) => {
+                      const isEditing = editingProfileId === p.id;
+                      const initial = (p.firstName.trim()[0] || '?').toUpperCase();
+                      return (
+                        <div
+                          key={p.id}
+                          className="p-3 bg-white rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2.5"
+                        >
+                          {isEditing ? (
+                            <div className="flex flex-wrap items-center gap-2 flex-1">
+                              <input
+                                type="text"
+                                maxLength={28}
+                                value={editProfileName}
+                                onChange={(e) => setEditProfileName(e.target.value)}
+                                className="min-h-[40px] px-3 py-1.5 rounded-lg border-2 border-orange-400 text-sm font-bold text-slate-900 outline-none flex-1 min-w-[140px]"
+                              />
+                              <select
+                                value={editProfileLevel}
+                                onChange={(e) => setEditProfileLevel(e.target.value as Level)}
+                                className="min-h-[40px] px-3 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-sm font-bold text-slate-800 outline-none focus:border-orange-500"
+                              >
+                                {ALL_LEVELS.map((lvl) => (
+                                  <option key={lvl} value={lvl}>
+                                    {LEVEL_CURRICULUM_META[lvl].shortBadge}
+                                  </option>
+                                ))}
+                              </select>
+                              <button
+                                type="button"
+                                onClick={() => handleSaveEditProfile(p.id)}
+                                className="min-h-[40px] px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center gap-1"
+                              >
+                                <Check className="w-4 h-4" />
+                                Valider
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingProfileId(null)}
+                                className="min-h-[40px] px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-bold"
+                                aria-label="Annuler la modification"
+                              >
+                                <X className="w-4 h-4" />
+                              </button>
+                            </div>
+                          ) : (
+                            <>
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span
+                                  className="w-9 h-9 rounded-full text-white text-sm font-black flex items-center justify-center flex-shrink-0"
+                                  style={{ backgroundColor: p.avatarColor }}
+                                >
+                                  {initial}
+                                </span>
+                                <div className="min-w-0">
+                                  <div className="font-black text-slate-900 text-sm truncate">
+                                    {p.firstName}
+                                  </div>
+                                  <div className="text-xs text-slate-500 font-semibold">
+                                    Classe : {LEVEL_CURRICULUM_META[p.level].shortBadge}
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleStartEditProfile(p)}
+                                  className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-200 hover:border-orange-300 text-slate-700 hover:text-orange-700 text-xs font-bold flex items-center gap-1.5 transition-colors"
+                                >
+                                  <Pencil className="w-3.5 h-3.5" />
+                                  Modifier
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteChildProfile(p)}
+                                  className="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-red-300 text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                                  title="Supprimer ce profil"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* AJOUTER UN ENFANT */}
+                <form
+                  onSubmit={handleCreateChildProfile}
+                  className="pt-2 border-t border-orange-200/70 flex flex-wrap items-center gap-2"
+                >
+                  <input
+                    type="text"
+                    maxLength={28}
+                    value={newChildName}
+                    onChange={(e) => setNewChildName(e.target.value)}
+                    placeholder="Prénom du nouvel enfant"
+                    className="min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 outline-none focus:border-orange-500 flex-1 min-w-[160px]"
+                  />
+                  <select
+                    value={newChildLevel}
+                    onChange={(e) => setNewChildLevel(e.target.value as Level)}
+                    className="min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-800 outline-none focus:border-orange-500"
+                  >
+                    {ALL_LEVELS.map((lvl) => (
+                      <option key={lvl} value={lvl}>
+                        {LEVEL_CURRICULUM_META[lvl].shortBadge}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="submit"
+                    disabled={!newChildName.trim()}
+                    className="min-h-[42px] px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 disabled:opacity-45 text-white font-black text-xs sm:text-sm flex items-center gap-1.5 transition-colors"
+                  >
+                    <UserPlus className="w-4 h-4" />
+                    Ajouter
+                  </button>
+                </form>
               </div>
 
               {/* ANIMATIONS DOUCES DE LA MASCOTTE (kitsune_calm_mascot) */}
@@ -1409,16 +1731,46 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                 </form>
               </div>
 
-              {/* EXPORT ET IMPORT JSON */}
+              {/* EXPORT ET IMPORT JSON + BADGE SAUVEGARDE DISQUE AUTOMATIQUE */}
               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col gap-3">
-                <h4 className="font-bold text-slate-800 text-sm">Sauvegarde &amp; Restauration (JSON)</h4>
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <h4 className="font-bold text-slate-800 text-sm">Sauvegarde &amp; Restauration (JSON)</h4>
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold border ${
+                      diskSyncState.status === 'synced'
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                        : diskSyncState.status === 'saving'
+                        ? 'bg-amber-50 text-amber-800 border-amber-200'
+                        : diskSyncState.status === 'error'
+                        ? 'bg-red-50 text-red-800 border-red-200'
+                        : 'bg-slate-100 text-slate-600 border-slate-200'
+                    }`}
+                    title={
+                      diskSyncState.lastSyncedAt
+                        ? `Dernière synchro disque : ${new Date(diskSyncState.lastSyncedAt).toLocaleString('fr-FR')}`
+                        : 'État de la sauvegarde automatique sur disque'
+                    }
+                  >
+                    <HardDrive className="w-3.5 h-3.5" />
+                    {diskSyncState.status === 'synced' &&
+                      (diskSyncState.lastSyncedAt
+                        ? `Disque synchronisé (${new Date(diskSyncState.lastSyncedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })})`
+                        : 'Disque prêt')}
+                    {diskSyncState.status === 'saving' && 'Sauvegarde disque...'}
+                    {diskSyncState.status === 'browser-only' && 'Navigateur seul'}
+                    {diskSyncState.status === 'error' && 'Erreur synchro disque'}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-500">
+                  Exporte tous les profils enfants et leurs données (compatible aussi avec l&apos;import d&apos;un ancien fichier mono-profil).
+                </p>
                 <div className="flex flex-wrap gap-2.5">
                   <button
                     onClick={handleExportData}
                     className="min-h-[44px] flex items-center gap-2 bg-white border-2 border-slate-300 hover:border-slate-400 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm transition-all shadow-sm"
                   >
                     <Download className="w-4 h-4 text-slate-500" />
-                    Exporter
+                    Exporter tout
                   </button>
 
                   <label className="min-h-[44px] flex items-center gap-2 bg-white border-2 border-slate-300 hover:border-slate-400 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm transition-all shadow-sm cursor-pointer">

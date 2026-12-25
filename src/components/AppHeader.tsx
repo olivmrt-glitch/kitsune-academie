@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Check, Lock, Volume2, VolumeX, Star, Monitor } from 'lucide-react';
-import { Level, PRIMARY_LEVELS, COLLEGE_LEVELS, isCollegeLevel } from '../types';
+import React from 'react';
+import { Lock, Volume2, VolumeX, Star, Monitor, ArrowLeftRight } from 'lucide-react';
+import { ChildProfile, isCollegeLevel } from '../types';
 import { LEVEL_CURRICULUM_META } from '../data/curriculumReferentiel';
 
 export interface HeaderModeBadge {
@@ -14,8 +14,8 @@ export interface HeaderModeBadge {
 }
 
 interface AppHeaderProps {
-  level: Level;
-  onLevelChange: (level: Level) => void;
+  activeProfile: ChildProfile;
+  onSwitchProfile: () => void;
   modeBadge: HeaderModeBadge;
   autoSpeech: boolean;
   onToggleAutoSpeech: () => void;
@@ -24,129 +24,19 @@ interface AppHeaderProps {
   onLogoClick: () => void;
 }
 
-const ClassSelector: React.FC<{
-  level: Level;
-  onLevelChange: (level: Level) => void;
-}> = ({ level, onLevelChange }) => {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement | null>(null);
-  const buttonRef = useRef<HTMLButtonElement | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-
-    const handlePointerDown = (e: MouseEvent | TouchEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpen(false);
-        buttonRef.current?.focus();
-      }
-    };
-
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('touchstart', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('touchstart', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [open]);
-
-  const select = (lvl: Level) => {
-    setOpen(false);
-    if (lvl !== level) onLevelChange(lvl);
-    buttonRef.current?.focus();
-  };
-
-  const renderGroup = (title: string, levels: readonly Level[]) => (
-    <div role="group" aria-label={title} className="flex flex-col gap-1">
-      <div className="px-3 pt-1 text-[11px] font-black uppercase tracking-wider text-muted">
-        {title}
-      </div>
-      {levels.map((lvl) => {
-        const selected = lvl === level;
-        return (
-          <button
-            key={lvl}
-            type="button"
-            role="option"
-            aria-selected={selected}
-            onClick={() => select(lvl)}
-            className={`min-h-[44px] w-full px-3 rounded-control flex items-center justify-between gap-3 text-left text-sm font-bold transition-colors ${
-              selected
-                ? 'bg-accent text-accent-ink'
-                : 'text-ink hover:bg-accent-soft'
-            }`}
-          >
-            <span className="flex flex-col leading-tight">
-              <span className="font-black">{LEVEL_CURRICULUM_META[lvl].shortBadge}</span>
-              <span
-                className={`text-[11px] font-semibold ${
-                  selected ? 'text-accent-ink/80' : 'text-muted'
-                }`}
-              >
-                {LEVEL_CURRICULUM_META[lvl].cycleLabel}
-              </span>
-            </span>
-            {selected && <Check className="w-4 h-4 flex-shrink-0" aria-hidden="true" />}
-          </button>
-        );
-      })}
-    </div>
-  );
-
-  return (
-    <div ref={rootRef} className="relative">
-      <button
-        ref={buttonRef}
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-label={`Classe actuelle : ${LEVEL_CURRICULUM_META[level].fullTitle}. Changer de classe`}
-        className="min-h-[44px] px-3.5 rounded-control border-2 border-line bg-surface hover:border-accent text-ink font-black text-sm flex items-center gap-2 transition-colors"
-      >
-        <span className="text-[11px] font-bold uppercase tracking-wider text-muted hidden xl:inline">
-          Classe
-        </span>
-        <span>{LEVEL_CURRICULUM_META[level].shortBadge}</span>
-        <ChevronDown
-          className={`w-4 h-4 text-muted transition-transform ${open ? 'rotate-180' : ''}`}
-          aria-hidden="true"
-        />
-      </button>
-
-      {open && (
-        <div
-          role="listbox"
-          aria-label="Choisir une classe"
-          className="absolute right-0 top-full mt-2 w-64 max-h-[70vh] overflow-y-auto p-2 flex flex-col gap-2 bg-surface border-2 border-line rounded-card shadow-xl z-50 animate-fade-in"
-        >
-          {renderGroup('Primaire', PRIMARY_LEVELS)}
-          <div className="h-px bg-line mx-2" aria-hidden="true" />
-          {renderGroup('Collège', COLLEGE_LEVELS)}
-        </div>
-      )}
-    </div>
-  );
-};
-
 export const AppHeader: React.FC<AppHeaderProps> = ({
-  level,
-  onLevelChange,
+  activeProfile,
+  onSwitchProfile,
   modeBadge,
   autoSpeech,
   onToggleAutoSpeech,
   onOpenParent,
   onLogoClick,
 }) => {
+  const level = activeProfile.level;
   const isCollege = isCollegeLevel(level);
   const isTraining = modeBadge.kind === 'training';
+  const initial = (activeProfile.firstName.trim()[0] || '?').toUpperCase();
 
   return (
     <header className="sticky top-0 z-40 border-b-2 border-line bg-surface/95 backdrop-blur-md shadow-sm px-3 sm:px-6">
@@ -178,9 +68,30 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           </span>
         </button>
 
-        {/* Actions : classe, mode/écran, voix, parents */}
+        {/* Actions : pastille profil actif, mode/écran, voix, parents */}
         <div className="flex flex-nowrap items-center gap-2 flex-shrink-0">
-          <ClassSelector level={level} onLevelChange={onLevelChange} />
+          {/* Pastille profil actif (Prénom • Classe) -> Changer de profil */}
+          <button
+            type="button"
+            onClick={onSwitchProfile}
+            className="min-h-[44px] pl-2 pr-3 rounded-control border-2 border-line bg-surface hover:border-accent text-ink font-black text-xs sm:text-sm flex items-center gap-2 transition-colors max-w-[190px] sm:max-w-[240px]"
+            title="Changer de profil enfant"
+          >
+            <span
+              className="w-7 h-7 rounded-full text-white text-xs font-black flex items-center justify-center flex-shrink-0 shadow-sm"
+              style={{ backgroundColor: activeProfile.avatarColor }}
+              aria-hidden="true"
+            >
+              {initial}
+            </span>
+            <span className="truncate">
+              {activeProfile.firstName}{' '}
+              <span className="text-muted font-bold">
+                • {LEVEL_CURRICULUM_META[level].shortBadge}
+              </span>
+            </span>
+            <ArrowLeftRight className="w-3.5 h-3.5 text-muted flex-shrink-0" aria-hidden="true" />
+          </button>
 
           <div
             className={`min-h-[44px] px-3 rounded-control border-2 flex items-center gap-2 shadow-sm ${

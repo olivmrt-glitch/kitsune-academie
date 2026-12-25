@@ -6,6 +6,8 @@
  * - Aperçu développeur invisible en mode DEV uniquement (?kitsune=...&scene=...)
  */
 
+import { getProfileItem } from './profileStorage';
+
 export type KitsuneDailyOutfit =
   | 'soccer'
   | 'wizard'
@@ -136,10 +138,10 @@ export function getKitsuneDayPeriod(now: Date = new Date()): KitsuneDayPeriod {
 /**
  * Vérifie si l'utilisateur préfère les animations apaisées (préférence OS ou localStorage)
  */
-export function isCalmMascotEnabled(): boolean {
+export function isCalmMascotEnabled(profileId?: string | null): boolean {
   if (typeof window === 'undefined') return false;
   try {
-    if (localStorage.getItem('kitsune_calm_mascot') === 'true') {
+    if (getProfileItem('calm_mascot', profileId) === 'true') {
       return true;
     }
   } catch {

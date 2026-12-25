@@ -1,7 +1,9 @@
 import { Question, Level, PrimaryLevel, WeeklyDictationWord, isCollegeLevel } from '../types';
 import { shuffleArray } from './spacedRepetition';
 import { DUBOIS_BUYSE_WORDS, DUBOIS_BUYSE_SENTENCES } from '../data/duboisBuyseData';
+import { getProfileItem, setProfileItem } from './profileStorage';
 
+export const WEEKLY_WORDS_STORAGE_SUFFIX = 'weekly_dictation_words';
 export const WEEKLY_WORDS_STORAGE_KEY = 'kitsune_weekly_dictation_words';
 
 const DEFAULT_SAMPLE_WORDS: WeeklyDictationWord[] = [
@@ -60,9 +62,9 @@ export function isDictationAnswerCorrect(userInput: string, targetText: string):
 /**
  * Récupère la liste des mots de la semaine enregistrés
  */
-export function getWeeklyWords(): WeeklyDictationWord[] {
+export function getWeeklyWords(profileId?: string | null): WeeklyDictationWord[] {
   try {
-    const raw = localStorage.getItem(WEEKLY_WORDS_STORAGE_KEY);
+    const raw = getProfileItem(WEEKLY_WORDS_STORAGE_SUFFIX, profileId);
     if (raw !== null) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
@@ -75,19 +77,26 @@ export function getWeeklyWords(): WeeklyDictationWord[] {
   return [...DEFAULT_SAMPLE_WORDS];
 }
 
-export function saveWeeklyWords(words: WeeklyDictationWord[]): void {
+export function saveWeeklyWords(
+  words: WeeklyDictationWord[],
+  profileId?: string | null
+): void {
   try {
-    localStorage.setItem(WEEKLY_WORDS_STORAGE_KEY, JSON.stringify(words));
+    setProfileItem(WEEKLY_WORDS_STORAGE_SUFFIX, JSON.stringify(words), profileId);
   } catch (e) {
     console.error('Erreur sauvegarde weeklyWords:', e);
   }
 }
 
-export function addWeeklyWord(word: string, sentence?: string): WeeklyDictationWord[] {
+export function addWeeklyWord(
+  word: string,
+  sentence?: string,
+  profileId?: string | null
+): WeeklyDictationWord[] {
   const cleanWord = word.trim();
-  if (!cleanWord) return getWeeklyWords();
+  if (!cleanWord) return getWeeklyWords(profileId);
 
-  const current = getWeeklyWords();
+  const current = getWeeklyWords(profileId);
   const newItem: WeeklyDictationWord = {
     id: `ww_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     word: cleanWord,
@@ -96,7 +105,7 @@ export function addWeeklyWord(word: string, sentence?: string): WeeklyDictationW
   };
 
   const updated = [...current, newItem];
-  saveWeeklyWords(updated);
+  saveWeeklyWords(updated, profileId);
   return updated;
 }
 
@@ -104,15 +113,18 @@ export function addWeeklyWord(word: string, sentence?: string): WeeklyDictationW
  * Ajoute plusieurs mots d'un coup (séparés par retours à la ligne, virgules ou points-virgules).
  * Format accepté par ligne : "mot" ou "mot | phrase d'exemple"
  */
-export function addBulkWeeklyWords(rawText: string): WeeklyDictationWord[] {
+export function addBulkWeeklyWords(
+  rawText: string,
+  profileId?: string | null
+): WeeklyDictationWord[] {
   const lines = rawText
     .split(/[\n,;]+/)
     .map((l) => l.trim())
     .filter(Boolean);
 
-  if (lines.length === 0) return getWeeklyWords();
+  if (lines.length === 0) return getWeeklyWords(profileId);
 
-  const current = getWeeklyWords();
+  const current = getWeeklyWords(profileId);
   const existingNormalized = new Set(current.map((w) => normalizeDictationText(w.word)));
   const added: WeeklyDictationWord[] = [];
 
@@ -132,18 +144,21 @@ export function addBulkWeeklyWords(rawText: string): WeeklyDictationWord[] {
   });
 
   const updated = [...current, ...added];
-  saveWeeklyWords(updated);
+  saveWeeklyWords(updated, profileId);
   return updated;
 }
 
-export function removeWeeklyWord(id: string): WeeklyDictationWord[] {
-  const updated = getWeeklyWords().filter((w) => w.id !== id);
-  saveWeeklyWords(updated);
+export function removeWeeklyWord(
+  id: string,
+  profileId?: string | null
+): WeeklyDictationWord[] {
+  const updated = getWeeklyWords(profileId).filter((w) => w.id !== id);
+  saveWeeklyWords(updated, profileId);
   return updated;
 }
 
-export function clearWeeklyWords(): WeeklyDictationWord[] {
-  saveWeeklyWords([]);
+export function clearWeeklyWords(profileId?: string | null): WeeklyDictationWord[] {
+  saveWeeklyWords([], profileId);
   return [];
 }
 
@@ -166,8 +181,12 @@ const BREVET_DICTATION_SAMPLE: { word: string; sentence: string }[] = [
   { word: 'courageusement', sentence: 'Les résistants ont lutté courageusement contre l’occupation.' },
 ];
 
-export function addDuboisBuyseSampleToWeeklyWords(level: Level, count: number = 8): WeeklyDictationWord[] {
-  const current = getWeeklyWords();
+export function addDuboisBuyseSampleToWeeklyWords(
+  level: Level,
+  count: number = 8,
+  profileId?: string | null
+): WeeklyDictationWord[] {
+  const current = getWeeklyWords(profileId);
   const existingNorm = new Set(current.map((w) => normalizeDictationText(w.word)));
 
   if (isCollegeLevel(level)) {
@@ -181,7 +200,7 @@ export function addDuboisBuyseSampleToWeeklyWords(level: Level, count: number = 
       createdAt: new Date().toISOString(),
     }));
     const updatedBrevet = [...current, ...pickedBrevet];
-    saveWeeklyWords(updatedBrevet);
+    saveWeeklyWords(updatedBrevet, profileId);
     return updatedBrevet;
   }
 
@@ -205,7 +224,7 @@ export function addDuboisBuyseSampleToWeeklyWords(level: Level, count: number = 
   });
 
   const updated = [...current, ...picked];
-  saveWeeklyWords(updated);
+  saveWeeklyWords(updated, profileId);
   return updated;
 }
 

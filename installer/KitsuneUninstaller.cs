@@ -90,10 +90,47 @@ namespace KitsuneUninstaller
             try { if (File.Exists(launcherExe)) File.Delete(launcherExe); } catch { }
             try { if (File.Exists(iconFile)) File.Delete(iconFile); } catch { }
 
+            // Protection du coffre-fort de données enfants (%LOCALAPPDATA%\KitsuneAcademie\data) :
+            // Ne jamais supprimer silencieusement ; conserver par défaut ou demander confirmation explicite séparée.
+            string dataDir = Path.Combine(
+                Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "KitsuneAcademie"
+                ),
+                "data"
+            );
+
+            bool deletedUserData = false;
+            if (!silent && Directory.Exists(dataDir))
+            {
+                var dataRes = MessageBox.Show(
+                    "Voulez-vous également supprimer les profils enfants et sauvegardes de progression stockés sur cet ordinateur ?\n\n" +
+                    "Dossier : " + dataDir + "\n\n" +
+                    "• Cliquez sur « Non » (recommandé) pour conserver vos sauvegardes en cas de réinstallation.\n" +
+                    "• Cliquez sur « Oui » pour tout effacer définitivement.",
+                    "Conserver les sauvegardes enfants ?",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2
+                );
+                if (dataRes == DialogResult.Yes)
+                {
+                    try
+                    {
+                        Directory.Delete(dataDir, true);
+                        deletedUserData = true;
+                    }
+                    catch { }
+                }
+            }
+
             if (!silent)
             {
+                string finalMsg = deletedUserData
+                    ? "Kitsune Académie et les sauvegardes locales ont été désinstallés avec succès."
+                    : "Kitsune Académie a été désinstallé avec succès.\n\nLes profils enfants et sauvegardes ont été conservés dans :\n" + dataDir;
                 MessageBox.Show(
-                    "Kitsune Académie a été désinstallé avec succès.",
+                    finalMsg,
                     "Kitsune Académie",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information

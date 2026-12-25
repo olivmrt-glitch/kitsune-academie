@@ -48,7 +48,9 @@ export interface Cm1LessonSheet {
   mnemonic: string;
 }
 
-const CM1_SHEET_STATS_KEY = 'kitsune_cm1_sheet_lacunes_v1';
+import { getProfileItem, setProfileItem } from '../utils/profileStorage';
+
+const CM1_SHEET_STATS_SUFFIX = 'cm1_sheet_lacunes_v1';
 
 export interface Cm1SheetStatEntry {
   sheetId: string;
@@ -883,20 +885,21 @@ export function buildCm1SheetSpeechText(sheet: Cm1LessonSheet): string {
   ].join(' ');
 }
 
-export function getCm1SheetStats(): Record<string, Cm1SheetStatEntry> {
+export function getCm1SheetStats(profileId?: string | null): Record<string, Cm1SheetStatEntry> {
   try {
-    if (typeof localStorage === 'undefined') return {};
-    const raw = localStorage.getItem(CM1_SHEET_STATS_KEY);
+    const raw = getProfileItem(CM1_SHEET_STATS_SUFFIX, profileId);
     return raw ? JSON.parse(raw) : {};
   } catch {
     return {};
   }
 }
 
-function saveCm1SheetStats(stats: Record<string, Cm1SheetStatEntry>): void {
+function saveCm1SheetStats(
+  stats: Record<string, Cm1SheetStatEntry>,
+  profileId?: string | null
+): void {
   try {
-    if (typeof localStorage === 'undefined') return;
-    localStorage.setItem(CM1_SHEET_STATS_KEY, JSON.stringify(stats));
+    setProfileItem(CM1_SHEET_STATS_SUFFIX, JSON.stringify(stats), profileId);
   } catch {
     // ignore storage quota errors
   }

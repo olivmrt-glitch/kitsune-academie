@@ -453,6 +453,12 @@ namespace KitsuneLauncher
     public class StaticHttpServer
     {
         private readonly string _rootDir;
+        private readonly string _storageDir;
+        private readonly string _storageFilePath;
+        private readonly string _storageBackupPath;
+        private readonly string _storageTmpPath;
+        private static readonly object StorageLock = new object();
+        private const int MaxStoragePayloadBytes = 5 * 1024 * 1024; // 5 Mo
         private TcpListener _listener;
         private Thread _acceptThread;
         private volatile bool _running;
@@ -482,6 +488,21 @@ namespace KitsuneLauncher
         {
             string full = Path.GetFullPath(rootDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
             _rootDir = full + Path.DirectorySeparatorChar;
+            _storageDir = Path.Combine(
+                Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "KitsuneAcademie"
+                ),
+                "data"
+            );
+            _storageFilePath = Path.Combine(_storageDir, "kitsune_state.json");
+            _storageBackupPath = Path.Combine(_storageDir, "kitsune_state.backup.json");
+            _storageTmpPath = Path.Combine(_storageDir, "kitsune_state.json.tmp");
+            try
+            {
+                Directory.CreateDirectory(_storageDir);
+            }
+            catch { }
         }
 
         public static bool IsAllowedLocalOrPrivateLanIp(IPAddress addr)
@@ -621,12 +642,195 @@ namespace KitsuneLauncher
             }
         }
 
+        private static bool ReadHttpRequest(
+            NetworkStream stream,
+            out string method,
+            out string rawUrl,
+            out int contentLength,
+            out byte[] initialBodyBytes
+        )
+        {
+            method = null;
+            rawUrl = null;
+            contentLength = 0;
+            initialBodyBytes = new byte[0];
+
+            const int maxHeaderBytes = 64 * 1024;
+            using (MemoryStream headerMem = new MemoryStream())
+            {
+                byte[] buf = new byte[4096];
+                int headerEndIdx = -1;
+
+                while (headerMem.Length < maxHeaderBytes)
+                {
+                    int read = stream.Read(buf, 0, buf.Length);
+                    if (read <= 0) break;
+                    headerMem.Write(buf, 0, read);
+
+                    byte[] current = headerMem.ToArray();
+                    for (int i = 0; i <= current.Length - 4; i++)
+                    {
+                        if (current[i] == 13 && current[i + 1] == 10 && current[i + 2] == 13 && current[i + 3] == 10)
+                        {
+                            headerEndIdx = i;
+                            break;
+                        }
+                    }
+                    if (headerEndIdx >= 0)
+                    {
+                        int bodyStart = headerEndIdx + 4;
+                        int leftover = current.Length - bodyStart;
+                        if (leftover > 0)
+                        {
+                            initialBodyBytes = new byte[leftover];
+                            Buffer.BlockCopy(current, bodyStart, initialBodyBytes, 0, leftover);
+                        }
+                        string headerText = Encoding.ASCII.GetString(current, 0, headerEndIdx);
+                        string[] lines = headerText.Split(new string[] { "\r\n" }, StringSplitOptions.None);
+                        if (lines.Length == 0 || string.IsNullOrEmpty(lines[0])) return false;
+
+                        string[] parts = lines[0].Split(' ');
+                        if (parts.Length < 2) return false;
+                        method = parts[0].ToUpperInvariant();
+                        rawUrl = parts[1];
+
+                        for (int l = 1; l < lines.Length; l++)
+                        {
+                            int colon = lines[l].IndexOf(':');
+                            if (colon <= 0) continue;
+                            string hName = lines[l].Substring(0, colon).Trim();
+                            string hVal = lines[l].Substring(colon + 1).Trim();
+                            if (hName.Equals("Content-Length", StringComparison.OrdinalIgnoreCase))
+                            {
+                                int parsedLen;
+                                if (int.TryParse(hVal, out parsedLen))
+                                {
+                                    contentLength = parsedLen;
+                                }
+                                else
+                                {
+                                    return false;
+                                }
+                            }
+                        }
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        private static byte[] ReadExactBody(NetworkStream stream, byte[] initialBodyBytes, int contentLength)
+        {
+            byte[] result = new byte[contentLength];
+            int copied = Math.Min(initialBodyBytes.Length, contentLength);
+            if (copied > 0)
+            {
+                Buffer.BlockCopy(initialBodyBytes, 0, result, 0, copied);
+            }
+            int offset = copied;
+            while (offset < contentLength)
+            {
+                int read = stream.Read(result, offset, contentLength - offset);
+                if (read <= 0) break;
+                offset += read;
+            }
+            if (offset < contentLength)
+            {
+                return null;
+            }
+            return result;
+        }
+
+        private void HandleStorageApi(NetworkStream stream, string method, int contentLength, byte[] initialBodyBytes)
+        {
+            if (method == "GET" || method == "HEAD")
+            {
+                byte[] existingBytes = null;
+                lock (StorageLock)
+                {
+                    if (File.Exists(_storageFilePath))
+                    {
+                        existingBytes = File.ReadAllBytes(_storageFilePath);
+                    }
+                }
+
+                if (existingBytes == null)
+                {
+                    WriteResponse(stream, "204 No Content", "application/json; charset=utf-8", new byte[0], true, true);
+                    return;
+                }
+
+                WriteResponse(stream, "200 OK", "application/json; charset=utf-8", existingBytes, method == "HEAD", true);
+                return;
+            }
+
+            if (method == "POST")
+            {
+                if (contentLength <= 0)
+                {
+                    WriteResponse(stream, "400 Bad Request", "application/json; charset=utf-8", Encoding.UTF8.GetBytes("{\"ok\":false,\"error\":\"Empty body\"}"), false, true);
+                    return;
+                }
+                if (contentLength > MaxStoragePayloadBytes)
+                {
+                    WriteResponse(stream, "413 Payload Too Large", "application/json; charset=utf-8", Encoding.UTF8.GetBytes("{\"ok\":false,\"error\":\"Payload exceeds 5 MB limit\"}"), false, true);
+                    return;
+                }
+
+                byte[] bodyBytes = ReadExactBody(stream, initialBodyBytes, contentLength);
+                if (bodyBytes == null)
+                {
+                    WriteResponse(stream, "400 Bad Request", "application/json; charset=utf-8", Encoding.UTF8.GetBytes("{\"ok\":false,\"error\":\"Incomplete body\"}"), false, true);
+                    return;
+                }
+
+                string rawJson = Encoding.UTF8.GetString(bodyBytes);
+                string trimmed = rawJson.Trim();
+                if (trimmed.Length < 2 || trimmed[0] != '{' || trimmed[trimmed.Length - 1] != '}')
+                {
+                    WriteResponse(stream, "400 Bad Request", "application/json; charset=utf-8", Encoding.UTF8.GetBytes("{\"ok\":false,\"error\":\"Invalid JSON object\"}"), false, true);
+                    return;
+                }
+
+                lock (StorageLock)
+                {
+                    Directory.CreateDirectory(_storageDir);
+                    UTF8Encoding utf8NoBom = new UTF8Encoding(false);
+                    File.WriteAllText(_storageTmpPath, trimmed, utf8NoBom);
+
+                    if (File.Exists(_storageFilePath))
+                    {
+                        File.Copy(_storageFilePath, _storageBackupPath, true);
+                        try
+                        {
+                            File.Replace(_storageTmpPath, _storageFilePath, null, true);
+                        }
+                        catch
+                        {
+                            File.Delete(_storageFilePath);
+                            File.Move(_storageTmpPath, _storageFilePath);
+                        }
+                    }
+                    else
+                    {
+                        File.Move(_storageTmpPath, _storageFilePath);
+                    }
+                }
+
+                WriteResponse(stream, "200 OK", "application/json; charset=utf-8", Encoding.UTF8.GetBytes("{\"ok\":true}"), false, true);
+                return;
+            }
+
+            WriteResponse(stream, "405 Method Not Allowed", "text/plain; charset=utf-8", Encoding.UTF8.GetBytes("Method Not Allowed"), false, true);
+        }
+
         private void HandleClient(object state)
         {
             using (TcpClient client = (TcpClient)state)
             {
-                client.ReceiveTimeout = 4000;
-                client.SendTimeout = 4000;
+                client.ReceiveTimeout = 8000;
+                client.SendTimeout = 8000;
                 try
                 {
                     IPEndPoint remoteEp = client.Client.RemoteEndPoint as IPEndPoint;
@@ -636,28 +840,32 @@ namespace KitsuneLauncher
                     }
 
                     using (NetworkStream stream = client.GetStream())
-                    using (StreamReader reader = new StreamReader(stream, Encoding.ASCII, false, 4096, true))
                     {
-                        string requestLine = reader.ReadLine();
-                        if (string.IsNullOrEmpty(requestLine)) return;
+                        string method;
+                        string rawUrl;
+                        int contentLength;
+                        byte[] initialBodyBytes;
 
-                        string headerLine;
-                        while (!string.IsNullOrEmpty(headerLine = reader.ReadLine())) { }
+                        if (!ReadHttpRequest(stream, out method, out rawUrl, out contentLength, out initialBodyBytes))
+                        {
+                            return;
+                        }
 
-                        string[] parts = requestLine.Split(' ');
-                        if (parts.Length < 2) return;
+                        int qIdx = rawUrl.IndexOf('?');
+                        string urlPath = qIdx >= 0 ? rawUrl.Substring(0, qIdx) : rawUrl;
+                        urlPath = Uri.UnescapeDataString(urlPath);
 
-                        string method = parts[0].ToUpperInvariant();
+                        if (urlPath == "/api/storage")
+                        {
+                            HandleStorageApi(stream, method, contentLength, initialBodyBytes);
+                            return;
+                        }
+
                         if (method != "GET" && method != "HEAD")
                         {
                             WriteResponse(stream, "405 Method Not Allowed", "text/plain", Encoding.UTF8.GetBytes("Method Not Allowed"), false);
                             return;
                         }
-
-                        string rawUrl = parts[1];
-                        int qIdx = rawUrl.IndexOf('?');
-                        string urlPath = qIdx >= 0 ? rawUrl.Substring(0, qIdx) : rawUrl;
-                        urlPath = Uri.UnescapeDataString(urlPath);
 
                         if (urlPath == "/__kitsune_ping")
                         {

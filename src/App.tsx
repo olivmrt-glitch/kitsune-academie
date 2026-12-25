@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import {
+  ChildProfile,
   Level,
   Question,
   QuestionCategory,
@@ -93,6 +94,24 @@ import {
 import { APP_VERSION } from './version';
 import { AppHeader, HeaderModeBadge } from './components/AppHeader';
 import { FocusHeader } from './components/FocusHeader';
+import { ProfileSelector } from './components/ProfileSelector';
+import {
+  getProfiles,
+  getActiveProfileId,
+  setActiveProfileId,
+  createProfile,
+  hasLegacySingleProfileData,
+  migrateLegacyDataToProfile,
+  getProfileItem,
+  setProfileItem,
+} from './utils/profileStorage';
+import {
+  SessionQuestionAttempt,
+  SessionHistoryMode,
+  appendSessionRecord,
+  recordCompetencyAttempt,
+  buildSubjectStatsFromAttempts,
+} from './utils/sessionHistory';
 import {
   Volume2,
   BookOpen,
@@ -110,8 +129,23 @@ function getThemeForLevel(lvl: Level): AppTheme {
 }
 
 export const App: React.FC = () => {
-  // Niveau scolaire actif
+  // Multi-profils enfants
+  const [profiles, setProfiles] = useState<ChildProfile[]>(() => getProfiles());
+  const [activeProfileId, setActiveProfileIdState] = useState<string | null>(() =>
+    getActiveProfileId()
+  );
+  const [isSwitchingProfile, setIsSwitchingProfile] = useState<boolean>(false);
+  const [legacyMigration, setLegacyMigration] = useState(() =>
+    hasLegacySingleProfileData()
+  );
+
+  const activeProfile =
+    profiles.find((p) => p.id === activeProfileId) || null;
+
+  // Niveau scolaire actif (rattaché au profil enfant)
   const [level, setLevel] = useState<Level>(() => {
+    const active = getProfiles().find((p) => p.id === getActiveProfileId());
+    if (active) return active.level;
     return (localStorage.getItem('kitsune_active_level') as Level) || 'CE2';
   });
 
@@ -185,9 +219,10 @@ export const App: React.FC = () => {
 
   // Statistiques de la série
   const [initialSuccessCount, setInitialSuccessCount] = useState(0);
+  const sessionAttemptsRef = useRef<SessionQuestionAttempt[]>([]);
   const [starsEarned, setStarsEarned] = useState<number>(() => {
-    const raw = localStorage.getItem('kitsune_stars_earned');
-    return raw ? parseInt(raw, 10) : 12;
+    const raw = getProfileItem('stars_earned');
+    return raw !== null ? parseInt(raw, 10) || 0 : 0;
   });
 
   // Données de remédiation bloquante
@@ -233,10 +268,81 @@ export const App: React.FC = () => {
     setIsParentOpen(true);
   };
 
+  const refreshActiveProfileState = (profile: ChildProfile | null) => {
+    if (!profile) return;
+    setLevel(profile.level);
+    setScreenRules(getScreenTimeRules());
+    setAppMode(getCurrentAppMode());
+    setPs5State(getOrCreateTodayPS5State());
+    setWeeklyWordsCount(getWeeklyWords().length);
+    const rawStars = getProfileItem('stars_earned', profile.id);
+    setStarsEarned(rawStars !== null ? parseInt(rawStars, 10) || 0 : 0);
+    setCm1SheetTick((t) => t + 1);
+    if (profile.level !== 'CM1') {
+      setModalLessonSheet(null);
+      setIsCm1LibraryOpen(false);
+    }
+  };
+
+  const handleSelectProfile = (profile: ChildProfile) => {
+    stopSpeech();
+    setActiveProfileId(profile.id);
+    setActiveProfileIdState(profile.id);
+    setIsSwitchingProfile(false);
+    setAppScreen('home');
+    setRemediationData(null);
+    setSelectedAnswer(null);
+    setIsAnswering(false);
+    refreshActiveProfileState(profile);
+  };
+
+  const handleCreateAndSelectProfile = (data: {
+    firstName: string;
+    level: Level;
+    avatarColor: string;
+  }) => {
+    const created = createProfile(data);
+    setProfiles(getProfiles());
+    setLegacyMigration(hasLegacySingleProfileData());
+    handleSelectProfile(created);
+  };
+
+  const handleMigrateLegacyProfile = (data: {
+    firstName: string;
+    level: Level;
+    avatarColor: string;
+  }) => {
+    const migrated = migrateLegacyDataToProfile(data);
+    setProfiles(getProfiles());
+    setLegacyMigration(hasLegacySingleProfileData());
+    handleSelectProfile(migrated);
+  };
+
+  const handleProfilesChangedFromParent = () => {
+    const freshProfiles = getProfiles();
+    const freshActiveId = getActiveProfileId();
+    setProfiles(freshProfiles);
+    setActiveProfileIdState(freshActiveId);
+    setLegacyMigration(hasLegacySingleProfileData());
+    const freshActive = freshProfiles.find((p) => p.id === freshActiveId) || null;
+    if (freshActive) {
+      refreshActiveProfileState(freshActive);
+      if (
+        appScreen === 'multiplication_hub' ||
+        appScreen === 'brevet_blanc_intro' ||
+        appScreen === 'brevet_blanc_summary'
+      ) {
+        setAppScreen('home');
+      }
+    }
+  };
+
   const handleParentConfigUpdated = () => {
     setScreenRules(getScreenTimeRules());
     setAppMode(getCurrentAppMode());
+    setPs5State(getOrCreateTodayPS5State());
     setWeeklyWordsCount(getWeeklyWords().length);
+    setCm1SheetTick((t) => t + 1);
   };
 
   // Lecture vocale automatique (3s après affichage question + auto sur correction)
@@ -251,31 +357,20 @@ export const App: React.FC = () => {
     });
   };
 
-  const handleLevelChange = (newLevel: Level) => {
-    stopSpeech();
-    setLevel(newLevel);
-    localStorage.setItem('kitsune_active_level', newLevel);
-    if (newLevel !== 'CM1') {
-      setModalLessonSheet(null);
-      setIsCm1LibraryOpen(false);
-    }
-    if (
-      appScreen === 'multiplication_hub' ||
-      appScreen === 'brevet_blanc_intro' ||
-      appScreen === 'brevet_blanc_summary'
-    ) {
-      setAppScreen('home');
-    }
-  };
-
   const handleForcedModeChange = (_newForced: ForcedModeSetting) => {
     setAppMode(getCurrentAppMode());
   };
 
-  // Lancement d'une série normale (10 questions)
-  const startSeries = (mode: 'mixed' | 'targeted' | 'redemption', category?: QuestionCategory) => {
+  // Lancement d'une série normale (20 questions ou 2 en rattrapage)
+  const startSeries = (
+    mode: 'mixed' | 'targeted' | 'redemption',
+    category?: QuestionCategory,
+    overrideLevel?: Level
+  ) => {
     stopSpeech();
-    const newQuestions = buildQuestionSeries(level, mode, category).map(prepareQuestion);
+    sessionAttemptsRef.current = [];
+    const targetLevel = overrideLevel || level;
+    const newQuestions = buildQuestionSeries(targetLevel, mode, category).map(prepareQuestion);
     setQuestions(newQuestions);
     setCurrentIndex(0);
     setFailedQuestionsQueue([]);
@@ -303,6 +398,7 @@ export const App: React.FC = () => {
   // Lancement du mode dictée spécifique « Mots de la semaine » (avec voix automatique !)
   const startWeeklyWordsDictation = () => {
     stopSpeech();
+    sessionAttemptsRef.current = [];
     const wordSeries = buildWeeklyWordsSeries(level);
     if (wordSeries.length === 0) {
       openParentModal('weekly_words');
@@ -332,6 +428,7 @@ export const App: React.FC = () => {
   ) => {
     if (!isPrimaryLevel(level)) return;
     stopSpeech();
+    sessionAttemptsRef.current = [];
     setLastMultConfig({ tables: selectedTables, count: questionCount, focusMode });
     const multSeries = buildMultiplicationWorkshopSeries(
       level,
@@ -360,6 +457,7 @@ export const App: React.FC = () => {
   // Lancement d'un mini-test flash formatif de 3 questions ciblées sur une Fiche Mémo CM1
   const startCm1FlashQuiz = (sheet: Cm1LessonSheet) => {
     stopSpeech();
+    sessionAttemptsRef.current = [];
     const flashQuestions = buildCm1FlashQuizForSheet(sheet, 3);
     setQuestions(flashQuestions);
     setCurrentIndex(0);
@@ -383,6 +481,7 @@ export const App: React.FC = () => {
   // Lancement d'un Brevet Blanc complet de 40 questions organisées par épreuves
   const startBrevetBlancExam = () => {
     stopSpeech();
+    sessionAttemptsRef.current = [];
     const examQuestions = buildBrevetBlancSeries();
     setQuestions(examQuestions);
     setCurrentIndex(0);
@@ -419,6 +518,7 @@ export const App: React.FC = () => {
   // Lancement de la série de rattrapage post-session (2 questions, 1 seul essai chacune)
   const startPostGameCatchup = () => {
     stopSpeech();
+    sessionAttemptsRef.current = [];
     setIsTimerOpen(false);
     const catchupQuestions = buildPostGameCatchupSeries(level).map(prepareQuestion);
     setQuestions(catchupQuestions);
@@ -603,7 +703,18 @@ export const App: React.FC = () => {
       const wasAlreadyCm1Lacune =
         level === 'CM1' ? isQuestionAlreadyCm1Lacune(currentQuestion) : false;
 
-      // Enregistrer l'issue en répétition espacée (y compris pendant le Brevet Blanc et les mini-tests flash CM1)
+      // Enregistrer l'issue en répétition espacée et dans l'agrégateur de maîtrise par compétence
+      const resolvedCompetenceCode = recordCompetencyAttempt(
+        currentQuestion,
+        isCorrect,
+        activeProfile?.id
+      );
+      sessionAttemptsRef.current.push({
+        category: currentQuestion.category,
+        competenceCode: resolvedCompetenceCode,
+        isFirstTryCorrect: isCorrect,
+      });
+
       if (sessionMode !== 'weekly_words' && sessionMode !== 'multiplication_special') {
         recordQuestionOutcome(currentQuestion.id, isCorrect);
         if (level === 'CM1') {
@@ -629,7 +740,7 @@ export const App: React.FC = () => {
         if (appMode === 'training' || isFreePracticeSession) {
           setStarsEarned((prev) => {
             const next = prev + 1;
-            localStorage.setItem('kitsune_stars_earned', String(next));
+            setProfileItem('stars_earned', String(next), activeProfile?.id);
             return next;
           });
         }
@@ -750,6 +861,35 @@ export const App: React.FC = () => {
   // Fin de série
   const finishSeries = () => {
     stopSpeech();
+
+    // Journalisation automatique de la séance dans le profil actif (hors rattrapage vide)
+    if (sessionAttemptsRef.current.length > 0 && activeProfile) {
+      const historyMode: SessionHistoryMode =
+        sessionMode === 'brevet_blanc'
+          ? 'brevet'
+          : sessionMode === 'targeted' ||
+            sessionMode === 'weekly_words' ||
+            sessionMode === 'multiplication_special' ||
+            sessionMode === 'memo_flash'
+          ? 'targeted'
+          : appMode === 'evaluation'
+          ? 'evaluation'
+          : 'training';
+
+      const subjectStats = buildSubjectStatsFromAttempts(sessionAttemptsRef.current);
+      const firstTryTotal = sessionAttemptsRef.current.filter((a) => a.isFirstTryCorrect).length;
+      appendSessionRecord(
+        {
+          level,
+          mode: historyMode,
+          totalQuestions: sessionAttemptsRef.current.length,
+          firstTryCorrect: firstTryTotal,
+          subjectStats,
+        },
+        activeProfile.id
+      );
+      sessionAttemptsRef.current = [];
+    }
 
     if (sessionMode === 'brevet_blanc') {
       const totalByCat: Partial<Record<QuestionCategory, number>> = {};
@@ -901,6 +1041,76 @@ export const App: React.FC = () => {
     );
   };
 
+  const handleLaunchTargetedFromParent = (
+    profile: ChildProfile,
+    category: QuestionCategory
+  ) => {
+    if (profile.id !== activeProfileId) {
+      setActiveProfileId(profile.id);
+      setActiveProfileIdState(profile.id);
+      refreshActiveProfileState(profile);
+    }
+    setIsSwitchingProfile(false);
+    setIsParentOpen(false);
+    startSeries('targeted', category, profile.level);
+  };
+
+  const handleStartFirstSeriesFromParent = (profile: ChildProfile) => {
+    if (profile.id !== activeProfileId) {
+      setActiveProfileId(profile.id);
+      setActiveProfileIdState(profile.id);
+      refreshActiveProfileState(profile);
+    }
+    setIsSwitchingProfile(false);
+    setIsParentOpen(false);
+    startSeries('mixed', undefined, profile.level);
+  };
+
+  const handleOpenCm1SheetFromParent = (
+    profile: ChildProfile,
+    sheet: Cm1LessonSheet
+  ) => {
+    if (profile.id !== activeProfileId) {
+      setActiveProfileId(profile.id);
+      setActiveProfileIdState(profile.id);
+      refreshActiveProfileState(profile);
+    }
+    setIsSwitchingProfile(false);
+    setIsParentOpen(false);
+    setAppScreen('home');
+    setModalLessonSheet({ sheet, allowFlashQuiz: true });
+  };
+
+  // Écran « Qui révise aujourd'hui ? » si aucun profil actif ou changement de profil demandé
+  if (!activeProfile || isSwitchingProfile) {
+    return (
+      <>
+        <ProfileSelector
+          profiles={profiles}
+          legacyMigration={legacyMigration}
+          onSelectProfile={handleSelectProfile}
+          onCreateProfile={handleCreateAndSelectProfile}
+          onMigrateLegacyProfile={handleMigrateLegacyProfile}
+          onOpenParent={() => openParentModal('settings')}
+        />
+        {isParentOpen && (
+          <ParentDashboard
+            profiles={profiles}
+            activeProfileId={activeProfileId}
+            onProfilesChanged={handleProfilesChangedFromParent}
+            onForcedModeChange={handleForcedModeChange}
+            onConfigUpdated={handleParentConfigUpdated}
+            onLaunchTargetedSubject={handleLaunchTargetedFromParent}
+            onStartFirstSeries={handleStartFirstSeriesFromParent}
+            onOpenCm1Sheet={handleOpenCm1SheetFromParent}
+            initialTab={parentInitialTab}
+            onClose={() => setIsParentOpen(false)}
+          />
+        )}
+      </>
+    );
+  }
+
   return (
     <div
       data-theme={appTheme}
@@ -923,8 +1133,11 @@ export const App: React.FC = () => {
         />
       ) : (
         <AppHeader
-          level={level}
-          onLevelChange={handleLevelChange}
+          activeProfile={activeProfile}
+          onSwitchProfile={() => {
+            stopSpeech();
+            setIsSwitchingProfile(true);
+          }}
           modeBadge={headerModeBadge}
           autoSpeech={autoSpeech}
           onToggleAutoSpeech={toggleAutoSpeech}
@@ -1671,12 +1884,14 @@ export const App: React.FC = () => {
       {/* ========================================================= */}
       {isParentOpen && (
         <ParentDashboard
-          currentLevel={level}
-          onLevelChange={handleLevelChange}
-          ps5State={ps5State}
-          onPS5StateChange={setPs5State}
+          profiles={profiles}
+          activeProfileId={activeProfileId}
+          onProfilesChanged={handleProfilesChangedFromParent}
           onForcedModeChange={handleForcedModeChange}
           onConfigUpdated={handleParentConfigUpdated}
+          onLaunchTargetedSubject={handleLaunchTargetedFromParent}
+          onStartFirstSeries={handleStartFirstSeriesFromParent}
+          onOpenCm1Sheet={handleOpenCm1SheetFromParent}
           initialTab={parentInitialTab}
           onClose={() => setIsParentOpen(false)}
         />

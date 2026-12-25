@@ -3,8 +3,9 @@ import { ALL_QUESTIONS } from '../data/questionsBank';
 import { generateProceduralQuestion } from './proceduralGenerators';
 import { BREVET_EXAM_SPECS } from './brevetExamConfig';
 import { LEVEL_CURRICULUM_META, resolveQuestionCompetence } from '../data/curriculumReferentiel';
+import { getProfileItem, setProfileItem, removeProfileItem } from './profileStorage';
 
-const SPACED_STORAGE_KEY = 'kitsune_spaced_repetition_queue';
+const SPACED_STORAGE_SUFFIX = 'spaced_repetition_queue';
 
 /**
  * Mélange aléatoire (Fisher-Yates) d'un tableau
@@ -38,9 +39,9 @@ export function prepareQuestion(q: Question): Question {
 /**
  * Récupère le dictionnaire des éléments de répétition espacée
  */
-export function getSpacedRepetitionQueue(): Record<string, SpacedItemData> {
+export function getSpacedRepetitionQueue(profileId?: string | null): Record<string, SpacedItemData> {
   try {
-    const raw = localStorage.getItem(SPACED_STORAGE_KEY);
+    const raw = getProfileItem(SPACED_STORAGE_SUFFIX, profileId);
     if (raw) {
       return JSON.parse(raw);
     }
@@ -53,9 +54,12 @@ export function getSpacedRepetitionQueue(): Record<string, SpacedItemData> {
 /**
  * Sauvegarde la file de répétition espacée
  */
-export function saveSpacedRepetitionQueue(queue: Record<string, SpacedItemData>): void {
+export function saveSpacedRepetitionQueue(
+  queue: Record<string, SpacedItemData>,
+  profileId?: string | null
+): void {
   try {
-    localStorage.setItem(SPACED_STORAGE_KEY, JSON.stringify(queue));
+    setProfileItem(SPACED_STORAGE_SUFFIX, JSON.stringify(queue), profileId);
   } catch (e) {
     console.error('Erreur sauvegarde spacedRepetitionQueue:', e);
   }
@@ -65,8 +69,12 @@ export function saveSpacedRepetitionQueue(queue: Record<string, SpacedItemData>)
  * Enregistre le résultat d'une question pour la répétition espacée
  * Règle : 2 réussites du 1er coup consécutives requises pour sortir de la file de révision
  */
-export function recordQuestionOutcome(questionId: string, initialSuccess: boolean): void {
-  const queue = getSpacedRepetitionQueue();
+export function recordQuestionOutcome(
+  questionId: string,
+  initialSuccess: boolean,
+  profileId?: string | null
+): void {
+  const queue = getSpacedRepetitionQueue(profileId);
   const existing = queue[questionId];
 
   if (!initialSuccess) {
@@ -91,14 +99,17 @@ export function recordQuestionOutcome(questionId: string, initialSuccess: boolea
     }
   }
 
-  saveSpacedRepetitionQueue(queue);
+  saveSpacedRepetitionQueue(queue, profileId);
 }
 
 /**
  * Récupère la liste des questions actuellement dans la file de révision
  */
-export function getActiveRemediationQuestions(level?: Level): Question[] {
-  const queue = getSpacedRepetitionQueue();
+export function getActiveRemediationQuestions(
+  level?: Level,
+  profileId?: string | null
+): Question[] {
+  const queue = getSpacedRepetitionQueue(profileId);
   const queueIds = Object.keys(queue);
 
   const matched: Question[] = [];
@@ -117,19 +128,19 @@ export function getActiveRemediationQuestions(level?: Level): Question[] {
 /**
  * Supprime manuellement une question de la file de révision (par les parents)
  */
-export function removeQuestionFromQueue(questionId: string): void {
-  const queue = getSpacedRepetitionQueue();
+export function removeQuestionFromQueue(questionId: string, profileId?: string | null): void {
+  const queue = getSpacedRepetitionQueue(profileId);
   if (queue[questionId]) {
     delete queue[questionId];
-    saveSpacedRepetitionQueue(queue);
+    saveSpacedRepetitionQueue(queue, profileId);
   }
 }
 
 /**
  * Réinitialise complètement la file de révision
  */
-export function clearSpacedRepetitionQueue(): void {
-  localStorage.removeItem(SPACED_STORAGE_KEY);
+export function clearSpacedRepetitionQueue(profileId?: string | null): void {
+  removeProfileItem(SPACED_STORAGE_SUFFIX, profileId);
 }
 
 /**

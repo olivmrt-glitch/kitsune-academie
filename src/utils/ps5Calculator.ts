@@ -1,5 +1,7 @@
 import { PS5DayState, AppMode, ForcedModeSetting, ScreenTimeConfig } from '../types';
+import { getProfileItem, setProfileItem } from './profileStorage';
 
+export const SCREEN_TIME_CONFIG_SUFFIX = 'screen_time_config';
 export const SCREEN_TIME_CONFIG_KEY = 'kitsune_screen_time_config';
 
 export const DEFAULT_SCREEN_TIME_CONFIG: ScreenTimeConfig = {
@@ -19,7 +21,9 @@ export const PS5_CONSTANTS = {
   POST_GAME_CATCHUP_THRESHOLD: 45,
   POST_GAME_MINUTES_PER_CORRECT: 5,
   STORAGE_KEY_PREFIX: 'kitsune_ps5_state_',
+  STORAGE_SUFFIX_PREFIX: 'ps5_state_',
   FORCED_MODE_KEY: 'kitsune_forced_mode',
+  FORCED_MODE_SUFFIX: 'forced_mode',
 };
 
 export interface ScreenTimeRules {
@@ -37,9 +41,9 @@ export interface ScreenTimeRules {
 /**
  * Récupère la configuration personnalisable du temps d'écran et des jours d'écran
  */
-export function getScreenTimeConfig(): ScreenTimeConfig {
+export function getScreenTimeConfig(profileId?: string | null): ScreenTimeConfig {
   try {
-    const raw = localStorage.getItem(SCREEN_TIME_CONFIG_KEY);
+    const raw = getProfileItem(SCREEN_TIME_CONFIG_SUFFIX, profileId);
     if (raw) {
       const parsed = JSON.parse(raw);
       const baseMinutes =
@@ -60,13 +64,16 @@ export function getScreenTimeConfig(): ScreenTimeConfig {
 /**
  * Sauvegarde la configuration du temps d'écran et des jours d'écran
  */
-export function saveScreenTimeConfig(config: ScreenTimeConfig): ScreenTimeConfig {
+export function saveScreenTimeConfig(
+  config: ScreenTimeConfig,
+  profileId?: string | null
+): ScreenTimeConfig {
   const sanitized: ScreenTimeConfig = {
     baseMinutes: Math.min(240, Math.max(10, Math.round(config.baseMinutes))),
     allowedDays: Array.from(new Set(config.allowedDays.filter((d) => d >= 0 && d <= 6))),
   };
   try {
-    localStorage.setItem(SCREEN_TIME_CONFIG_KEY, JSON.stringify(sanitized));
+    setProfileItem(SCREEN_TIME_CONFIG_SUFFIX, JSON.stringify(sanitized), profileId);
   } catch (e) {
     console.error('Erreur sauvegarde screenTimeConfig:', e);
   }
@@ -102,9 +109,9 @@ export function getScreenTimeRules(config: ScreenTimeConfig = getScreenTimeConfi
 /**
  * Récupère le réglage de mode forcé ('auto', 'training', 'evaluation')
  */
-export function getForcedModeSetting(): ForcedModeSetting {
+export function getForcedModeSetting(profileId?: string | null): ForcedModeSetting {
   try {
-    const val = localStorage.getItem(PS5_CONSTANTS.FORCED_MODE_KEY);
+    const val = getProfileItem(PS5_CONSTANTS.FORCED_MODE_SUFFIX, profileId);
     if (val === 'training' || val === 'evaluation' || val === 'auto') {
       return val;
     }
@@ -114,9 +121,9 @@ export function getForcedModeSetting(): ForcedModeSetting {
   return 'auto';
 }
 
-export function setForcedModeSetting(mode: ForcedModeSetting): void {
+export function setForcedModeSetting(mode: ForcedModeSetting, profileId?: string | null): void {
   try {
-    localStorage.setItem(PS5_CONSTANTS.FORCED_MODE_KEY, mode);
+    setProfileItem(PS5_CONSTANTS.FORCED_MODE_SUFFIX, mode, profileId);
   } catch (e) {
     console.error('Erreur sauvegarde forcedMode:', e);
   }
@@ -127,12 +134,12 @@ export function setForcedModeSetting(mode: ForcedModeSetting): void {
  * - Si forcé par les parents : applique le choix forcé.
  * - Sinon automatique selon les jours d'écran définis dans le menu Parent !
  */
-export function getCurrentAppMode(date: Date = new Date()): AppMode {
-  const forced = getForcedModeSetting();
+export function getCurrentAppMode(date: Date = new Date(), profileId?: string | null): AppMode {
+  const forced = getForcedModeSetting(profileId);
   if (forced === 'training' || forced === 'evaluation') {
     return forced;
   }
-  const config = getScreenTimeConfig();
+  const config = getScreenTimeConfig(profileId);
   const day = date.getDay();
   if (config.allowedDays.includes(day)) {
     return 'evaluation';
@@ -178,13 +185,16 @@ export function formatAllowedDaysLabel(allowedDays: number[]): string {
 /**
  * Récupère l'état du temps d'écran du jour depuis le localStorage ou initialise avec la durée de base configurée
  */
-export function getOrCreateTodayPS5State(customDate?: Date): PS5DayState {
+export function getOrCreateTodayPS5State(
+  customDate?: Date,
+  profileId?: string | null
+): PS5DayState {
   const dateKey = getTodayKey(customDate);
-  const storageKey = `${PS5_CONSTANTS.STORAGE_KEY_PREFIX}${dateKey}`;
-  const rules = getScreenTimeRules();
+  const storageSuffix = `${PS5_CONSTANTS.STORAGE_SUFFIX_PREFIX}${dateKey}`;
+  const rules = getScreenTimeRules(getScreenTimeConfig(profileId));
 
   try {
-    const raw = localStorage.getItem(storageKey);
+    const raw = getProfileItem(storageSuffix, profileId);
     if (raw) {
       const parsed: PS5DayState = JSON.parse(raw);
       if (parsed.initialDayMinutes === undefined) {
@@ -220,14 +230,14 @@ export function getOrCreateTodayPS5State(customDate?: Date): PS5DayState {
     postGameBonusMinutes: 0,
   };
 
-  savePS5State(newState);
+  savePS5State(newState, profileId);
   return newState;
 }
 
-export function savePS5State(state: PS5DayState): void {
+export function savePS5State(state: PS5DayState, profileId?: string | null): void {
   try {
-    const storageKey = `${PS5_CONSTANTS.STORAGE_KEY_PREFIX}${state.date}`;
-    localStorage.setItem(storageKey, JSON.stringify(state));
+    const storageSuffix = `${PS5_CONSTANTS.STORAGE_SUFFIX_PREFIX}${state.date}`;
+    setProfileItem(storageSuffix, JSON.stringify(state), profileId);
   } catch (e) {
     console.error('Erreur sauvegarde localStorage ScreenTime:', e);
   }
@@ -344,9 +354,9 @@ export function applyPostGameCatchupResult(
 /**
  * Réinitialise le temps du jour à la durée de base configurée par le parent
  */
-export function resetTodayPS5Time(): PS5DayState {
+export function resetTodayPS5Time(profileId?: string | null): PS5DayState {
   const today = getTodayKey();
-  const rules = getScreenTimeRules();
+  const rules = getScreenTimeRules(getScreenTimeConfig(profileId));
   const resetState: PS5DayState = {
     date: today,
     minutes: rules.baseMinutes,
@@ -364,7 +374,7 @@ export function resetTodayPS5Time(): PS5DayState {
     postGameCatchupAttempted: false,
     postGameBonusMinutes: 0,
   };
-  savePS5State(resetState);
+  savePS5State(resetState, profileId);
   return resetState;
 }
 

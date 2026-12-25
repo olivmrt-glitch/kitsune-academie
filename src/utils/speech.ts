@@ -4,6 +4,8 @@
  * avec formatage naturel des symboles mathématiques, trous et unités.
  */
 
+import { scheduleDiskSync } from './diskSync';
+
 const VOICE_STORAGE_KEY = 'kitsune_preferred_voice';
 const AUTO_TTS_STORAGE_KEY = 'kitsune_auto_tts_v2';
 
@@ -62,6 +64,7 @@ export function setSelectedVoiceName(voiceName: string): void {
     } else {
       localStorage.removeItem(VOICE_STORAGE_KEY);
     }
+    scheduleDiskSync();
     loadFrenchVoice();
   } catch {
     // ignore
@@ -81,6 +84,7 @@ export function isAutoSpeechEnabled(): boolean {
 export function setAutoSpeechEnabled(enabled: boolean): void {
   try {
     localStorage.setItem(AUTO_TTS_STORAGE_KEY, String(enabled));
+    scheduleDiskSync();
   } catch {
     // ignore
   }

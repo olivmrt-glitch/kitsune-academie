@@ -277,6 +277,14 @@ export interface SessionStats {
   durationSeconds: number;
 }
 
+export interface ChildProfile {
+  id: string;
+  firstName: string;
+  level: Level;
+  avatarColor: string;
+  createdAt: string;
+}
+
 export interface AppSettings {
   defaultLevel: Level;
   parentPin: string;
