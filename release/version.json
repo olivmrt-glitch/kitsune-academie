@@ -1,7 +1,7 @@
 {
-    "version":  "1.2.3",
-    "fileName":  "Setup_Kitsune_Academie_v1.2.3.exe",
+    "version":  "1.3.0",
+    "fileName":  "Setup_Kitsune_Academie_v1.3.0.exe",
     "githubRepo":  "olivmrt-glitch/kitsune-academie",
-    "releasedAt":  "2026-12-25T17:28:27+01:00",
-    "notes":  "Version 1.2.3 : Nouvel en-tête compact avec sélecteur de classe déroulant, mode Focus épuré pendant les séries d\u0027exercices, 3 thèmes visuels adaptatifs (Cycle 2, Cycle 3, Collège) conformes WCAG AA, et affichage lisible des variations de temps d\u0027écran en minutes/secondes."
+    "releasedAt":  "2026-12-25T21:35:49+01:00",
+    "notes":  "Version 1.3.0 : Gestion multi-profils enfants avec sauvegarde disque locale automatique, mascotte Kitsune animée et interactive, accueils adaptatifs par cycle, remédiation zéro-scroll et tableau de bord statistiques parent par compétence."
 }
