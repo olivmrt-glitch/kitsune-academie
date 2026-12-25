@@ -982,140 +982,277 @@ export const App: React.FC = () => {
         {/* ÉCRAN 1 : ACCUEIL / TABLEAU DE BORD                        */}
         {/* ========================================================= */}
         {appScreen === 'home' && (
-          <div className="flex flex-col gap-8 animate-fade-in">
-            {/* BANDEAU EXPLICITE DU MODE ACTIF */}
-            {appMode === 'training' ? (
-              <div className="bg-gradient-to-r from-emerald-500 via-teal-600 to-emerald-700 text-white rounded-3xl p-5 shadow-md flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl">
-                    📚
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-black flex items-center gap-2">
-                      Mode Entraînement — Exercices comme à l'école ({getDayName()})
-                    </h3>
-                    <p className="text-xs sm:text-sm text-emerald-100">
-                      Entraîne-toi sereinement sans stress de chrono ! Chaque bonne réponse te fait gagner des étoiles et valide tes notions.
-                    </p>
-                  </div>
-                </div>
-                <div className="hidden sm:flex items-center gap-1 bg-white/20 px-3 py-1.5 rounded-xl font-bold text-xs">
-                  <Sparkles className="w-4 h-4 text-amber-300" />
-                  Zéro malus
-                </div>
-              </div>
-            ) : (
-              <div className="bg-gradient-to-r from-purple-700 via-indigo-700 to-blue-800 text-white rounded-3xl p-5 shadow-lg flex items-center justify-between gap-4 animate-pulse-glow">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl">
-                    🖥️
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-black flex items-center gap-2">
-                      Mode Évaluation — Défi Temps d&apos;écran ({getDayName()})
-                    </h3>
-                    <p className="text-xs sm:text-sm text-purple-100">
-                      Tes 20 réponses déterminent directement ton temps d&apos;écran du jour (base {formatMinutes(screenRules.baseMinutes)}, de {formatMinutes(screenRules.minMinutes)} à {formatMinutes(screenRules.maxMinutes)}). Donne le meilleur de toi-même !
-                    </p>
-                  </div>
-                </div>
-                <div className="hidden sm:flex items-center gap-1 bg-white/20 px-3 py-1.5 rounded-xl font-bold text-xs whitespace-nowrap">
-                  <Monitor className="w-4 h-4 text-blue-300" />
-                  +{screenRules.bonusFirstTry} min / {screenRules.penaltyError} min
-                </div>
-              </div>
-            )}
-
-            {/* CARTE HERO : MASCOTTE & BOUTON SÉRIE DU JOUR */}
+          <div className="flex flex-col gap-7 animate-fade-in">
+            {/* CARTE HERO UNIFIÉE (62% / 38%) : BANDEAU DE MODE INTÉGRÉ + DÉFI DU JOUR + CARTE COMPAGNON & JAUGE */}
             <div
-              className={`border-2 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col lg:flex-row items-center justify-between gap-6 ${
+              className={`border-2 rounded-3xl overflow-hidden shadow-md ${
                 appMode === 'training'
-                  ? 'bg-gradient-to-br from-emerald-500/10 via-teal-500/10 to-blue-500/10 border-emerald-200'
-                  : 'bg-gradient-to-br from-amber-500/10 via-purple-500/10 to-orange-500/10 border-amber-200'
+                  ? 'bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/70 border-emerald-200'
+                  : 'bg-gradient-to-br from-amber-50/80 via-white to-indigo-50/60 border-amber-200'
               }`}
             >
-              <div className="flex-1 flex flex-col gap-4 text-center lg:text-left">
-                <div
-                  className={`inline-flex items-center gap-2 text-xs font-black uppercase px-3 py-1.5 rounded-full self-center lg:self-start ${
-                    isCollegeLevel(level)
-                      ? 'bg-indigo-100 text-indigo-900'
-                      : appMode === 'training'
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : 'bg-purple-100 text-purple-800'
-                  }`}
-                >
-                  <Sparkles className="w-4 h-4 text-orange-500" />
-                  {level === '3EME'
-                    ? '3ème • Exercice Quotidien DNB • Référentiels Éduscol & CECRL A2/B1'
-                    : isCollegeLevel(level)
-                    ? `${LEVEL_CURRICULUM_META[level].cycleLabel} • ${LEVEL_CURRICULUM_META[level].boReference}`
-                    : `${LEVEL_CURRICULUM_META[level].cycleLabel} • ${level} • Attendus Éduscol & Dubois-Buyse`}
+              {/* RUBAN SUPÉRIEUR FUSIONNÉ DU MODE ACTIF (ENTRAÎNEMENT VS ÉVALUATION) */}
+              {appMode === 'training' ? (
+                <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white px-5 sm:px-7 py-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-lg">📚</span>
+                    <span className="text-xs sm:text-sm font-black tracking-wide">
+                      Mode Entraînement — Exercices comme à l&apos;école ({getDayName()})
+                    </span>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 bg-white/20 px-3 py-1 rounded-full font-extrabold text-[11px] sm:text-xs">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                    <span>Zéro malus • +1 étoile par réussite</span>
+                  </span>
+                </div>
+              ) : (
+                <div className="bg-gradient-to-r from-purple-700 via-indigo-700 to-blue-800 text-white px-5 sm:px-7 py-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-lg">🖥️</span>
+                    <span className="text-xs sm:text-sm font-black tracking-wide">
+                      Mode Évaluation — Défi Temps d&apos;écran ({getDayName()})
+                    </span>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 bg-white/20 px-3 py-1 rounded-full font-extrabold text-[11px] sm:text-xs">
+                    <Monitor className="w-3.5 h-3.5 text-blue-200" />
+                    <span>
+                      Base {formatMinutes(screenRules.baseMinutes)} • Bornes {formatMinutes(screenRules.minMinutes)} à {formatMinutes(screenRules.maxMinutes)}
+                    </span>
+                  </span>
+                </div>
+              )}
+
+              {/* GRILLE PRINCIPALE 62% (7/12) / 38% (5/12) */}
+              <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+                {/* COLONNE GAUCHE (62%) : TITRE AÉRÉ, REPÈRES CLÉS & BOUTONS D'ACTION ALIGNÉS */}
+                <div className="lg:col-span-7 flex flex-col justify-between gap-5 text-center lg:text-left">
+                  <div className="flex flex-col gap-3.5">
+                    <div
+                      className={`inline-flex items-center gap-2 text-xs font-black uppercase px-3.5 py-1.5 rounded-full self-center lg:self-start ${
+                        isCollegeLevel(level)
+                          ? 'bg-indigo-100 text-indigo-900'
+                          : appMode === 'training'
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-purple-100 text-purple-800'
+                      }`}
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-orange-500 flex-shrink-0" />
+                      <span>
+                        {level === '3EME'
+                          ? '3ème • Objectif Brevet (DNB) • Éduscol & CECRL A2/B1'
+                          : isCollegeLevel(level)
+                          ? `${LEVEL_CURRICULUM_META[level].cycleLabel} • ${LEVEL_CURRICULUM_META[level].label} • Programme Éduscol`
+                          : `${LEVEL_CURRICULUM_META[level].cycle.replace('_', ' ')} • Classe de ${level} • Éduscol & Dubois-Buyse`}
+                      </span>
+                    </div>
+
+                    <h2 className="text-2xl sm:text-4xl font-black text-slate-900 leading-tight tracking-tight">
+                      {level === '3EME'
+                        ? 'Exercice quotidien du Brevet'
+                        : isCollegeLevel(level)
+                        ? `Exercice quotidien — Classe de ${LEVEL_CURRICULUM_META[level].label}`
+                        : 'Prêt à relever le défi du jour\u00A0?'}
+                    </h2>
+
+                    <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                      {level === '3EME'
+                        ? 'Ta série quotidienne de 20 questions réparties proportionnellement aux épreuves du DNB : 6 Français, 4 Maths, 4 Histoire-Géo-EMC, 2 Sciences, 2 Anglais LV1 et 2 Espagnol LV2.'
+                        : level === '6EME'
+                        ? '20 questions alignées sur les attendus de fin de Cycle 3 (6ème) : 6 Français, 5 Maths, 4 Histoire-Géo-EMC, 3 Sciences & Technologie et 2 Anglais LV1.'
+                        : isCollegeLevel(level)
+                        ? `20 questions alignées sur les repères annuels Éduscol de ${LEVEL_CURRICULUM_META[level].label} : 5 Français, 5 Maths, 4 Histoire-Géo-EMC, 2 Sciences, 2 Anglais LV1 et 2 Espagnol LV2.`
+                        : appMode === 'evaluation'
+                        ? `Réponds aux 20 questions du jour en prenant le temps de bien lire chaque consigne. Une fois ta série terminée, lance directement ton chronomètre de temps d’écran !`
+                        : `Entraîne-toi au calme en orthographe, grammaire, calcul, mesures, histoire-géographie et anglais sur le programme officiel de ${level}.`}
+                    </p>
+                  </div>
+
+                  {/* 3 REPÈRES VISUELS RAPIDES DE LA SÉANCE */}
+                  <div className="grid grid-cols-3 gap-2.5 sm:gap-3 text-left">
+                    <div className="bg-white/90 border border-slate-200 rounded-2xl p-3 shadow-sm">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                        📋 Format
+                      </span>
+                      <span className="text-sm sm:text-base font-black text-slate-900 block mt-0.5">
+                        20 questions
+                      </span>
+                      <span className="text-[11px] text-slate-500 font-medium hidden sm:block">
+                        Séance complète
+                      </span>
+                    </div>
+
+                    {appMode === 'evaluation' ? (
+                      <>
+                        <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3 shadow-sm">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block">
+                            ✅ 1er essai
+                          </span>
+                          <span className="text-sm sm:text-base font-black text-emerald-900 block mt-0.5">
+                            +{screenRules.bonusFirstTry} min
+                          </span>
+                          <span className="text-[11px] text-emerald-700/80 font-medium hidden sm:block">
+                            Par réussite
+                          </span>
+                        </div>
+
+                        <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-3 shadow-sm">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800 block">
+                            📖 Sur erreur
+                          </span>
+                          <span className="text-sm sm:text-base font-black text-amber-950 block mt-0.5">
+                            {screenRules.penaltyError} min
+                          </span>
+                          <span className="text-[11px] text-amber-800/80 font-medium hidden sm:block">
+                            {level === 'CM1' ? '+ Fiche Mémo' : '+ Règle expliquée'}
+                          </span>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3 shadow-sm">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block">
+                            ⭐ Réussite
+                          </span>
+                          <span className="text-sm sm:text-base font-black text-emerald-900 block mt-0.5">
+                            +1 étoile
+                          </span>
+                          <span className="text-[11px] text-emerald-700/80 font-medium hidden sm:block">
+                            Dès le 1er essai
+                          </span>
+                        </div>
+
+                        <div className="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-3 shadow-sm">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-700 block">
+                            🛡️ Révision
+                          </span>
+                          <span className="text-sm sm:text-base font-black text-indigo-950 block mt-0.5">
+                            Sans chrono
+                          </span>
+                          <span className="text-[11px] text-indigo-700/80 font-medium hidden sm:block">
+                            {level === 'CM1' ? 'Fiches Mémo actives' : 'Règles & astuces'}
+                          </span>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  {/* BOUTONS D'ACTION CÔTE À CÔTE SUR UNE SEULE LIGNE */}
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                    <button
+                      onClick={() => startSeries('mixed')}
+                      className={`flex-1 active:scale-95 text-white font-black text-base sm:text-lg px-6 py-4 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2.5 ${
+                        isCollegeLevel(level)
+                          ? 'bg-indigo-600 hover:bg-indigo-700 hover:shadow-indigo-200'
+                          : appMode === 'training'
+                          ? 'bg-emerald-600 hover:bg-emerald-700 hover:shadow-emerald-200'
+                          : 'bg-orange-500 hover:bg-orange-600 hover:shadow-orange-200'
+                      }`}
+                    >
+                      <span>
+                        {isCollegeLevel(level)
+                          ? '📅 Lancer l’exercice du jour (20)'
+                          : '🚀 Lancer ma série du jour (20)'}
+                      </span>
+                      <ArrowRight className="w-5 h-5 flex-shrink-0" />
+                    </button>
+
+                    {appMode === 'evaluation' && ps5State.minutes > 0 && (
+                      <button
+                        onClick={() => handleStartPlayStationSession(ps5State.minutes)}
+                        className="bg-white hover:bg-indigo-50 active:scale-95 text-indigo-700 border-2 border-indigo-200 hover:border-indigo-400 font-extrabold text-sm sm:text-base px-5 py-4 rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2 whitespace-nowrap"
+                      >
+                        <Monitor className="w-5 h-5 text-indigo-600 flex-shrink-0" />
+                        <span>Temps d&apos;écran ({formatMinutes(ps5State.minutes)})</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
 
-                <h2 className="text-3xl sm:text-4xl font-black text-slate-900 leading-tight">
-                  {level === '3EME'
-                    ? 'Exercice quotidien du Brevet (20 questions)'
-                    : isCollegeLevel(level)
-                    ? `Exercice quotidien ${LEVEL_CURRICULUM_META[level].label} (20 questions)`
-                    : 'Prêt à relever le défi du jour ?'}
-                </h2>
-
-                <p className="text-slate-600 text-base sm:text-lg max-w-xl">
-                  {level === '3EME'
-                    ? appMode === 'evaluation'
-                      ? `Entraînement quotidien calibré sur la durée des épreuves : 6 Français (3h), 4 Maths (2h), 4 Histoire-Géo-EMC (2h), 2 Sciences (1h), 2 Anglais LV1 et 2 Espagnol LV2 (+${screenRules.bonusFirstTry} min de temps d'écran par réussite).`
-                      : `Ta routine quotidienne de 20 questions réparties selon la durée officielle des épreuves : 6 Français (3h), 4 Maths (2h), 4 Histoire-Géo-EMC (2h), 2 Sciences (1h), 2 Anglais LV1 et 2 Espagnol LV2.`
-                    : level === '6EME'
-                    ? `20 questions alignées sur les attendus de fin de Cycle 3 (6ème) : 6 Français, 5 Maths, 4 Histoire-Géo-EMC, 3 Sciences & Technologie et 2 Anglais LV1.`
-                    : isCollegeLevel(level)
-                    ? `20 questions alignées sur les repères annuels Éduscol de ${LEVEL_CURRICULUM_META[level].label} (Cycle 4) : 5 Français, 5 Maths, 4 Histoire-Géo-EMC, 2 Sciences, 2 Anglais LV1 et 2 Espagnol LV2.`
-                    : appMode === 'evaluation'
-                    ? `Chaque bonne réponse du 1er coup t'ajoute +${screenRules.bonusFirstTry} min de temps d'écran (de ${formatMinutes(screenRules.minMinutes)} à ${formatMinutes(screenRules.maxMinutes)}). Une fois la série finie, tu pourras lancer ton chronomètre !`
-                    : `Séance d'entraînement au calme : révise l'orthographe, la dictée, les tables, la grammaire et la géographie selon les attendus Éduscol de ${level} !`}
-                </p>
-
-                {/* BOUTON PRINCIPAL D'ACTION */}
-                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
-                  <button
-                    onClick={() => startSeries('mixed')}
-                    className={`active:scale-95 text-white font-black text-lg sm:text-xl px-8 py-4 rounded-2xl shadow-lg transition-all flex items-center gap-3 ${
+                {/* COLONNE DROITE (38%) : CARTE MASCOTTE VERTICALE + JAUGE DU JOUR (ZÉRO VIDE) */}
+                <div className="lg:col-span-5 flex">
+                  <div
+                    className={`w-full rounded-2xl border-2 p-4 sm:p-5 flex flex-col justify-between items-center gap-3 shadow-sm ${
                       isCollegeLevel(level)
-                        ? 'bg-indigo-600 hover:bg-indigo-700 hover:shadow-indigo-200'
+                        ? 'bg-white/90 border-indigo-200/80'
                         : appMode === 'training'
-                        ? 'bg-emerald-600 hover:bg-emerald-700 hover:shadow-emerald-200'
-                        : 'bg-orange-500 hover:bg-orange-600 hover:shadow-orange-200'
+                        ? 'bg-white/90 border-emerald-200/80'
+                        : 'bg-white/90 border-orange-200/80'
                     }`}
                   >
-                    <span>
-                      {isCollegeLevel(level)
-                        ? '📅 Lancer mon exercice quotidien (20 questions)'
-                        : '🚀 Lancer ma série du jour (20 questions)'}
-                    </span>
-                    <ArrowRight className="w-6 h-6" />
-                  </button>
+                    <FoxMascot
+                      level={level}
+                      mood={ps5State.isRedemptionUnlocked ? 'redemption' : 'idle'}
+                      accessory={currentAccessory}
+                      size="hero"
+                      layout="vertical"
+                      showSpeechBubble={true}
+                    />
 
-                  {/* Bouton Démarrer la session de Temps d'écran si temps disponible en mode évaluation */}
-                  {appMode === 'evaluation' && ps5State.minutes > 0 && (
-                    <button
-                      onClick={() => handleStartPlayStationSession(ps5State.minutes)}
-                      className="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-base px-6 py-4 rounded-2xl shadow-md transition-all flex items-center gap-2"
-                    >
-                      <Monitor className="w-5 h-5 text-indigo-200" />
-                      <span>Démarrer mon temps d&apos;écran ({formatMinutes(ps5State.minutes)})</span>
-                    </button>
-                  )}
+                    {/* JAUGE VISUELLE DU JOUR EN PIED DE CARTE COMPAGNON */}
+                    {appMode === 'evaluation' ? (
+                      <div className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col gap-1.5">
+                        <div className="flex items-center justify-between text-xs font-extrabold">
+                          <span className="text-slate-600 flex items-center gap-1.5">
+                            <Monitor className="w-3.5 h-3.5 text-indigo-600" />
+                            <span>Compteur d&apos;écran du jour</span>
+                          </span>
+                          <span className="text-indigo-700 font-black text-sm">
+                            {formatMinutes(ps5State.minutes)} / {formatMinutes(screenRules.maxMinutes)}
+                          </span>
+                        </div>
+                        <div className="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all duration-500 ${
+                              ps5State.minutes >= screenRules.baseMinutes
+                                ? 'bg-gradient-to-r from-emerald-500 to-teal-500'
+                                : 'bg-gradient-to-r from-indigo-500 to-purple-500'
+                            }`}
+                            style={{
+                              width: `${Math.min(
+                                100,
+                                Math.max(
+                                  10,
+                                  Math.round((ps5State.minutes / Math.max(1, screenRules.maxMinutes)) * 100)
+                                )
+                              )}%`,
+                            }}
+                          />
+                        </div>
+                        <div className="flex items-center justify-between text-[10px] font-bold text-slate-400">
+                          <span>Min {formatMinutes(screenRules.minMinutes)}</span>
+                          <span>Base {formatMinutes(screenRules.baseMinutes)}</span>
+                          <span>Max {formatMinutes(screenRules.maxMinutes)}</span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="w-full bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 flex flex-col gap-1.5">
+                        <div className="flex items-center justify-between text-xs font-extrabold">
+                          <span className="text-emerald-800 flex items-center gap-1.5">
+                            <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
+                            <span>Progression d&apos;étoiles</span>
+                          </span>
+                          <span className="text-emerald-900 font-black text-sm">
+                            {starsEarned} ⭐
+                          </span>
+                        </div>
+                        <div className="w-full h-2.5 bg-emerald-200/60 rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-500"
+                            style={{
+                              width: `${Math.max(12, ((starsEarned % 20) / 20) * 100)}%`,
+                            }}
+                          />
+                        </div>
+                        <div className="flex items-center justify-between text-[10px] font-bold text-emerald-700/80">
+                          <span>Palier actuel</span>
+                          <span>
+                            Prochain trophée : {Math.ceil((starsEarned + 1) / 20) * 20} ⭐
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-
-              {/* MASCOTTE HERO (Kitsune Cartoon en Primaire / Coach DNB en 3ème) */}
-              <div className="flex-shrink-0">
-                <FoxMascot
-                  level={level}
-                  mood={ps5State.isRedemptionUnlocked ? 'redemption' : 'idle'}
-                  accessory={currentAccessory}
-                  size="hero"
-                  showSpeechBubble={true}
-                />
               </div>
             </div>
 
@@ -1791,6 +1928,7 @@ export const App: React.FC = () => {
                   accessory={currentAccessory}
                   customMessage={foxCustomMessage}
                   size="md"
+                  layout="vertical"
                   showSpeechBubble={true}
                 />
               </div>

@@ -22,6 +22,7 @@ interface FoxMascotProps {
   variant?: 'primary' | 'college';
   customMessage?: string;
   size?: 'sm' | 'md' | 'lg' | 'hero';
+  layout?: 'horizontal' | 'vertical';
   showSpeechBubble?: boolean;
 }
 
@@ -148,6 +149,7 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({
   variant,
   customMessage,
   size = 'md',
+  layout = 'horizontal',
   showSpeechBubble = true,
 }) => {
   const activeVariant = detectDefaultVariant(level, variant);
@@ -176,7 +178,7 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({
     sm: 'w-24 h-24',
     md: 'w-36 h-36',
     lg: 'w-48 h-48',
-    hero: 'w-64 h-64',
+    hero: layout === 'vertical' ? 'w-40 h-40 sm:w-44 sm:h-44' : 'w-56 h-56',
   }[size];
 
   const activeAccessory =
@@ -1166,23 +1168,35 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({
     );
   };
 
-  return (
-    <div className="flex flex-col sm:flex-row items-center gap-3 select-none">
-      {/* Conteneur Mascotte SVG avec animations */}
-      <div
-        className={`relative ${sizeClasses} flex-shrink-0 cursor-pointer transition-transform duration-300 hover:scale-105 ${
-          mood === 'happy' ? 'animate-bounce-soft' : ''
-        } ${mood === 'thinking' && !isCollege ? 'animate-wiggle' : ''} ${
-          mood === 'idle' ? 'animate-float' : ''
-        } ${mood === 'alarm' ? 'animate-wiggle' : ''} ${
-          isWiggling ? 'animate-wiggle' : ''
-        }`}
-        onClick={handleSpeak}
-        title={isCollege ? 'Cliquer pour écouter le conseil' : "Clique sur Kitsune pour l'écouter !"}
-      >
-        {isCollege ? renderCollegeMentor() : renderPrimaryCartoonFox()}
+  const isVertical = layout === 'vertical';
 
-        {/* Bouton audio flottant sous le personnage */}
+  const coachLabel =
+    level === '3EME'
+      ? 'Coach Brevet • DNB'
+      : level === '6EME'
+      ? 'Coach Collège • 6ème (Cycle 3)'
+      : level === '5EME'
+      ? 'Coach Collège • 5ème (Cycle 4)'
+      : level === '4EME'
+      ? 'Coach Collège • 4ème (Cycle 4)'
+      : 'Coach Collège & Brevet';
+
+  const mascotAvatar = (
+    <div
+      className={`relative ${sizeClasses} flex-shrink-0 cursor-pointer transition-transform duration-300 hover:scale-105 ${
+        mood === 'happy' ? 'animate-bounce-soft' : ''
+      } ${mood === 'thinking' && !isCollege ? 'animate-wiggle' : ''} ${
+        mood === 'idle' ? 'animate-float' : ''
+      } ${mood === 'alarm' ? 'animate-wiggle' : ''} ${
+        isWiggling ? 'animate-wiggle' : ''
+      }`}
+      onClick={handleSpeak}
+      title={isCollege ? 'Cliquer pour écouter le conseil' : "Clique sur Kitsune pour l'écouter !"}
+    >
+      {isCollege ? renderCollegeMentor() : renderPrimaryCartoonFox()}
+
+      {/* Bouton audio flottant uniquement lorsque la bulle de dialogue est masquée (évite tout doublon d'icône 🔊) */}
+      {!showSpeechBubble && (
         <button
           onClick={(e) => {
             e.stopPropagation();
@@ -1198,9 +1212,65 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({
         >
           <Volume2 className="w-4 h-4" />
         </button>
-      </div>
+      )}
+    </div>
+  );
 
-      {/* BULLE DE DIALOGUE ADAPTÉE AU CYCLE */}
+  if (isVertical) {
+    return (
+      <div className="flex flex-col items-center gap-3 w-full select-none">
+        {/* BULLE DE DIALOGUE AU-DESSUS DU PERSONNAGE (POINTE VERS LE BAS) */}
+        {showSpeechBubble && (
+          <div
+            className={`relative w-full bg-white border-2 rounded-2xl px-4 py-3 shadow-sm animate-fade-in ${
+              isCollege ? 'border-indigo-200' : 'border-orange-200'
+            }`}
+          >
+            {isCollege && (
+              <div className="text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-1">
+                {coachLabel}
+              </div>
+            )}
+
+            <div className="flex items-center justify-between gap-2.5">
+              <p className="text-slate-700 text-xs sm:text-sm font-semibold leading-snug text-left">
+                « {currentQuote} »
+              </p>
+              <button
+                type="button"
+                onClick={handleSpeak}
+                className={`p-2 rounded-xl transition-all flex-shrink-0 shadow-sm active:scale-95 ${
+                  isCollege
+                    ? 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100'
+                    : 'bg-orange-50 text-orange-600 hover:bg-orange-100'
+                }`}
+                title="Écouter la réplique"
+                aria-label="Écouter la réplique"
+              >
+                <Volume2 className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Pointe de bulle orientée vers le renard en dessous */}
+            <div
+              className={`absolute left-1/2 -bottom-2.5 -translate-x-1/2 w-0 h-0 border-l-8 border-l-transparent border-r-8 border-r-transparent border-t-8 ${
+                isCollege ? 'border-t-indigo-200' : 'border-t-orange-200'
+              }`}
+            />
+            <div className="absolute left-1/2 -bottom-2 -translate-x-1/2 w-0 h-0 border-l-8 border-l-transparent border-r-8 border-r-transparent border-t-8 border-t-white" />
+          </div>
+        )}
+
+        {mascotAvatar}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col sm:flex-row items-center gap-3 select-none">
+      {mascotAvatar}
+
+      {/* BULLE DE DIALOGUE ADAPTÉE AU CYCLE (DISPOSITION HORIZONTALE) */}
       {showSpeechBubble && (
         <div
           className={`relative bg-white border-2 rounded-2xl p-4 shadow-sm max-w-sm sm:max-w-md animate-fade-in ${
@@ -1216,15 +1286,7 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({
 
           {isCollege && (
             <div className="text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-1">
-              {level === '3EME'
-                ? 'Coach Brevet • DNB'
-                : level === '6EME'
-                ? 'Coach Collège • 6ème (Cycle 3)'
-                : level === '5EME'
-                ? 'Coach Collège • 5ème (Cycle 4)'
-                : level === '4EME'
-                ? 'Coach Collège • 4ème (Cycle 4)'
-                : 'Coach Collège & Brevet'}
+              {coachLabel}
             </div>
           )}
 
@@ -1234,7 +1296,7 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({
             </p>
             <button
               onClick={handleSpeak}
-              className={`p-1 rounded-lg transition-colors flex-shrink-0 ${
+              className={`p-1.5 rounded-xl transition-colors flex-shrink-0 ${
                 isCollege
                   ? 'text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50'
                   : 'text-orange-500 hover:text-orange-600 hover:bg-orange-50'

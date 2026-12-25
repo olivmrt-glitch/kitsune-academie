@@ -1,7 +1,7 @@
 {
-    "version":  "1.2.1",
-    "fileName":  "Setup_Kitsune_Academie_v1.2.1.exe",
+    "version":  "1.2.2",
+    "fileName":  "Setup_Kitsune_Academie_v1.2.2.exe",
     "githubRepo":  "olivmrt-glitch/kitsune-academie",
-    "releasedAt":  "2026-12-25T14:34:56+01:00",
-    "notes":  "Version 1.2.1 : Integration des 20 Fiches Memo de cours interactives en CM1 (acces sur erreur, depliage automatique sur lacune repetee, carnet personnalise des lacunes a l\u0027accueil et mini-test de 3 questions flash par fiche)."
+    "releasedAt":  "2026-12-25T14:56:04+01:00",
+    "notes":  "Version 1.2.2 : Refonte ergonomique du tableau de bord d\u0027accueil (carte Hero structuree 62%/38%, bandeau de mode fusionne, carte mascotte verticale sans doublon audio et jauge visuelle de progression)."
 }
