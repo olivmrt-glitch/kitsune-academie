@@ -146,32 +146,39 @@ export const MultiplicationExercise: React.FC<MultiplicationExerciseProps> = ({
   );
 
   // =========================================================
-  // MODE 1 : QUADRILLAGE VISUEL (visual_array)
+  // MODE 1 : QUADRILLAGE VISUEL (visual_array) — 2 COLONNES SUR MD+
   // =========================================================
   if (payload.mode === 'visual_array') {
     const rows = payload.factorA || 3;
     const cols = payload.factorB || 4;
+    const isDenseGrid = rows >= 7 || cols >= 8;
 
     return (
-      <div className="flex flex-col items-center gap-5">
-        {/* Grille visuelle de rangées x colonnes */}
-        <div className="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-200 rounded-3xl p-4 sm:p-5 shadow-inner flex flex-col items-center gap-2">
-          <div className="text-xs font-extrabold text-amber-800 uppercase tracking-wider mb-1">
+      <div className="grid grid-cols-1 md:grid-cols-2 items-center gap-4 w-full">
+        {/* Colonne gauche : Grille visuelle de rangées x colonnes */}
+        <div className="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-200 rounded-3xl p-3 sm:p-4 shadow-inner flex flex-col items-center gap-1.5 overflow-x-auto">
+          <div className="text-xs font-extrabold text-amber-800 uppercase tracking-wider mb-0.5">
             {rows} rangées × {cols} colonnes
           </div>
-          <div className="flex flex-col gap-2">
+          <div className={`flex flex-col ${isDenseGrid ? 'gap-1' : 'gap-1.5'}`}>
             {Array.from({ length: rows }, (_, rIdx) => (
               <div
                 key={rIdx}
-                className="flex items-center gap-2 bg-white/80 px-2.5 py-1.5 rounded-xl border border-amber-200/80"
+                className={`flex items-center bg-white/80 rounded-lg border border-amber-200/80 ${
+                  isDenseGrid ? 'gap-1 px-1.5 py-0.5' : 'gap-1.5 px-2 py-1'
+                }`}
               >
-                <span className="text-[11px] font-black text-amber-700 w-5 text-right mr-1">
+                <span className="text-[10px] font-black text-amber-700 w-4 text-right mr-0.5">
                   {rIdx + 1}
                 </span>
                 {Array.from({ length: cols }, (_, cIdx) => (
                   <div
                     key={cIdx}
-                    className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-gradient-to-br from-orange-400 to-amber-500 shadow-sm border border-orange-600/20 flex items-center justify-center text-white text-xs font-black"
+                    className={`${
+                      isDenseGrid
+                        ? 'w-5 h-5 text-[10px] rounded-md'
+                        : 'w-6 h-6 sm:w-7 sm:h-7 text-xs rounded-lg'
+                    } bg-gradient-to-br from-orange-400 to-amber-500 shadow-sm border border-orange-600/20 flex items-center justify-center text-white font-black`}
                   >
                     ★
                   </div>
@@ -181,18 +188,20 @@ export const MultiplicationExercise: React.FC<MultiplicationExerciseProps> = ({
           </div>
         </div>
 
-        {/* Équation à compléter */}
-        <div className="flex items-center justify-center gap-3 text-3xl sm:text-4xl font-black text-slate-900">
-          <span>{rows}</span>
-          <span className="text-orange-500">×</span>
-          <span>{cols}</span>
-          <span className="text-slate-400">=</span>
-          <div className="min-w-[84px] h-14 px-4 rounded-2xl border-3 border-orange-400 bg-orange-50 text-orange-950 flex items-center justify-center shadow-inner">
-            {typedValue || <span className="text-orange-300">?</span>}
+        {/* Colonne droite : Équation + Pavé numérique côte à côte */}
+        <div className="flex flex-col items-center gap-3">
+          <div className="flex items-center justify-center gap-3 text-3xl sm:text-4xl font-black text-slate-900">
+            <span>{rows}</span>
+            <span className="text-orange-500">×</span>
+            <span>{cols}</span>
+            <span className="text-slate-400">=</span>
+            <div className="min-w-[84px] h-14 px-4 rounded-2xl border-[3px] border-orange-400 bg-orange-50 text-orange-950 flex items-center justify-center shadow-inner">
+              {typedValue || <span className="text-orange-300">?</span>}
+            </div>
           </div>
-        </div>
 
-        {renderNumericKeypad()}
+          {renderNumericKeypad()}
+        </div>
       </div>
     );
   }
@@ -211,7 +220,7 @@ export const MultiplicationExercise: React.FC<MultiplicationExerciseProps> = ({
           <span className="text-orange-500">×</span>
           <span>{b}</span>
           <span className="text-slate-400">=</span>
-          <div className="min-w-[96px] h-16 px-4 rounded-2xl border-3 border-indigo-500 bg-white text-indigo-950 flex items-center justify-center shadow-inner">
+          <div className="min-w-[96px] h-16 px-4 rounded-2xl border-[3px] border-indigo-500 bg-white text-indigo-950 flex items-center justify-center shadow-inner">
             {typedValue || <span className="text-indigo-200">?</span>}
           </div>
         </div>
@@ -234,7 +243,7 @@ export const MultiplicationExercise: React.FC<MultiplicationExerciseProps> = ({
       <div className="flex flex-col items-center gap-5">
         <div className="bg-gradient-to-r from-teal-50 via-emerald-50 to-cyan-50 border-2 border-teal-200 rounded-3xl px-8 py-6 shadow-sm flex items-center justify-center gap-3 sm:gap-4 text-3xl sm:text-5xl font-black text-slate-900">
           {missingLeft ? (
-            <div className="min-w-[88px] h-16 px-4 rounded-2xl border-3 border-teal-500 bg-white text-teal-950 flex items-center justify-center shadow-inner">
+            <div className="min-w-[88px] h-16 px-4 rounded-2xl border-[3px] border-teal-500 bg-white text-teal-950 flex items-center justify-center shadow-inner">
               {typedValue || <span className="text-teal-200">?</span>}
             </div>
           ) : (
@@ -242,7 +251,7 @@ export const MultiplicationExercise: React.FC<MultiplicationExerciseProps> = ({
           )}
           <span className="text-teal-600">×</span>
           {!missingLeft ? (
-            <div className="min-w-[88px] h-16 px-4 rounded-2xl border-3 border-teal-500 bg-white text-teal-950 flex items-center justify-center shadow-inner">
+            <div className="min-w-[88px] h-16 px-4 rounded-2xl border-[3px] border-teal-500 bg-white text-teal-950 flex items-center justify-center shadow-inner">
               {typedValue || <span className="text-teal-200">?</span>}
             </div>
           ) : (
@@ -516,7 +525,7 @@ export const MultiplicationExercise: React.FC<MultiplicationExerciseProps> = ({
                       type="button"
                       disabled={disabled || placedValue === undefined}
                       onClick={() => handleClearSlot(step.multiplier)}
-                      className={`min-w-[68px] h-14 px-3 rounded-2xl font-black text-xl sm:text-2xl border-3 transition-all flex items-center justify-center ${
+                      className={`min-w-[68px] h-14 px-3 rounded-2xl font-black text-xl sm:text-2xl border-[3px] transition-all flex items-center justify-center ${
                         placedValue !== undefined
                           ? 'bg-orange-100 border-orange-500 text-orange-950 shadow-md hover:bg-red-50'
                           : 'bg-white border-dashed border-emerald-400 text-emerald-300'

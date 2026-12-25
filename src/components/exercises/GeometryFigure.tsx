@@ -3,14 +3,26 @@ import { GeometryPayload } from '../../types';
 
 interface GeometryFigureProps {
   payload: GeometryPayload;
+  compact?: boolean;
 }
 
-export const GeometryFigure: React.FC<GeometryFigureProps> = ({ payload }) => {
+export const GeometryFigure: React.FC<GeometryFigureProps> = ({ payload, compact = false }) => {
   const { shapeType, labels, sideA, sideB, hasRightAngleMarker, caption } = payload;
 
   return (
-    <div className="flex flex-col items-center justify-center p-4 bg-white rounded-2xl border-2 border-slate-200 shadow-sm max-w-md w-full mx-auto">
-      <svg viewBox="0 0 280 215" className="w-72 h-52 overflow-visible select-none">
+    <div
+      className={`flex flex-col items-center justify-center bg-white border-slate-200 shadow-sm w-full mx-auto ${
+        compact
+          ? 'p-2.5 rounded-xl border max-w-full'
+          : 'p-4 rounded-2xl border-2 max-w-md'
+      }`}
+    >
+      <svg
+        viewBox="0 0 280 215"
+        className={`${
+          compact ? 'h-40 max-h-40 max-w-full w-auto' : 'w-72 h-52'
+        } overflow-visible select-none`}
+      >
         <defs>
           <linearGradient id="shapeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#EFF6FF" />

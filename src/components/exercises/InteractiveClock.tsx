@@ -25,6 +25,7 @@ export const InteractiveClock: React.FC<InteractiveClockProps> = ({
   // Quel élément l'enfant est en train de régler : 'hours' ou 'minutes'
   const [activeNeedle, setActiveNeedle] = useState<'hours' | 'minutes'>('minutes');
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const isDraggingRef = useRef(false);
 
   useEffect(() => {
     if (!isSetMode) {
@@ -66,13 +67,31 @@ export const InteractiveClock: React.FC<InteractiveClockProps> = ({
     }
   };
 
-  const handleMouseDown = (e: React.MouseEvent<SVGSVGElement>) => {
+  const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (!isSetMode || disabled) return;
+    isDraggingRef.current = true;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore pointer capture issues on synthetic events
+    }
     handleClockInteraction(e.clientX, e.clientY);
   };
 
-  const handleTouchMove = (e: React.TouchEvent<SVGSVGElement>) => {
-    if (e.touches[0]) {
-      handleClockInteraction(e.touches[0].clientX, e.touches[0].clientY);
+  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (!isDraggingRef.current || !isSetMode || disabled) return;
+    handleClockInteraction(e.clientX, e.clientY);
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (!isDraggingRef.current) return;
+    isDraggingRef.current = false;
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // ignore
     }
   };
 
@@ -89,11 +108,13 @@ export const InteractiveClock: React.FC<InteractiveClockProps> = ({
         <svg
           ref={svgRef}
           viewBox="0 0 300 300"
-          className={`w-full h-full drop-shadow-md ${
+          className={`w-full h-full drop-shadow-md touch-none select-none ${
             isSetMode && !disabled ? 'cursor-pointer active:scale-[0.99]' : ''
           }`}
-          onMouseDown={handleMouseDown}
-          onTouchMove={handleTouchMove}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
         >
           <defs>
             <radialGradient id="clockFace" cx="50%" cy="50%" r="50%">
@@ -229,55 +250,65 @@ export const InteractiveClock: React.FC<InteractiveClockProps> = ({
       {isSetMode && (
         <div className="w-full max-w-md flex flex-col items-center gap-4">
           {/* Sélecteur de l'aiguille active */}
-          <div className="flex gap-3">
+          <div className="flex flex-wrap justify-center gap-2.5">
             <button
+              type="button"
               onClick={() => setActiveNeedle('hours')}
-              className={`px-4 py-2 rounded-xl font-bold text-sm transition-all flex items-center gap-2 ${
+              className={`min-h-[44px] px-4 py-2 rounded-xl font-bold text-sm transition-all flex items-center gap-2 ${
                 activeNeedle === 'hours'
                   ? 'bg-red-500 text-white shadow-md scale-105'
                   : 'bg-white border-2 border-red-200 text-red-700 hover:bg-red-50'
               }`}
             >
               <span className="w-3 h-3 rounded-full bg-red-400 inline-block"></span>
-              Petite aiguille (Heures : {currentHours}h)
+              Heures ({currentHours}h)
             </button>
             <button
+              type="button"
               onClick={() => setActiveNeedle('minutes')}
-              className={`px-4 py-2 rounded-xl font-bold text-sm transition-all flex items-center gap-2 ${
+              className={`min-h-[44px] px-4 py-2 rounded-xl font-bold text-sm transition-all flex items-center gap-2 ${
                 activeNeedle === 'minutes'
                   ? 'bg-blue-600 text-white shadow-md scale-105'
                   : 'bg-white border-2 border-blue-200 text-blue-700 hover:bg-blue-50'
               }`}
             >
               <span className="w-3 h-3 rounded-full bg-blue-400 inline-block"></span>
-              Grande aiguille (Minutes : {currentMinutes} min)
+              Minutes ({currentMinutes} min)
             </button>
           </div>
 
-          {/* Boutons pas-à-pas pour motricité fine aisée */}
-          <div className="flex items-center gap-2">
+          {/* Boutons tactiles de secours (min 44px) */}
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <button
+              type="button"
+              disabled={disabled}
               onClick={() => setCurrentHours((h) => (h === 1 ? 12 : h - 1))}
-              className="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-800 rounded-lg text-sm font-semibold"
+              className="min-h-[44px] min-w-[54px] px-3.5 py-2 bg-red-100 hover:bg-red-200 active:scale-95 text-red-800 rounded-xl text-sm font-extrabold transition-all"
             >
-              -1h
+              -1 h
             </button>
             <button
+              type="button"
+              disabled={disabled}
               onClick={() => setCurrentHours((h) => (h === 12 ? 1 : h + 1))}
-              className="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-800 rounded-lg text-sm font-semibold"
+              className="min-h-[44px] min-w-[54px] px-3.5 py-2 bg-red-100 hover:bg-red-200 active:scale-95 text-red-800 rounded-xl text-sm font-extrabold transition-all"
             >
-              +1h
+              +1 h
             </button>
-            <span className="text-slate-300">|</span>
+            <span className="text-slate-300 hidden sm:inline">|</span>
             <button
+              type="button"
+              disabled={disabled}
               onClick={() => setCurrentMinutes((m) => (m === 0 ? 55 : m - 5))}
-              className="px-3 py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-800 rounded-lg text-sm font-semibold"
+              className="min-h-[44px] min-w-[68px] px-3.5 py-2 bg-blue-100 hover:bg-blue-200 active:scale-95 text-blue-800 rounded-xl text-sm font-extrabold transition-all"
             >
               -5 min
             </button>
             <button
+              type="button"
+              disabled={disabled}
               onClick={() => setCurrentMinutes((m) => (m === 55 ? 0 : m + 5))}
-              className="px-3 py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-800 rounded-lg text-sm font-semibold"
+              className="min-h-[44px] min-w-[68px] px-3.5 py-2 bg-blue-100 hover:bg-blue-200 active:scale-95 text-blue-800 rounded-xl text-sm font-extrabold transition-all"
             >
               +5 min
             </button>

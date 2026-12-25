@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Level, isCollegeLevel } from '../types';
 import { FoxMascot } from './FoxMascot';
 import { playAlarmSound } from '../utils/soundEffects';
 import { speakText, stopSpeech } from '../utils/speech';
@@ -6,6 +7,7 @@ import { Play, Pause, X, Zap, ArrowRight, Monitor, AlertOctagon } from 'lucide-r
 import { getScreenTimeRules } from '../utils/ps5Calculator';
 
 interface PlayStationTimerProps {
+  level?: Level;
   initialMinutes: number; // Durée totale en minutes à décompter (ex: 60, 45, etc.)
   initialDayMinutes: number; // Temps initial de la journée (pour savoir si < 45 min)
   postGameCatchupAttempted: boolean;
@@ -14,6 +16,7 @@ interface PlayStationTimerProps {
 }
 
 export const PlayStationTimer: React.FC<PlayStationTimerProps> = ({
+  level,
   initialMinutes,
   initialDayMinutes,
   postGameCatchupAttempted,
@@ -76,12 +79,10 @@ export const PlayStationTimer: React.FC<PlayStationTimerProps> = ({
   useEffect(() => {
     if (stage === 'finished' && !alarmTriggeredRef.current) {
       alarmTriggeredRef.current = true;
-      // Jouer la sonnerie Web Audio API
       playAlarmSound();
 
-      // Déclencher la synthèse vocale obligatoire
       setTimeout(() => {
-        speakText('Ton temps d\'écran est terminé.');
+        speakText("Ton temps d'écran est terminé.");
       }, 900);
     }
   }, [stage]);
@@ -97,27 +98,31 @@ export const PlayStationTimer: React.FC<PlayStationTimerProps> = ({
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   };
 
-  // Calcul du pourcentage restant pour la jauge circulaire
+  // Calcul du pourcentage restant pour la jauge circulaire (viewBox 320x320, r=140)
+  const radius = 140;
+  const circumference = 2 * Math.PI * radius;
   const progressRatio = totalPlaySeconds > 0 ? playSecondsLeft / totalPlaySeconds : 0;
-  const strokeDashoffset = 2 * Math.PI * 140 * (1 - progressRatio);
+  const strokeDashoffset = circumference * (1 - progressRatio);
 
   const rules = getScreenTimeRules();
   const canAttemptCatchup =
     initialDayMinutes < rules.postGameCatchupThreshold && !postGameCatchupAttempted;
 
+  const isCollege = level ? isCollegeLevel(level) : false;
+
   return (
-    <div className="fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto select-none transition-colors duration-500">
+    <div className="fixed inset-0 z-50 select-none transition-colors duration-500">
       {/* ========================================================= */}
-      {/* ÉTAPE 1 : SAS DE PRÉPARATION (3 MINUTES)                  */}
+      {/* ÉTAPE 1 : SAS DE PRÉPARATION (3 MIN) — STRICTEMENT SANS SCROLL */}
       {/* ========================================================= */}
       {stage === 'prep' && (
-        <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-slate-900 to-blue-950 text-white flex flex-col items-center justify-between p-6 sm:p-10 animate-fade-in">
-          <div className="flex items-center justify-between w-full max-w-4xl">
+        <div className="h-dvh overflow-hidden bg-gradient-to-br from-indigo-950 via-slate-900 to-blue-950 text-white flex flex-col items-center justify-between p-5 sm:p-8 animate-fade-in">
+          <div className="flex items-center justify-between w-full max-w-4xl shrink-0">
             <div className="flex items-center gap-3">
               <span className="p-2 bg-blue-500/20 rounded-xl text-blue-400 border border-blue-500/30">
-                <Monitor className="w-6 h-6" />
+                <Monitor className="w-5 h-5" />
               </span>
-              <span className="font-extrabold text-sm sm:text-base text-blue-200">
+              <span className="font-extrabold text-xs sm:text-base text-blue-200">
                 Sas de préparation — Temps d&apos;écran (3 minutes offertes)
               </span>
             </div>
@@ -130,22 +135,22 @@ export const PlayStationTimer: React.FC<PlayStationTimerProps> = ({
             </button>
           </div>
 
-          <div className="flex flex-col items-center text-center gap-6 max-w-xl my-auto">
-            <div className="w-20 h-20 rounded-3xl bg-blue-600/30 border-2 border-blue-400/40 flex items-center justify-center text-4xl shadow-2xl animate-pulse">
-              🖥️
+          <div className="flex flex-col items-center text-center gap-4 sm:gap-5 max-w-xl my-auto">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-blue-600/30 border-2 border-blue-400/40 flex items-center justify-center shadow-2xl">
+              <Monitor className="w-8 h-8 sm:w-10 sm:h-10 text-blue-300" />
             </div>
 
             <div>
               <h2 className="text-2xl sm:text-3xl font-black text-white">
-                Préparation et allumage de ton écran...
+                Préparation et allumage de ton écran…
               </h2>
-              <p className="text-slate-300 text-sm sm:text-base mt-2">
-                Prends le temps d&apos;allumer ton appareil et de t&apos;installer confortablement !
+              <p className="text-slate-300 text-sm sm:text-base mt-1.5">
+                Prends le temps d&apos;allumer ton appareil et de t&apos;installer confortablement.
               </p>
             </div>
 
             {/* DÉCOMPTE GÉANT DU SAS */}
-            <div className="text-6xl sm:text-8xl font-black font-mono tracking-wider text-blue-300 bg-white/5 px-8 py-4 rounded-3xl border border-white/10 shadow-inner">
+            <div className="text-5xl sm:text-7xl font-black font-mono tracking-wider text-blue-300 bg-white/5 px-8 py-3.5 rounded-3xl border border-white/10 shadow-inner">
               {formatTime(prepSecondsLeft)}
             </div>
 
@@ -156,38 +161,42 @@ export const PlayStationTimer: React.FC<PlayStationTimerProps> = ({
             {/* BOUTON PASSER LE SAS */}
             <button
               onClick={handleStartGameNow}
-              className="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-lg sm:text-xl px-8 py-4 rounded-2xl shadow-xl hover:shadow-emerald-500/20 transition-all flex items-center gap-3 mt-2"
+              className="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-base sm:text-lg px-7 py-3.5 rounded-2xl shadow-xl hover:shadow-emerald-500/20 transition-all flex items-center gap-2.5"
             >
               <span>C&apos;est prêt, lancer mon temps d&apos;écran maintenant !</span>
-              <Zap className="w-6 h-6" />
+              <Zap className="w-5 h-5" />
             </button>
           </div>
 
-          <div className="text-xs text-slate-500">
+          <div className="text-xs text-slate-500 shrink-0">
             Temps d&apos;écran réservé pour cette session : {Math.round(initialMinutes)} minutes
           </div>
         </div>
       )}
 
       {/* ========================================================= */}
-      {/* ÉTAPE 2 : CHRONOMÈTRE PLEINE PAGE DU TEMPS D'ÉCRAN        */}
+      {/* ÉTAPE 2 : CHRONOMÈTRE ACTIF — STRICTEMENT SANS SCROLL (1024x768 & 1440x900) */}
       {/* ========================================================= */}
       {stage === 'active' && (
-        <div className="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white flex flex-col items-center justify-between p-6 sm:p-10 animate-fade-in">
+        <div className="h-dvh overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white flex flex-col items-center justify-between p-5 sm:p-8 animate-fade-in">
           {/* BARRE SUPÉRIEURE */}
-          <div className="flex items-center justify-between w-full max-w-4xl">
-            <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
+          <div className="flex items-center justify-between w-full max-w-5xl shrink-0">
+            <div className="flex items-center gap-2.5">
+              <span className="w-3 h-3 rounded-full bg-emerald-400 animate-ping" />
               <span className="text-xs sm:text-sm font-bold text-emerald-300 uppercase tracking-widest">
                 Session Temps d&apos;écran en cours
               </span>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <button
                 onClick={() => setIsPaused(!isPaused)}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-colors border border-slate-700"
+                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors border border-slate-700"
               >
-                {isPaused ? <Play className="w-4 h-4 text-emerald-400" /> : <Pause className="w-4 h-4 text-amber-400" />}
+                {isPaused ? (
+                  <Play className="w-4 h-4 text-emerald-400" />
+                ) : (
+                  <Pause className="w-4 h-4 text-amber-400" />
+                )}
                 {isPaused ? 'Reprendre' : 'Pause'}
               </button>
               <button
@@ -204,26 +213,32 @@ export const PlayStationTimer: React.FC<PlayStationTimerProps> = ({
             </div>
           </div>
 
-          {/* CENTRE : JAUGE CIRCULAIRE & DÉCOMPTE GÉANT */}
-          <div className="flex flex-col items-center justify-center my-auto relative">
-            <div className="relative w-80 h-80 sm:w-96 sm:h-96 flex items-center justify-center">
-              {/* JAUGE CIRCULAIRE SVG */}
-              <svg className="w-full h-full transform -rotate-90">
+          {/* CENTRE : DISPOSITION CÔTE À CÔTE SUR TABLETTE PAYSAGE / DESKTOP POUR ZÉRO SCROLL */}
+          <div className="flex flex-col md:flex-row items-center justify-center gap-6 lg:gap-12 my-auto w-full max-w-5xl">
+            {/* JAUGE CIRCULAIRE FLUIDE */}
+            <div className="relative w-64 h-64 md:w-72 md:h-72 xl:w-80 xl:h-80 flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 320 320" className="w-full h-full transform -rotate-90">
                 <circle
-                  cx="50%"
-                  cy="50%"
-                  r="140"
+                  cx="160"
+                  cy="160"
+                  r={radius}
                   stroke="rgba(255, 255, 255, 0.1)"
                   strokeWidth="16"
                   fill="transparent"
                 />
                 <circle
-                  cx="50%"
-                  cy="50%"
-                  r="140"
-                  stroke={playSecondsLeft < 300 ? '#EF4444' : playSecondsLeft < 600 ? '#F59E0B' : '#0070D1'}
+                  cx="160"
+                  cy="160"
+                  r={radius}
+                  stroke={
+                    playSecondsLeft < 300
+                      ? '#EF4444'
+                      : playSecondsLeft < 600
+                      ? '#F59E0B'
+                      : '#0070D1'
+                  }
                   strokeWidth="16"
-                  strokeDasharray={2 * Math.PI * 140}
+                  strokeDasharray={circumference}
                   strokeDashoffset={strokeDashoffset}
                   strokeLinecap="round"
                   fill="transparent"
@@ -231,32 +246,33 @@ export const PlayStationTimer: React.FC<PlayStationTimerProps> = ({
                 />
               </svg>
 
-              {/* TEXTE AU CENTRE */}
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-xs uppercase font-bold text-slate-400 tracking-wider mb-1">
+                <span className="text-[11px] uppercase font-bold text-slate-400 tracking-wider mb-1">
                   Temps restant
                 </span>
-                <span className="text-6xl sm:text-7xl font-mono font-black tracking-tight text-white drop-shadow-md">
+                <span className="text-5xl md:text-6xl xl:text-7xl font-mono font-black tracking-tight text-white drop-shadow-md">
                   {formatTime(playSecondsLeft)}
                 </span>
-                <span className="text-xs font-semibold text-blue-400 mt-2">
-                  sur {initialMinutes} min allouées
+                <span className="text-xs font-semibold text-blue-400 mt-1.5">
+                  sur {Math.round(initialMinutes)} min allouées
                 </span>
               </div>
             </div>
 
-            {/* MASCOTTE RENARD GAMER AVEC SA MANETTE */}
-            <div className="mt-4">
+            {/* MASCOTTE / COACH ADAPTÉ AU NIVEAU */}
+            <div className="max-w-xs w-full flex justify-center">
               <FoxMascot
+                level={level}
                 mood="gamer"
                 size="md"
+                layout="vertical"
                 showSpeechBubble={true}
               />
             </div>
           </div>
 
           {/* PIED DE PAGE */}
-          <div className="text-xs text-slate-400 text-center">
+          <div className="text-xs text-slate-400 text-center shrink-0">
             Garde un œil sur le compteur • Une alerte retentira quand le temps sera écoulé
           </div>
         </div>
@@ -266,8 +282,8 @@ export const PlayStationTimer: React.FC<PlayStationTimerProps> = ({
       {/* ÉTAPE 3 : FIN DU TEMPS À 00:00 (ÉCRAN ROUGE VIF)          */}
       {/* ========================================================= */}
       {stage === 'finished' && (
-        <div className="min-h-screen bg-red-600 text-white flex flex-col items-center justify-between p-6 sm:p-10 animate-scale-up">
-          <div className="w-full flex justify-end">
+        <div className="h-dvh overflow-y-auto bg-red-600 text-white flex flex-col items-center justify-between p-5 sm:p-8 animate-scale-up">
+          <div className="w-full flex justify-end shrink-0">
             <button
               onClick={onClose}
               className="p-2 text-white/80 hover:text-white rounded-xl hover:bg-red-700 transition-colors"
@@ -277,49 +293,48 @@ export const PlayStationTimer: React.FC<PlayStationTimerProps> = ({
             </button>
           </div>
 
-          <div className="flex flex-col items-center text-center gap-6 max-w-xl my-auto">
-            <div className="w-24 h-24 rounded-full bg-white text-red-600 flex items-center justify-center shadow-2xl animate-bounce">
-              <AlertOctagon className="w-14 h-14" />
+          <div className="flex flex-col items-center text-center gap-4 sm:gap-5 max-w-xl my-auto">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white text-red-600 flex items-center justify-center shadow-2xl animate-bounce">
+              <AlertOctagon className="w-10 h-10 sm:w-12 sm:h-12" />
             </div>
 
             <div>
-              <h2 className="text-4xl sm:text-5xl font-black text-white tracking-tight">
+              <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
                 TEMPS ÉCOULÉ !
               </h2>
-              <p className="text-xl sm:text-2xl font-bold text-red-100 mt-2">
+              <p className="text-lg sm:text-2xl font-bold text-red-100 mt-1.5">
                 « Ton temps d&apos;écran est terminé. »
               </p>
-              <p className="text-sm text-red-200 mt-1">
-                {typeof window !== 'undefined' &&
-                ['6EME', '5EME', '4EME', '3EME'].includes(
-                  localStorage.getItem('kitsune_active_level') || ''
-                )
+              <p className="text-xs sm:text-sm text-red-200 mt-1">
+                {isCollege
                   ? 'Pense à sauvegarder ta session en cours avant de fermer ton écran.'
                   : 'Pense à sauvegarder ce que tu faisais et à éteindre ton écran comme un grand.'}
               </p>
             </div>
 
-            {/* MASCOTTE RENARD AVEC RÉVEIL QUI VIBRE */}
-            <div className="py-2">
+            <div className="py-1">
               <FoxMascot
+                level={level}
                 mood="alarm"
-                size="lg"
+                size="md"
                 showSpeechBubble={true}
               />
             </div>
 
-            {/* SÉRIE DE RATTRAPAGE POST-SESSION (SI ÉLIGIBLE) */}
             {canAttemptCatchup ? (
-              <div className="w-full bg-white text-slate-900 rounded-3xl p-6 shadow-2xl flex flex-col items-center gap-4 animate-pulse-glow">
+              <div className="w-full bg-white text-slate-900 rounded-2xl p-5 shadow-2xl flex flex-col items-center gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="text-3xl">⭐</span>
+                  <span className="text-2xl">⭐</span>
                   <div className="text-left">
-                    <h4 className="text-lg font-black text-orange-600">
+                    <h4 className="text-base font-black text-orange-600">
                       Rattrapage spécial disponible !
                     </h4>
                     <p className="text-xs text-slate-600">
-                      Ton temps initial était de {Math.round(initialDayMinutes)} min (&lt; {rules.postGameCatchupThreshold} min).
-                      Réponds à 2 questions (1 seule tentative chacune) pour gagner jusqu&apos;à {rules.catchupQuestionsCount * rules.catchupMinutesPerCorrect} minutes supplémentaires (+{rules.catchupMinutesPerCorrect} min par bonne réponse) !
+                      Ton temps initial était de {Math.round(initialDayMinutes)} min (&lt;{' '}
+                      {rules.postGameCatchupThreshold} min). Réponds à 2 questions (1 seule tentative
+                      chacune) pour gagner jusqu&apos;à{' '}
+                      {rules.catchupQuestionsCount * rules.catchupMinutesPerCorrect} minutes
+                      supplémentaires (+{rules.catchupMinutesPerCorrect} min par bonne réponse).
                     </p>
                   </div>
                 </div>
@@ -329,24 +344,27 @@ export const PlayStationTimer: React.FC<PlayStationTimerProps> = ({
                     stopSpeech();
                     onLaunchPostGameCatchup();
                   }}
-                  className="w-full bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-black text-lg py-4 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-3"
+                  className="w-full bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-black text-base py-3.5 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2"
                 >
-                  <span>Tenter le rattrapage : 2 questions (+{rules.catchupQuestionsCount * rules.catchupMinutesPerCorrect} min max) !</span>
-                  <ArrowRight className="w-6 h-6" />
+                  <span>
+                    Tenter le rattrapage : 2 questions (+
+                    {rules.catchupQuestionsCount * rules.catchupMinutesPerCorrect} min max)
+                  </span>
+                  <ArrowRight className="w-5 h-5" />
                 </button>
               </div>
             ) : (
               <button
                 onClick={onClose}
-                className="bg-white text-red-700 hover:bg-red-50 active:scale-95 font-black text-lg px-8 py-4 rounded-2xl shadow-xl transition-all"
+                className="bg-white text-red-700 hover:bg-red-50 active:scale-95 font-black text-base sm:text-lg px-8 py-3.5 rounded-2xl shadow-xl transition-all"
               >
-                C'est fait, retour à l'Académie !
+                C&apos;est fait, retour à l&apos;Académie !
               </button>
             )}
           </div>
 
-          <div className="text-xs text-red-200">
-            Kitsune Académie • Gestion saine et responsable du temps d'écran
+          <div className="text-xs text-red-200 shrink-0">
+            Kitsune Académie • Gestion saine et responsable du temps d&apos;écran
           </div>
         </div>
       )}

@@ -149,3 +149,595 @@
 .animate-shine {
   animation: shineSweep 3.2s ease-in-out infinite;
 }
+
+/* =========================================================================
+   KITSUNE RIG ANIMATIONS (PRIMAIRE CE1-CM2) — PHYSIQUE DESSIN ANIMÉ 2D
+   Courbes élastiques, squash & stretch, boucles désynchronisées, follow-through
+   ========================================================================= */
+
+.kitsune-rig-part {
+  transform-box: view-box;
+  will-change: transform;
+}
+
+/* Respiration naturelle (3.6s) */
+@keyframes kitsuneBreathe {
+  0%, 100% {
+    transform: translateY(0px) scaleX(1) scaleY(1);
+  }
+  50% {
+    transform: translateY(-1.6px) scaleX(0.986) scaleY(1.022);
+  }
+}
+
+/* Respiration imperceptible en exercice (zéro distraction, 5.4s) */
+@keyframes kitsuneBreatheCalm {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.008);
+  }
+}
+
+/* Balancement fluide de la queue touffue (2.9s) */
+@keyframes kitsuneTailSway {
+  0%, 100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+
+/* Inclinaison douce de la tête (4.1s) */
+@keyframes kitsuneHeadBob {
+  0%, 100% {
+    transform: rotate(-2deg) translateY(0px);
+  }
+  45% {
+    transform: rotate(2.6deg) translateY(-1.5px);
+  }
+  75% {
+    transform: rotate(-0.8deg) translateY(0.5px);
+  }
+}
+
+/* Hochement en rythme pour Kitsune DJ (1.15s) */
+@keyframes kitsuneHeadDj {
+  0%, 100% {
+    transform: rotate(-3.5deg) translateY(0px);
+  }
+  30% {
+    transform: rotate(1deg) translateY(3px) scaleY(0.97);
+  }
+  65% {
+    transform: rotate(3.5deg) translateY(-2px) scaleY(1.02);
+  }
+}
+
+/* Inertie (follow-through) oreille gauche (4.1s décalée) */
+@keyframes kitsuneEarFollowLeft {
+  0%, 100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+/* Frétillement occasionnel oreille droite (6.3s désynchronisé) */
+@keyframes kitsuneEarTwitchRight {
+  0%, 74%, 100% {
+    transform: rotate(0deg);
+  }
+  78% {
+    transform: rotate(9deg);
+  }
+  82% {
+    transform: rotate(-4deg);
+  }
+  86% {
+    transform: rotate(6deg);
+  }
+  91% {
+    transform: rotate(0deg);
+  }
+}
+
+/* Vraies paupières qui clignent naturellement (avec double clignement occasionnel, 4.4s) */
+@keyframes kitsuneBlink {
+  0%, 42%, 46%, 84%, 88%, 92%, 100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  44% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  86%, 90% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* Clignement lent et apaisé pendant les exercices (6.4s) */
+@keyframes kitsuneBlinkSlow {
+  0%, 92%, 100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  95.5% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* Flottement de cape avec inertie (2.5s) */
+@keyframes kitsuneCapeFlutter {
+  0%, 100% {
+    transform: rotate(-3deg) skewX(-2deg);
+  }
+  50% {
+    transform: rotate(4deg) skewX(3deg);
+  }
+}
+
+/* Apesanteur douce pour Kitsune Astronaute (3.8s) */
+@keyframes kitsuneZeroG {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(2deg);
+  }
+}
+
+/* Rebond du ballon de foot avec physique gravitaire + squash & stretch ancré au sol (1.55s) */
+@keyframes kitsuneBallBounce {
+  0% {
+    transform: translateY(0px) scaleX(1.18) scaleY(0.78);
+    animation-timing-function: cubic-bezier(0.22, 0.9, 0.36, 1);
+  }
+  10% {
+    transform: translateY(-6px) scaleX(0.90) scaleY(1.12);
+    animation-timing-function: cubic-bezier(0.25, 0.8, 0.45, 1);
+  }
+  48% {
+    transform: translateY(-34px) scaleX(1.01) scaleY(0.99);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.78, 0.35);
+  }
+  88% {
+    transform: translateY(-3px) scaleX(0.92) scaleY(1.10);
+    animation-timing-function: ease-in;
+  }
+  95% {
+    transform: translateY(0px) scaleX(1.20) scaleY(0.76);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: translateY(0px) scaleX(1.18) scaleY(0.78);
+  }
+}
+
+/* Rotation propre des panneaux du ballon autour de son centre exact */
+@keyframes kitsuneBallSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Ombre au sol synchronisée au rebond du ballon */
+@keyframes kitsuneBallShadow {
+  0%, 100% {
+    transform: scaleX(1.18) scaleY(1.05);
+    opacity: 0.28;
+  }
+  12% {
+    transform: scaleX(0.95) scaleY(0.9);
+    opacity: 0.22;
+  }
+  48% {
+    transform: scaleX(0.52) scaleY(0.6);
+    opacity: 0.09;
+  }
+  88% {
+    transform: scaleX(0.98) scaleY(0.92);
+    opacity: 0.24;
+  }
+  95% {
+    transform: scaleX(1.22) scaleY(1.08);
+    opacity: 0.3;
+  }
+}
+
+/* Petite vapeur douce de Kitsune Pâtissier (2.8s) */
+@keyframes kitsuneSteamRise {
+  0% {
+    transform: translateY(4px) scale(0.85);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(-14px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+/* Notes musicales flottantes pour Kitsune DJ (2.2s) */
+@keyframes kitsuneNoteFloat {
+  0% {
+    transform: translate(0px, 6px) scale(0.85) rotate(-8deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(8px, -18px) scale(1.08) rotate(10deg);
+    opacity: 0;
+  }
+}
+
+/* Étoiles scintillantes (magicien / magie) */
+@keyframes kitsuneSparkleTwinkle {
+  0%, 100% {
+    transform: scale(0.75) rotate(0deg);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.18) rotate(18deg);
+    opacity: 1;
+  }
+}
+
+/* Réaction Chatouille / Boop 1 : Anticipation + bond rieur élastique */
+@keyframes kitsuneBoopJump {
+  0% {
+    transform: translateY(0px) scaleX(1) scaleY(1);
+  }
+  14% {
+    transform: translateY(4px) scaleX(1.12) scaleY(0.86);
+  }
+  42% {
+    transform: translateY(-24px) scaleX(0.91) scaleY(1.13);
+  }
+  72% {
+    transform: translateY(3px) scaleX(1.09) scaleY(0.91);
+  }
+  88% {
+    transform: translateY(-4px) scaleX(0.98) scaleY(1.03);
+  }
+  100% {
+    transform: translateY(0px) scaleX(1) scaleY(1);
+  }
+}
+
+/* Ombre synchronisée avec les sauts */
+@keyframes kitsuneShadowJump {
+  0%, 100% {
+    transform: scaleX(1) scaleY(1);
+    opacity: 0.2;
+  }
+  14% {
+    transform: scaleX(1.12) scaleY(1.06);
+    opacity: 0.24;
+  }
+  44% {
+    transform: scaleX(0.64) scaleY(0.7);
+    opacity: 0.08;
+  }
+  74% {
+    transform: scaleX(1.08) scaleY(1.04);
+    opacity: 0.22;
+  }
+}
+
+/* Réaction Chatouille / Boop 2 : Petite pirouette joyeuse */
+@keyframes kitsuneBoopSpin {
+  0% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+  16% {
+    transform: translateY(3px) rotate(-8deg) scaleX(1.09) scaleY(0.89);
+  }
+  48% {
+    transform: translateY(-18px) rotate(12deg) scaleX(0.93) scaleY(1.10);
+  }
+  72% {
+    transform: translateY(-6px) rotate(-9deg) scaleX(1.04) scaleY(0.96);
+  }
+  88% {
+    transform: translateY(2px) rotate(3deg) scaleX(1.04) scaleY(0.95);
+  }
+  100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+}
+
+/* Réaction Chatouille / Boop 3 : Clin d'œil malicieux + petit pop */
+@keyframes kitsuneBoopWink {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  20% {
+    transform: scaleX(1.08) scaleY(0.92) rotate(-4deg);
+  }
+  52% {
+    transform: scaleX(0.96) scaleY(1.06) rotate(5deg);
+  }
+  80% {
+    transform: scaleX(1.02) scaleY(0.98) rotate(-1.5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* Jaillissement ressort Cache-Cache */
+@keyframes kitsunePeekPop {
+  0% {
+    transform: translateY(54px) scaleX(0.85) scaleY(1.18);
+  }
+  42% {
+    transform: translateY(-18px) scaleX(0.92) scaleY(1.12);
+  }
+  68% {
+    transform: translateY(5px) scaleX(1.10) scaleY(0.88);
+  }
+  86% {
+    transform: translateY(-4px) scaleX(0.98) scaleY(1.03);
+  }
+  100% {
+    transform: translateY(0px) scaleX(1) scaleY(1);
+  }
+}
+
+/* Célébration 1 : Bond joyeux au-dessus du rebord (~1.25s) */
+@keyframes kitsuneCelebrateJump {
+  0% {
+    transform: translateY(0px) scaleX(1) scaleY(1);
+  }
+  14% {
+    transform: translateY(6px) scaleX(1.12) scaleY(0.86);
+  }
+  40% {
+    transform: translateY(-30px) scaleX(0.91) scaleY(1.13) rotate(-3deg);
+  }
+  62% {
+    transform: translateY(-18px) scaleX(0.96) scaleY(1.06) rotate(3deg);
+  }
+  82% {
+    transform: translateY(4px) scaleX(1.09) scaleY(0.90) rotate(0deg);
+  }
+  100% {
+    transform: translateY(0px) scaleX(1) scaleY(1);
+  }
+}
+
+/* Célébration Combo 5+ : Super-saut héroïque avec cape (~1.3s) */
+@keyframes kitsuneCelebrateSuperJump {
+  0% {
+    transform: translateY(0px) scaleX(1) scaleY(1);
+  }
+  16% {
+    transform: translateY(8px) scaleX(1.15) scaleY(0.82);
+  }
+  42% {
+    transform: translateY(-44px) scaleX(0.89) scaleY(1.16) rotate(-5deg);
+  }
+  68% {
+    transform: translateY(-36px) scaleX(0.94) scaleY(1.08) rotate(4deg);
+  }
+  86% {
+    transform: translateY(5px) scaleX(1.12) scaleY(0.87) rotate(0deg);
+  }
+  100% {
+    transform: translateY(0px) scaleX(1) scaleY(1);
+  }
+}
+
+/* Ballon de foot en cloche (Combo 3 foot) */
+@keyframes kitsuneSoccerLob {
+  0% {
+    transform: translate(-38px, 18px) scale(0.6) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  48% {
+    transform: translate(18px, -54px) scale(1.08) rotate(220deg);
+    opacity: 1;
+  }
+  85% {
+    transform: translate(76px, -8px) scale(0.92) rotate(440deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(96px, 16px) scale(0.75) rotate(540deg);
+    opacity: 0;
+  }
+}
+
+/* Tourbillon d'étoiles magiques (Combo 3 magie) */
+@keyframes kitsuneMagicOrbit {
+  0% {
+    transform: rotate(0deg) scale(0.5);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  65% {
+    transform: rotate(260deg) scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(380deg) scale(0.7);
+    opacity: 0;
+  }
+}
+
+/* Balancement en pendule (Scène d'accueil swing) */
+@keyframes kitsuneSwingPendulum {
+  0%, 100% {
+    transform: rotate(-7.5deg);
+  }
+  50% {
+    transform: rotate(7.5deg);
+  }
+}
+
+/* Cœur / étoile flottant sur boop */
+@keyframes kitsuneFloatHeart {
+  0% {
+    transform: translateY(6px) scale(0.5);
+    opacity: 0;
+  }
+  25% {
+    transform: translateY(-6px) scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-34px) scale(0.9);
+    opacity: 0;
+  }
+}
+
+/* Classes utilitaires du rig */
+.kitsune-breathe {
+  animation: kitsuneBreathe 3.6s ease-in-out infinite;
+}
+.kitsune-breathe-calm {
+  animation: kitsuneBreatheCalm 5.4s ease-in-out infinite;
+}
+.kitsune-tail-sway {
+  animation: kitsuneTailSway 2.9s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+.kitsune-head-bob {
+  animation: kitsuneHeadBob 4.1s ease-in-out infinite;
+}
+.kitsune-head-dj {
+  animation: kitsuneHeadDj 1.15s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+.kitsune-ear-left {
+  animation: kitsuneEarFollowLeft 4.1s ease-in-out 0.14s infinite;
+}
+.kitsune-ear-right-twitch {
+  animation: kitsuneEarTwitchRight 6.3s ease-in-out infinite;
+}
+.kitsune-blink {
+  animation: kitsuneBlink 4.4s linear infinite;
+}
+.kitsune-blink-slow {
+  animation: kitsuneBlinkSlow 6.4s linear infinite;
+}
+.kitsune-cape-flutter {
+  animation: kitsuneCapeFlutter 2.5s ease-in-out infinite;
+}
+.kitsune-astronaut-float {
+  animation: kitsuneZeroG 3.8s ease-in-out infinite;
+}
+.kitsune-ball-bounce {
+  animation: kitsuneBallBounce 1.55s linear infinite;
+}
+.kitsune-ball-spin {
+  animation: kitsuneBallSpin 2.4s linear infinite;
+}
+.kitsune-ball-shadow {
+  animation: kitsuneBallShadow 1.55s linear infinite;
+}
+.kitsune-steam {
+  animation: kitsuneSteamRise 2.8s ease-in-out infinite;
+}
+.kitsune-note-float {
+  animation: kitsuneNoteFloat 2.2s ease-in-out infinite;
+}
+.kitsune-sparkle-twinkle {
+  animation: kitsuneSparkleTwinkle 2.1s ease-in-out infinite;
+}
+.kitsune-react-boop-jump {
+  animation: kitsuneBoopJump 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.kitsune-shadow-jump {
+  animation: kitsuneShadowJump 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.kitsune-react-boop-spin {
+  animation: kitsuneBoopSpin 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.kitsune-react-boop-wink {
+  animation: kitsuneBoopWink 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.kitsune-react-peek-pop {
+  animation: kitsunePeekPop 0.78s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.kitsune-celebrate-jump {
+  animation: kitsuneCelebrateJump 1.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.kitsune-celebrate-superjump {
+  animation: kitsuneCelebrateSuperJump 1.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.kitsune-soccer-lob {
+  animation: kitsuneSoccerLob 1.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.kitsune-magic-orbit {
+  animation: kitsuneMagicOrbit 1.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.kitsune-swing-pendulum {
+  transform-origin: 50% 0%;
+  animation: kitsuneSwingPendulum 3.4s ease-in-out infinite;
+}
+.kitsune-float-heart {
+  animation: kitsuneFloatHeart 0.95s ease-out both;
+}
+
+/* Accessibilité : respecter prefers-reduced-motion et kitsune_calm_mascot */
+@media (prefers-reduced-motion: reduce) {
+  .kitsune-breathe,
+  .kitsune-breathe-calm,
+  .kitsune-tail-sway,
+  .kitsune-head-bob,
+  .kitsune-head-dj,
+  .kitsune-ear-left,
+  .kitsune-ear-right-twitch,
+  .kitsune-cape-flutter,
+  .kitsune-astronaut-float,
+  .kitsune-ball-bounce,
+  .kitsune-ball-spin,
+  .kitsune-ball-shadow,
+  .kitsune-steam,
+  .kitsune-note-float,
+  .kitsune-sparkle-twinkle,
+  .kitsune-swing-pendulum,
+  .animate-float,
+  .animate-bounce-soft,
+  .animate-wiggle {
+    animation: none !important;
+  }
+}
+
+.kitsune-calm-mode .kitsune-breathe,
+.kitsune-calm-mode .kitsune-tail-sway,
+.kitsune-calm-mode .kitsune-head-bob,
+.kitsune-calm-mode .kitsune-head-dj,
+.kitsune-calm-mode .kitsune-ear-left,
+.kitsune-calm-mode .kitsune-ear-right-twitch,
+.kitsune-calm-mode .kitsune-cape-flutter,
+.kitsune-calm-mode .kitsune-astronaut-float,
+.kitsune-calm-mode .kitsune-ball-bounce,
+.kitsune-calm-mode .kitsune-ball-spin,
+.kitsune-calm-mode .kitsune-ball-shadow,
+.kitsune-calm-mode .kitsune-steam,
+.kitsune-calm-mode .kitsune-note-float,
+.kitsune-calm-mode .kitsune-swing-pendulum {
+  animation: none !important;
+}

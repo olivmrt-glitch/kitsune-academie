@@ -120,10 +120,18 @@ export const EuropeMap: React.FC<EuropeMapProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-4 w-full">
+    <div
+      className={
+        isPlaceMode && !showSolution
+          ? 'grid grid-cols-1 lg:grid-cols-12 gap-4 w-full items-start'
+          : 'flex flex-col gap-4 w-full'
+      }
+    >
       {/* CADRE ATLAS GÉOGRAPHIQUE D'EUROPE */}
       <div
-        className={`relative rounded-3xl border-2 shadow-md overflow-hidden bg-sky-200 ${
+        className={`${
+          isPlaceMode && !showSolution ? 'lg:col-span-8' : 'w-full'
+        } relative rounded-3xl border-2 shadow-md overflow-hidden bg-sky-200 ${
           showSolution ? 'border-emerald-400' : 'border-sky-300'
         }`}
       >
@@ -165,7 +173,7 @@ export const EuropeMap: React.FC<EuropeMapProps> = ({
 
         <svg
           viewBox={activeViewBox}
-          className="w-full h-auto max-h-[430px] block select-none transition-all duration-300"
+          className="w-full h-auto max-h-[360px] lg:max-h-[340px] block select-none transition-all duration-300"
           role="img"
           aria-label="Carte géographique de l'Europe"
         >
@@ -277,6 +285,16 @@ export const EuropeMap: React.FC<EuropeMapProps> = ({
                         strokeLinejoin="round"
                       />
                     ))}
+                    {/* Zone de clic tactile élargie (r=18) pour les petits pays */}
+                    {isTargetSlot && country.small && !disabled && !showSolution && (
+                      <circle
+                        cx={country.labelPos[0]}
+                        cy={country.labelPos[1]}
+                        r="18"
+                        fill="transparent"
+                        pointerEvents="all"
+                      />
+                    )}
                   </g>
                 );
               })}
@@ -445,6 +463,7 @@ export const EuropeMap: React.FC<EuropeMapProps> = ({
                       </g>
                     ) : (
                       <g transform={`translate(${markerX}, ${markerY})`}>
+                        <circle cx="0" cy="0" r="18" fill="transparent" pointerEvents="all" />
                         <circle
                           cx="0"
                           cy="0"
@@ -475,20 +494,17 @@ export const EuropeMap: React.FC<EuropeMapProps> = ({
         </svg>
       </div>
 
-      {/* PANNEAU D'ÉTIQUETTES À PLACER EN MODE INTERACTIF (MASQUÉ EN MODE SOLUTION) */}
+      {/* PANNEAU D'ÉTIQUETTES À PLACER EN MODE INTERACTIF (COLONNE LATÉRALE SUR LG+) */}
       {isPlaceMode && !showSolution && (
-        <div className="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 flex flex-col gap-3">
-          <div className="text-xs sm:text-sm font-bold text-slate-600 flex items-center justify-between gap-2 flex-wrap">
-            <span className="flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-orange-500 flex-shrink-0" />
-              <span>
-                1. Choisis un pays ci-dessous • 2. Clique sur sa position (en jaune) ou son point{' '}
-                <strong>?</strong> sur la carte :
-              </span>
+        <div className="lg:col-span-4 bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 flex flex-col gap-3">
+          <div className="text-xs sm:text-sm font-bold text-slate-600 flex items-start gap-1.5">
+            <MapPin className="w-4 h-4 text-orange-500 flex-shrink-0 mt-0.5" />
+            <span>
+              1. Choisis un pays • 2. Touche sa zone jaune ou son point <strong>?</strong> sur la carte :
             </span>
           </div>
 
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap gap-2">
             {countriesToPlace.map((item) => {
               const isSelected = selectedLabelCode === item.code;
               const isAlreadyPlaced = placedCodes.has(item.code);
@@ -499,11 +515,11 @@ export const EuropeMap: React.FC<EuropeMapProps> = ({
                   type="button"
                   disabled={disabled}
                   onClick={() => setSelectedLabelCode(item.code)}
-                  className={`px-4 py-2.5 rounded-xl font-extrabold text-base transition-all border-2 ${
+                  className={`min-h-[44px] px-3.5 py-2 rounded-xl font-extrabold text-sm sm:text-base transition-all border-2 ${
                     isSelected
-                      ? 'bg-orange-500 text-white border-orange-600 shadow-md scale-105'
+                      ? 'bg-orange-500 text-white border-orange-600 shadow-md scale-[1.03]'
                       : isAlreadyPlaced
-                      ? 'bg-emerald-50 text-emerald-800 border-emerald-300 opacity-80'
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-300 opacity-85'
                       : 'bg-white text-slate-800 border-slate-300 hover:border-orange-400'
                   }`}
                 >
@@ -517,10 +533,10 @@ export const EuropeMap: React.FC<EuropeMapProps> = ({
             type="button"
             disabled={disabled || !allPlaced}
             onClick={() => onAnswerSubmit && onAnswerSubmit(placements)}
-            className="mt-1 w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 active:scale-98 text-white font-black text-lg py-3.5 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2"
+            className="mt-1 w-full min-h-[48px] bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 active:scale-98 text-white font-black text-base py-3 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2"
           >
             <CheckCircle2 className="w-5 h-5" />
-            <span>Valider mes pays sur la carte</span>
+            <span>Valider mes pays</span>
           </button>
         </div>
       )}

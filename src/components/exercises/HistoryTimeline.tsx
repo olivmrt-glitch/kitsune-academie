@@ -77,7 +77,7 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({
           </div>
 
           {/* Les 5 Périodes comme blocs interactifs sur la frise */}
-          <div className="grid grid-cols-5 gap-2 h-44">
+          <div className="grid grid-cols-5 gap-2 min-h-[160px]">
             {periods.map((period: TimelinePeriod) => {
               const placedHere = events.filter((ev) => placements[ev.id] === period.id);
               const isTargetActive = selectedEventId !== null;
@@ -88,7 +88,7 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({
                   onClick={() => handlePlaceInPeriod(period.id)}
                   onDragOver={handleDragOver}
                   onDrop={(e) => handleDrop(e, period.id)}
-                  className={`flex flex-col rounded-xl border-3 transition-all relative overflow-hidden cursor-pointer ${
+                  className={`flex flex-col min-h-[160px] rounded-xl border-[3px] transition-all relative overflow-hidden cursor-pointer ${
                     isTargetActive
                       ? 'border-orange-500 bg-orange-50/70 shadow-lg scale-[1.02] ring-4 ring-orange-200'
                       : 'border-slate-300 bg-white hover:border-slate-400'
@@ -140,10 +140,10 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({
 
       {/* ÉVÉNEMENTS / REPÈRES À PLACER */}
       <div className="flex flex-col gap-3">
-        <h4 className="text-sm font-bold text-slate-700 flex items-center gap-2">
+        <h4 className="text-sm font-bold text-slate-700 flex items-center gap-2 flex-wrap">
           <span>Événements à placer :</span>
-          <span className="text-xs text-slate-500 font-normal">
-            (Glisse la carte ou clique dessus puis clique sur la période)
+          <span className="text-xs text-orange-700 font-extrabold bg-orange-50 border border-orange-200 px-2.5 py-0.5 rounded-full">
+            Touche une carte puis sa période
           </span>
         </h4>
 
@@ -172,10 +172,10 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({
                     e.stopPropagation();
                     speakText(ev.title);
                   }}
-                  className="p-1 rounded-full text-slate-400 hover:text-orange-500 hover:bg-slate-100"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-500 hover:text-orange-600 hover:bg-orange-50 transition-colors flex-shrink-0"
                   title="Écouter l'événement"
                 >
-                  <Volume2 className="w-4 h-4" />
+                  <Volume2 className="w-5 h-5" />
                 </button>
 
                 <div className="flex flex-col">

@@ -13,6 +13,7 @@ import {
   Sparkles,
   Clock,
   GraduationCap,
+  ChevronRight,
 } from 'lucide-react';
 import {
   CM1_LESSON_SHEETS,
@@ -35,33 +36,34 @@ export const Cm1LessonSheetBody: React.FC<Cm1LessonSheetBodyProps> = ({
   sheet,
   compact = false,
 }) => {
+  const blockPad = compact ? 'p-3 sm:p-3.5 rounded-xl' : 'p-4 sm:p-5 rounded-2xl';
   return (
-    <div className="flex flex-col gap-4 text-left">
+    <div className={`flex flex-col ${compact ? 'gap-2.5' : 'gap-4'} text-left`}>
       {/* BLOC 1 : L'ESSENTIEL À RETENIR */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-indigo-50/90 border-2 border-indigo-200 flex flex-col gap-2">
-        <div className="flex items-center gap-2 text-indigo-900 font-black text-xs sm:text-sm uppercase tracking-wider">
+      <div className={`${blockPad} bg-indigo-50/90 border border-indigo-200 flex flex-col gap-1.5`}>
+        <div className="flex items-center gap-2 text-indigo-900 font-black text-xs uppercase tracking-wider">
           <Lightbulb className="w-4 h-4 text-indigo-600 flex-shrink-0" />
           <span>1. L&apos;essentiel à retenir</span>
         </div>
-        <p className="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">
+        <p className={`${compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'} font-bold text-slate-900 leading-relaxed`}>
           {sheet.keyRule}
         </p>
       </div>
 
       {/* BLOC 2 : LA MÉTHODE PAS-À-PAS + TABLEAU VISUEL + EXEMPLE RÉSOLU */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-white border-2 border-slate-200 flex flex-col gap-3.5 shadow-sm">
-        <div className="flex items-center gap-2 text-slate-900 font-black text-xs sm:text-sm uppercase tracking-wider">
+      <div className={`${blockPad} bg-white border border-slate-200 flex flex-col ${compact ? 'gap-2.5' : 'gap-3.5'} shadow-sm`}>
+        <div className="flex items-center gap-2 text-slate-900 font-black text-xs uppercase tracking-wider">
           <Wrench className="w-4 h-4 text-orange-500 flex-shrink-0" />
           <span>2. La méthode pas-à-pas</span>
         </div>
 
-        <ol className="flex flex-col gap-2.5">
+        <ol className={`flex flex-col ${compact ? 'gap-1.5' : 'gap-2.5'}`}>
           {sheet.methodSteps.map((step, idx) => (
-            <li key={idx} className="flex items-start gap-3">
-              <span className="w-6 h-6 rounded-full bg-orange-100 text-orange-800 border border-orange-300 font-black text-xs flex items-center justify-center flex-shrink-0 mt-0.5">
+            <li key={idx} className="flex items-start gap-2.5">
+              <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-orange-100 text-orange-800 border border-orange-300 font-black text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5">
                 {idx + 1}
               </span>
-              <span className="text-sm sm:text-base text-slate-800 font-medium leading-relaxed">
+              <span className={`${compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'} text-slate-800 font-medium leading-relaxed`}>
                 {step}
               </span>
             </li>
@@ -381,37 +383,46 @@ export const Cm1LessonLibraryModal: React.FC<Cm1LessonLibraryModalProps> = ({
           </button>
         </div>
 
-        {/* FILTRES PAR MATIÈRE & LACUNES */}
-        <div className="px-6 py-3 bg-slate-50 border-b border-slate-200 flex items-center gap-2 overflow-x-auto">
-          {SUBJECT_FILTERS.map((filter) => {
-            if (filter === 'À réviser' && recommendedEntries.length === 0) return null;
-            const isSelected = activeFilter === filter;
-            const count =
-              filter === 'Toutes'
-                ? CM1_LESSON_SHEETS.length
-                : filter === 'À réviser'
-                ? recommendedEntries.length
-                : CM1_LESSON_SHEETS.filter((s) => s.subjectGroup === filter).length;
+        {/* FILTRES PAR MATIÈRE & LACUNES (avec indicateur discret de défilement latéral) */}
+        <div className="relative bg-slate-50 border-b border-slate-200">
+          <div className="px-6 pr-12 py-3 flex items-center gap-2 overflow-x-auto">
+            {SUBJECT_FILTERS.map((filter) => {
+              if (filter === 'À réviser' && recommendedEntries.length === 0) return null;
+              const isSelected = activeFilter === filter;
+              const count =
+                filter === 'Toutes'
+                  ? CM1_LESSON_SHEETS.length
+                  : filter === 'À réviser'
+                  ? recommendedEntries.length
+                  : CM1_LESSON_SHEETS.filter((s) => s.subjectGroup === filter).length;
 
-            return (
-              <button
-                key={filter}
-                type="button"
-                onClick={() => setActiveFilter(filter)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-black whitespace-nowrap transition-all border ${
-                  isSelected
-                    ? filter === 'À réviser'
-                      ? 'bg-amber-500 text-white border-amber-600 shadow-sm'
-                      : 'bg-indigo-600 text-white border-indigo-700 shadow-sm'
-                    : filter === 'À réviser'
-                    ? 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'
-                    : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300'
-                }`}
-              >
-                {filter === 'À réviser' ? `🎯 À réviser (${count})` : `${filter} (${count})`}
-              </button>
-            );
-          })}
+              return (
+                <button
+                  key={filter}
+                  type="button"
+                  onClick={() => setActiveFilter(filter)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-black whitespace-nowrap transition-all border ${
+                    isSelected
+                      ? filter === 'À réviser'
+                        ? 'bg-amber-500 text-white border-amber-600 shadow-sm'
+                        : 'bg-indigo-600 text-white border-indigo-700 shadow-sm'
+                      : filter === 'À réviser'
+                      ? 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'
+                      : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300'
+                  }`}
+                >
+                  {filter === 'À réviser' ? `🎯 À réviser (${count})` : `${filter} (${count})`}
+                </button>
+              );
+            })}
+          </div>
+          {/* Fondu latéral droit + flèche subtile sur petits écrans */}
+          <div
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-slate-50 via-slate-50/90 to-transparent flex items-center justify-end pr-2 md:hidden"
+            aria-hidden="true"
+          >
+            <ChevronRight className="w-4 h-4 text-slate-400" />
+          </div>
         </div>
 
         {/* GRILLE DES FICHES */}

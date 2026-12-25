@@ -24,7 +24,7 @@ export const GrammarAnalyzer: React.FC<GrammarAnalyzerProps> = ({
   const handleWordClick = (wordId: string) => {
     if (disabled) return;
 
-    if (activeBrush === 'eraser') {
+    if (activeBrush === 'eraser' || assignedRoles[wordId] === activeBrush) {
       const next = { ...assignedRoles };
       delete next[wordId];
       setAssignedRoles(next);
@@ -50,8 +50,9 @@ export const GrammarAnalyzer: React.FC<GrammarAnalyzerProps> = ({
           Phrase à analyser :
         </span>
         <button
+          type="button"
           onClick={() => speakText(fullSentence)}
-          className="flex items-center gap-2 bg-orange-100 hover:bg-orange-200 text-orange-800 px-3 py-1.5 rounded-xl font-bold text-sm transition-colors"
+          className="min-h-[44px] flex items-center gap-2 bg-orange-100 hover:bg-orange-200 text-orange-800 px-3.5 py-2 rounded-xl font-bold text-sm transition-colors"
           title="Écouter la phrase"
         >
           <Volume2 className="w-4 h-4 text-orange-600" />
@@ -67,7 +68,7 @@ export const GrammarAnalyzer: React.FC<GrammarAnalyzerProps> = ({
         <button
           type="button"
           onClick={() => setActiveBrush('sujet')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl font-extrabold text-sm transition-all ${
+          className={`min-h-[46px] flex items-center gap-2 px-4 py-2.5 rounded-2xl font-extrabold text-sm transition-all ${
             activeBrush === 'sujet'
               ? 'bg-blue-600 text-white shadow-lg ring-4 ring-blue-200 scale-105'
               : 'bg-blue-50 text-blue-700 border-2 border-blue-200 hover:bg-blue-100'
@@ -81,7 +82,7 @@ export const GrammarAnalyzer: React.FC<GrammarAnalyzerProps> = ({
         <button
           type="button"
           onClick={() => setActiveBrush('verbe')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl font-extrabold text-sm transition-all ${
+          className={`min-h-[46px] flex items-center gap-2 px-4 py-2.5 rounded-2xl font-extrabold text-sm transition-all ${
             activeBrush === 'verbe'
               ? 'bg-red-500 text-white shadow-lg ring-4 ring-red-200 scale-105'
               : 'bg-red-50 text-red-700 border-2 border-red-200 hover:bg-red-100'
@@ -95,7 +96,7 @@ export const GrammarAnalyzer: React.FC<GrammarAnalyzerProps> = ({
         <button
           type="button"
           onClick={() => setActiveBrush('complement')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl font-extrabold text-sm transition-all ${
+          className={`min-h-[46px] flex items-center gap-2 px-4 py-2.5 rounded-2xl font-extrabold text-sm transition-all ${
             activeBrush === 'complement'
               ? 'bg-emerald-600 text-white shadow-lg ring-4 ring-emerald-200 scale-105'
               : 'bg-emerald-50 text-emerald-700 border-2 border-emerald-200 hover:bg-emerald-100'
@@ -109,7 +110,7 @@ export const GrammarAnalyzer: React.FC<GrammarAnalyzerProps> = ({
         <button
           type="button"
           onClick={() => setActiveBrush('eraser')}
-          className={`flex items-center gap-2 px-3 py-2.5 rounded-2xl font-bold text-sm transition-all ${
+          className={`min-h-[46px] flex items-center gap-2 px-3.5 py-2.5 rounded-2xl font-bold text-sm transition-all ${
             activeBrush === 'eraser'
               ? 'bg-slate-700 text-white shadow-md ring-4 ring-slate-200 scale-105'
               : 'bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200'
@@ -130,13 +131,13 @@ export const GrammarAnalyzer: React.FC<GrammarAnalyzerProps> = ({
           let labelText = '';
 
           if (role === 'sujet') {
-            styleClasses = 'bg-[#DBEAFE] text-[#1E3A8A] border-3 border-[#3B82F6] shadow-md scale-105';
+            styleClasses = 'bg-[#DBEAFE] text-[#1E3A8A] border-[3px] border-[#3B82F6] shadow-md scale-105';
             labelText = 'Sujet';
           } else if (role === 'verbe') {
-            styleClasses = 'bg-[#FEE2E2] text-[#991B1B] border-3 border-[#EF4444] shadow-md scale-105';
+            styleClasses = 'bg-[#FEE2E2] text-[#991B1B] border-[3px] border-[#EF4444] shadow-md scale-105';
             labelText = 'Verbe';
           } else if (role === 'complement') {
-            styleClasses = 'bg-[#D1FAE5] text-[#065F46] border-3 border-[#10B981] shadow-md scale-105';
+            styleClasses = 'bg-[#D1FAE5] text-[#065F46] border-[3px] border-[#10B981] shadow-md scale-105';
             labelText = 'Complément';
           }
 
@@ -162,7 +163,7 @@ export const GrammarAnalyzer: React.FC<GrammarAnalyzerProps> = ({
       {/* RAPPEL PÉDAGOGIQUE ET SOUMISSION */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
         <p className="text-xs text-slate-500 font-medium">
-          💡 Astuce : Choisis une couleur puis clique sur les mots pour les colorier.
+          💡 Astuce : Choisis une couleur puis touche les mots (retouche un mot colorié pour l’effacer).
         </p>
 
         <button

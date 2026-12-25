@@ -22,15 +22,23 @@ export const DictationExercise: React.FC<DictationExerciseProps> = ({
 
   const isWeeklyMode = payload.mode === 'weekly_words';
 
+  const isFinePointer = () =>
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: fine)').matches;
+
   // En mode "Mots de la semaine", lecture vocale automatique à l'arrivée sur le mot !
   useEffect(() => {
     setTypedText('');
     setHasListenedOnce(isWeeklyMode);
 
-    // Focus automatique sur le champ de saisie clavier
-    const focusTimer = window.setTimeout(() => {
-      inputRef.current?.focus();
-    }, 120);
+    // Focus automatique UNIQUEMENT sur appareil à pointeur fin (PC), pas sur tablette tactile
+    let focusTimer: number | undefined;
+    if (isFinePointer()) {
+      focusTimer = window.setTimeout(() => {
+        inputRef.current?.focus();
+      }, 120);
+    }
 
     let speechTimer: number | undefined;
     if (isWeeklyMode && !disabled) {
@@ -48,7 +56,9 @@ export const DictationExercise: React.FC<DictationExerciseProps> = ({
     }
 
     return () => {
-      window.clearTimeout(focusTimer);
+      if (focusTimer !== undefined) {
+        window.clearTimeout(focusTimer);
+      }
       if (speechTimer !== undefined) {
         window.clearTimeout(speechTimer);
       }
@@ -58,14 +68,14 @@ export const DictationExercise: React.FC<DictationExerciseProps> = ({
   const handlePlayWord = (rate: number = 0.92) => {
     setHasListenedOnce(true);
     speakText(payload.targetText, undefined, rate);
-    inputRef.current?.focus();
+    if (isFinePointer()) inputRef.current?.focus();
   };
 
   const handlePlaySentence = () => {
     if (!payload.contextSentence) return;
     setHasListenedOnce(true);
     speakText(payload.contextSentence, undefined, 0.92);
-    inputRef.current?.focus();
+    if (isFinePointer()) inputRef.current?.focus();
   };
 
   const handlePlayInstruction = () => {
@@ -73,7 +83,7 @@ export const DictationExercise: React.FC<DictationExerciseProps> = ({
       payload.instructionSpeech ||
       'Écoute attentivement le mot ou la phrase, puis écris ta réponse dans la zone de texte au clavier.';
     speakText(instr, undefined, 0.95);
-    inputRef.current?.focus();
+    if (isFinePointer()) inputRef.current?.focus();
   };
 
   const handleInsertChar = (ch: string) => {
@@ -221,7 +231,7 @@ export const DictationExercise: React.FC<DictationExerciseProps> = ({
           className="w-full px-5 py-4 rounded-2xl border-2 border-slate-300 focus:border-orange-500 focus:ring-4 focus:ring-orange-100 outline-none text-xl sm:text-2xl font-bold text-slate-900 bg-white shadow-inner tracking-wide transition-all"
         />
 
-        {/* BARRE D'AIDE RAPIDE AUX ACCENTS FRANÇAIS */}
+        {/* BARRE D'AIDE RAPIDE AUX ACCENTS FRANÇAIS (CIBLES TACTILES >= 44px) */}
         <div className="flex flex-wrap items-center gap-1.5 pt-1">
           <span className="text-[11px] font-bold text-slate-400 mr-1">Accents rapides :</span>
           {FRENCH_ACCENTS.map((acc) => (
@@ -230,7 +240,7 @@ export const DictationExercise: React.FC<DictationExerciseProps> = ({
               type="button"
               disabled={disabled}
               onClick={() => handleInsertChar(acc)}
-              className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-orange-100 hover:text-orange-800 border border-slate-200 font-black text-base text-slate-700 transition-colors active:scale-95"
+              className="min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 hover:bg-orange-100 hover:text-orange-800 border border-slate-200 font-black text-base text-slate-700 transition-colors active:scale-95 flex items-center justify-center"
             >
               {acc}
             </button>

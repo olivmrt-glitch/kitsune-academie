@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Eraser, HelpCircle } from 'lucide-react';
+import { Eraser, HelpCircle, ChevronUp, ChevronDown } from 'lucide-react';
 import { ConversionTablePayload, DistanceUnit } from '../../types';
 
 interface ConversionTableProps {
@@ -27,6 +27,8 @@ export const ConversionTable: React.FC<ConversionTableProps> = ({ payload }) => 
     mm: '',
   });
 
+  const [isCollapsed, setIsCollapsed] = useState(false);
+
   // Réinitialiser le brouillon à chaque nouvelle question
   useEffect(() => {
     setCells({
@@ -38,6 +40,7 @@ export const ConversionTable: React.FC<ConversionTableProps> = ({ payload }) => 
       cm: '',
       mm: '',
     });
+    setIsCollapsed(false);
   }, [payload?.sourceValue, payload?.sourceUnit, payload?.targetUnit]);
 
   const handleCellChange = (unit: DistanceUnit, val: string) => {
@@ -71,19 +74,31 @@ export const ConversionTable: React.FC<ConversionTableProps> = ({ payload }) => 
           </span>
         </div>
 
-        {isInteractive && (
+        <div className="flex items-center gap-2">
+          {isInteractive && !isCollapsed && (
+            <button
+              type="button"
+              onClick={clearTable}
+              className="min-h-[44px] text-xs font-bold text-slate-600 hover:text-red-600 bg-white border border-slate-200 hover:border-red-200 px-3 py-2 rounded-xl flex items-center gap-1.5 transition-colors"
+            >
+              <Eraser className="w-4 h-4" />
+              Effacer
+            </button>
+          )}
           <button
             type="button"
-            onClick={clearTable}
-            className="text-xs font-bold text-slate-600 hover:text-red-600 bg-white border border-slate-200 hover:border-red-200 px-2.5 py-1 rounded-xl flex items-center gap-1 transition-colors"
+            onClick={() => setIsCollapsed((c) => !c)}
+            className="min-h-[44px] text-xs font-bold text-blue-800 hover:bg-blue-100 bg-white border border-blue-200 px-3 py-2 rounded-xl flex items-center gap-1 transition-colors"
+            title={isCollapsed ? 'Déplier le tableau brouillon' : 'Replier le tableau brouillon'}
           >
-            <Eraser className="w-3.5 h-3.5" />
-            Effacer
+            {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+            <span>{isCollapsed ? 'Déplier' : 'Replier'}</span>
           </button>
-        )}
+        </div>
       </div>
 
       {/* Tableau responsive */}
+      {!isCollapsed && (
       <div className="overflow-x-auto">
         <div className="grid grid-cols-7 min-w-[460px] rounded-xl overflow-hidden border-2 border-blue-300 bg-white shadow-sm">
           {UNITS.map((u) => {
@@ -131,6 +146,7 @@ export const ConversionTable: React.FC<ConversionTableProps> = ({ payload }) => 
                   <input
                     type="text"
                     inputMode="decimal"
+                    enterKeyHint="done"
                     aria-label={`Colonne ${u.code}`}
                     value={cells[u.code]}
                     onChange={(e) => handleCellChange(u.code, e.target.value)}
@@ -153,8 +169,9 @@ export const ConversionTable: React.FC<ConversionTableProps> = ({ payload }) => 
           })}
         </div>
       </div>
+      )}
 
-      {isInteractive && (
+      {isInteractive && !isCollapsed && (
         <p className="text-[11px] sm:text-xs text-blue-800/90 font-medium">
           💡 <strong>Astuce :</strong> Place d&apos;abord le chiffre des unités dans la colonne de départ
           {payload?.sourceUnit ? ` (${payload.sourceUnit})` : ''}, puis ajoute des zéros (ou déplace la virgule) jusqu&apos;à la colonne d&apos;arrivée

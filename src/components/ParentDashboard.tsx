@@ -61,6 +61,8 @@ import {
   Plus,
   Calendar,
   GraduationCap,
+  Delete,
+  Sparkles,
 } from 'lucide-react';
 
 export type ParentTab = 'stats' | 'lacunes' | 'screen_time' | 'weekly_words' | 'referentiel' | 'settings';
@@ -119,9 +121,34 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   const [singleSentenceInput, setSingleSentenceInput] = useState('');
   const [bulkWordsInput, setBulkWordsInput] = useState('');
 
-  // Voix TTS
+  // Voix TTS & Accessibilité mascotte
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoice, setSelectedVoice] = useState<string>(() => getSelectedVoiceName());
+  const [calmMascot, setCalmMascot] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('kitsune_calm_mascot') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const handleToggleCalmMascot = () => {
+    setCalmMascot((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('kitsune_calm_mascot', String(next));
+      } catch {
+        // ignore
+      }
+      if (onConfigUpdated) onConfigUpdated();
+      showNotice(
+        next
+          ? 'Animations douces de la mascotte activées.'
+          : 'Animations normales de la mascotte rétablies.'
+      );
+      return next;
+    });
+  };
 
   useEffect(() => {
     const refreshVoices = () => {
@@ -248,9 +275,8 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
     showNotice('Droit au rattrapage de fin de session réinitialisé pour aujourd’hui !');
   };
 
-  const handlePinSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (pinInput === savedPin) {
+  const validatePin = (candidate: string) => {
+    if (candidate === savedPin) {
       setIsAuthenticated(true);
       setPinError(false);
     } else {
@@ -258,6 +284,45 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
       setPinInput('');
     }
   };
+
+  const appendPinDigit = (digit: string) => {
+    setPinError(false);
+    setPinInput((prev) => {
+      if (prev.length >= 4) return prev;
+      const next = prev + digit;
+      if (next.length === 4) {
+        window.setTimeout(() => validatePin(next), 90);
+      }
+      return next;
+    });
+  };
+
+  const backspacePin = () => {
+    setPinError(false);
+    setPinInput((prev) => prev.slice(0, -1));
+  };
+
+  // Saisie rapide au clavier physique sur l'écran PIN (0-9, Backspace, Enter, Escape)
+  useEffect(() => {
+    if (isAuthenticated) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key >= '0' && e.key <= '9') {
+        e.preventDefault();
+        appendPinDigit(e.key);
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        backspacePin();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (pinInput.length === 4) validatePin(pinInput);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isAuthenticated, pinInput, savedPin, onClose]);
 
   const handleResetScreenTime = () => {
     const updated = resetTodayPS5Time();
@@ -345,86 +410,165 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
     reader.readAsText(file);
   };
 
-  // ÉCRAN DE VERROUILLAGE PAR CODE PIN
+  // ÉCRAN DE VERROUILLAGE PAR CODE PIN (TACTILE 3x4 + CLAVIER PHYSIQUE)
   if (!isAuthenticated) {
     return (
       <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl border-2 border-slate-100 flex flex-col items-center gap-6 animate-scale-up">
-          <div className="w-16 h-16 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center">
-            <Lock className="w-8 h-8" />
-          </div>
-
-          <div className="text-center">
-            <h3 className="text-2xl font-black text-slate-800">Espace Parent</h3>
-            <p className="text-sm text-slate-500 mt-1">
-              Entre ton code PIN à 4 chiffres (défaut :{' '}
+        <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-sm w-full shadow-2xl border-2 border-slate-100 flex flex-col items-center gap-5 animate-scale-up">
+          <div className="flex flex-col items-center gap-2 text-center">
+            <div className="w-14 h-14 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center">
+              <Lock className="w-7 h-7" />
+            </div>
+            <h3 className="text-xl sm:text-2xl font-black text-slate-800">Espace Parent</h3>
+            <p className="text-xs sm:text-sm text-slate-500">
+              Code PIN à 4 chiffres (défaut :{' '}
               <span className="font-mono font-bold text-slate-700">1234</span>)
             </p>
           </div>
 
-          <form onSubmit={handlePinSubmit} className="w-full flex flex-col gap-4">
-            <input
-              type="password"
-              maxLength={4}
-              value={pinInput}
-              onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ''))}
-              placeholder="••••"
-              className={`w-full text-center text-3xl font-mono tracking-widest py-3 px-4 rounded-2xl border-2 outline-none transition-all ${
-                pinError
-                  ? 'border-red-400 bg-red-50 text-red-600 ring-2 ring-red-200'
-                  : 'border-slate-300 focus:border-orange-500 focus:ring-4 focus:ring-orange-100'
-              }`}
-              autoFocus
-            />
+          {/* 4 pastilles visuelles */}
+          <div className="flex items-center justify-center gap-4 py-1" aria-label={`Code PIN saisi : ${pinInput.length} sur 4 chiffres`}>
+            {[0, 1, 2, 3].map((idx) => {
+              const filled = idx < pinInput.length;
+              return (
+                <span
+                  key={idx}
+                  className={`w-5 h-5 rounded-full border-2 transition-all duration-150 ${
+                    pinError
+                      ? 'border-red-500 bg-red-100'
+                      : filled
+                      ? 'border-orange-500 bg-orange-500 scale-110 shadow-sm'
+                      : 'border-slate-300 bg-slate-50'
+                  }`}
+                />
+              );
+            })}
+          </div>
 
-            {pinError && (
-              <p className="text-xs text-red-500 text-center font-bold">
-                Code PIN incorrect. Réessaie !
-              </p>
-            )}
+          {pinError && (
+            <p className="text-xs text-red-600 text-center font-extrabold -mt-2">
+              Code PIN incorrect. Réessaie !
+            </p>
+          )}
 
-            <div className="flex gap-3 mt-2">
+          {/* Pavé numérique tactile 3×4 (touches >= 52×52px) */}
+          <div className="grid grid-cols-3 gap-2.5 w-full max-w-[240px]">
+            {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
               <button
+                key={digit}
                 type="button"
-                onClick={onClose}
-                className="w-1/2 py-3 rounded-xl border-2 border-slate-200 text-slate-600 font-bold hover:bg-slate-50 transition-colors"
+                onClick={() => appendPinDigit(digit)}
+                className="min-w-[52px] min-h-[52px] rounded-2xl bg-slate-50 hover:bg-orange-50 active:scale-95 border-2 border-slate-200 hover:border-orange-400 text-slate-900 font-black text-xl shadow-sm transition-all flex items-center justify-center"
               >
-                Retour
+                {digit}
               </button>
-              <button
-                type="submit"
-                disabled={pinInput.length !== 4}
-                className="w-1/2 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-bold transition-all disabled:opacity-50"
-              >
-                Déverrouiller
-              </button>
-            </div>
-          </form>
+            ))}
+
+            <button
+              type="button"
+              onClick={backspacePin}
+              disabled={pinInput.length === 0}
+              className="min-w-[52px] min-h-[52px] rounded-2xl bg-slate-100 hover:bg-red-50 active:scale-95 border-2 border-slate-200 hover:border-red-300 text-slate-700 disabled:opacity-40 transition-all flex items-center justify-center"
+              title="Effacer"
+              aria-label="Effacer le dernier chiffre"
+            >
+              <Delete className="w-5 h-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => appendPinDigit('0')}
+              className="min-w-[52px] min-h-[52px] rounded-2xl bg-slate-50 hover:bg-orange-50 active:scale-95 border-2 border-slate-200 hover:border-orange-400 text-slate-900 font-black text-xl shadow-sm transition-all flex items-center justify-center"
+            >
+              0
+            </button>
+
+            <button
+              type="button"
+              onClick={() => validatePin(pinInput)}
+              disabled={pinInput.length !== 4}
+              className="min-w-[52px] min-h-[52px] rounded-2xl bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-black text-sm shadow-sm transition-all disabled:opacity-40 flex items-center justify-center"
+            >
+              OK
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full min-h-[44px] py-2.5 rounded-xl border-2 border-slate-200 text-slate-600 font-bold text-sm hover:bg-slate-50 transition-colors"
+          >
+            Retour
+          </button>
         </div>
       </div>
     );
   }
 
-  // TABLEAU DE BORD PARENT DÉVERROUILLÉ
+  const navItems: Array<{
+    id: ParentTab;
+    label: string;
+    icon: React.ReactNode;
+    badge?: string | number;
+    hidden?: boolean;
+  }> = [
+    {
+      id: 'screen_time',
+      label: "Temps d'écran",
+      icon: <Monitor className="w-4 h-4 flex-shrink-0" />,
+    },
+    {
+      id: 'weekly_words',
+      label: 'Mots de la semaine',
+      icon: <BookMarked className="w-4 h-4 flex-shrink-0" />,
+      badge: weeklyWords.length,
+      hidden: isCollegeLevel(currentLevel),
+    },
+    {
+      id: 'stats',
+      label: 'Progression',
+      icon: <BarChart3 className="w-4 h-4 flex-shrink-0" />,
+    },
+    {
+      id: 'lacunes',
+      label: 'Révisions',
+      icon: <AlertTriangle className="w-4 h-4 flex-shrink-0" />,
+      badge: activeRemediations.length,
+    },
+    {
+      id: 'referentiel',
+      label: 'Référentiels',
+      icon: <GraduationCap className="w-4 h-4 flex-shrink-0" />,
+    },
+    {
+      id: 'settings',
+      label: 'Réglages',
+      icon: <Settings className="w-4 h-4 flex-shrink-0" />,
+    },
+  ];
+
+  // TABLEAU DE BORD PARENT DÉVERROUILLÉ (MAX-W-5XL + SIDEBAR FIXE MD+ SANS SCROLL HORIZONTAL)
   return (
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-4xl w-full shadow-2xl border border-slate-100 flex flex-col max-h-[92vh] overflow-hidden">
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-2.5 sm:p-5">
+      <div className="bg-white rounded-3xl max-w-5xl w-full shadow-2xl border border-slate-100 flex flex-col max-h-[90dvh] overflow-hidden">
         {/* EN-TÊTE */}
-        <div className="p-5 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center justify-between">
+        <div className="px-5 py-4 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-xl bg-orange-500/20 text-orange-400 border border-orange-500/30">
-              <Unlock className="w-6 h-6" />
+              <Unlock className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-xl font-black">Espace Parents &amp; Supervision</h2>
-              <p className="text-xs text-slate-400">
-                Personnalisation du temps d&apos;écran, des mots de la semaine et suivi des progrès
+              <h2 className="text-lg sm:text-xl font-black leading-tight">
+                Espace Parents &amp; Supervision
+              </h2>
+              <p className="text-xs text-slate-400 hidden sm:block">
+                Temps d&apos;écran, mots de la semaine, suivi des progrès et réglages
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-white px-3 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-700 text-sm font-bold transition-colors"
+            className="min-h-[44px] text-slate-300 hover:text-white px-3.5 py-2 rounded-xl border border-slate-700 hover:bg-slate-700 text-sm font-bold transition-colors"
           >
             Fermer ✕
           </button>
@@ -432,91 +576,86 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
 
         {/* NOTIFICATION D'ACTION */}
         {statusMessage && (
-          <div className="bg-emerald-500 text-white text-sm font-bold px-4 py-2 text-center animate-fade-in flex items-center justify-center gap-2">
+          <div className="bg-emerald-500 text-white text-sm font-bold px-4 py-2 text-center animate-fade-in flex items-center justify-center gap-2 shrink-0">
             <CheckCircle className="w-4 h-4" />
             {statusMessage}
           </div>
         )}
 
-        {/* ONGLETS DE NAVIGATION */}
-        <div className="flex border-b border-slate-200 px-4 sm:px-6 pt-3 gap-1.5 overflow-x-auto bg-slate-50">
-          <button
-            onClick={() => setActiveTab('screen_time')}
-            className={`pb-3 px-3.5 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-1.5 whitespace-nowrap ${
-              activeTab === 'screen_time'
-                ? 'border-orange-500 text-orange-600'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            <Monitor className="w-4 h-4" />
-            Temps d&apos;écran &amp; Jours
-          </button>
-
-          {!isCollegeLevel(currentLevel) && (
-            <button
-              onClick={() => setActiveTab('weekly_words')}
-              className={`pb-3 px-3.5 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-1.5 whitespace-nowrap ${
-                activeTab === 'weekly_words'
-                  ? 'border-orange-500 text-orange-600'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              <BookMarked className="w-4 h-4" />
-              Mots de la semaine ({weeklyWords.length})
-            </button>
-          )}
-
-          <button
-            onClick={() => setActiveTab('stats')}
-            className={`pb-3 px-3.5 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-1.5 whitespace-nowrap ${
-              activeTab === 'stats'
-                ? 'border-orange-500 text-orange-600'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            <BarChart3 className="w-4 h-4" />
-            Progression
-          </button>
-
-          <button
-            onClick={() => setActiveTab('lacunes')}
-            className={`pb-3 px-3.5 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-1.5 whitespace-nowrap ${
-              activeTab === 'lacunes'
-                ? 'border-orange-500 text-orange-600'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            <AlertTriangle className="w-4 h-4" />
-            Révisions ({activeRemediations.length})
-          </button>
-
-          <button
-            onClick={() => setActiveTab('referentiel')}
-            className={`pb-3 px-3.5 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-1.5 whitespace-nowrap ${
-              activeTab === 'referentiel'
-                ? 'border-orange-500 text-orange-600'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            <GraduationCap className="w-4 h-4" />
-            Référentiels &amp; Audit
-          </button>
-
-          <button
-            onClick={() => setActiveTab('settings')}
-            className={`pb-3 px-3.5 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-1.5 whitespace-nowrap ${
-              activeTab === 'settings'
-                ? 'border-orange-500 text-orange-600'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            <Settings className="w-4 h-4" />
-            Réglages
-          </button>
+        {/* NAVIGATION COMPACTE MOBILE (< 768px : GRILLE 2x3 SANS SCROLL HORIZONTAL) */}
+        <div className="md:hidden grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-3 bg-slate-50 border-b border-slate-200 shrink-0">
+          {navItems
+            .filter((item) => !item.hidden)
+            .map((item) => {
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`min-h-[44px] px-2.5 py-2 rounded-xl text-xs font-extrabold flex items-center justify-between gap-1.5 border transition-all ${
+                    isActive
+                      ? 'bg-orange-500 text-white border-orange-600 shadow-sm'
+                      : 'bg-white text-slate-700 border-slate-200 hover:border-orange-300'
+                  }`}
+                >
+                  <span className="flex items-center gap-1.5 truncate">
+                    {item.icon}
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  {item.badge !== undefined && (
+                    <span
+                      className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${
+                        isActive ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
         </div>
 
-        {/* CONTENU SELON ONGLET */}
-        <div className="p-6 overflow-y-auto flex-1">
+        {/* CORPS PRINCIPAL : SIDEBAR GAUCHE FIXE (MD+) + PANNEAU CONTENU DÉFILABLE */}
+        <div className="flex flex-1 min-h-0 overflow-hidden">
+          {/* BARRE LATÉRALE FIXE (w-56 shrink-0) SUR MD+ */}
+          <aside className="hidden md:flex flex-col w-56 shrink-0 border-r border-slate-200 bg-slate-50/90 p-3 gap-1.5">
+            {navItems
+              .filter((item) => !item.hidden)
+              .map((item) => {
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`min-h-[44px] w-full px-3.5 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center justify-between gap-2 text-left ${
+                      isActive
+                        ? 'bg-orange-500 text-white shadow-sm'
+                        : 'text-slate-600 hover:bg-white hover:text-slate-900'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      {item.icon}
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    {item.badge !== undefined && (
+                      <span
+                        className={`text-[11px] font-black px-2 py-0.5 rounded-full flex-shrink-0 ${
+                          isActive ? 'bg-white/25 text-white' : 'bg-slate-200/80 text-slate-700'
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+          </aside>
+
+          {/* CONTENU SELON ONGLET */}
+          <div className="p-4 sm:p-6 overflow-y-auto flex-1 min-w-0">
           {/* ========================================================= */}
           {/* ONGLET 1 : TEMPS D'ÉCRAN & JOURS D'ÉCRAN                  */}
           {/* ========================================================= */}
@@ -640,51 +779,51 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                 </div>
               </div>
 
-              {/* COMPTEUR DU JOUR */}
-              <div className="p-4 bg-blue-50 border border-blue-200 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div>
-                  <h4 className="font-bold text-blue-950">Compteur de Temps d&apos;écran du jour</h4>
-                  <p className="text-xs text-blue-700">
-                    Actuellement :{' '}
-                    <span className="font-bold text-lg">{formatMinutes(ps5State.minutes)}</span>{' '}
-                    (Valeur exacte : {ps5State.minutes} min)
-                  </p>
+              {/* COMPTEUR DU JOUR & HISTORIQUE EN 2 COLONNES SUR LG+ */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+                <div className="p-4 bg-blue-50 border border-blue-200 rounded-2xl flex flex-col justify-between gap-3">
+                  <div>
+                    <h4 className="font-bold text-blue-950">Compteur de Temps d&apos;écran du jour</h4>
+                    <p className="text-xs text-blue-700 mt-1">
+                      Actuellement :{' '}
+                      <span className="font-black text-lg">{formatMinutes(ps5State.minutes)}</span>{' '}
+                      (Valeur exacte : {ps5State.minutes} min)
+                    </p>
+                  </div>
+                  <button
+                    onClick={handleResetScreenTime}
+                    className="min-h-[44px] flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition-all shadow-md"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                    Réinitialiser à {formatMinutes(getScreenTimeConfig().baseMinutes)}
+                  </button>
                 </div>
-                <button
-                  onClick={handleResetScreenTime}
-                  className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition-all shadow-md"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                  Réinitialiser à {formatMinutes(getScreenTimeConfig().baseMinutes)}
-                </button>
-              </div>
 
-              {/* HISTORIQUE DU JOUR */}
-              <div>
-                <h5 className="font-bold text-sm text-slate-700 mb-2">
-                  Historique des gains/pertes de la journée ({ps5State.date}) :
-                </h5>
-                <div className="space-y-1.5 max-h-48 overflow-y-auto">
-                  {ps5State.logs.map((log, idx) => (
-                    <div
-                      key={idx}
-                      className="text-xs p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between"
-                    >
-                      <span className="text-slate-700 font-medium">{log.reason}</span>
-                      <span
-                        className={`font-black ${
-                          log.deltaMinutes > 0
-                            ? 'text-emerald-600'
-                            : log.deltaMinutes < 0
-                            ? 'text-red-500'
-                            : 'text-slate-400'
-                        }`}
+                <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl flex flex-col gap-2">
+                  <h5 className="font-bold text-sm text-slate-700">
+                    Historique du jour ({ps5State.date}) :
+                  </h5>
+                  <div className="space-y-1.5 max-h-40 overflow-y-auto">
+                    {ps5State.logs.map((log, idx) => (
+                      <div
+                        key={idx}
+                        className="text-xs p-2 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-2"
                       >
-                        {log.deltaMinutes > 0 ? `+${log.deltaMinutes} min` : `${log.deltaMinutes} min`} (
-                        Total : {formatMinutes(log.currentTotal)})
-                      </span>
-                    </div>
-                  ))}
+                        <span className="text-slate-700 font-medium truncate">{log.reason}</span>
+                        <span
+                          className={`font-black whitespace-nowrap ${
+                            log.deltaMinutes > 0
+                              ? 'text-emerald-600'
+                              : log.deltaMinutes < 0
+                              ? 'text-red-500'
+                              : 'text-slate-400'
+                          }`}
+                        >
+                          {log.deltaMinutes > 0 ? `+${log.deltaMinutes} min` : `${log.deltaMinutes} min`} ({formatMinutes(log.currentTotal)})
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
@@ -1089,12 +1228,12 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
           )}
 
           {/* ========================================================= */}
-          {/* ONGLET 5 : RÉGLAGES GÉNÉRAUX & SAUVEGARDE                 */}
+          {/* ONGLET 5 : RÉGLAGES GÉNÉRAUX & SAUVEGARDE (GRILLE 2 COL)  */}
           {/* ========================================================= */}
           {activeTab === 'settings' && (
-            <div className="flex flex-col gap-6">
-              {/* SÉLECTEUR DE MODE ENTRAÎNEMENT VS ÉVALUATION */}
-              <div className="p-4 bg-slate-50 rounded-2xl border-2 border-indigo-200 flex flex-col gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {/* SÉLECTEUR DE MODE ENTRAÎNEMENT VS ÉVALUATION (PLEINE LARGEUR) */}
+              <div className="lg:col-span-2 p-4 bg-slate-50 rounded-2xl border-2 border-indigo-200 flex flex-col gap-3">
                 <div className="flex items-center gap-2">
                   <Sliders className="w-5 h-5 text-indigo-600" />
                   <h4 className="font-bold text-slate-800 text-sm">
@@ -1102,12 +1241,12 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                   </h4>
                 </div>
                 <p className="text-xs text-slate-500">
-                  En mode Automatique, l&apos;application active le Mode Évaluation (Temps d&apos;écran) les jours configurés dans l&apos;onglet « Temps d&apos;écran &amp; Jours » ({formatAllowedDaysLabel(allowedDaysInput)}).
+                  En mode Automatique, l&apos;application active le Mode Évaluation (Temps d&apos;écran) les jours configurés ({formatAllowedDaysLabel(allowedDaysInput)}).
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
                   <button
                     onClick={() => handleForcedModeSwitch('auto')}
-                    className={`py-3 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all border-2 flex flex-col items-center gap-1 ${
+                    className={`min-h-[48px] py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all border-2 flex flex-col items-center justify-center gap-0.5 ${
                       forcedMode === 'auto'
                         ? 'bg-indigo-600 text-white border-indigo-600 shadow-md ring-2 ring-indigo-200'
                         : 'bg-white text-slate-700 border-slate-300 hover:border-indigo-300'
@@ -1118,7 +1257,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                   </button>
                   <button
                     onClick={() => handleForcedModeSwitch('training')}
-                    className={`py-3 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all border-2 flex flex-col items-center gap-1 ${
+                    className={`min-h-[48px] py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all border-2 flex flex-col items-center justify-center gap-0.5 ${
                       forcedMode === 'training'
                         ? 'bg-emerald-600 text-white border-emerald-600 shadow-md ring-2 ring-emerald-200'
                         : 'bg-white text-slate-700 border-slate-300 hover:border-emerald-300'
@@ -1129,7 +1268,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                   </button>
                   <button
                     onClick={() => handleForcedModeSwitch('evaluation')}
-                    className={`py-3 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all border-2 flex flex-col items-center gap-1 ${
+                    className={`min-h-[48px] py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all border-2 flex flex-col items-center justify-center gap-0.5 ${
                       forcedMode === 'evaluation'
                         ? 'bg-amber-600 text-white border-amber-600 shadow-md ring-2 ring-amber-200'
                         : 'bg-white text-slate-700 border-slate-300 hover:border-amber-300'
@@ -1141,35 +1280,15 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                 </div>
               </div>
 
-              {/* GESTION RATTRAPAGE FIN DE SESSION */}
-              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-                <div>
-                  <h4 className="font-bold text-slate-800 text-sm">
-                    Rattrapage de fin de session
-                  </h4>
-                  <p className="text-xs text-slate-500">
-                    Statut du jour : {ps5State.postGameCatchupAttempted ? 'Déjà tenté' : 'Disponible si éligible'}{' '}
-                    (Bonus actuel : +{ps5State.postGameBonusMinutes || 0} min)
-                  </p>
-                </div>
-                <button
-                  onClick={handleResetPostGameCatchup}
-                  className="bg-white border-2 border-slate-300 hover:border-slate-400 text-slate-700 font-bold px-3 py-2 rounded-xl text-xs transition-all shadow-sm flex items-center gap-1.5"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  Réinitialiser le droit au rattrapage
-                </button>
-              </div>
-
               {/* SÉLECTEUR DES 8 NIVEAUX (CE1 → 3ÈME) */}
               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col gap-3">
-                <h4 className="font-bold text-slate-800 text-sm">Niveau scolaire par défaut (Primaire &amp; Collège)</h4>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <h4 className="font-bold text-slate-800 text-sm">Niveau scolaire par défaut</h4>
+                <div className="grid grid-cols-4 gap-2">
                   {ALL_LEVELS.map((lvl) => (
                     <button
                       key={lvl}
                       onClick={() => onLevelChange(lvl)}
-                      className={`py-2.5 px-2 rounded-xl font-black text-sm transition-all ${
+                      className={`min-h-[44px] py-2 px-1.5 rounded-xl font-black text-xs sm:text-sm transition-all ${
                         currentLevel === lvl
                           ? isCollegeLevel(lvl)
                             ? 'bg-indigo-600 text-white shadow-md ring-2 ring-indigo-200'
@@ -1183,6 +1302,34 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                 </div>
               </div>
 
+              {/* ANIMATIONS DOUCES DE LA MASCOTTE (kitsune_calm_mascot) */}
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+                <div>
+                  <h4 className="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-orange-500" />
+                    Animations douces de la mascotte
+                  </h4>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Réduit les mouvements de Kitsune (utile pour les profils sensibles ou TDA).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={calmMascot}
+                  onClick={handleToggleCalmMascot}
+                  className={`relative inline-flex h-8 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
+                    calmMascot ? 'bg-emerald-500' : 'bg-slate-300'
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-7 w-7 transform rounded-full bg-white shadow transition duration-200 ${
+                      calmMascot ? 'translate-x-6' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+
               {/* CHOIX DE LA VOIX FRANÇAISE (TTS) */}
               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col gap-3">
                 <div>
@@ -1191,16 +1338,16 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                     Voix de synthèse vocale (fr-FR)
                   </h4>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Les voix « Natural / Online » (Edge) et « Google » offrent le rendu le plus fluide.
+                    Les voix « Natural / Online » et « Google » offrent le rendu le plus fluide.
                   </p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <select
                     value={selectedVoice}
                     onChange={(e) => handleVoiceChange(e.target.value)}
-                    className="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 outline-none focus:border-orange-500"
+                    className="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800 outline-none focus:border-orange-500"
                   >
-                    <option value="">✨ Automatique (Meilleure voix neurale disponible)</option>
+                    <option value="">✨ Automatique (Meilleure voix neurale)</option>
                     {voices.map((v) => (
                       <option key={v.name} value={v.name}>
                         {v.name} ({v.lang})
@@ -1212,30 +1359,50 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                     onClick={() =>
                       speakText('Bonjour ! Je suis Kitsune et je vais lire tes dictées avec une voix claire et naturelle.')
                     }
-                    className="bg-orange-500 hover:bg-orange-600 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5"
+                    className="min-h-[44px] bg-orange-500 hover:bg-orange-600 text-white font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
                   >
                     <Volume2 className="w-4 h-4" />
-                    Tester la voix
+                    Tester
                   </button>
                 </div>
+              </div>
+
+              {/* GESTION RATTRAPAGE FIN DE SESSION */}
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col justify-between gap-3">
+                <div>
+                  <h4 className="font-bold text-slate-800 text-sm">
+                    Rattrapage de fin de session
+                  </h4>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Statut du jour : {ps5State.postGameCatchupAttempted ? 'Déjà tenté' : 'Disponible si éligible'}{' '}
+                    (Bonus : +{ps5State.postGameBonusMinutes || 0} min)
+                  </p>
+                </div>
+                <button
+                  onClick={handleResetPostGameCatchup}
+                  className="min-h-[44px] self-start bg-white border-2 border-slate-300 hover:border-slate-400 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs transition-all shadow-sm flex items-center gap-1.5"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Réinitialiser le droit au rattrapage
+                </button>
               </div>
 
               {/* MODIFICATION DU PIN */}
               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col gap-3">
                 <h4 className="font-bold text-slate-800 text-sm">Modifier le code PIN Parent</h4>
-                <form onSubmit={handleChangePin} className="flex gap-3">
+                <form onSubmit={handleChangePin} className="flex gap-2.5">
                   <input
                     type="password"
                     maxLength={4}
                     value={newPinInput}
                     onChange={(e) => setNewPinInput(e.target.value.replace(/\D/g, ''))}
-                    placeholder="Nouveau PIN (4 chiffres)"
-                    className="px-4 py-2 rounded-xl border border-slate-300 font-mono text-center tracking-widest text-lg outline-none focus:border-orange-500"
+                    placeholder="4 chiffres"
+                    className="w-36 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 font-mono text-center tracking-widest text-base outline-none focus:border-orange-500"
                   />
                   <button
                     type="submit"
                     disabled={newPinInput.length !== 4}
-                    className="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2 rounded-xl text-sm transition-colors disabled:opacity-50"
+                    className="min-h-[44px] bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2 rounded-xl text-sm transition-colors disabled:opacity-50"
                   >
                     Enregistrer
                   </button>
@@ -1245,18 +1412,18 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
               {/* EXPORT ET IMPORT JSON */}
               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col gap-3">
                 <h4 className="font-bold text-slate-800 text-sm">Sauvegarde &amp; Restauration (JSON)</h4>
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-2.5">
                   <button
                     onClick={handleExportData}
-                    className="flex items-center gap-2 bg-white border-2 border-slate-300 hover:border-slate-400 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-sm transition-all shadow-sm"
+                    className="min-h-[44px] flex items-center gap-2 bg-white border-2 border-slate-300 hover:border-slate-400 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm transition-all shadow-sm"
                   >
                     <Download className="w-4 h-4 text-slate-500" />
-                    Exporter les données
+                    Exporter
                   </button>
 
-                  <label className="flex items-center gap-2 bg-white border-2 border-slate-300 hover:border-slate-400 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-sm transition-all shadow-sm cursor-pointer">
+                  <label className="min-h-[44px] flex items-center gap-2 bg-white border-2 border-slate-300 hover:border-slate-400 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm transition-all shadow-sm cursor-pointer">
                     <Upload className="w-4 h-4 text-slate-500" />
-                    Importer une sauvegarde
+                    Importer JSON
                     <input
                       type="file"
                       accept=".json"
@@ -1268,6 +1435,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
               </div>
             </div>
           )}
+          </div>
         </div>
       </div>
     </div>

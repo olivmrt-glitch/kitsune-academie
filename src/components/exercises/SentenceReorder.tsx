@@ -54,11 +54,12 @@ export const SentenceReorder: React.FC<SentenceReorderProps> = ({
           </span>
           {placedWords.length > 0 && (
             <button
+              type="button"
               onClick={handleReset}
               disabled={disabled}
-              className="flex items-center gap-1 text-xs font-bold text-slate-400 hover:text-red-500 transition-colors"
+              className="min-h-[44px] px-3 py-2 rounded-xl flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-4 h-4" />
               Recommencer
             </button>
           )}
@@ -68,9 +69,10 @@ export const SentenceReorder: React.FC<SentenceReorderProps> = ({
           {placedWords.map((item) => (
             <button
               key={item.id}
+              type="button"
               onClick={() => handleRemoveWord(item)}
               disabled={disabled}
-              className="bg-white border-2 border-orange-400 text-orange-950 font-bold px-4 py-2 rounded-xl text-lg sm:text-xl shadow-sm hover:bg-red-50 hover:border-red-400 transition-all active:scale-95 animate-fade-in"
+              className="min-h-[48px] bg-white border-2 border-orange-400 text-orange-950 font-bold px-4 py-2 rounded-xl text-lg sm:text-xl shadow-sm hover:bg-red-50 hover:border-red-400 transition-all active:scale-95 animate-fade-in"
             >
               {item.text}
             </button>
@@ -86,10 +88,11 @@ export const SentenceReorder: React.FC<SentenceReorderProps> = ({
         {placedWords.length > 0 && (
           <div className="flex items-center gap-2 self-start mt-1">
             <button
+              type="button"
               onClick={() => speakText(currentSentence)}
-              className="flex items-center gap-1.5 text-xs font-bold text-orange-600 bg-orange-100 hover:bg-orange-200 px-3 py-1 rounded-lg transition-colors"
+              className="min-h-[44px] flex items-center gap-1.5 text-xs sm:text-sm font-bold text-orange-700 bg-orange-100 hover:bg-orange-200 px-3.5 py-2 rounded-xl transition-colors"
             >
-              <Volume2 className="w-3.5 h-3.5" />
+              <Volume2 className="w-4 h-4" />
               Écouter ma phrase
             </button>
           </div>
@@ -106,9 +109,10 @@ export const SentenceReorder: React.FC<SentenceReorderProps> = ({
           {availableWords.map((item) => (
             <button
               key={item.id}
+              type="button"
               onClick={() => handleSelectWord(item)}
               disabled={disabled}
-              className="bg-white border-2 border-slate-300 hover:border-orange-400 hover:bg-orange-50 active:scale-95 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-lg sm:text-xl shadow-sm transition-all"
+              className="min-h-[48px] bg-white border-2 border-slate-300 hover:border-orange-400 hover:bg-orange-50 active:scale-95 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-lg sm:text-xl shadow-sm transition-all"
             >
               {item.text}
             </button>
