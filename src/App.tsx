@@ -8,8 +8,6 @@ import {
   AppMode,
   ForcedModeSetting,
   MultiplicationChallengeMode,
-  PRIMARY_LEVELS,
-  COLLEGE_LEVELS,
   isCollegeLevel,
 } from './types';
 import {
@@ -48,6 +46,7 @@ import {
   applyPostGameCatchupResult,
   recordInitialDayEvaluationMinutes,
   formatMinutes,
+  formatDeltaDuration,
   getDayName,
   getScreenTimeRules,
 } from './utils/ps5Calculator';
@@ -91,11 +90,11 @@ import {
   Cm1LessonLibraryModal,
 } from './components/LessonSheetModal';
 import { APP_VERSION } from './version';
+import { AppHeader, HeaderModeBadge } from './components/AppHeader';
+import { FocusHeader } from './components/FocusHeader';
 import {
   Volume2,
-  VolumeX,
   Monitor,
-  Lock,
   CheckCircle2,
   XCircle,
   Sparkles,
@@ -112,6 +111,14 @@ import {
   Clock,
   Zap,
 } from 'lucide-react';
+
+type AppTheme = 'primaire-c2' | 'primaire-c3' | 'college';
+
+/** Thème visuel adaptatif selon la maturité de l'élève (cohérent avec FoxMascot) */
+function getThemeForLevel(lvl: Level): AppTheme {
+  if (isCollegeLevel(lvl)) return 'college';
+  return lvl === 'CE1' || lvl === 'CE2' ? 'primaire-c2' : 'primaire-c3';
+}
 
 export const App: React.FC = () => {
   // Niveau scolaire actif
@@ -276,7 +283,7 @@ export const App: React.FC = () => {
     if (mode === 'redemption') {
       setFoxMood('redemption');
       setFoxCustomMessage(
-        `Rattrapage express : 2 questions, 1 seul essai par question (+${screenRules.catchupMinutesPerCorrect} min par bonne réponse) !`
+        `Rattrapage express : 2 questions, 1 seul essai par question (${formatDeltaDuration(screenRules.catchupMinutesPerCorrect)} par bonne réponse) !`
       );
     } else {
       setFoxMood('idle');
@@ -417,7 +424,7 @@ export const App: React.FC = () => {
     setAppScreen('playing');
     setFoxMood('thinking');
     setFoxCustomMessage(
-      `2 questions de rattrapage (1 seul essai chacune) ! +${screenRules.catchupMinutesPerCorrect} minutes par bonne réponse !`
+      `2 questions de rattrapage (1 seul essai chacune) ! ${formatDeltaDuration(screenRules.catchupMinutesPerCorrect)} par bonne réponse !`
     );
   };
 
@@ -622,7 +629,7 @@ export const App: React.FC = () => {
           const updatedPS5 = applyMinutesDelta(
             ps5State,
             screenRules.bonusFirstTry,
-            `Bonne réponse du 1er coup (+${screenRules.bonusFirstTry} min)`
+            `Bonne réponse du 1er coup (${formatDeltaDuration(screenRules.bonusFirstTry)})`
           );
           setPs5State(updatedPS5);
         }
@@ -636,7 +643,7 @@ export const App: React.FC = () => {
           const updatedPS5 = applyMinutesDelta(
             ps5State,
             screenRules.penaltyError,
-            `Erreur initiale (${screenRules.penaltyError} min)`
+            `Erreur initiale (${formatDeltaDuration(screenRules.penaltyError)})`
           );
           setPs5State(updatedPS5);
         }
@@ -822,157 +829,100 @@ export const App: React.FC = () => {
   const recommendedCm1Entries = level === 'CM1' ? getRecommendedCm1Sheets() : [];
   const recommendedCm1Ids = new Set(recommendedCm1Entries.map((entry) => entry.sheet.id));
 
+  // Thème adaptatif appliqué aussi sur <html> (modales, fond de page)
+  const appTheme = getThemeForLevel(level);
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', appTheme);
+  }, [appTheme]);
+
+  const headerModeBadge: HeaderModeBadge =
+    appMode === 'training'
+      ? {
+          kind: 'training',
+          label: `Entraînement · ${getDayName()}`,
+          value: `${starsEarned} ⭐`,
+        }
+      : {
+          kind: 'evaluation',
+          label: `Écran · ${getDayName()}`,
+          value: formatMinutes(ps5State.minutes),
+          isAtOrAboveBase: ps5State.minutes >= screenRules.baseMinutes,
+        };
+
+  // Mode Focus : libellé de session, compteur et sortie confirmée
+  const focusSessionLabel =
+    sessionMode === 'brevet_blanc'
+      ? 'Brevet Blanc'
+      : sessionMode === 'memo_flash'
+      ? 'Mini-test flash'
+      : sessionMode === 'weekly_words'
+      ? 'Mots de la semaine'
+      : sessionMode === 'multiplication_special'
+      ? 'Dojo des Tables'
+      : sessionMode === 'redemption' || sessionMode === 'post_game_catchup'
+      ? 'Rattrapage express'
+      : isRemediationPhase
+      ? 'Tour de rattrapage'
+      : sessionMode === 'targeted'
+      ? 'Série ciblée'
+      : 'Série du jour';
+  const focusTotal = isRemediationPhase ? failedQuestionsQueue.length : questions.length;
+
+  const handleQuitSeries = () => {
+    if (!window.confirm('Quitter la série en cours ? Ta progression de cette série sera perdue.')) {
+      return;
+    }
+    stopSpeech();
+    setModalLessonSheet(null);
+    setRemediationData(null);
+    setSelectedAnswer(null);
+    setIsAnswering(false);
+    setAppScreen(
+      sessionMode === 'multiplication_special'
+        ? 'multiplication_hub'
+        : sessionMode === 'brevet_blanc'
+        ? 'brevet_blanc_intro'
+        : 'home'
+    );
+  };
+
   return (
     <div
+      data-theme={appTheme}
       className={`min-h-screen text-slate-800 flex flex-col justify-between selection:bg-orange-200 transition-colors duration-500 ${
         appMode === 'training' ? 'bg-[#F4FBF7]' : 'bg-[#FFFDF9]'
       }`}
     >
       {/* ========================================================= */}
-      {/* BANDEAU SUPÉRIEUR (Header Permanent)                       */}
+      {/* EN-TÊTE : Mode Focus pendant une série, sinon header principal */}
       {/* ========================================================= */}
-      <header
-        className={`border-b-2 px-4 sm:px-8 py-3 sticky top-0 z-40 shadow-sm backdrop-blur-md ${
-          appMode === 'training'
-            ? 'bg-emerald-50/90 border-emerald-200'
-            : 'bg-white/95 border-amber-200'
-        }`}
-      >
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
-          {/* Logo & Titre */}
-          <div
-            onClick={() => {
-              if (appScreen !== 'home') {
-                if (window.confirm('Revenir à l\'accueil ? Ta série en cours sera interrompue.')) {
-                  setAppScreen('home');
-                }
+      {appScreen === 'playing' || appScreen === 'remediation' ? (
+        <FocusHeader
+          sessionLabel={focusSessionLabel}
+          current={currentIndex + 1}
+          total={focusTotal}
+          successCount={initialSuccessCount}
+          autoSpeech={autoSpeech}
+          onToggleAutoSpeech={toggleAutoSpeech}
+          onQuit={handleQuitSeries}
+        />
+      ) : (
+        <AppHeader
+          level={level}
+          onLevelChange={handleLevelChange}
+          modeBadge={headerModeBadge}
+          autoSpeech={autoSpeech}
+          onToggleAutoSpeech={toggleAutoSpeech}
+          onOpenParent={() => openParentModal('screen_time')}
+          onLogoClick={() => {
+            if (appScreen !== 'home') {
+              if (window.confirm("Revenir à l'accueil ? Ta série en cours sera interrompue.")) {
+                setAppScreen('home');
               }
-            }}
-            className="flex items-center gap-3 cursor-pointer group select-none"
-          >
-            <div
-              className={`w-11 h-11 rounded-2xl flex items-center justify-center text-2xl shadow-md group-hover:scale-105 transition-transform ${
-                isCollegeLevel(level)
-                  ? 'bg-gradient-to-br from-indigo-500 to-slate-800'
-                  : appMode === 'training'
-                  ? 'bg-gradient-to-br from-emerald-400 to-teal-600'
-                  : 'bg-gradient-to-br from-orange-400 to-amber-600'
-              }`}
-            >
-              {isCollegeLevel(level) ? '🎓' : '🦊'}
-            </div>
-            <div>
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 flex items-center gap-2">
-                Kitsune Académie
-              </h1>
-              <p className="text-xs font-semibold hidden sm:block text-slate-500">
-                {LEVEL_CURRICULUM_META[level].fullTitle}
-              </p>
-            </div>
-          </div>
-
-          {/* SÉLECTEUR DE NIVEAU (CE1 → 3ème) & BADGE MODE */}
-          <div className="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
-            {/* Sélecteur des 8 niveaux (Primaire | Collège) */}
-            <div className="flex bg-slate-100 p-1 rounded-2xl border border-slate-200 items-center flex-wrap gap-0.5">
-              {PRIMARY_LEVELS.map((lvl) => (
-                <button
-                  key={lvl}
-                  onClick={() => handleLevelChange(lvl)}
-                  className={`px-2 sm:px-2.5 py-1 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
-                    level === lvl
-                      ? appMode === 'training'
-                        ? 'bg-emerald-600 text-white shadow-sm'
-                        : 'bg-orange-500 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                  title={LEVEL_CURRICULUM_META[lvl].fullTitle}
-                >
-                  {lvl}
-                </button>
-              ))}
-              <span className="h-4 w-px bg-slate-300 mx-1 hidden sm:inline-block" aria-hidden="true" />
-              {COLLEGE_LEVELS.map((lvl) => (
-                <button
-                  key={lvl}
-                  onClick={() => handleLevelChange(lvl)}
-                  className={`px-2 sm:px-2.5 py-1 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
-                    level === lvl
-                      ? 'bg-indigo-600 text-white shadow-sm'
-                      : 'text-indigo-700 hover:text-indigo-950 font-black'
-                  }`}
-                  title={LEVEL_CURRICULUM_META[lvl].fullTitle}
-                >
-                  {LEVEL_CURRICULUM_META[lvl].shortBadge}
-                </button>
-              ))}
-            </div>
-
-            {/* BADGE DU MODE OU COMPTEUR PS5 */}
-            {appMode === 'training' ? (
-              /* Mode Entraînement : Badge École & Étoiles */
-              <div className="flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-2xl bg-emerald-100/80 border-2 border-emerald-300 text-emerald-950 shadow-sm">
-                <Star className="w-4 h-4 text-amber-500 fill-amber-400" />
-                <div className="flex flex-col">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
-                    Entraînement ({getDayName()})
-                  </span>
-                  <span className="text-xs sm:text-sm font-black">
-                    {starsEarned} étoiles ⭐
-                  </span>
-                </div>
-              </div>
-            ) : (
-              /* Mode Évaluation : Jauge Temps d'écran */
-              <div
-                className={`flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-2xl border-2 transition-all shadow-sm ${
-                  ps5State.minutes >= screenRules.baseMinutes
-                    ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
-                    : 'bg-blue-50 border-blue-300 text-blue-900'
-                }`}
-              >
-                <Monitor className="w-5 h-5 text-blue-600" />
-                <div className="flex flex-col">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                    Écran ({getDayName()})
-                  </span>
-                  <span className="text-sm sm:text-base font-black">
-                    {formatMinutes(ps5State.minutes)}
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* Bouton Lecture Vocale Auto */}
-            <button
-              onClick={toggleAutoSpeech}
-              className={`p-2 sm:px-3 sm:py-2 rounded-2xl border-2 transition-all flex items-center gap-1.5 font-bold text-xs ${
-                autoSpeech
-                  ? 'border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100'
-                  : 'border-slate-200 bg-slate-50 text-slate-400 hover:bg-slate-100'
-              }`}
-              title={
-                autoSpeech
-                  ? 'Lecture vocale automatique activée (cliquer pour couper)'
-                  : 'Lecture vocale automatique désactivée par défaut (cliquer pour activer)'
-              }
-            >
-              {autoSpeech ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-              <span className="hidden md:inline">{autoSpeech ? 'Voix Auto' : 'Voix Off'}</span>
-            </button>
-
-            {/* Bouton Espace Parent */}
-            <button
-              onClick={() => openParentModal('screen_time')}
-              className="p-2 sm:px-3 sm:py-2 rounded-2xl border-2 border-slate-200 text-slate-600 hover:border-slate-400 hover:bg-slate-50 transition-all flex items-center gap-1.5 font-bold text-xs"
-              title="Ouvrir l'Espace Parent"
-            >
-              <Lock className="w-4 h-4 text-slate-500" />
-              <span className="hidden sm:inline">Parents</span>
-            </button>
-          </div>
-        </div>
-      </header>
+            }
+          }}
+        />
+      )}
 
       {/* ========================================================= */}
       {/* CORPS PRINCIPAL DE L'APPLICATION                           */}
@@ -1088,7 +1038,7 @@ export const App: React.FC = () => {
                             ✅ 1er essai
                           </span>
                           <span className="text-sm sm:text-base font-black text-emerald-900 block mt-0.5">
-                            +{screenRules.bonusFirstTry} min
+                            {formatDeltaDuration(screenRules.bonusFirstTry)}
                           </span>
                           <span className="text-[11px] text-emerald-700/80 font-medium hidden sm:block">
                             Par réussite
@@ -1100,7 +1050,7 @@ export const App: React.FC = () => {
                             📖 Sur erreur
                           </span>
                           <span className="text-sm sm:text-base font-black text-amber-950 block mt-0.5">
-                            {screenRules.penaltyError} min
+                            {formatDeltaDuration(screenRules.penaltyError)}
                           </span>
                           <span className="text-[11px] text-amber-800/80 font-medium hidden sm:block">
                             {level === 'CM1' ? '+ Fiche Mémo' : '+ Règle expliquée'}
@@ -1502,7 +1452,7 @@ export const App: React.FC = () => {
                         : 'Rattrapage express avec Super-Kitsune (2 questions) !'}
                     </h3>
                     <p className="text-sm text-red-100">
-                      Ton temps d&apos;écran est à {formatMinutes(ps5State.minutes)}. Réponds à 2 questions (1 seule tentative par question) pour récupérer +{screenRules.catchupMinutesPerCorrect} min par bonne réponse (sans obligation de remonter à {formatMinutes(screenRules.baseMinutes)}) !
+                      Ton temps d&apos;écran est à {formatMinutes(ps5State.minutes)}. Réponds à 2 questions (1 seule tentative par question) pour récupérer {formatDeltaDuration(screenRules.catchupMinutesPerCorrect)} par bonne réponse (sans obligation de remonter à {formatMinutes(screenRules.baseMinutes)}) !
                     </p>
                   </div>
                 </div>
@@ -1623,11 +1573,11 @@ export const App: React.FC = () => {
                 <span className="flex items-center gap-2">
                   {sessionMode === 'post_game_catchup' ? (
                     <span className="bg-purple-100 text-purple-900 px-3 py-1 rounded-lg">
-                      ⭐ Rattrapage fin de session : {currentIndex + 1} / {questions.length} (+{screenRules.catchupMinutesPerCorrect} min / bonne réponse, 1 seul essai)
+                      ⭐ Rattrapage fin de session : {currentIndex + 1} / {questions.length} ({formatDeltaDuration(screenRules.catchupMinutesPerCorrect)} / bonne réponse, 1 seul essai)
                     </span>
                   ) : sessionMode === 'redemption' ? (
                     <span className="bg-rose-100 text-rose-900 px-3 py-1 rounded-lg">
-                      ⚡ Rattrapage Super-Renard : {currentIndex + 1} / {questions.length} (+{screenRules.catchupMinutesPerCorrect} min / bonne réponse, 1 seul essai)
+                      ⚡ Rattrapage Super-Renard : {currentIndex + 1} / {questions.length} ({formatDeltaDuration(screenRules.catchupMinutesPerCorrect)} / bonne réponse, 1 seul essai)
                     </span>
                   ) : sessionMode === 'weekly_words' ? (
                     <span className="bg-indigo-100 text-indigo-900 px-3 py-1 rounded-lg">
@@ -2403,7 +2353,7 @@ export const App: React.FC = () => {
                 className="w-full bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-black text-lg py-4 rounded-2xl shadow-xl transition-all flex items-center justify-center gap-3 animate-pulse-glow"
               >
                 <Play className="w-6 h-6 fill-white" />
-                <span>Profiter de mes +{initialSuccessCount * screenRules.catchupMinutesPerCorrect} minutes maintenant !</span>
+                <span>Profiter de mes {formatDeltaDuration(initialSuccessCount * screenRules.catchupMinutesPerCorrect)} maintenant !</span>
               </button>
             ) : null}
 

@@ -371,6 +371,22 @@ export function resetTodayPS5Time(): PS5DayState {
 /**
  * Formatage lisible du temps : "1h15", "1h00", "45 min", etc.
  */
+/**
+ * Formate une variation de duree (exprimee en minutes, decimales possibles) en texte lisible.
+ * Ex. : 0.75 \u2192 "+45 s" ; -3.75 \u2192 "-3 min 45" ; -3 \u2192 "-3 min" ; 1.5 \u2192 "+1 min 30".
+ */
+export function formatDeltaDuration(minutes: number): string {
+  const totalSeconds = Math.round(Math.abs(minutes) * 60);
+  if (totalSeconds === 0) return '0 s';
+
+  const sign = minutes < 0 ? '-' : '+';
+  if (totalSeconds < 60) return `${sign}${totalSeconds} s`;
+
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return secs === 0 ? `${sign}${mins} min` : `${sign}${mins} min ${secs}`;
+}
+
 export function formatMinutes(totalMinutes: number): string {
   const rounded = Math.round(totalMinutes);
   const hours = Math.floor(rounded / 60);

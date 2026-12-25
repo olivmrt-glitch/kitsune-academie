@@ -15,6 +15,58 @@
   }
 }
 
+/* =========================================================================
+   DESIGN TOKENS SEMANTIQUES - 3 themes adaptatifs selon la maturite de l'eleve
+   (valeurs RGB "r g b" pour supporter l'opacite Tailwind). Contrastes WCAG AA.
+   Aucun mode sombre pour l'instant.
+   ========================================================================= */
+:root,
+[data-theme='primaire-c3'] {
+  --bg-canvas: 248 250 252;
+  --bg-surface: 255 255 255;
+  --text-ink: 15 23 42;
+  --text-muted: 71 85 105;
+  --border-subtle: 226 232 240;
+  --accent-primary: 79 70 229; /* indigo 600 : 6,3:1 avec texte blanc */
+  --accent-contrast: 255 255 255;
+  --accent-soft: 224 231 255;
+  --radius-card: 1.25rem;
+  --radius-control: 0.875rem;
+  --font-tracking: 0.025em;
+}
+
+[data-theme='primaire-c2'] {
+  --bg-canvas: 255 251 242;
+  --bg-surface: 255 255 255;
+  --text-ink: 30 41 59;
+  --text-muted: 71 85 105;
+  --border-subtle: 253 230 138;
+  --accent-primary: 194 65 12; /* orange 700 : 5,2:1 avec texte blanc */
+  --accent-contrast: 255 255 255;
+  --accent-soft: 255 237 213;
+  --radius-card: 1.5rem;
+  --radius-control: 1.25rem;
+  --font-tracking: 0.04em;
+}
+
+[data-theme='college'] {
+  --bg-canvas: 244 246 251;
+  --bg-surface: 255 255 255;
+  --text-ink: 15 23 42;
+  --text-muted: 71 85 105;
+  --border-subtle: 203 213 225;
+  --accent-primary: 67 56 202; /* indigo 700 : 8,0:1 avec texte blanc */
+  --accent-contrast: 255 255 255;
+  --accent-soft: 224 231 255;
+  --radius-card: 0.875rem;
+  --radius-control: 0.625rem;
+  --font-tracking: 0.01em;
+}
+
+[data-theme] {
+  letter-spacing: var(--font-tracking);
+}
+
 /* Animations sur-mesure pour la mascotte renard et les interactions */
 @keyframes wiggle {
   0%, 100% { transform: rotate(-5deg); }

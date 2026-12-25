@@ -9,7 +9,23 @@ export default {
       fontFamily: {
         sans: ['Lexend', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
+      borderWidth: {
+        3: '3px',
+      },
+      borderRadius: {
+        card: 'var(--radius-card)',
+        control: 'var(--radius-control)',
+      },
       colors: {
+        // Tokens sémantiques pilotés par data-theme (voir src/index.css)
+        canvas: 'rgb(var(--bg-canvas) / <alpha-value>)',
+        surface: 'rgb(var(--bg-surface) / <alpha-value>)',
+        ink: 'rgb(var(--text-ink) / <alpha-value>)',
+        muted: 'rgb(var(--text-muted) / <alpha-value>)',
+        line: 'rgb(var(--border-subtle) / <alpha-value>)',
+        accent: 'rgb(var(--accent-primary) / <alpha-value>)',
+        'accent-ink': 'rgb(var(--accent-contrast) / <alpha-value>)',
+        'accent-soft': 'rgb(var(--accent-soft) / <alpha-value>)',
         brand: {
           50: '#fff7ed',
           100: '#ffedd5',

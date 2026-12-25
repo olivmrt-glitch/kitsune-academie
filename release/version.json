@@ -1,7 +1,7 @@
 {
-    "version":  "1.2.2",
-    "fileName":  "Setup_Kitsune_Academie_v1.2.2.exe",
+    "version":  "1.2.3",
+    "fileName":  "Setup_Kitsune_Academie_v1.2.3.exe",
     "githubRepo":  "olivmrt-glitch/kitsune-academie",
-    "releasedAt":  "2026-12-25T14:56:04+01:00",
-    "notes":  "Version 1.2.2 : Refonte ergonomique du tableau de bord d\u0027accueil (carte Hero structuree 62%/38%, bandeau de mode fusionne, carte mascotte verticale sans doublon audio et jauge visuelle de progression)."
+    "releasedAt":  "2026-12-25T17:28:27+01:00",
+    "notes":  "Version 1.2.3 : Nouvel en-tête compact avec sélecteur de classe déroulant, mode Focus épuré pendant les séries d\u0027exercices, 3 thèmes visuels adaptatifs (Cycle 2, Cycle 3, Collège) conformes WCAG AA, et affichage lisible des variations de temps d\u0027écran en minutes/secondes."
 }
