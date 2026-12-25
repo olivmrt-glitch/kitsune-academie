@@ -1,7 +1,7 @@
 {
-    "version":  "1.2.0",
-    "fileName":  "Setup_Kitsune_Academie_v1.2.0.exe",
+    "version":  "1.2.1",
+    "fileName":  "Setup_Kitsune_Academie_v1.2.1.exe",
     "githubRepo":  "olivmrt-glitch/kitsune-academie",
-    "releasedAt":  "2026-12-20T23:23:58+01:00",
-    "notes":  "Version 1.2.0 : Couverture complète des 8 niveaux du CE1 à la 3ème (ajout des classes de 6ème, 5ème et 4ème), référentiel pédagogique officiel intégré (Éduscol, MathALÉA, CECRL, Dubois-Buyse), plus de 4 100 questions statiques et nouveaux générateurs procéduraux calibrés par niveau."
+    "releasedAt":  "2026-12-25T14:34:56+01:00",
+    "notes":  "Version 1.2.1 : Integration des 20 Fiches Memo de cours interactives en CM1 (acces sur erreur, depliage automatique sur lacune repetee, carnet personnalise des lacunes a l\u0027accueil et mini-test de 3 questions flash par fiche)."
 }

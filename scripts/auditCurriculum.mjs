@@ -102,6 +102,7 @@ const refMod = loadTsModule(path.join(projectRoot, 'src/data/curriculumReferenti
 const bankMod = loadTsModule(path.join(projectRoot, 'src/data/questionsBank.ts'));
 const procMod = loadTsModule(path.join(projectRoot, 'src/utils/proceduralGenerators.ts'));
 const srMod = loadTsModule(path.join(projectRoot, 'src/utils/spacedRepetition.ts'));
+const cm1SheetsMod = loadTsModule(path.join(projectRoot, 'src/data/cm1LessonSheets.ts'));
 
 const { ALL_LEVELS, isCollegeLevel } = typesMod;
 const {
@@ -113,6 +114,12 @@ const {
 const { ALL_QUESTIONS } = bankMod;
 const { generateProceduralQuestion } = procMod;
 const { buildQuestionSeries, buildBrevetBlancSeries } = srMod;
+const {
+  CM1_LESSON_SHEETS,
+  CM1_SHEET_BY_ID,
+  resolveCm1LessonSheet,
+  buildCm1FlashQuizForSheet,
+} = cm1SheetsMod;
 
 const errors = [];
 const warnings = [];
@@ -296,10 +303,83 @@ if (brevetBlanc.length !== 40) {
   errors.push(`[BREVET_BLANC_3EME] Attendu 40 questions, obtenu ${brevetBlanc.length}.`);
 }
 
+// 3 bis. Audit complet des 20 Fiches Mémo de cours CM1 & des mini-tests flash de 3 questions
+if (!Array.isArray(CM1_LESSON_SHEETS) || CM1_LESSON_SHEETS.length !== 20) {
+  errors.push(
+    `[FICHES_MEMO_CM1] Attendu 20 fiches CM1, obtenu ${CM1_LESSON_SHEETS?.length ?? 0}.`
+  );
+} else {
+  const seenSheetIds = new Set();
+  const coveredCm1Codes = new Set();
+  for (const sheet of CM1_LESSON_SHEETS) {
+    if (seenSheetIds.has(sheet.id)) {
+      errors.push(`[FICHES_MEMO_CM1] Identifiant de fiche dupliqué : '${sheet.id}'.`);
+    }
+    seenSheetIds.add(sheet.id);
+
+    if (
+      !sheet.keyRule ||
+      !Array.isArray(sheet.methodSteps) ||
+      sheet.methodSteps.length < 2 ||
+      !sheet.workedExample?.situation ||
+      !sheet.workedExample?.resolution ||
+      !sheet.trap?.wrong ||
+      !sheet.trap?.right ||
+      !sheet.mnemonic
+    ) {
+      errors.push(`[FICHES_MEMO_CM1 • ${sheet.id}] Structure en 4 blocs incomplète.`);
+    }
+
+    if (/charly/i.test(JSON.stringify(sheet))) {
+      errors.push(`[FICHES_MEMO_CM1 • ${sheet.id}] Mention interdite détectée.`);
+    }
+
+    for (const code of sheet.competenceCodes || []) {
+      if (!COMPETENCE_BY_CODE[code] || COMPETENCE_BY_CODE[code].level !== 'CM1') {
+        errors.push(`[FICHES_MEMO_CM1 • ${sheet.id}] Code compétence CM1 invalide : '${code}'.`);
+      } else {
+        coveredCm1Codes.add(code);
+      }
+    }
+
+    const flashQuiz = buildCm1FlashQuizForSheet(sheet, 3);
+    if (flashQuiz.length !== 3) {
+      errors.push(
+        `[FICHES_MEMO_CM1 • ${sheet.id}] Le mini-test flash doit générer 3 questions CM1, obtenu ${flashQuiz.length}.`
+      );
+    }
+    const flashIds = new Set();
+    for (const fq of flashQuiz) {
+      validateSingleQuestion(fq, `FLASH_CM1(${sheet.id})`, flashIds);
+      if (fq.level !== 'CM1') {
+        errors.push(`[FLASH_CM1(${sheet.id})] Question hors niveau CM1 (${fq.level}).`);
+      }
+    }
+  }
+
+  for (const comp of CURRICULUM_COMPETENCES.filter((c) => c.level === 'CM1')) {
+    if (!coveredCm1Codes.has(comp.code)) {
+      errors.push(
+        `[FICHES_MEMO_CM1] L'attendu officiel CM1 '${comp.code}' n'est couvert par aucune Fiche Mémo.`
+      );
+    }
+  }
+
+  for (const cm1Q of ALL_QUESTIONS.filter((q) => q.level === 'CM1')) {
+    const resolvedSheet = resolveCm1LessonSheet(cm1Q);
+    if (!resolvedSheet || !CM1_SHEET_BY_ID[resolvedSheet.id]) {
+      errors.push(
+        `[FICHES_MEMO_CM1] Question CM1 '${cm1Q.id}' non rattachée à une Fiche Mémo valide.`
+      );
+    }
+  }
+}
+
 // 4. Tableau de couverture par niveau et par compétence officielle
 console.log(`Total questions statiques auditées : ${ALL_QUESTIONS.length}`);
 console.log(`Échantillons procéduraux testés    : ${proceduralSamplesTested}`);
-console.log(`Compétences officielles référencées: ${CURRICULUM_COMPETENCES.length}\n`);
+console.log(`Compétences officielles référencées: ${CURRICULUM_COMPETENCES.length}`);
+console.log(`Fiches Mémo de cours CM1 auditées  : ${CM1_LESSON_SHEETS.length}\n`);
 
 console.log('--- RÉPARTITION PAR NIVEAU SCOLAIRE (CE1 → 3ÈME) ---');
 for (const lvl of ALL_LEVELS) {

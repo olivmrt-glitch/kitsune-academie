@@ -75,6 +75,21 @@ import {
   computeBrevetBlancReport,
 } from './utils/brevetExamConfig';
 import { CATEGORY_LABELS } from './data/questionsBank';
+import {
+  CM1_SHEET_BY_ID,
+  Cm1LessonSheet,
+  resolveCm1LessonSheet,
+  isQuestionAlreadyCm1Lacune,
+  recordCm1SheetOutcome,
+  getRecommendedCm1Sheets,
+  buildCm1FlashQuizForSheet,
+  buildCm1SheetSpeechText,
+} from './data/cm1LessonSheets';
+import {
+  Cm1LessonSheetBody,
+  LessonSheetModal,
+  Cm1LessonLibraryModal,
+} from './components/LessonSheetModal';
 import { APP_VERSION } from './version';
 import {
   Volume2,
@@ -95,6 +110,7 @@ import {
   Settings,
   FileEdit,
   Clock,
+  Zap,
 } from 'lucide-react';
 
 export const App: React.FC = () => {
@@ -126,7 +142,7 @@ export const App: React.FC = () => {
   const [isTimerOpen, setIsTimerOpen] = useState(false);
   const [timerDurationMinutes, setTimerDurationMinutes] = useState(60);
 
-  // Mode de la session : 'mixed' | 'targeted' | 'redemption' | 'post_game_catchup' | 'weekly_words' | 'multiplication_special' | 'brevet_blanc'
+  // Mode de la session : 'mixed' | 'targeted' | 'redemption' | 'post_game_catchup' | 'weekly_words' | 'multiplication_special' | 'brevet_blanc' | 'memo_flash'
   const [sessionMode, setSessionMode] = useState<
     | 'mixed'
     | 'targeted'
@@ -135,7 +151,15 @@ export const App: React.FC = () => {
     | 'weekly_words'
     | 'multiplication_special'
     | 'brevet_blanc'
+    | 'memo_flash'
   >('mixed');
+  const [activeFlashSheet, setActiveFlashSheet] = useState<Cm1LessonSheet | null>(null);
+  const [modalLessonSheet, setModalLessonSheet] = useState<{
+    sheet: Cm1LessonSheet;
+    allowFlashQuiz: boolean;
+  } | null>(null);
+  const [isCm1LibraryOpen, setIsCm1LibraryOpen] = useState(false);
+  const [, setCm1SheetTick] = useState(0);
   const [brevetCorrectByCat, setBrevetCorrectByCat] = useState<
     Partial<Record<QuestionCategory, number>>
   >({});
@@ -174,6 +198,7 @@ export const App: React.FC = () => {
   const [remediationData, setRemediationData] = useState<{
     question: Question;
     userAnswer: any;
+    wasRepeatedCm1Lacune?: boolean;
   } | null>(null);
 
   // État de sélection d'une réponse pour feedback immédiat & anti-focus résiduel
@@ -216,6 +241,10 @@ export const App: React.FC = () => {
     stopSpeech();
     setLevel(newLevel);
     localStorage.setItem('kitsune_active_level', newLevel);
+    if (newLevel !== 'CM1') {
+      setModalLessonSheet(null);
+      setIsCm1LibraryOpen(false);
+    }
     if (
       appScreen === 'multiplication_hub' ||
       appScreen === 'brevet_blanc_intro' ||
@@ -309,6 +338,29 @@ export const App: React.FC = () => {
       selectedTables.length === 1
         ? `C'est parti pour mémoriser la table de ${selectedTables[0]} avec des jeux variés !`
         : `C'est parti pour ${questionCount} exercices variés sur les tables (${selectedTables.join(', ')}) !`
+    );
+  };
+
+  // Lancement d'un mini-test flash formatif de 3 questions ciblées sur une Fiche Mémo CM1
+  const startCm1FlashQuiz = (sheet: Cm1LessonSheet) => {
+    stopSpeech();
+    const flashQuestions = buildCm1FlashQuizForSheet(sheet, 3);
+    setQuestions(flashQuestions);
+    setCurrentIndex(0);
+    setFailedQuestionsQueue([]);
+    setIsRemediationPhase(false);
+    setInitialSuccessCount(0);
+    setSelectedAnswer(null);
+    setIsAnswering(false);
+    setSessionMode('memo_flash');
+    setActiveFlashSheet(sheet);
+    setActiveCategory(sheet.categories[0]);
+    setModalLessonSheet(null);
+    setIsCm1LibraryOpen(false);
+    setAppScreen('playing');
+    setFoxMood('thinking');
+    setFoxCustomMessage(
+      `Mini-test flash (3 questions sans malus) pour vérifier la fiche « ${sheet.title} » !`
     );
   };
 
@@ -522,7 +574,8 @@ export const App: React.FC = () => {
     const isFreePracticeSession =
       sessionMode === 'weekly_words' ||
       sessionMode === 'multiplication_special' ||
-      sessionMode === 'brevet_blanc';
+      sessionMode === 'brevet_blanc' ||
+      sessionMode === 'memo_flash';
 
     const isScoringSession =
       appMode === 'evaluation' &&
@@ -531,9 +584,16 @@ export const App: React.FC = () => {
       !isFreePracticeSession;
 
     if (!isRemediationPhase) {
-      // Enregistrer l'issue en répétition espacée (y compris pendant le Brevet Blanc pour consolider les lacunes)
+      const wasAlreadyCm1Lacune =
+        level === 'CM1' ? isQuestionAlreadyCm1Lacune(currentQuestion) : false;
+
+      // Enregistrer l'issue en répétition espacée (y compris pendant le Brevet Blanc et les mini-tests flash CM1)
       if (sessionMode !== 'weekly_words' && sessionMode !== 'multiplication_special') {
         recordQuestionOutcome(currentQuestion.id, isCorrect);
+        if (level === 'CM1') {
+          recordCm1SheetOutcome(currentQuestion, isCorrect);
+          setCm1SheetTick((t) => t + 1);
+        }
       }
 
       if (isCorrect) {
@@ -548,7 +608,7 @@ export const App: React.FC = () => {
         setFoxMood('happy');
         playSuccessChime();
 
-        // En mode Entraînement, Mots de la semaine, Dojo des Tables ou Brevet Blanc : gain d'étoiles
+        // En mode Entraînement, Mots de la semaine, Dojo des Tables, Mini-test Flash ou Brevet Blanc : gain d'étoiles
         if (appMode === 'training' || isFreePracticeSession) {
           setStarsEarned((prev) => {
             const next = prev + 1;
@@ -581,20 +641,22 @@ export const App: React.FC = () => {
           setPs5State(updatedPS5);
         }
 
-        // Ajouter à la file de rattrapage uniquement sur les séries quotidiennes/ciblées (pas en rattrapage de 2 questions ni en Brevet Blanc noté)
+        // Ajouter à la file de rattrapage uniquement sur les séries quotidiennes/ciblées (pas en rattrapage, mini-test flash ni Brevet Blanc noté)
         if (
           sessionMode !== 'redemption' &&
           sessionMode !== 'post_game_catchup' &&
-          sessionMode !== 'brevet_blanc'
+          sessionMode !== 'brevet_blanc' &&
+          sessionMode !== 'memo_flash'
         ) {
           setFailedQuestionsQueue((prev) => [...prev, prepareQuestion(currentQuestion)]);
         }
 
-        // Afficher l'écran de remédiation bloquant avec la règle
+        // Afficher l'écran de remédiation bloquant avec la règle (+ Fiche Mémo CM1 si niveau CM1)
         setFoxMood('encouraging');
         setRemediationData({
           question: currentQuestion,
           userAnswer,
+          wasRepeatedCm1Lacune: wasAlreadyCm1Lacune,
         });
         setAppScreen('remediation');
       }
@@ -612,6 +674,7 @@ export const App: React.FC = () => {
         setRemediationData({
           question: currentQuestion,
           userAnswer,
+          wasRepeatedCm1Lacune: level === 'CM1',
         });
         setAppScreen('remediation');
       }
@@ -714,7 +777,8 @@ export const App: React.FC = () => {
       if (
         appMode === 'evaluation' &&
         sessionMode !== 'weekly_words' &&
-        sessionMode !== 'multiplication_special'
+        sessionMode !== 'multiplication_special' &&
+        sessionMode !== 'memo_flash'
       ) {
         // Mémoriser le temps initial obtenu
         const updated = recordInitialDayEvaluationMinutes(ps5State, ps5State.minutes);
@@ -754,6 +818,9 @@ export const App: React.FC = () => {
       : appMode === 'evaluation'
       ? 'exam'
       : 'none';
+
+  const recommendedCm1Entries = level === 'CM1' ? getRecommendedCm1Sheets() : [];
+  const recommendedCm1Ids = new Set(recommendedCm1Entries.map((entry) => entry.sheet.id));
 
   return (
     <div
@@ -1052,6 +1119,121 @@ export const App: React.FC = () => {
               </div>
             </div>
 
+            {/* CARTE INTELLIGENTE : FICHES MÉMO DE COURS & REMÉDIATION DES LACUNES (SPÉCIAL CM1) */}
+            {level === 'CM1' && (
+              <div className="bg-gradient-to-br from-indigo-50 via-white to-amber-50/70 border-2 border-indigo-200 rounded-3xl p-6 shadow-sm flex flex-col gap-5">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="flex items-start sm:items-center gap-3.5">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-700 text-white flex items-center justify-center shadow-md flex-shrink-0 text-2xl">
+                      📖
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="text-lg sm:text-xl font-black text-indigo-950">
+                          Mes Fiches Mémo de cours — CM1
+                        </h3>
+                        {recommendedCm1Entries.length > 0 ? (
+                          <span className="text-xs font-black bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full">
+                            🎯 {recommendedCm1Entries.length} fiche{recommendedCm1Entries.length > 1 ? 's' : ''} recommandée{recommendedCm1Entries.length > 1 ? 's' : ''} selon tes erreurs
+                          </span>
+                        ) : (
+                          <span className="text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                            ✨ 20 fiches synthétiques • Lecture &amp; Voix 🔊
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                        {recommendedCm1Entries.length > 0
+                          ? 'Ces fiches correspondent aux notions sur lesquelles tu t’es trompé récemment : relis la méthode et l’astuce mémo, puis teste-toi en 3 questions flash !'
+                          : 'Retrouve pour chaque leçon de CM1 l’essentiel à retenir, la méthode pas-à-pas, le piège à éviter, l’astuce mémo et un mini-test de 3 questions flash sans malus.'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsCm1LibraryOpen(true)}
+                    className="w-full md:w-auto bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-black text-sm px-5 py-3.5 rounded-2xl shadow-md flex items-center justify-center gap-2 transition-all whitespace-nowrap"
+                  >
+                    <BookOpen className="w-4 h-4" />
+                    <span>Ouvrir le classeur des 20 fiches CM1</span>
+                  </button>
+                </div>
+
+                {/* FICHES PRIORITAIRES RECOMMANDÉES (OU SÉLECTION DÉCOUVERTE SI AUCUNE LACUNE ACTIVE) */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                  {(recommendedCm1Entries.length > 0
+                    ? recommendedCm1Entries.slice(0, 3).map((e) => ({
+                        sheet: e.sheet,
+                        isLacune: true,
+                      }))
+                    : [
+                        CM1_SHEET_BY_ID['cm1_orth_inf_part'],
+                        CM1_SHEET_BY_ID['cm1_ma_calc'],
+                        CM1_SHEET_BY_ID['cm1_fr_gram_sv'],
+                      ]
+                        .filter(Boolean)
+                        .map((s) => ({ sheet: s, isLacune: false }))
+                  ).map(({ sheet, isLacune }) => (
+                    <div
+                      key={sheet.id}
+                      className={`p-4 rounded-2xl bg-white border-2 flex flex-col justify-between gap-3 shadow-sm transition-all ${
+                        isLacune
+                          ? 'border-amber-300 ring-2 ring-amber-100/80'
+                          : 'border-slate-200 hover:border-indigo-300'
+                      }`}
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <span className="text-xl p-2 bg-slate-50 border border-slate-100 rounded-xl flex-shrink-0">
+                          {sheet.icon}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600">
+                              {sheet.subjectGroup}
+                            </span>
+                            {isLacune && (
+                              <span className="text-[10px] font-black bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">
+                                🎯 À réviser
+                              </span>
+                            )}
+                          </div>
+                          <h4 className="text-sm font-black text-slate-900 mt-0.5 leading-snug">
+                            {sheet.title}
+                          </h4>
+                          <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">
+                            {sheet.subtitle}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setModalLessonSheet({ sheet, allowFlashQuiz: true })
+                          }
+                          className="flex-1 py-2 px-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-extrabold text-xs flex items-center justify-center gap-1 transition-colors"
+                        >
+                          <BookOpen className="w-3.5 h-3.5" />
+                          <span>Lire la fiche</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => startCm1FlashQuiz(sheet)}
+                          className="py-2 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold text-xs flex items-center justify-center gap-1 transition-colors whitespace-nowrap"
+                          title="Vérifier ma compréhension en 3 questions flash"
+                        >
+                          <Zap className="w-3.5 h-3.5" />
+                          <span>3 questions ⚡</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* MODE EXAMEN COMPLET : BREVET BLANC 40 QUESTIONS (UNIQUEMENT 3ÈME) */}
             {level === '3EME' && (
               <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-indigo-900 text-white border-2 border-indigo-400/40 rounded-3xl p-6 sm:p-7 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-5">
@@ -1317,6 +1499,13 @@ export const App: React.FC = () => {
                   ) : sessionMode === 'multiplication_special' ? (
                     <span className="bg-orange-100 text-orange-950 px-3 py-1 rounded-lg">
                       ✖️ Dojo des Tables ({level}) : {currentIndex + 1} / {questions.length}
+                    </span>
+                  ) : sessionMode === 'memo_flash' ? (
+                    <span className="bg-emerald-100 text-emerald-950 px-3 py-1 rounded-lg flex items-center gap-1.5 flex-wrap">
+                      <Zap className="w-3.5 h-3.5 text-emerald-700" />
+                      <span>
+                        Mini-test Flash CM1 ({activeFlashSheet?.title || 'Fiche Mémo'}) : {currentIndex + 1} / {questions.length}
+                      </span>
                     </span>
                   ) : sessionMode === 'brevet_blanc' ? (
                     <span className="bg-indigo-100 text-indigo-950 px-3 py-1 rounded-lg flex items-center gap-2 flex-wrap">
@@ -1739,6 +1928,81 @@ export const App: React.FC = () => {
               )}
             </div>
 
+            {/* REMÉDIATION PAR FICHE MÉMO DE COURS (SPÉCIAL CM1) */}
+            {level === 'CM1' &&
+              (() => {
+                const cm1RemediationSheet = resolveCm1LessonSheet(remediationData.question);
+                if (remediationData.wasRepeatedCm1Lacune) {
+                  return (
+                    <div className="p-5 sm:p-6 rounded-3xl bg-indigo-50/70 border-2 border-indigo-300 flex flex-col gap-4 shadow-sm">
+                      <div className="flex items-start sm:items-center justify-between gap-3 flex-wrap border-b border-indigo-200 pb-3">
+                        <div className="flex items-center gap-2.5">
+                          <span className="text-2xl p-2 bg-white rounded-xl border border-indigo-200 shadow-sm">
+                            {cm1RemediationSheet.icon}
+                          </span>
+                          <div>
+                            <span className="text-[11px] font-black uppercase tracking-wider text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-full">
+                              📖 Fiche Mémo dépliée automatiquement (notion à consolider)
+                            </span>
+                            <h4 className="text-base sm:text-lg font-black text-indigo-950 mt-0.5">
+                              {cm1RemediationSheet.title}
+                            </h4>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            speakText(buildCm1SheetSpeechText(cm1RemediationSheet))
+                          }
+                          className="text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition-all active:scale-95"
+                        >
+                          <Volume2 className="w-4 h-4" />
+                          <span>Écouter la fiche 🔊</span>
+                        </button>
+                      </div>
+
+                      <Cm1LessonSheetBody sheet={cm1RemediationSheet} />
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl p-2 bg-white rounded-xl border border-indigo-100 shadow-sm flex-shrink-0">
+                        {cm1RemediationSheet.icon}
+                      </span>
+                      <div>
+                        <span className="text-[11px] font-black uppercase tracking-wider text-indigo-700">
+                          Besoin des clés du cours pour retenir la règle ?
+                        </span>
+                        <h4 className="text-sm sm:text-base font-black text-slate-900">
+                          {cm1RemediationSheet.title}
+                        </h4>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        stopSpeech();
+                        setModalLessonSheet({
+                          sheet: cm1RemediationSheet,
+                          allowFlashQuiz: false,
+                        });
+                      }}
+                      className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-extrabold text-xs sm:text-sm px-4 py-3 rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all whitespace-nowrap"
+                    >
+                      <BookOpen className="w-4 h-4" />
+                      <span>
+                        Voir la Fiche Mémo du cours (~{cm1RemediationSheet.readingSeconds} s)
+                      </span>
+                    </button>
+                  </div>
+                );
+              })()}
+
             {/* BOUTON OBLIGATOIRE « J'AI COMPRIS » */}
             <button
               onClick={() => {
@@ -1766,7 +2030,7 @@ export const App: React.FC = () => {
                   ? initialSuccessCount > 0
                     ? 'victory'
                     : 'encouraging'
-                  : initialSuccessCount >= 16
+                  : initialSuccessCount >= Math.ceil(questions.length * 0.8)
                   ? 'victory'
                   : 'encouraging'
               }
@@ -1781,7 +2045,11 @@ export const App: React.FC = () => {
                   ? initialSuccessCount > 0
                     ? '🎉 Rattrapage réussi !'
                     : '👏 Bien essayé !'
-                  : initialSuccessCount >= 16
+                  : sessionMode === 'memo_flash'
+                  ? initialSuccessCount === questions.length
+                    ? '⚡ Fiche Mémo maîtrisée !'
+                    : '📖 Bon entraînement sur la fiche !'
+                  : initialSuccessCount >= Math.ceil(questions.length * 0.8)
                   ? level === '3EME'
                     ? '🎉 Excellente session Brevet !'
                     : isCollegeLevel(level)
@@ -1792,6 +2060,8 @@ export const App: React.FC = () => {
               <p className="text-slate-600 mt-1">
                 {sessionMode === 'redemption'
                   ? 'Tu as terminé tes 2 questions de rattrapage !'
+                  : sessionMode === 'memo_flash'
+                  ? `Mini-test flash terminé sur « ${activeFlashSheet?.title || 'Fiche Mémo CM1'} » !`
                   : `Tu as terminé ta série de ${questions.length} questions !`}
               </p>
             </div>
@@ -1812,7 +2082,8 @@ export const App: React.FC = () => {
                 className={`p-4 border-2 rounded-2xl flex flex-col items-center ${
                   appMode === 'training' ||
                   sessionMode === 'weekly_words' ||
-                  sessionMode === 'multiplication_special'
+                  sessionMode === 'multiplication_special' ||
+                  sessionMode === 'memo_flash'
                     ? 'bg-emerald-50 border-emerald-200'
                     : 'bg-blue-50 border-blue-200'
                 }`}
@@ -1820,21 +2091,24 @@ export const App: React.FC = () => {
                 <span className="text-xs font-bold uppercase text-slate-700">
                   {appMode === 'training' ||
                   sessionMode === 'weekly_words' ||
-                  sessionMode === 'multiplication_special'
+                  sessionMode === 'multiplication_special' ||
+                  sessionMode === 'memo_flash'
                     ? 'Étoiles cumulées'
                     : "Temps d'écran"}
                 </span>
                 <span className="text-3xl font-black mt-1 text-slate-900">
                   {appMode === 'training' ||
                   sessionMode === 'weekly_words' ||
-                  sessionMode === 'multiplication_special'
+                  sessionMode === 'multiplication_special' ||
+                  sessionMode === 'memo_flash'
                     ? `${starsEarned} ⭐`
                     : formatMinutes(ps5State.minutes)}
                 </span>
                 <span className="text-xs mt-1 text-slate-500">
                   {appMode === 'training' ||
                   sessionMode === 'weekly_words' ||
-                  sessionMode === 'multiplication_special'
+                  sessionMode === 'multiplication_special' ||
+                  sessionMode === 'memo_flash'
                     ? "Entraînement sans malus"
                     : "Débloqué pour aujourd'hui"}
                 </span>
@@ -1845,6 +2119,7 @@ export const App: React.FC = () => {
             {appMode === 'evaluation' &&
               sessionMode !== 'weekly_words' &&
               sessionMode !== 'multiplication_special' &&
+              sessionMode !== 'memo_flash' &&
               ps5State.minutes > 0 && (
                 <button
                   onClick={() => handleStartPlayStationSession(ps5State.minutes)}
@@ -1854,6 +2129,30 @@ export const App: React.FC = () => {
                   <span>Démarrer mon temps d&apos;écran ({formatMinutes(ps5State.minutes)})</span>
                 </button>
               )}
+
+            {/* RACCOURCI FICHES MÉMO CM1 SI DES LACUNES SONT ACTIVES */}
+            {level === 'CM1' && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (sessionMode === 'memo_flash' && activeFlashSheet) {
+                    setModalLessonSheet({ sheet: activeFlashSheet, allowFlashQuiz: true });
+                  } else {
+                    setIsCm1LibraryOpen(true);
+                  }
+                }}
+                className="w-full py-3 px-4 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-200 text-indigo-900 font-extrabold text-sm flex items-center justify-center gap-2 transition-colors"
+              >
+                <BookOpen className="w-4 h-4 text-indigo-600" />
+                <span>
+                  {sessionMode === 'memo_flash' && activeFlashSheet
+                    ? `Relire la fiche « ${activeFlashSheet.title} »`
+                    : recommendedCm1Entries.length > 0
+                    ? `Consulter mes ${recommendedCm1Entries.length} Fiche${recommendedCm1Entries.length > 1 ? 's' : ''} Mémo CM1 recommandée${recommendedCm1Entries.length > 1 ? 's' : ''}`
+                    : 'Ouvrir le classeur des 20 Fiches Mémo de cours CM1'}
+                </span>
+              </button>
+            )}
 
             {/* BOUTONS RETOUR / REJOUER */}
             <div className="flex flex-col sm:flex-row gap-4 w-full pt-2">
@@ -1879,9 +2178,13 @@ export const App: React.FC = () => {
                       lastMultConfig.count,
                       lastMultConfig.focusMode
                     );
+                  } else if (sessionMode === 'memo_flash' && activeFlashSheet) {
+                    startCm1FlashQuiz(activeFlashSheet);
                   } else {
                     startSeries(
-                      sessionMode === 'post_game_catchup' || sessionMode === 'brevet_blanc'
+                      sessionMode === 'post_game_catchup' ||
+                        sessionMode === 'brevet_blanc' ||
+                        sessionMode === 'memo_flash'
                         ? 'mixed'
                         : sessionMode,
                       activeCategory
@@ -1894,6 +2197,8 @@ export const App: React.FC = () => {
                   ? 'Refaire les mots de la semaine 🎧'
                   : sessionMode === 'multiplication_special'
                   ? 'Nouveaux exercices de ces tables ✖️'
+                  : sessionMode === 'memo_flash'
+                  ? 'Refaire 3 questions flash ⚡'
                   : 'Rejouer une série 🚀'}
               </button>
             </div>
@@ -1984,6 +2289,33 @@ export const App: React.FC = () => {
           postGameCatchupAttempted={ps5State.postGameCatchupAttempted}
           onLaunchPostGameCatchup={startPostGameCatchup}
           onClose={() => setIsTimerOpen(false)}
+        />
+      )}
+
+      {/* ========================================================= */}
+      {/* CLASSEUR & MODALE DES FICHES MÉMO DE COURS (SPÉCIAL CM1)  */}
+      {/* ========================================================= */}
+      {isCm1LibraryOpen && level === 'CM1' && (
+        <Cm1LessonLibraryModal
+          recommendedEntries={recommendedCm1Entries}
+          onSelectSheet={(sheet) =>
+            setModalLessonSheet({ sheet, allowFlashQuiz: true })
+          }
+          onStartFlashQuiz={(sheet) => startCm1FlashQuiz(sheet)}
+          onClose={() => setIsCm1LibraryOpen(false)}
+        />
+      )}
+
+      {modalLessonSheet && level === 'CM1' && (
+        <LessonSheetModal
+          sheet={modalLessonSheet.sheet}
+          isRecommendedLacune={recommendedCm1Ids.has(modalLessonSheet.sheet.id)}
+          onStartFlashQuiz={
+            modalLessonSheet.allowFlashQuiz
+              ? (sheet) => startCm1FlashQuiz(sheet)
+              : undefined
+          }
+          onClose={() => setModalLessonSheet(null)}
         />
       )}
 
