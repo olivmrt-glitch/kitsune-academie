@@ -9,6 +9,7 @@ import { scheduleDiskSync, LAST_UPDATED_AT_KEY } from './diskSync';
 export const PROFILES_KEY = 'kitsune_profiles';
 export const ACTIVE_PROFILE_ID_KEY = 'kitsune_active_profile_id';
 export const PARENT_PIN_KEY = 'kitsune_parent_pin';
+export const PARENT_TOUR_SEEN_KEY = 'kitsune_parent_tour_seen_v1';
 
 export const PROFILE_AVATAR_COLORS: string[] = [
   '#f97316', // Orange renard
@@ -361,7 +362,12 @@ export function importLegacyEntriesIntoProfile(
     } else if (k.startsWith('kitsune_ps5_state_')) {
       const suffix = k.slice('kitsune_'.length);
       safeSetRaw(`kitsune_p_${targetProfileId}_${suffix}`, v);
-    } else if (k === PARENT_PIN_KEY || k === 'kitsune_preferred_voice' || k === 'kitsune_auto_tts_v2') {
+    } else if (
+      k === PARENT_PIN_KEY ||
+      k === PARENT_TOUR_SEEN_KEY ||
+      k === 'kitsune_preferred_voice' ||
+      k === 'kitsune_auto_tts_v2'
+    ) {
       safeSetRaw(k, v);
     }
   }

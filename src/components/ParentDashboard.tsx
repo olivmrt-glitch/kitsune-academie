@@ -64,6 +64,7 @@ import {
 } from '../utils/dysAccommodations';
 import {
   PARENT_PIN_KEY,
+  PARENT_TOUR_SEEN_KEY,
   PROFILES_KEY,
   PROFILE_AVATAR_COLORS,
   getGlobalItem,
@@ -73,6 +74,8 @@ import {
   deleteProfile,
   importLegacyEntriesIntoProfile,
 } from '../utils/profileStorage';
+import { TutorialModal } from './TutorialModal';
+import { AboutModal } from './AboutModal';
 import {
   DiskSyncState,
   collectKitsuneEntries,
@@ -255,6 +258,21 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   const [activeTab, setActiveTab] = useState<ParentTab>(initialTab);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [, setLacunesTick] = useState(0);
+  const [isParentTutorialOpen, setIsParentTutorialOpen] = useState(false);
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
+
+  // Déclenchement automatique du didacticiel Parents à la toute première ouverture authentifiée
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    if (getGlobalItem(PARENT_TOUR_SEEN_KEY) !== '1') {
+      setIsParentTutorialOpen(true);
+    }
+  }, [isAuthenticated]);
+
+  const handleCloseParentTutorial = () => {
+    setGlobalItem(PARENT_TOUR_SEEN_KEY, '1');
+    setIsParentTutorialOpen(false);
+  };
 
   // État de la sauvegarde disque automatique
   const [diskSyncState, setDiskSyncState] = useState<DiskSyncState>(() => getDiskSyncState());
@@ -843,26 +861,43 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-2.5 sm:p-5">
       <div className="bg-white rounded-3xl max-w-5xl w-full shadow-2xl border border-slate-100 flex flex-col max-h-[90dvh] overflow-hidden">
         {/* EN-TÊTE */}
-        <div className="px-5 py-4 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-orange-500/20 text-orange-400 border border-orange-500/30">
+        <div className="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="p-2 rounded-xl bg-orange-500/20 text-orange-400 border border-orange-500/30 flex-shrink-0">
               <Unlock className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="text-lg sm:text-xl font-black leading-tight">
+            <div className="min-w-0">
+              <h2 className="text-base sm:text-xl font-black leading-tight truncate">
                 Espace Parents &amp; Supervision
               </h2>
-              <p className="text-xs text-slate-400 hidden sm:block">
+              <p className="text-xs text-slate-400 hidden sm:block truncate">
                 Temps d&apos;écran, mots de la semaine, suivi des progrès et réglages
               </p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="min-h-[44px] text-slate-300 hover:text-white px-3.5 py-2 rounded-xl border border-slate-700 hover:bg-slate-700 text-sm font-bold transition-colors"
-          >
-            Fermer ✕
-          </button>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsParentTutorialOpen(true)}
+              className="min-h-[44px] px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/40 text-indigo-100 text-xs sm:text-sm font-extrabold transition-colors whitespace-nowrap"
+            >
+              🎓 Tutoriel
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsAboutOpen(true)}
+              className="min-h-[44px] px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-slate-600 text-slate-100 text-xs sm:text-sm font-extrabold transition-colors whitespace-nowrap"
+            >
+              ℹ️ À propos
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-[44px] text-slate-300 hover:text-white px-3.5 py-2 rounded-xl border border-slate-700 hover:bg-slate-700 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
+            >
+              Fermer ✕
+            </button>
+          </div>
         </div>
 
         {/* SÉLECTEUR DE PROFIL ENFANT EN HAUT DE L'ESPACE PARENTS */}
@@ -2703,6 +2738,21 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
           </div>
         </div>
       </div>
+
+      {isParentTutorialOpen && (
+        <TutorialModal
+          mode="parent"
+          zenAnimations={dysConfig.zenAnimations}
+          onClose={handleCloseParentTutorial}
+        />
+      )}
+
+      {isAboutOpen && (
+        <AboutModal
+          zenAnimations={dysConfig.zenAnimations}
+          onClose={() => setIsAboutOpen(false)}
+        />
+      )}
     </div>
   );
 };

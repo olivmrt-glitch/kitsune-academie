@@ -48,7 +48,9 @@ import {
   Layers,
   CheckCircle2,
   Award,
+  HelpCircle,
 } from 'lucide-react';
+import { getStudentTutorialTriggerLabel } from '../data/tutorialsContent';
 
 export interface RecommendedCm1Entry {
   sheet: LessonSheet;
@@ -90,6 +92,7 @@ export interface HomeViewProps {
   onOpenCm1Library: () => void;
   onOpenCm1Sheet: (sheet: LessonSheet) => void;
   onStartCm1FlashQuiz: (sheet: LessonSheet) => void;
+  onOpenStudentTutorial: () => void;
 }
 
 type PrimaryPole = 'francais' | 'maths' | 'decouverte';
@@ -161,6 +164,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenCm1Library,
   onOpenCm1Sheet,
   onStartCm1FlashQuiz,
+  onOpenStudentTutorial,
 }) => {
   const isCollege = isCollegeLevel(level);
   const isCycle2 = level === 'CE1' || level === 'CE2';
@@ -173,6 +177,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const [selectedBadgeCat, setSelectedBadgeCat] = useState<QuestionCategory | null>(null);
 
   const activeCategories = LEVEL_CURRICULUM_META[level].activeCategories;
+  const studentTutorialLabel = getStudentTutorialTriggerLabel(level);
 
   // Badges de maîtrise SRS (Bronze / Argent / Or) calculés purement à la lecture
   const subjectBadges = useMemo(
@@ -487,10 +492,20 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <div className="p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             {/* Gauche : message court + gros bouton tactile 18px */}
             <div className="lg:col-span-7 flex flex-col gap-4 text-center lg:text-left">
-              <span className="inline-flex items-center gap-2 text-xs font-black uppercase px-3.5 py-1.5 rounded-full self-center lg:self-start bg-orange-100 text-orange-800">
-                <Sparkles className="w-3.5 h-3.5 text-orange-600" />
-                <span>Classe de {level}</span>
-              </span>
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2">
+                <span className="inline-flex items-center gap-2 text-xs font-black uppercase px-3.5 py-1.5 rounded-full bg-orange-100 text-orange-800">
+                  <Sparkles className="w-3.5 h-3.5 text-orange-600" />
+                  <span>Classe de {level}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={onOpenStudentTutorial}
+                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-orange-50 active:scale-95 border-2 border-orange-200 hover:border-orange-400 text-orange-800 text-xs sm:text-sm font-black shadow-sm transition-all"
+                >
+                  <HelpCircle className="w-4 h-4 text-orange-600 flex-shrink-0" />
+                  <span>{studentTutorialLabel}</span>
+                </button>
+              </div>
 
               <h2 className="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
                 Prêt pour ton défi avec Kitsune ?
@@ -810,10 +825,20 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             <div className="lg:col-span-7 flex flex-col justify-between gap-4 text-center lg:text-left">
               <div className="flex flex-col gap-2.5">
-                <span className="inline-flex items-center gap-2 text-xs font-black uppercase px-3 py-1 rounded-full self-center lg:self-start bg-indigo-100 text-indigo-800">
-                  <Sparkles className="w-3.5 h-3.5 text-orange-500" />
-                  <span>Classe de {level}</span>
-                </span>
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2">
+                  <span className="inline-flex items-center gap-2 text-xs font-black uppercase px-3 py-1 rounded-full bg-indigo-100 text-indigo-800">
+                    <Sparkles className="w-3.5 h-3.5 text-orange-500" />
+                    <span>Classe de {level}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onOpenStudentTutorial}
+                    className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-indigo-50 active:scale-95 border border-indigo-200 hover:border-indigo-400 text-indigo-800 text-xs font-extrabold shadow-sm transition-all"
+                  >
+                    <HelpCircle className="w-4 h-4 text-indigo-600 flex-shrink-0" />
+                    <span>{studentTutorialLabel}</span>
+                  </button>
+                </div>
 
                 <h2 className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">
                   Prêt à relever le défi du jour ?
@@ -1148,7 +1173,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               : `Espace Collège — ${levelLabel} · ${getDayName()}`}
           </span>
         </div>
-        <div className="flex items-center gap-3 text-xs font-bold text-slate-500">
+        <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold text-slate-500">
           <span>
             {!screenTimeEnabled
               ? `Apprentissage & Assiduité · ${starsEarned} ⭐`
@@ -1156,6 +1181,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
               ? 'Mode Entraînement (sans malus)'
               : `Mode Évaluation · Base ${formatMinutes(screenRules.baseMinutes)}`}
           </span>
+          <button
+            type="button"
+            onClick={onOpenStudentTutorial}
+            className="min-h-[44px] inline-flex items-center gap-1.5 bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-800 border border-slate-200 hover:border-indigo-300 font-extrabold px-3 py-1.5 rounded-lg transition-colors"
+          >
+            <HelpCircle className="w-3.5 h-3.5 text-indigo-600" />
+            <span>{studentTutorialLabel}</span>
+          </button>
           {isScreenTimeEval && ps5State.minutes > 0 && (
             <button
               type="button"

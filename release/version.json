@@ -1,7 +1,7 @@
 {
-    "version":  "1.4.0",
-    "fileName":  "Setup_Kitsune_Academie_v1.4.0.exe",
+    "version":  "1.4.1",
+    "fileName":  "Setup_Kitsune_Academie_v1.4.1.exe",
     "githubRepo":  "olivmrt-glitch/kitsune-academie",
-    "releasedAt":  "2026-12-27T12:49:05+01:00",
-    "notes":  "Version 1.4.0 : Aménagements Dys \u0026 préset Dysorthographie, temps d\u0027écran optionnel et bienveillant, étayage foxTip, moteur adaptatif (Standard/Défi/Expert), saisie numérique \u0026 boîte à outils Dyscalculie, SRS Leitner + Plan d\u0027action parents, Fiches Mémo tous niveaux, enrichissement Collège 6ème–4ème, Défi Chrono opt-in et Badges de maîtrise."
+    "releasedAt":  "2026-12-27T20:15:23+01:00",
+    "notes":  "Version 1.4.1 : Didacticiels interactifs Élève (adaptés par cycle avec lecture vocale) et Espace Parents, modale À propos \u0026 Méthodologie pédagogique."
 }

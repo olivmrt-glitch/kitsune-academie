@@ -43,6 +43,8 @@ import { MultiplicationSpecialHub } from './components/MultiplicationSpecialHub'
 import { BrevetBlancIntro } from './components/BrevetBlancIntro';
 import { BrevetBlancSummary } from './components/BrevetBlancSummary';
 import { ParentDashboard, ParentTab } from './components/ParentDashboard';
+import { TutorialModal } from './components/TutorialModal';
+import { AboutModal } from './components/AboutModal';
 import { PlayStationTimer } from './components/PlayStationTimer';
 import {
   speakText,
@@ -404,9 +406,11 @@ export const App: React.FC = () => {
     setKitsuneCelebration({ id: Date.now(), type });
   };
 
-  // Espace Parent
+  // Espace Parent, Didacticiel Élève & À propos
   const [isParentOpen, setIsParentOpen] = useState(false);
   const [parentInitialTab, setParentInitialTab] = useState<ParentTab>('screen_time');
+  const [isStudentTutorialOpen, setIsStudentTutorialOpen] = useState(false);
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
 
   const openParentModal = (tab: ParentTab = 'screen_time') => {
     setParentInitialTab(tab);
@@ -1657,6 +1661,7 @@ export const App: React.FC = () => {
             onOpenCm1Library={() => setIsCm1LibraryOpen(true)}
             onOpenCm1Sheet={(sheet) => setModalLessonSheet({ sheet, allowFlashQuiz: true })}
             onStartCm1FlashQuiz={startCm1FlashQuiz}
+            onOpenStudentTutorial={() => setIsStudentTutorialOpen(true)}
           />
         )}
 
@@ -2817,10 +2822,44 @@ export const App: React.FC = () => {
       )}
 
       {/* ========================================================= */}
+      {/* DIDACTICIEL ÉLÈVE & MODALE À PROPOS                        */}
+      {/* ========================================================= */}
+      {isStudentTutorialOpen && (
+        <TutorialModal
+          mode="student"
+          level={level}
+          screenTimeEnabled={screenTimeConfig.screenTimeEnabled}
+          mathToolboxEnabled={dysConfig.mathToolboxEnabled}
+          speechRate={dysConfig.speechRate}
+          zenAnimations={dysConfig.zenAnimations}
+          onClose={() => setIsStudentTutorialOpen(false)}
+        />
+      )}
+
+      {isAboutOpen && (
+        <AboutModal
+          zenAnimations={dysConfig.zenAnimations}
+          onClose={() => setIsAboutOpen(false)}
+        />
+      )}
+
+      {/* ========================================================= */}
       {/* PIED DE PAGE DISCRET                                       */}
       {/* ========================================================= */}
-      <footer className="text-center py-4 text-xs text-slate-400 border-t border-slate-100">
-        Kitsune Académie <span className="font-bold text-slate-500">v{APP_VERSION}</span> • Apprentissage interactif &amp; Gestion du temps d&apos;écran
+      <footer className="text-center py-3 px-4 text-xs text-slate-400 border-t border-slate-100 flex items-center justify-center">
+        <button
+          type="button"
+          onClick={() => setIsAboutOpen(true)}
+          className="min-h-[44px] px-3 py-1.5 rounded-xl hover:bg-slate-100/80 hover:text-slate-700 transition-colors inline-flex items-center gap-1.5"
+        >
+          <span>
+            Kitsune Académie <span className="font-bold text-slate-500">v{APP_VERSION}</span>
+          </span>
+          <span aria-hidden="true">•</span>
+          <span className="font-semibold underline decoration-slate-300 underline-offset-2">
+            À propos &amp; Méthodologie
+          </span>
+        </button>
       </footer>
     </div>
   );
