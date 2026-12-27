@@ -39,6 +39,29 @@ const DEFAULT_SAMPLE_WORDS: WeeklyDictationWord[] = [
   },
 ];
 
+export interface DictationEvaluationResult {
+  isCorrect: boolean;
+  matchedWithAccentTolerance: boolean;
+  normalizedExpected: string;
+}
+
+export interface CharDiffSegment {
+  char: string;
+  status: 'equal' | 'accent' | 'missing' | 'extra';
+}
+
+export interface DictationCharDiff {
+  userSegments: CharDiffSegment[];
+  expectedSegments: CharDiffSegment[];
+}
+
+/**
+ * Supprime les accents, trémas et cédilles (é -> e, ç -> c, ï -> i, etc.).
+ */
+export function stripFrenchDiacritics(input: string): string {
+  return input.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
 /**
  * Normalise une chaîne saisie en dictée pour comparer l'orthographe et les accents
  * sans pénaliser les doubles espaces, les apostrophes typographiques ou un point final optionnel.
@@ -54,9 +77,180 @@ export function normalizeDictationText(input: string): string {
     .toLowerCase();
 }
 
-export function isDictationAnswerCorrect(userInput: string, targetText: string): boolean {
-  if (!userInput || !userInput.trim()) return false;
-  return normalizeDictationText(userInput) === normalizeDictationText(targetText);
+/**
+ * Évalue une réponse de dictée avec support optionnel de la tolérance aux accents.
+ */
+export function evaluateDictationAnswer(
+  userInput: string,
+  targetText: string,
+  options?: { accentTolerant?: boolean }
+): DictationEvaluationResult {
+  const normalizedExpected = normalizeDictationText(targetText);
+  if (!userInput || !userInput.trim()) {
+    return {
+      isCorrect: false,
+      matchedWithAccentTolerance: false,
+      normalizedExpected,
+    };
+  }
+
+  const normalizedInput = normalizeDictationText(userInput);
+  if (normalizedInput === normalizedExpected) {
+    return {
+      isCorrect: true,
+      matchedWithAccentTolerance: false,
+      normalizedExpected,
+    };
+  }
+
+  if (
+    options?.accentTolerant &&
+    stripFrenchDiacritics(normalizedInput) === stripFrenchDiacritics(normalizedExpected)
+  ) {
+    return {
+      isCorrect: true,
+      matchedWithAccentTolerance: true,
+      normalizedExpected,
+    };
+  }
+
+  return {
+    isCorrect: false,
+    matchedWithAccentTolerance: false,
+    normalizedExpected,
+  };
+}
+
+export function isDictationAnswerCorrect(
+  userInput: string,
+  targetText: string,
+  options?: { accentTolerant?: boolean }
+): boolean {
+  return evaluateDictationAnswer(userInput, targetText, options).isCorrect;
+}
+
+/**
+ * Construit un indice « squelette » pour la dictée :
+ * - Mot simple : ex. "bonjour" -> "b _ _ _ _ _ r (7 lettres)"
+ * - Phrase / plusieurs mots : affiche la 1re lettre et les tirets de chaque mot.
+ */
+export function buildWordSkeleton(expected: string): string {
+  const cleaned = expected.trim();
+  if (!cleaned) return '';
+
+  const words = cleaned.split(/\s+/);
+  const isLetter = (ch: string) => /[a-zA-ZÀ-ÿœŒ]/.test(ch);
+
+  if (words.length === 1) {
+    const chars = Array.from(words[0]);
+    const letterCount = chars.filter(isLetter).length;
+    const unitLabel = letterCount > 1 ? 'lettres' : 'lettre';
+
+    if (chars.length <= 1) {
+      return `_ (${letterCount} ${unitLabel})`;
+    }
+    if (chars.length === 2) {
+      return `${chars[0]} _ (${letterCount} ${unitLabel})`;
+    }
+
+    const skeletonChars = chars.map((ch, idx) => {
+      if (idx === 0 || idx === chars.length - 1 || !isLetter(ch)) {
+        return ch;
+      }
+      return '_';
+    });
+    return `${skeletonChars.join(' ')} (${letterCount} ${unitLabel})`;
+  }
+
+  const skeletonWords = words.map((word) => {
+    const chars = Array.from(word);
+    let revealedFirst = false;
+    return chars
+      .map((ch) => {
+        if (!isLetter(ch)) return ch;
+        if (!revealedFirst) {
+          revealedFirst = true;
+          return ch;
+        }
+        return '_';
+      })
+      .join('');
+  });
+
+  return `${skeletonWords.join('  ')} (${words.length} mots)`;
+}
+
+/**
+ * Calcule un diff visuel lettre-par-lettre entre la saisie de l'élève et la graphie attendue.
+ */
+export function computeCharDiff(userInput: string, expected: string): DictationCharDiff {
+  const u = Array.from(normalizeDictationText(userInput));
+  const e = Array.from(normalizeDictationText(expected));
+  const m = u.length;
+  const n = e.length;
+
+  const dp: number[][] = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const exactMatch = u[i - 1] === e[j - 1];
+      const accentMatch =
+        !exactMatch && stripFrenchDiacritics(u[i - 1]) === stripFrenchDiacritics(e[j - 1]);
+
+      let best = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1);
+      if (exactMatch) {
+        best = Math.min(best, dp[i - 1][j - 1]);
+      } else if (accentMatch) {
+        best = Math.min(best, dp[i - 1][j - 1] + 0.5);
+      }
+      dp[i][j] = best;
+    }
+  }
+
+  const userSegments: CharDiffSegment[] = [];
+  const expectedSegments: CharDiffSegment[] = [];
+
+  let i = m;
+  let j = n;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0) {
+      const exactMatch = u[i - 1] === e[j - 1];
+      const accentMatch =
+        !exactMatch && stripFrenchDiacritics(u[i - 1]) === stripFrenchDiacritics(e[j - 1]);
+
+      if (exactMatch && dp[i][j] === dp[i - 1][j - 1]) {
+        userSegments.push({ char: u[i - 1], status: 'equal' });
+        expectedSegments.push({ char: e[j - 1], status: 'equal' });
+        i--;
+        j--;
+        continue;
+      }
+      if (accentMatch && Math.abs(dp[i][j] - (dp[i - 1][j - 1] + 0.5)) < 1e-6) {
+        userSegments.push({ char: u[i - 1], status: 'accent' });
+        expectedSegments.push({ char: e[j - 1], status: 'accent' });
+        i--;
+        j--;
+        continue;
+      }
+    }
+
+    if (i > 0 && Math.abs(dp[i][j] - (dp[i - 1][j] + 1)) < 1e-6) {
+      userSegments.push({ char: u[i - 1], status: 'extra' });
+      i--;
+    } else if (j > 0) {
+      expectedSegments.push({ char: e[j - 1], status: 'missing' });
+      j--;
+    } else {
+      break;
+    }
+  }
+
+  userSegments.reverse();
+  expectedSegments.reverse();
+
+  return { userSegments, expectedSegments };
 }
 
 /**

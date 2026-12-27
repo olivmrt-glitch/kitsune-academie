@@ -7,12 +7,14 @@ interface HistoryTimelineProps {
   payload: TimelinePayload;
   onAnswerSubmit: (placements: Record<string, string>) => void;
   disabled?: boolean;
+  verticalLayout?: boolean;
 }
 
 export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({
   payload,
   onAnswerSubmit,
   disabled = false,
+  verticalLayout = false,
 }) => {
   const { periods, events } = payload;
 
@@ -67,17 +69,14 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({
   return (
     <div className="flex flex-col gap-6 w-full max-w-4xl mx-auto p-4 bg-slate-50 rounded-2xl border-2 border-slate-200">
       {/* FRISE CHRONOLOGIQUE SVG & HTML */}
-      <div className="w-full overflow-x-auto pb-2">
-        <div className="min-w-[650px] flex flex-col gap-2">
-          {/* Flèche du temps décorative */}
-          <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase px-2">
-            <span>Passé lointain (-100 000)</span>
-            <span className="flex items-center gap-1">Ligne du Temps ➔</span>
-            <span>Aujourd'hui (2026)</span>
+      {verticalLayout ? (
+        <div className="w-full flex flex-col gap-2.5">
+          <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase px-1">
+            <span>Passé lointain (-100 000) ↓</span>
+            <span>Frise verticale</span>
           </div>
 
-          {/* Les 5 Périodes comme blocs interactifs sur la frise */}
-          <div className="grid grid-cols-5 gap-2 min-h-[160px]">
+          <div className="flex flex-col gap-2.5 w-full">
             {periods.map((period: TimelinePeriod) => {
               const placedHere = events.filter((ev) => placements[ev.id] === period.id);
               const isTargetActive = selectedEventId !== null;
@@ -88,55 +87,128 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({
                   onClick={() => handlePlaceInPeriod(period.id)}
                   onDragOver={handleDragOver}
                   onDrop={(e) => handleDrop(e, period.id)}
-                  className={`flex flex-col min-h-[160px] rounded-xl border-[3px] transition-all relative overflow-hidden cursor-pointer ${
+                  className={`w-full min-h-[76px] rounded-xl border-2 transition-all cursor-pointer p-3 flex flex-col gap-2 ${
                     isTargetActive
-                      ? 'border-orange-500 bg-orange-50/70 shadow-lg scale-[1.02] ring-4 ring-orange-200'
+                      ? 'border-orange-500 bg-orange-50/70 shadow-md ring-2 ring-orange-200'
                       : 'border-slate-300 bg-white hover:border-slate-400'
                   }`}
                   style={{
-                    borderTop: `6px solid ${period.color}`,
+                    borderLeft: `6px solid ${period.color}`,
                   }}
                 >
-                  {/* En-tête de la période */}
-                  <div className="p-2 border-b border-slate-100 flex flex-col items-center text-center">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span
-                      className="text-xs sm:text-sm font-extrabold uppercase tracking-wide"
+                      className="text-sm sm:text-base font-extrabold uppercase tracking-wide"
                       style={{ color: period.color }}
                     >
                       {period.name}
                     </span>
                     {period.startYear !== undefined && (
-                      <span className="text-[10px] text-slate-400 font-semibold">
+                      <span className="text-xs text-slate-500 font-semibold">
                         {period.startYear < 0 ? `${Math.abs(period.startYear)} av. JC` : period.startYear} à{' '}
                         {period.endYear ?? '...'}
                       </span>
                     )}
                   </div>
 
-                  {/* Zone de dépôt des événements */}
-                  <div className="flex-1 p-2 flex flex-col gap-1.5 overflow-y-auto">
-                    {placedHere.map((ev) => (
-                      <div
-                        key={ev.id}
-                        className="bg-white p-2 rounded-lg border border-slate-200 shadow-sm text-xs font-bold text-slate-800 flex items-center justify-between animate-fade-in"
-                      >
-                        <span className="line-clamp-2">{ev.title}</span>
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0 ml-1" />
-                      </div>
-                    ))}
-
-                    {placedHere.length === 0 && (
-                      <div className="h-full flex items-center justify-center text-center text-slate-300 text-xs italic">
-                        {isTargetActive ? '👉 Dépose ici' : 'Vide'}
-                      </div>
-                    )}
-                  </div>
+                  {placedHere.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {placedHere.map((ev) => (
+                        <div
+                          key={ev.id}
+                          className="bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5 animate-fade-in"
+                        >
+                          <span>{ev.title}</span>
+                          <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-xs text-slate-400 italic">
+                      {isTargetActive ? '👉 Touche ici pour déposer la carte sélectionnée' : 'Aucun événement placé'}
+                    </div>
+                  )}
                 </div>
               );
             })}
           </div>
+
+          <div className="text-xs font-bold text-slate-500 uppercase px-1">
+            ↓ Aujourd&apos;hui (2026)
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="w-full overflow-x-auto pb-2">
+          <div className="min-w-[650px] flex flex-col gap-2">
+            {/* Flèche du temps décorative */}
+            <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase px-2">
+              <span>Passé lointain (-100 000)</span>
+              <span className="flex items-center gap-1">Ligne du Temps ➔</span>
+              <span>Aujourd'hui (2026)</span>
+            </div>
+
+            {/* Les 5 Périodes comme blocs interactifs sur la frise */}
+            <div className="grid grid-cols-5 gap-2 min-h-[160px]">
+              {periods.map((period: TimelinePeriod) => {
+                const placedHere = events.filter((ev) => placements[ev.id] === period.id);
+                const isTargetActive = selectedEventId !== null;
+
+                return (
+                  <div
+                    key={period.id}
+                    onClick={() => handlePlaceInPeriod(period.id)}
+                    onDragOver={handleDragOver}
+                    onDrop={(e) => handleDrop(e, period.id)}
+                    className={`flex flex-col min-h-[160px] rounded-xl border-[3px] transition-all relative overflow-hidden cursor-pointer ${
+                      isTargetActive
+                        ? 'border-orange-500 bg-orange-50/70 shadow-lg scale-[1.02] ring-4 ring-orange-200'
+                        : 'border-slate-300 bg-white hover:border-slate-400'
+                    }`}
+                    style={{
+                      borderTop: `6px solid ${period.color}`,
+                    }}
+                  >
+                    {/* En-tête de la période */}
+                    <div className="p-2 border-b border-slate-100 flex flex-col items-center text-center">
+                      <span
+                        className="text-xs sm:text-sm font-extrabold uppercase tracking-wide"
+                        style={{ color: period.color }}
+                      >
+                        {period.name}
+                      </span>
+                      {period.startYear !== undefined && (
+                        <span className="text-[10px] text-slate-400 font-semibold">
+                          {period.startYear < 0 ? `${Math.abs(period.startYear)} av. JC` : period.startYear} à{' '}
+                          {period.endYear ?? '...'}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Zone de dépôt des événements */}
+                    <div className="flex-1 p-2 flex flex-col gap-1.5 overflow-y-auto">
+                      {placedHere.map((ev) => (
+                        <div
+                          key={ev.id}
+                          className="bg-white p-2 rounded-lg border border-slate-200 shadow-sm text-xs font-bold text-slate-800 flex items-center justify-between animate-fade-in"
+                        >
+                          <span className="line-clamp-2">{ev.title}</span>
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0 ml-1" />
+                        </div>
+                      ))}
+
+                      {placedHere.length === 0 && (
+                        <div className="h-full flex items-center justify-center text-center text-slate-300 text-xs italic">
+                          {isTargetActive ? '👉 Dépose ici' : 'Vide'}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ÉVÉNEMENTS / REPÈRES À PLACER */}
       <div className="flex flex-col gap-3">

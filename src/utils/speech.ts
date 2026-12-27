@@ -5,9 +5,9 @@
  */
 
 import { scheduleDiskSync } from './diskSync';
+import { getDysAccommodations, updateDysAccommodations } from './dysAccommodations';
 
 const VOICE_STORAGE_KEY = 'kitsune_preferred_voice';
-const AUTO_TTS_STORAGE_KEY = 'kitsune_auto_tts_v2';
 
 let currentVoice: SpeechSynthesisVoice | null = null;
 let sequenceTimer: number | null = null;
@@ -22,13 +22,19 @@ function scoreVoice(voice: SpeechSynthesisVoice): number {
   else if (lang.startsWith('fr')) score += 15;
   else return -1;
 
-  // Priorité maximale aux voix neurales modernes (Edge Natural / Online / Azure)
-  if (name.includes('natural') || name.includes('online') || name.includes('neural')) {
-    score += 120;
-    // Voix féminines/masculines très naturelles en français
+  // Priorité maximale aux voix neurales modernes (Online Natural > Natural > Google > système)
+  if (name.includes('online') && name.includes('natural')) {
+    score += 150;
     if (name.includes('denise') || name.includes('vivienne') || name.includes('eloise') || name.includes('henri')) {
       score += 20;
     }
+  } else if (name.includes('natural') || name.includes('neural')) {
+    score += 130;
+    if (name.includes('denise') || name.includes('vivienne') || name.includes('eloise') || name.includes('henri')) {
+      score += 20;
+    }
+  } else if (name.includes('online')) {
+    score += 115;
   } else if (name.includes('google')) {
     score += 90;
   } else if (name.includes('enhanced') || name.includes('premium') || name.includes('thomas') || name.includes('audrey') || name.includes('amelie') || name.includes('amélie')) {
@@ -71,23 +77,26 @@ export function setSelectedVoiceName(voiceName: string): void {
   }
 }
 
-export function isAutoSpeechEnabled(): boolean {
+export function isAutoSpeechEnabled(profileId?: string | null): boolean {
   try {
-    const raw = localStorage.getItem(AUTO_TTS_STORAGE_KEY);
-    // Désactivé par défaut tant que l'utilisateur ne l'active pas explicitement
-    return raw === 'true';
+    return getDysAccommodations(profileId).autoReadPrompt;
   } catch {
     return false;
   }
 }
 
-export function setAutoSpeechEnabled(enabled: boolean): void {
+export function setAutoSpeechEnabled(enabled: boolean, profileId?: string | null): void {
   try {
-    localStorage.setItem(AUTO_TTS_STORAGE_KEY, String(enabled));
-    scheduleDiskSync();
+    updateDysAccommodations({ autoReadPrompt: enabled }, profileId);
   } catch {
     // ignore
   }
+}
+
+function resolveSpeechRate(rate?: number): number {
+  const raw = rate !== undefined ? rate : getDysAccommodations().speechRate;
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) return 0.95;
+  return Math.min(1.5, Math.max(0.5, raw));
 }
 
 function loadFrenchVoice(): SpeechSynthesisVoice | null {
@@ -166,7 +175,7 @@ export function stopSpeech(): void {
   }
 }
 
-export function speakText(text: string, onEnd?: () => void, rate: number = 0.96): void {
+export function speakText(text: string, onEnd?: () => void, rate?: number): void {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
     if (onEnd) onEnd();
     return;
@@ -178,6 +187,7 @@ export function speakText(text: string, onEnd?: () => void, rate: number = 0.96)
     return;
   }
 
+  const effectiveRate = resolveSpeechRate(rate);
   stopSpeech();
   isSequenceCancelled = false;
 
@@ -186,7 +196,7 @@ export function speakText(text: string, onEnd?: () => void, rate: number = 0.96)
 
     const utterance = new SpeechSynthesisUtterance(cleanText);
     utterance.lang = 'fr-FR';
-    utterance.rate = rate;
+    utterance.rate = effectiveRate;
     utterance.pitch = 1.0; // Pitch naturel pour préserver la fluidité des voix neurales
 
     const voice = loadFrenchVoice();
@@ -206,12 +216,13 @@ export function speakText(text: string, onEnd?: () => void, rate: number = 0.96)
 /**
  * Lit plusieurs segments à la suite avec une courte pause naturelle entre chaque
  */
-export function speakSequence(parts: string[], rate: number = 0.96): void {
+export function speakSequence(parts: string[], rate?: number): void {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
 
   const cleanParts = parts.map(formatTextForSpeech).filter(Boolean);
   if (cleanParts.length === 0) return;
 
+  const effectiveRate = resolveSpeechRate(rate);
   stopSpeech();
   isSequenceCancelled = false;
 
@@ -220,7 +231,7 @@ export function speakSequence(parts: string[], rate: number = 0.96): void {
 
     const utterance = new SpeechSynthesisUtterance(cleanParts[index]);
     utterance.lang = 'fr-FR';
-    utterance.rate = rate;
+    utterance.rate = effectiveRate;
     utterance.pitch = 1.0;
 
     const voice = loadFrenchVoice();

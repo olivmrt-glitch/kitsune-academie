@@ -4,10 +4,10 @@ import { ChildProfile, isCollegeLevel } from '../types';
 import { LEVEL_CURRICULUM_META } from '../data/curriculumReferentiel';
 
 export interface HeaderModeBadge {
-  kind: 'training' | 'evaluation';
-  /** Petit libellé (ex. « Entraînement · Lundi ») */
+  kind: 'learning' | 'training' | 'evaluation';
+  /** Petit libellé (ex. « Apprentissage · Lundi » ou « Écran · Jeudi ») */
   label: string;
-  /** Valeur mise en avant (ex. « 12 ⭐ » ou « 1h00 ») */
+  /** Valeur mise en avant (ex. « 12 étoiles » ou « 1h00 ») */
   value: string;
   /** Vrai si le temps d'écran du jour est au moins égal à la base */
   isAtOrAboveBase?: boolean;
@@ -35,7 +35,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 }) => {
   const level = activeProfile.level;
   const isCollege = isCollegeLevel(level);
-  const isTraining = modeBadge.kind === 'training';
+  const isStarsBadge = modeBadge.kind === 'training' || modeBadge.kind === 'learning';
   const initial = (activeProfile.firstName.trim()[0] || '?').toUpperCase();
 
   return (
@@ -95,7 +95,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
           <div
             className={`min-h-[44px] px-3 rounded-control border-2 flex items-center gap-2 shadow-sm ${
-              isTraining
+              modeBadge.kind === 'learning'
+                ? 'bg-amber-50 border-amber-300 text-amber-950'
+                : isStarsBadge
                 ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
                 : modeBadge.isAtOrAboveBase
                 ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
@@ -103,7 +105,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             }`}
             title={modeBadge.label}
           >
-            {isTraining ? (
+            {isStarsBadge ? (
               <Star className="w-4 h-4 text-amber-500 fill-amber-400 flex-shrink-0" aria-hidden="true" />
             ) : (
               <Monitor className="w-4 h-4 text-blue-700 flex-shrink-0" aria-hidden="true" />

@@ -1,13 +1,22 @@
-import { Question, Level, QuestionCategory, isCollegeLevel } from '../types';
+import { DifficultyTier, Question, Level, QuestionCategory, isCollegeLevel } from '../types';
+import { resolveQuestionCompetence } from '../data/curriculumReferentiel';
 import { generateVariedMultiplicationQuestion, isPrimaryLevel } from './multiplicationWorkshop';
 import { generateBrevetProceduralQuestion } from './brevetProceduralGenerators';
 import {
+  convertProceduralToNumericInput,
+  formatFrNumber,
+  generateCollegeEnglishProceduralQuestion,
+  generateCollegeExpertTwoStepQuestion,
   generateCollegeMathsProceduralQuestion,
   generateCollegeSciencesProceduralQuestion,
+  generateCollegeSpanishProceduralQuestion,
   generateFrenchConjugationProceduralQuestion,
+  generatePrimaryExpertTwoStepQuestion,
   generatePrimaryExtendedMeasuresProceduralQuestion,
   generatePrimaryMentalMathProceduralQuestion,
 } from './curriculumProceduralGenerators';
+
+export { formatFrNumber };
 
 let proceduralCounter = 1;
 
@@ -46,9 +55,12 @@ function buildUniqueFourOptions(correct: string, candidates: string[]): string[]
 /**
  * Génère des questions procédurales infinies pour les tables de multiplication
  */
-export function generateMultiplicationQuestion(level: Level): Question {
-  // Varier avec les exercices interactifs de mémorisation pour les classes primaires
-  if (isPrimaryLevel(level) && Math.random() > 0.4) {
+export function generateMultiplicationQuestion(
+  level: Level,
+  difficultyTier: DifficultyTier = 'standard'
+): Question {
+  // En mode standard primaire, varier avec les exercices interactifs de mémorisation
+  if (difficultyTier === 'standard' && isPrimaryLevel(level) && Math.random() > 0.4) {
     return generateVariedMultiplicationQuestion(level);
   }
 
@@ -301,11 +313,12 @@ export function generateMeasuresQuestion(level: Level): Question {
       const isKmToM = Math.random() > 0.5;
       if (isKmToM) {
         const res = whole * 1000 + dec * 100;
+        const resFmt = formatFrNumber(res);
         const options = shuffle([
-          `${res} m`,
-          `${whole * 100 + dec * 10} m`,
-          `${whole * 1000 + dec} m`,
-          `${res * 10} m`,
+          `${resFmt} m`,
+          `${formatFrNumber(whole * 100 + dec * 10)} m`,
+          `${formatFrNumber(whole * 1000 + dec)} m`,
+          `${formatFrNumber(res * 10)} m`,
         ]);
         return {
           id,
@@ -315,7 +328,7 @@ export function generateMeasuresQuestion(level: Level): Question {
           prompt: `Convertis avec le tableau : ${valStr} km = ... m`,
           textToSpeak: `Combien font ${valStr} kilomètres en mètres ?`,
           options,
-          correctAnswer: `${res} m`,
+          correctAnswer: `${resFmt} m`,
           conversionPayload: {
             sourceValue: valStr,
             sourceUnit: 'km',
@@ -323,17 +336,18 @@ export function generateMeasuresQuestion(level: Level): Question {
             showInteractiveHelper: true,
           },
           ruleTitle: 'Convertir un décimal dans le tableau',
-          explanation: `Dans ${valStr} km, le ${whole} va dans la colonne km, le ${dec} dans hm, puis on complète avec des zéros jusqu'à m : ${res} m.`,
+          explanation: `Dans ${valStr} km, le ${whole} va dans la colonne km, le ${dec} dans hm, puis on complète avec des zéros jusqu'à m : ${resFmt} m.`,
           foxTip: `Place le chiffre avant la virgule (${whole}) dans la colonne km !`,
           isProcedural: true,
         };
       } else {
         const res = whole * 100 + dec * 10;
+        const resFmt = formatFrNumber(res);
         const options = shuffle([
-          `${res} cm`,
-          `${whole * 10 + dec} cm`,
-          `${whole * 1000 + dec * 100} cm`,
-          `${whole * 100 + dec} cm`,
+          `${resFmt} cm`,
+          `${formatFrNumber(whole * 10 + dec)} cm`,
+          `${formatFrNumber(whole * 1000 + dec * 100)} cm`,
+          `${formatFrNumber(whole * 100 + dec)} cm`,
         ]);
         return {
           id,
@@ -343,7 +357,7 @@ export function generateMeasuresQuestion(level: Level): Question {
           prompt: `Convertis avec le tableau : ${valStr} m = ... cm`,
           textToSpeak: `Combien font ${valStr} mètres en centimètres ?`,
           options,
-          correctAnswer: `${res} cm`,
+          correctAnswer: `${resFmt} cm`,
           conversionPayload: {
             sourceValue: valStr,
             sourceUnit: 'm',
@@ -388,7 +402,13 @@ export function generateMeasuresQuestion(level: Level): Question {
       // km -> m
       const km = randomInt(2, 8);
       const meters = km * 1000;
-      const options = shuffle([`${meters} m`, `${km * 100} m`, `${meters + 200} m`, `${km * 10} m`]);
+      const metersFmt = formatFrNumber(meters);
+      const options = shuffle([
+        `${metersFmt} m`,
+        `${formatFrNumber(km * 100)} m`,
+        `${formatFrNumber(meters + 200)} m`,
+        `${formatFrNumber(km * 10)} m`,
+      ]);
       return {
         id,
         level,
@@ -397,7 +417,7 @@ export function generateMeasuresQuestion(level: Level): Question {
         prompt: `Convertis en mètres : ${km} km = ... m`,
         textToSpeak: `Combien font ${km} kilomètres en mètres ?`,
         options,
-        correctAnswer: `${meters} m`,
+        correctAnswer: `${metersFmt} m`,
         conversionPayload: {
           sourceValue: km,
           sourceUnit: 'km',
@@ -405,8 +425,8 @@ export function generateMeasuresQuestion(level: Level): Question {
           showInteractiveHelper: true,
         },
         ruleTitle: 'Passer des km aux m',
-        explanation: `1 kilomètre = 1 000 mètres. Donc ${km} km = ${km} × 1 000 = ${meters} m.`,
-        foxTip: `Kilo veut dire 1 000 ! Place ${km} dans km et des zéros jusqu'à m.`,
+        explanation: `1 kilomètre = 1\u202F000 mètres. Donc ${km} km = ${km} × 1\u202F000 = ${metersFmt} m.`,
+        foxTip: `Kilo veut dire 1\u202F000 ! Place ${km} dans km et des zéros jusqu'à m.`,
         isProcedural: true,
       };
     } else if (distType === 3) {
@@ -506,43 +526,139 @@ export function generateMeasuresQuestion(level: Level): Question {
 }
 
 /**
- * Fonction centrale pour générer une question procédurale selon la catégorie et le niveau (CE1 → 3ème)
+ * Fonction centrale pour générer une question procédurale selon la catégorie, le niveau (CE1 → 3ème)
+ * et le palier de difficulté ('standard' | 'challenge' | 'expert').
  */
-export function generateProceduralQuestion(level: Level, category: QuestionCategory): Question {
+export function generateProceduralQuestion(
+  level: Level,
+  category: QuestionCategory,
+  difficultyTier: DifficultyTier = 'standard'
+): Question {
+  const applyTier = (q: Question): Question =>
+    difficultyTier === 'standard' ? q : convertProceduralToNumericInput(q, difficultyTier);
+
   if (isCollegeLevel(level)) {
     if (category === 'brevet_francais') {
       return generateFrenchConjugationProceduralQuestion(level, 'brevet_francais');
     }
+    if (category === 'brevet_anglais') {
+      return generateCollegeEnglishProceduralQuestion(level);
+    }
+    if (category === 'brevet_espagnol' && level !== '6EME') {
+      return generateCollegeSpanishProceduralQuestion(level);
+    }
     if (category === 'brevet_sciences') {
-      if (level === '3EME' && Math.random() > 0.45) {
-        return generateBrevetProceduralQuestion('brevet_sciences');
-      }
-      return generateCollegeSciencesProceduralQuestion(level);
+      const q =
+        level === '3EME' && Math.random() > 0.45
+          ? generateBrevetProceduralQuestion('brevet_sciences')
+          : generateCollegeSciencesProceduralQuestion(level);
+      return applyTier(q);
     }
     // brevet_maths (et fallback Collège)
-    if (level === '3EME' && Math.random() > 0.4) {
-      return generateBrevetProceduralQuestion('brevet_maths');
+    if (difficultyTier === 'expert' && Math.random() > 0.35) {
+      return generateCollegeExpertTwoStepQuestion(level);
     }
-    return generateCollegeMathsProceduralQuestion(level);
+    const q =
+      level === '3EME' && Math.random() > 0.4
+        ? generateBrevetProceduralQuestion('brevet_maths')
+        : generateCollegeMathsProceduralQuestion(level);
+    return applyTier(q);
   }
 
   switch (category) {
-    case 'maths_multiplication':
-      return generateMultiplicationQuestion(level);
-    case 'maths_calcul_mental':
-      return generatePrimaryMentalMathProceduralQuestion(level);
+    case 'maths_multiplication': {
+      if (difficultyTier === 'expert' && Math.random() > 0.55) {
+        return generatePrimaryExpertTwoStepQuestion(level, 'maths_multiplication');
+      }
+      return applyTier(generateMultiplicationQuestion(level, difficultyTier));
+    }
+    case 'maths_calcul_mental': {
+      if (difficultyTier === 'expert' && Math.random() > 0.35) {
+        return generatePrimaryExpertTwoStepQuestion(level, 'maths_calcul_mental');
+      }
+      return applyTier(generatePrimaryMentalMathProceduralQuestion(level));
+    }
     case 'maths_heure':
       return generateClockQuestion(level);
-    case 'maths_grandeurs_mesures':
-      return Math.random() > 0.45
-        ? generatePrimaryExtendedMeasuresProceduralQuestion(level)
-        : generateMeasuresQuestion(level);
+    case 'maths_grandeurs_mesures': {
+      if (difficultyTier === 'expert' && Math.random() > 0.35) {
+        return generatePrimaryExpertTwoStepQuestion(level, 'maths_grandeurs_mesures');
+      }
+      const q =
+        Math.random() > 0.45
+          ? generatePrimaryExtendedMeasuresProceduralQuestion(level)
+          : generateMeasuresQuestion(level);
+      return applyTier(q);
+    }
     case 'conjugaison_present_general':
     case 'conjugaison_imparfait':
       return generateFrenchConjugationProceduralQuestion(level, category);
-    default:
-      return Math.random() > 0.5
-        ? generatePrimaryMentalMathProceduralQuestion(level)
-        : generateMultiplicationQuestion(level);
+    default: {
+      if (difficultyTier === 'expert' && Math.random() > 0.4) {
+        return generatePrimaryExpertTwoStepQuestion(level, 'maths_calcul_mental');
+      }
+      const q =
+        Math.random() > 0.5
+          ? generatePrimaryMentalMathProceduralQuestion(level)
+          : generateMultiplicationQuestion(level, difficultyTier);
+      return applyTier(q);
+    }
   }
+}
+
+const PROCEDURAL_CATEGORIES = new Set<QuestionCategory>([
+  'maths_multiplication',
+  'maths_calcul_mental',
+  'maths_grandeurs_mesures',
+  'maths_heure',
+  'conjugaison_present_general',
+  'conjugaison_imparfait',
+  'brevet_maths',
+  'brevet_sciences',
+  'brevet_francais',
+  'brevet_anglais',
+  'brevet_espagnol',
+]);
+
+/**
+ * Indique si une catégorie dispose d'un générateur procédural dédié.
+ */
+export function isProceduralCategory(category: QuestionCategory): boolean {
+  return PROCEDURAL_CATEGORIES.has(category);
+}
+
+/**
+ * Génère une variante procédurale neuve correspondant à `(level, category, competenceCode)`.
+ * Tente jusqu'à 20 tirages pour cibler exactement `competenceCode` (ex. Pythagore vs Calcul littéral en 4ème),
+ * puis retombe proprement sur le générateur de la catégorie si aucun générateur dédié n'existe pour ce code exact.
+ */
+export function generateProceduralForCompetence(
+  level: Level,
+  category: QuestionCategory,
+  competenceCode?: string,
+  difficultyTier: DifficultyTier = 'standard'
+): Question {
+  let lastCandidate: Question | null = null;
+  const maxAttempts = competenceCode ? 20 : 1;
+
+  for (let i = 0; i < maxAttempts; i++) {
+    const candidate = generateProceduralQuestion(level, category, difficultyTier);
+    const resolvedCode = candidate.competenceCode || resolveQuestionCompetence(candidate).code;
+    const enriched: Question = {
+      ...candidate,
+      competenceCode: resolvedCode,
+      isProcedural: true,
+    };
+    if (!competenceCode || resolvedCode === competenceCode) {
+      return enriched;
+    }
+    lastCandidate = enriched;
+  }
+
+  const fallback = lastCandidate || generateProceduralQuestion(level, category, difficultyTier);
+  return {
+    ...fallback,
+    competenceCode: competenceCode || fallback.competenceCode || resolveQuestionCompetence(fallback).code,
+    isProcedural: true,
+  };
 }

@@ -1,7 +1,7 @@
 {
-    "version":  "1.3.0",
-    "fileName":  "Setup_Kitsune_Academie_v1.3.0.exe",
+    "version":  "1.4.0",
+    "fileName":  "Setup_Kitsune_Academie_v1.4.0.exe",
     "githubRepo":  "olivmrt-glitch/kitsune-academie",
-    "releasedAt":  "2026-12-25T21:35:49+01:00",
-    "notes":  "Version 1.3.0 : Gestion multi-profils enfants avec sauvegarde disque locale automatique, mascotte Kitsune animée et interactive, accueils adaptatifs par cycle, remédiation zéro-scroll et tableau de bord statistiques parent par compétence."
+    "releasedAt":  "2026-12-27T12:49:05+01:00",
+    "notes":  "Version 1.4.0 : Aménagements Dys \u0026 préset Dysorthographie, temps d\u0027écran optionnel et bienveillant, étayage foxTip, moteur adaptatif (Standard/Défi/Expert), saisie numérique \u0026 boîte à outils Dyscalculie, SRS Leitner + Plan d\u0027action parents, Fiches Mémo tous niveaux, enrichissement Collège 6ème–4ème, Défi Chrono opt-in et Badges de maîtrise."
 }

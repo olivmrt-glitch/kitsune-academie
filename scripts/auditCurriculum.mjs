@@ -219,6 +219,19 @@ function validateSingleQuestion(q, sourceLabel, seenIds) {
     if (!q.dictationPayload || !q.dictationPayload.targetText) {
       errors.push(`${ctx} 'dictation_input' sans 'dictationPayload.targetText'.`);
     }
+  } else if (q.type === 'numeric_input') {
+    const ans = q.correctAnswer;
+    if (
+      ans === undefined ||
+      ans === null ||
+      (typeof ans !== 'string' && typeof ans !== 'number') ||
+      String(ans).trim().length === 0
+    ) {
+      errors.push(`${ctx} 'numeric_input' requiert un 'correctAnswer' non vide.`);
+    }
+    if (q.numericUnit !== undefined && typeof q.numericUnit !== 'string') {
+      errors.push(`${ctx} 'numeric_input' : 'numericUnit' doit être une chaîne.`);
+    }
   }
 
   // Vérification du référentiel pédagogique
@@ -265,21 +278,41 @@ const PROCEDURAL_CATEGORIES_PRIMARY = [
   'conjugaison_present_general',
   'conjugaison_imparfait',
 ];
-const PROCEDURAL_CATEGORIES_COLLEGE = ['brevet_maths', 'brevet_sciences', 'brevet_francais'];
+const PROCEDURAL_CATEGORIES_COLLEGE_6EME = [
+  'brevet_maths',
+  'brevet_sciences',
+  'brevet_francais',
+  'brevet_anglais',
+];
+const PROCEDURAL_CATEGORIES_COLLEGE_CYCLE4 = [
+  'brevet_maths',
+  'brevet_sciences',
+  'brevet_francais',
+  'brevet_anglais',
+  'brevet_espagnol',
+];
 
 let proceduralSamplesTested = 0;
-for (const lvl of ALL_LEVELS) {
-  const cats = isCollegeLevel(lvl) ? PROCEDURAL_CATEGORIES_COLLEGE : PROCEDURAL_CATEGORIES_PRIMARY;
-  for (const cat of cats) {
-    for (let i = 0; i < 8; i++) {
-      const pq = generateProceduralQuestion(lvl, cat);
-      validateSingleQuestion(pq, `PROCEDURAL(${lvl}/${cat})`, null);
-      proceduralSamplesTested++;
+const DIFFICULTY_TIERS = ['standard', 'challenge', 'expert'];
+for (const tier of DIFFICULTY_TIERS) {
+  const samplePerCat = tier === 'standard' ? 10 : 8;
+  for (const lvl of ALL_LEVELS) {
+    const cats = !isCollegeLevel(lvl)
+      ? PROCEDURAL_CATEGORIES_PRIMARY
+      : lvl === '6EME'
+      ? PROCEDURAL_CATEGORIES_COLLEGE_6EME
+      : PROCEDURAL_CATEGORIES_COLLEGE_CYCLE4;
+    for (const cat of cats) {
+      for (let i = 0; i < samplePerCat; i++) {
+        const pq = generateProceduralQuestion(lvl, cat, tier);
+        validateSingleQuestion(pq, `PROCEDURAL(${lvl}/${cat}/${tier})`, null);
+        proceduralSamplesTested++;
+      }
     }
   }
 }
 
-// 3. Stress-test du moteur de construction de séries (20q quotidien + 20q ciblé + 40q Brevet Blanc)
+// 3. Stress-test du moteur de construction de séries (20q quotidien + 20q ciblé + paliers Défi/Expert + 40q Brevet Blanc)
 for (const lvl of ALL_LEVELS) {
   const dailySeries = buildQuestionSeries(lvl, 'mixed');
   if (dailySeries.length !== 20) {
@@ -288,6 +321,17 @@ for (const lvl of ALL_LEVELS) {
   const dailyIds = new Set();
   for (const sq of dailySeries) {
     validateSingleQuestion(sq, `SERIE_MIXED(${lvl})`, dailyIds);
+  }
+
+  for (const tier of ['challenge', 'expert']) {
+    const tieredSeries = buildQuestionSeries(lvl, 'mixed', undefined, 20, { difficultyTier: tier });
+    if (tieredSeries.length !== 20) {
+      errors.push(`[SERIE_QUOTIDIENNE_${tier.toUpperCase()} • ${lvl}] Attendu 20 questions, obtenu ${tieredSeries.length}.`);
+    }
+    const tierIds = new Set();
+    for (const sq of tieredSeries) {
+      validateSingleQuestion(sq, `SERIE_MIXED_${tier.toUpperCase()}(${lvl})`, tierIds);
+    }
   }
 
   for (const cat of LEVEL_CURRICULUM_META[lvl].activeCategories) {

@@ -5,6 +5,7 @@ export const SCREEN_TIME_CONFIG_SUFFIX = 'screen_time_config';
 export const SCREEN_TIME_CONFIG_KEY = 'kitsune_screen_time_config';
 
 export const DEFAULT_SCREEN_TIME_CONFIG: ScreenTimeConfig = {
+  screenTimeEnabled: false, // Désactivé par défaut pour tout nouveau profil
   baseMinutes: 60, // 1 heure par défaut
   allowedDays: [4, 5, 6, 0], // Jeudi (4), Vendredi (5), Samedi (6), Dimanche (0)
 };
@@ -14,7 +15,7 @@ export const PS5_CONSTANTS = {
   MIN_MINUTES: 15,
   MAX_MINUTES: 75,
   BONUS_FIRST_TRY: 0.75,
-  PENALTY_ERROR: -3.75,
+  PENALTY_ERROR: -1.75,
   REMEDIATION_BONUS: 0,
   CATCHUP_QUESTIONS_COUNT: 2,
   REDEMPTION_MINUTES_PER_CORRECT: 5,
@@ -27,6 +28,9 @@ export const PS5_CONSTANTS = {
 };
 
 export interface ScreenTimeRules {
+  screenTimeEnabled: boolean;
+  gentleScoring: boolean;
+  questionCount: number;
   baseMinutes: number;
   minMinutes: number;
   maxMinutes: number;
@@ -39,13 +43,16 @@ export interface ScreenTimeRules {
 }
 
 /**
- * Récupère la configuration personnalisable du temps d'écran et des jours d'écran
+ * Récupère la configuration personnalisable du temps d'écran et des jours d'écran.
+ * Rétrocompatibilité : une config déjà sauvegardée sans `screenTimeEnabled` est considérée active (`true`).
  */
 export function getScreenTimeConfig(profileId?: string | null): ScreenTimeConfig {
   try {
     const raw = getProfileItem(SCREEN_TIME_CONFIG_SUFFIX, profileId);
     if (raw) {
       const parsed = JSON.parse(raw);
+      const screenTimeEnabled =
+        typeof parsed.screenTimeEnabled === 'boolean' ? parsed.screenTimeEnabled : true;
       const baseMinutes =
         typeof parsed.baseMinutes === 'number' && parsed.baseMinutes >= 10 && parsed.baseMinutes <= 240
           ? Math.round(parsed.baseMinutes)
@@ -53,12 +60,16 @@ export function getScreenTimeConfig(profileId?: string | null): ScreenTimeConfig
       const allowedDays = Array.isArray(parsed.allowedDays)
         ? parsed.allowedDays.filter((d: unknown) => typeof d === 'number' && d >= 0 && d <= 6)
         : DEFAULT_SCREEN_TIME_CONFIG.allowedDays;
-      return { baseMinutes, allowedDays };
+      return { screenTimeEnabled, baseMinutes, allowedDays };
     }
   } catch (e) {
     console.error('Erreur lecture screenTimeConfig:', e);
   }
   return { ...DEFAULT_SCREEN_TIME_CONFIG };
+}
+
+export function isScreenTimeEnabled(profileId?: string | null): boolean {
+  return getScreenTimeConfig(profileId).screenTimeEnabled;
 }
 
 /**
@@ -69,6 +80,7 @@ export function saveScreenTimeConfig(
   profileId?: string | null
 ): ScreenTimeConfig {
   const sanitized: ScreenTimeConfig = {
+    screenTimeEnabled: Boolean(config.screenTimeEnabled),
     baseMinutes: Math.min(240, Math.max(10, Math.round(config.baseMinutes))),
     allowedDays: Array.from(new Set(config.allowedDays.filter((d) => d >= 0 && d <= 6))),
   };
@@ -81,19 +93,30 @@ export function saveScreenTimeConfig(
 }
 
 /**
- * Calcule dynamiquement tout le barème proportionnellement à la durée de base choisie par le parent
- * (Pour 60 min : min 15 min, max 75 min, +0.75 min/juste, -3.75 min/erreur, seuil rattrapage < 45 min, +5 min/rattrapage)
+ * Calcule dynamiquement tout le barème proportionnellement à la durée de base et à la longueur de série :
+ * Ratio bienveillant ~1:2,33 (seuil neutre à 70 % : pour 60 min / 20 q => +0.75 min par réussite, -1.75 min par erreur).
+ * En mode `gentleScoring === true` : zéro malus sur erreur (uniquement bonus d'effort sur les réussites).
  */
-export function getScreenTimeRules(config: ScreenTimeConfig = getScreenTimeConfig()): ScreenTimeRules {
+export function getScreenTimeRules(
+  config: ScreenTimeConfig = getScreenTimeConfig(),
+  options?: { questionCount?: number; gentleScoring?: boolean }
+): ScreenTimeRules {
   const base = config.baseMinutes;
+  const questionCount = Math.max(1, Math.round(options?.questionCount ?? 20));
+  const gentleScoring = Boolean(options?.gentleScoring);
   const minMinutes = Math.max(5, Math.round(base * 0.25));
   const maxMinutes = Math.round(base * 1.25);
-  const bonusFirstTry = Math.round(((maxMinutes - base) / 20) * 100) / 100;
-  const penaltyError = -Math.round(bonusFirstTry * 5 * 100) / 100;
+  const bonusFirstTry = Math.round(((maxMinutes - base) / questionCount) * 100) / 100;
+  const penaltyError = gentleScoring
+    ? 0
+    : -Math.round(bonusFirstTry * (7 / 3) * 100) / 100;
   const postGameCatchupThreshold = Math.round(base * 0.75);
   const catchupMinutesPerCorrect = Math.max(2, Math.round(base / 12));
 
   return {
+    screenTimeEnabled: config.screenTimeEnabled,
+    gentleScoring,
+    questionCount,
     baseMinutes: base,
     minMinutes,
     maxMinutes,
@@ -131,15 +154,19 @@ export function setForcedModeSetting(mode: ForcedModeSetting, profileId?: string
 
 /**
  * Détermine le mode actif ('training' vs 'evaluation') :
- * - Si forcé par les parents : applique le choix forcé.
+ * - Si le contrat Temps d'écran est désactivé pour ce profil : toujours 'training' (Apprentissage & Assiduité).
+ * - Sinon, si forcé par les parents : applique le choix forcé.
  * - Sinon automatique selon les jours d'écran définis dans le menu Parent !
  */
 export function getCurrentAppMode(date: Date = new Date(), profileId?: string | null): AppMode {
+  const config = getScreenTimeConfig(profileId);
+  if (!config.screenTimeEnabled) {
+    return 'training';
+  }
   const forced = getForcedModeSetting(profileId);
   if (forced === 'training' || forced === 'evaluation') {
     return forced;
   }
-  const config = getScreenTimeConfig(profileId);
   const day = date.getDay();
   if (config.allowedDays.includes(day)) {
     return 'evaluation';
@@ -200,6 +227,9 @@ export function getOrCreateTodayPS5State(
       if (parsed.initialDayMinutes === undefined) {
         parsed.initialDayMinutes = parsed.minutes;
       }
+      if (parsed.firstOfficialSeriesCompleted === undefined) {
+        parsed.firstOfficialSeriesCompleted = false;
+      }
       if (parsed.postGameCatchupAttempted === undefined) {
         parsed.postGameCatchupAttempted = false;
       }
@@ -216,6 +246,7 @@ export function getOrCreateTodayPS5State(
     date: dateKey,
     minutes: rules.baseMinutes,
     initialDayMinutes: rules.baseMinutes,
+    firstOfficialSeriesCompleted: false,
     logs: [
       {
         timestamp: new Date().toISOString(),
@@ -244,12 +275,13 @@ export function savePS5State(state: PS5DayState, profileId?: string | null): voi
 }
 
 /**
- * Enregistre le temps initial après la fin d'une première évaluation de la journée
+ * Enregistre le temps initial après la fin de la 1re série quotidienne officielle
  */
 export function recordInitialDayEvaluationMinutes(state: PS5DayState, minutes: number): PS5DayState {
   const updated: PS5DayState = {
     ...state,
     initialDayMinutes: minutes,
+    firstOfficialSeriesCompleted: true,
   };
   savePS5State(updated);
   return updated;
@@ -324,25 +356,32 @@ export function applyRedemptionResult(
 
 /**
  * Applique le résultat du rattrapage post-session (2 questions, 1 seule tentative par question)
+ * Additionne effectivement le bonus à `state.minutes` (borné à `rules.maxMinutes`).
  */
 export function applyPostGameCatchupResult(
   state: PS5DayState,
   correctCount: number
 ): { state: PS5DayState; bonusMinutes: number } {
   const rules = getScreenTimeRules();
-  const bonusMinutes = correctCount * rules.catchupMinutesPerCorrect;
+  const rawGain = correctCount * rules.catchupMinutesPerCorrect;
+  const newMinutes = Math.min(
+    rules.maxMinutes,
+    Math.round((state.minutes + rawGain) * 100) / 100
+  );
+  const bonusMinutes = Math.max(0, Math.round((newMinutes - state.minutes) * 100) / 100);
 
   const updated: PS5DayState = {
     ...state,
+    minutes: newMinutes,
     postGameCatchupAttempted: true,
     postGameBonusMinutes: bonusMinutes,
     logs: [
       ...state.logs,
       {
         timestamp: new Date().toISOString(),
-        reason: `Rattrapage fin de session (${correctCount}/${rules.catchupQuestionsCount} réussies) : +${bonusMinutes} min`,
+        reason: `Rattrapage fin de session (${correctCount}/${rules.catchupQuestionsCount} réussies) : +${bonusMinutes} min (total ${formatMinutes(newMinutes)})`,
         deltaMinutes: bonusMinutes,
-        currentTotal: state.minutes,
+        currentTotal: newMinutes,
       },
     ],
   };
@@ -361,6 +400,7 @@ export function resetTodayPS5Time(profileId?: string | null): PS5DayState {
     date: today,
     minutes: rules.baseMinutes,
     initialDayMinutes: rules.baseMinutes,
+    firstOfficialSeriesCompleted: false,
     logs: [
       {
         timestamp: new Date().toISOString(),

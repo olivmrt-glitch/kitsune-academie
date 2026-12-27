@@ -726,6 +726,7 @@
 }
 
 .kitsune-calm-mode .kitsune-breathe,
+.kitsune-calm-mode .kitsune-breathe-calm,
 .kitsune-calm-mode .kitsune-tail-sway,
 .kitsune-calm-mode .kitsune-head-bob,
 .kitsune-calm-mode .kitsune-head-dj,
@@ -738,6 +739,75 @@
 .kitsune-calm-mode .kitsune-ball-shadow,
 .kitsune-calm-mode .kitsune-steam,
 .kitsune-calm-mode .kitsune-note-float,
-.kitsune-calm-mode .kitsune-swing-pendulum {
+.kitsune-calm-mode .kitsune-sparkle-twinkle,
+.kitsune-calm-mode .kitsune-swing-pendulum,
+.kitsune-calm-mode .animate-pulse,
+.kitsune-calm-mode .animate-pulse-glow,
+.kitsune-calm-mode .animate-bounce-soft,
+.kitsune-calm-mode .animate-float,
+.kitsune-calm-mode .animate-wiggle {
   animation: none !important;
+}
+
+/* =========================================================================
+   AMÉNAGEMENTS DYS — CONFORT DE LECTURE & GUIDE VISUEL (SANS COLORATION SYLLABIQUE)
+   ========================================================================= */
+[data-reading-comfort='large'] {
+  letter-spacing: 0.055em;
+  word-spacing: 0.14em;
+  line-height: 1.75;
+}
+
+[data-reading-comfort='large'] .dys-reading-prompt {
+  font-size: 1.35rem;
+  line-height: 1.75;
+}
+
+@media (min-width: 640px) {
+  [data-reading-comfort='large'] .dys-reading-prompt {
+    font-size: 1.75rem;
+    line-height: 1.7;
+  }
+}
+
+[data-reading-comfort='large'] .dys-reading-option {
+  font-size: 1.2rem;
+  line-height: 1.65;
+}
+
+[data-reading-comfort='xl'] {
+  letter-spacing: 0.08em;
+  word-spacing: 0.22em;
+  line-height: 1.9;
+}
+
+[data-reading-comfort='xl'] .dys-reading-prompt {
+  font-size: 1.55rem;
+  line-height: 1.85;
+}
+
+@media (min-width: 640px) {
+  [data-reading-comfort='xl'] .dys-reading-prompt {
+    font-size: 2rem;
+    line-height: 1.8;
+  }
+}
+
+[data-reading-comfort='xl'] .dys-reading-option {
+  font-size: 1.35rem;
+  line-height: 1.75;
+}
+
+/* Surlignage horizontal discret de confort pour les énoncés longs */
+.dys-reading-ruler {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(254, 243, 199, 0.42) 0px,
+    rgba(254, 243, 199, 0.42) 1.75em,
+    rgba(255, 255, 255, 0) 1.75em,
+    rgba(255, 255, 255, 0) 3.5em
+  );
+  border-left: 4px solid #f59e0b;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.5rem;
 }

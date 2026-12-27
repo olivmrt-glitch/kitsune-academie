@@ -1,11 +1,88 @@
 import {
   CollegeLevel,
+  DifficultyTier,
   Level,
   PrimaryLevel,
   Question,
   QuestionCategory,
   isCollegeLevel,
 } from '../types';
+
+/**
+ * Formate un nombre selon les conventions françaises pour le confort Dyscalculie :
+ * - espace fine insécable (\u202F) sur les milliers dès 1 000 (ex. 4 825)
+ * - virgule décimale française (ex. 12,5)
+ */
+export function formatFrNumber(n: number): string {
+  if (!Number.isFinite(n)) return String(n);
+  const isNeg = n < 0;
+  const abs = Math.abs(n);
+  const normalized =
+    Math.abs(abs - Math.round(abs)) < 1e-9
+      ? String(Math.round(abs))
+      : String(Number(abs.toFixed(6)));
+  const [intPart, decPart] = normalized.split('.');
+  const groupedInt =
+    intPart.length >= 4
+      ? intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '\u202F')
+      : intPart;
+  const sign = isNeg ? '-' : '';
+  return decPart !== undefined ? `${sign}${groupedInt},${decPart}` : `${sign}${groupedInt}`;
+}
+
+const NUMERIC_CONVERT_RE =
+  /^(?:x\s*=\s*)?([+-]?\d[\d\s\u00A0\u202F]*(?:,\d+)?)\s*(cm³|dm³|cm²|dm²|m³|m²|km\/h|g\/cm³|kWh|mm|cm|dm|dam|hm|km|mL|cL|dL|min|minutes|secondes|billes|m|g|L|s|h|€|%|°|Ω|V|A|N|W)?(?:\s*\([^)]+\))?$/;
+
+/**
+ * Convertit une question QCM purement numérique en saisie directe (`numeric_input`)
+ * pour les paliers 'challenge' et 'expert', en conservant en QCM les réponses textuelles
+ * ou fractions symboliques non décimales.
+ */
+export function convertProceduralToNumericInput(
+  q: Question,
+  tier: DifficultyTier
+): Question {
+  if (tier === 'standard' || q.type !== 'multiple_choice') {
+    return q;
+  }
+  if (
+    q.category === 'maths_heure' ||
+    q.category === 'brevet_francais' ||
+    q.category === 'brevet_anglais' ||
+    q.category === 'brevet_espagnol' ||
+    q.category.startsWith('conjugaison_')
+  ) {
+    return q;
+  }
+  const ansStr = String(q.correctAnswer ?? '').trim();
+  const match = ansStr.match(NUMERIC_CONVERT_RE);
+  if (!match) {
+    return q;
+  }
+
+  const numStr = match[1].trim();
+  const unit = match[2]?.trim() || undefined;
+  const contextText = `${q.prompt} ${q.ruleTitle || ''}`;
+  const allowNegative =
+    numStr.startsWith('-') ||
+    /relatif|signe|équation|affine|f\(x\)/i.test(contextText);
+  const allowDecimal =
+    numStr.includes(',') ||
+    /décim|virgule|0,1|0,01|ohm|masse volumique|poids|énergie|pourcent|arrondi|moyenne|proportionnalit|convert|dm³|dm²|cm²|m²|équation/i.test(
+      contextText
+    );
+
+  const { options: _removedOptions, ...rest } = q;
+  return {
+    ...rest,
+    type: 'numeric_input',
+    correctAnswer: numStr,
+    numericUnit: unit,
+    allowNegative,
+    allowDecimal,
+    difficultyTier: tier,
+  };
+}
 
 let currProcSeq = 1;
 
@@ -447,6 +524,7 @@ export function generatePrimaryMentalMathProceduralQuestion(level: PrimaryLevel)
       const d = randInt(1, 9);
       const u = randInt(0, 9);
       const val = m * 1000 + c * 100 + d * 10 + u;
+      const valFmt = formatFrNumber(val);
       return {
         id: nextId('ce2_num'),
         level,
@@ -454,14 +532,14 @@ export function generatePrimaryMentalMathProceduralQuestion(level: PrimaryLevel)
         type: 'multiple_choice',
         competenceCode,
         prompt: `Quel nombre s’écrit avec ${m} milliers, ${c} centaines, ${d} dizaines et ${u} unités ?`,
-        options: buildOptions(String(val), [
-          String(m * 1000 + d * 100 + c * 10 + u),
-          String(m * 100 + c * 10 + d),
-          String(val + 100),
+        options: buildOptions(valFmt, [
+          formatFrNumber(m * 1000 + d * 100 + c * 10 + u),
+          formatFrNumber(m * 100 + c * 10 + d),
+          formatFrNumber(val + 100),
         ]),
-        correctAnswer: String(val),
+        correctAnswer: valFmt,
         ruleTitle: 'Numération jusqu’à 10 000 (Attendus fin de CE2)',
-        explanation: `${m} × 1 000 + ${c} × 100 + ${d} × 10 + ${u} = ${val}.`,
+        explanation: `${m} × 1\u202F000 + ${c} × 100 + ${d} × 10 + ${u} = ${valFmt}.`,
         foxTip: 'Vérifie bien la position de chaque chiffre : milliers, centaines, dizaines, unités !',
         isProcedural: true,
       };
@@ -602,18 +680,17 @@ export function generatePrimaryMentalMathProceduralQuestion(level: PrimaryLevel)
     const isMult = Math.random() > 0.45;
     const val = whole + dec / 10;
     const res = isMult ? Math.round(val * factor * 1000) / 1000 : Math.round((val / factor) * 1000) / 1000;
-    const fmtFr = (n: number) => String(n).replace('.', ',');
-    const correct = fmtFr(res);
+    const correct = formatFrNumber(res);
     return {
       id: nextId('cm2_dec10'),
       level,
       category: 'maths_calcul_mental',
       type: 'multiple_choice',
       competenceCode,
-      prompt: `Calcule mentalement : ${fmtFr(val)} ${isMult ? '×' : '÷'} ${factor}`,
+      prompt: `Calcule mentalement : ${formatFrNumber(val)} ${isMult ? '×' : '÷'} ${factor}`,
       options: buildOptions(correct, [
-        fmtFr(Math.round((isMult ? val / factor : val * factor) * 1000) / 1000),
-        fmtFr(Math.round(val * (factor === 10 ? 100 : 10) * 1000) / 1000),
+        formatFrNumber(Math.round((isMult ? val / factor : val * factor) * 1000) / 1000),
+        formatFrNumber(Math.round(val * (factor === 10 ? 100 : 10) * 1000) / 1000),
         `${whole},${dec}0`,
       ]),
       correctAnswer: correct,
@@ -796,9 +873,539 @@ export function generatePrimaryExtendedMeasuresProceduralQuestion(level: Primary
 // 3. GÉNÉRATEURS COLLÈGE CALIBRÉS PAR NIVEAU (6ÈME, 5ÈME, 4ÈME, 3ÈME)
 // ============================================================================
 
+/**
+ * Proportionnalité & pourcentages (6ème–4ème) : règle de trois propre ou calcul de pourcentage.
+ */
+function generateCollegeProportionalityOrPercent(
+  level: '6EME' | '5EME' | '4EME'
+): Question {
+  const competenceCode =
+    level === '6EME'
+      ? 'C3-6E-MA-PROP'
+      : level === '5EME'
+      ? 'C4-5E-MA-LITT'
+      : 'C4-4E-MA-LITT';
+  const isPercent = Math.random() > 0.5;
+
+  if (isPercent) {
+    const rate = pickOne([10, 15, 20, 25, 30]);
+    const base = pickOne([40, 60, 80, 120, 140, 160, 200, 240, 300]);
+    const res = Math.round(((base * rate) / 100) * 100) / 100;
+    const resFmt = formatFrNumber(res);
+    const tenPct = base / 10;
+    return {
+      id: nextId(`col${level[0]}_pct`),
+      level,
+      category: 'brevet_maths',
+      type: 'multiple_choice',
+      competenceCode,
+      prompt: `Pourcentages (${LEVEL_SHORT_LABEL[level]}) : combien vaut ${rate} % de ${formatFrNumber(base)} € ?`,
+      options: buildOptions(`${resFmt} €`, [
+        `${formatFrNumber(Math.max(1, base - rate))} €`,
+        `${formatFrNumber(Math.round((res * 2) * 100) / 100)} €`,
+        `${formatFrNumber(Math.max(1, Math.round((res + tenPct) * 100) / 100))} €`,
+      ]),
+      correctAnswer: `${resFmt} €`,
+      ruleTitle: `Calculer un pourcentage d’une quantité (${LEVEL_SHORT_LABEL[level]})`,
+      explanation: `${rate} % de ${formatFrNumber(base)} € = (${rate} ÷ 100) × ${formatFrNumber(base)} = ${resFmt} € (astuce : 10 % vaut ${formatFrNumber(tenPct)} €).`,
+      foxTip: `Repère d’abord 10 % (divise par 10) ou 25 % (divise par 4), puis ajuste pour obtenir ${rate} % !`,
+      isProcedural: true,
+    };
+  }
+
+  // Règle de trois / tableau de proportionnalité à valeurs entières ou décimales propres
+  const unitPrice = pickOne([1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]);
+  const q1 = pickOne([2, 3, 4, 5]);
+  const q2 = pickOne([3, 5, 6, 7, 8, 9].filter((n) => n !== q1));
+  const p1 = Math.round(q1 * unitPrice * 100) / 100;
+  const p2 = Math.round(q2 * unitPrice * 100) / 100;
+  const p1Fmt = formatFrNumber(p1);
+  const p2Fmt = formatFrNumber(p2);
+  return {
+    id: nextId(`col${level[0]}_prop`),
+    level,
+    category: 'brevet_maths',
+    type: 'multiple_choice',
+    competenceCode,
+    prompt: `Proportionnalité (${LEVEL_SHORT_LABEL[level]}) : ${q1} cahiers identiques coûtent ${p1Fmt} €. Combien coûtent ${q2} de ces mêmes cahiers ?`,
+    options: buildOptions(`${p2Fmt} €`, [
+      `${formatFrNumber(Math.round((p1 + (q2 - q1)) * 100) / 100)} €`,
+      `${formatFrNumber(Math.round((p2 + unitPrice) * 100) / 100)} €`,
+      `${formatFrNumber(Math.max(1, Math.round((p2 - unitPrice) * 100) / 100))} €`,
+    ]),
+    correctAnswer: `${p2Fmt} €`,
+    ruleTitle: `Proportionnalité — Passage à l’unité (${LEVEL_SHORT_LABEL[level]})`,
+    explanation: `Prix d’1 cahier : ${p1Fmt} € ÷ ${q1} = ${formatFrNumber(unitPrice)} €. Donc pour ${q2} cahiers : ${q2} × ${formatFrNumber(unitPrice)} € = ${p2Fmt} €.`,
+    foxTip: `Divise d’abord le prix par ${q1} pour trouver le prix d’un seul cahier, puis multiplie par ${q2} !`,
+    isProcedural: true,
+  };
+}
+
+/**
+ * Conversions d'aires (m² ↔ dm² ↔ cm², facteur 100) et de volumes/contenances (L ↔ dL ↔ cL ↔ mL ↔ dm³).
+ */
+function generateCollegeAreaVolumeConversion(
+  level: '6EME' | '5EME' | '4EME'
+): Question {
+  const competenceCode =
+    level === '6EME'
+      ? 'C3-6E-MA-GEOM'
+      : level === '5EME'
+      ? 'C4-5E-MA-GEOM'
+      : 'C4-4E-MA-PYTH';
+  const isArea = Math.random() > 0.5;
+
+  if (isArea) {
+    const mode = randInt(1, 3);
+    if (mode === 1) {
+      // m² -> dm² (× 100)
+      const val = pickOne([2, 3, 4, 5, 1.5, 2.5, 3.4, 6.2]);
+      const res = Math.round(val * 100 * 100) / 100;
+      return {
+        id: nextId(`col${level[0]}_conv_m2`),
+        level,
+        category: 'brevet_maths',
+        type: 'multiple_choice',
+        competenceCode,
+        prompt: `Conversion d’aires : combien font ${formatFrNumber(val)} m² en dm² ?`,
+        options: buildOptions(`${formatFrNumber(res)} dm²`, [
+          `${formatFrNumber(Math.round(val * 10 * 100) / 100)} dm²`,
+          `${formatFrNumber(Math.round(val * 1000 * 100) / 100)} dm²`,
+          `${formatFrNumber(Math.round((val / 100) * 10000) / 10000)} dm²`,
+        ]),
+        correctAnswer: `${formatFrNumber(res)} dm²`,
+        ruleTitle: `Conversions d’aires : m² ↔ dm² ↔ cm² (${LEVEL_SHORT_LABEL[level]})`,
+        explanation: `Pour les aires, chaque changement d’unité correspond à un facteur 100 (2 colonnes par unité) : 1 m² = 100 dm², donc ${formatFrNumber(val)} m² = ${formatFrNumber(val)} × 100 = ${formatFrNumber(res)} dm².`,
+        foxTip: 'Attention à l’exposant 2 : dans les unités d’aires (m², dm², cm²), on multiplie ou divise par 100 à chaque rang !',
+        isProcedural: true,
+      };
+    }
+    if (mode === 2) {
+      // dm² -> cm² (× 100)
+      const val = pickOne([3, 4, 7, 1.2, 2.5, 4.8]);
+      const res = Math.round(val * 100 * 100) / 100;
+      return {
+        id: nextId(`col${level[0]}_conv_dm2`),
+        level,
+        category: 'brevet_maths',
+        type: 'multiple_choice',
+        competenceCode,
+        prompt: `Conversion d’aires : convertis ${formatFrNumber(val)} dm² en cm².`,
+        options: buildOptions(`${formatFrNumber(res)} cm²`, [
+          `${formatFrNumber(Math.round(val * 10 * 100) / 100)} cm²`,
+          `${formatFrNumber(Math.round(val * 1000 * 100) / 100)} cm²`,
+          `${formatFrNumber(Math.round((val / 10) * 100) / 100)} cm²`,
+        ]),
+        correctAnswer: `${formatFrNumber(res)} cm²`,
+        ruleTitle: `Conversions d’aires : dm² → cm² (${LEVEL_SHORT_LABEL[level]})`,
+        explanation: `1 dm² = 100 cm², donc ${formatFrNumber(val)} dm² = ${formatFrNumber(val)} × 100 = ${formatFrNumber(res)} cm².`,
+        foxTip: 'Un carré de 1 dm de côté mesure 10 cm × 10 cm = 100 cm² !',
+        isProcedural: true,
+      };
+    }
+    // cm² -> dm² (÷ 100)
+    const val = pickOne([150, 250, 400, 650, 820, 1200]);
+    const res = val / 100;
+    return {
+      id: nextId(`col${level[0]}_conv_cm2`),
+      level,
+      category: 'brevet_maths',
+      type: 'multiple_choice',
+      competenceCode,
+      prompt: `Conversion d’aires : convertis ${formatFrNumber(val)} cm² en dm².`,
+      options: buildOptions(`${formatFrNumber(res)} dm²`, [
+        `${formatFrNumber(val / 10)} dm²`,
+        `${formatFrNumber(val * 100)} dm²`,
+        `${formatFrNumber(val / 1000)} dm²`,
+      ]),
+      correctAnswer: `${formatFrNumber(res)} dm²`,
+      ruleTitle: `Conversions d’aires : cm² → dm² (${LEVEL_SHORT_LABEL[level]})`,
+      explanation: `Pour passer des cm² aux dm², on divise par 100 : ${formatFrNumber(val)} ÷ 100 = ${formatFrNumber(res)} dm².`,
+      foxTip: 'Entre cm² et dm², décale la virgule de 2 rangs vers la gauche (÷ 100) !',
+      isProcedural: true,
+    };
+  }
+
+  // Volumes & contenances : L ↔ dL ↔ cL ↔ mL ↔ dm³ (avec rappel 1 dm³ = 1 L)
+  const volMode = randInt(1, 4);
+  if (volMode === 1) {
+    // dm³ -> cL ou dL (1 dm³ = 1 L = 10 dL = 100 cL)
+    const val = pickOne([1.5, 2, 2.5, 3, 4.2, 5]);
+    const toCl = Math.random() > 0.5;
+    const factor = toCl ? 100 : 10;
+    const unit = toCl ? 'cL' : 'dL';
+    const res = Math.round(val * factor * 100) / 100;
+    return {
+      id: nextId(`col${level[0]}_conv_dm3`),
+      level,
+      category: 'brevet_maths',
+      type: 'multiple_choice',
+      competenceCode,
+      prompt: `Volumes et contenances : sachant que 1 dm³ = 1 L, combien font ${formatFrNumber(val)} dm³ en ${unit} ?`,
+      options: buildOptions(`${formatFrNumber(res)} ${unit}`, [
+        `${formatFrNumber(Math.round(val * (toCl ? 10 : 100) * 100) / 100)} ${unit}`,
+        `${formatFrNumber(Math.round(val * 1000 * 100) / 100)} ${unit}`,
+        `${formatFrNumber(val)} ${unit}`,
+      ]),
+      correctAnswer: `${formatFrNumber(res)} ${unit}`,
+      ruleTitle: `Relation fondamentale 1 dm³ = 1 L (${LEVEL_SHORT_LABEL[level]})`,
+      explanation: `Puisque 1 dm³ = 1 L, ${formatFrNumber(val)} dm³ = ${formatFrNumber(val)} L. Comme 1 L = ${factor} ${unit}, on obtient ${formatFrNumber(val)} × ${factor} = ${formatFrNumber(res)} ${unit}.`,
+      foxTip: 'Retiens la passerelle magique : 1 dm³ = 1 L (puis 1 L = 10 dL = 100 cL = 1\u202F000 mL) !',
+      isProcedural: true,
+    };
+  }
+  if (volMode === 2) {
+    // L -> mL
+    const val = pickOne([0.5, 0.75, 1.2, 1.5, 2.4, 3]);
+    const res = Math.round(val * 1000);
+    return {
+      id: nextId(`col${level[0]}_conv_lml`),
+      level,
+      category: 'brevet_maths',
+      type: 'multiple_choice',
+      competenceCode,
+      prompt: `Conversion de contenances : convertis ${formatFrNumber(val)} L en mL.`,
+      options: buildOptions(`${formatFrNumber(res)} mL`, [
+        `${formatFrNumber(Math.round(val * 100))} mL`,
+        `${formatFrNumber(Math.round(val * 10))} mL`,
+        `${formatFrNumber(res * 10)} mL`,
+      ]),
+      correctAnswer: `${formatFrNumber(res)} mL`,
+      ruleTitle: `Conversions de contenances : L → mL (${LEVEL_SHORT_LABEL[level]})`,
+      explanation: `1 L = 1\u202F000 mL (et 1 L = 1 dm³). Donc ${formatFrNumber(val)} L = ${formatFrNumber(val)} × 1\u202F000 = ${formatFrNumber(res)} mL.`,
+      foxTip: '« Milli » signifie millième : il y a 1\u202F000 mL dans 1 L (= 1 dm³) !',
+      isProcedural: true,
+    };
+  }
+  if (volMode === 3) {
+    // mL -> cL ou L
+    const val = pickOne([250, 350, 500, 750, 1200, 1500]);
+    const toL = Math.random() > 0.5;
+    const res = toL ? val / 1000 : val / 10;
+    const unit = toL ? 'L' : 'cL';
+    return {
+      id: nextId(`col${level[0]}_conv_mll`),
+      level,
+      category: 'brevet_maths',
+      type: 'multiple_choice',
+      competenceCode,
+      prompt: `Conversion de contenances : convertis ${formatFrNumber(val)} mL en ${unit}.`,
+      options: buildOptions(`${formatFrNumber(res)} ${unit}`, [
+        `${formatFrNumber(toL ? val / 100 : val / 100)} ${unit}`,
+        `${formatFrNumber(toL ? val / 10 : val * 10)} ${unit}`,
+        `${formatFrNumber(Math.round((res * 2) * 1000) / 1000)} ${unit}`,
+      ]),
+      correctAnswer: `${formatFrNumber(res)} ${unit}`,
+      ruleTitle: `Conversions de contenances : mL → ${unit} (${LEVEL_SHORT_LABEL[level]})`,
+      explanation: toL
+        ? `1 L = 1\u202F000 mL (= 1 dm³), donc ${formatFrNumber(val)} mL = ${formatFrNumber(val)} ÷ 1\u202F000 = ${formatFrNumber(res)} L.`
+        : `1 cL = 10 mL, donc ${formatFrNumber(val)} mL = ${formatFrNumber(val)} ÷ 10 = ${formatFrNumber(res)} cL.`,
+      foxTip: toL
+        ? 'Pour passer des mL aux L (= dm³), divise par 1\u202F000 !'
+        : 'Pour passer des mL aux cL, divise par 10 !',
+      isProcedural: true,
+    };
+  }
+  // cL -> dm³ (via L : ÷ 100)
+  const cl = pickOne([50, 120, 150, 250, 300, 450]);
+  const res = cl / 100;
+  return {
+    id: nextId(`col${level[0]}_conv_cldm3`),
+    level,
+    category: 'brevet_maths',
+    type: 'multiple_choice',
+    competenceCode,
+    prompt: `Volumes et contenances : convertis ${formatFrNumber(cl)} cL en dm³ (rappel : 1 dm³ = 1 L).`,
+    options: buildOptions(`${formatFrNumber(res)} dm³`, [
+      `${formatFrNumber(cl / 10)} dm³`,
+      `${formatFrNumber(cl / 1000)} dm³`,
+      `${formatFrNumber(cl * 10)} dm³`,
+    ]),
+    correctAnswer: `${formatFrNumber(res)} dm³`,
+    ruleTitle: `Passer des cL aux dm³ grâce à 1 dm³ = 1 L (${LEVEL_SHORT_LABEL[level]})`,
+    explanation: `${formatFrNumber(cl)} cL = ${formatFrNumber(cl)} ÷ 100 = ${formatFrNumber(res)} L. Comme 1 L = 1 dm³, cela fait ${formatFrNumber(res)} dm³.`,
+    foxTip: 'Convertis d’abord les cL en litres (÷ 100), puis rappelle-toi que 1 L = 1 dm³ !',
+    isProcedural: true,
+  };
+}
+
+/**
+ * Fractions étendues (équivalence à trou numérique, simplification ou soustraction de fractions multiples).
+ */
+function generateCollegeFractionExtended(
+  level: '6EME' | '5EME' | '4EME'
+): Question {
+  const competenceCode =
+    level === '6EME'
+      ? 'C3-6E-MA-NUM'
+      : level === '5EME'
+      ? 'C4-5E-MA-NUM'
+      : 'C4-4E-MA-NUM';
+
+  const variant = randInt(1, 3);
+  if (variant === 1) {
+    // Équivalence de fractions à trou numérique (compatible numeric_input en Défi/Expert !)
+    const basePairs: [number, number][] = [
+      [1, 2],
+      [2, 3],
+      [3, 4],
+      [2, 5],
+      [3, 5],
+      [5, 6],
+      [3, 8],
+    ];
+    const [n, d] = pickOne(basePairs);
+    const mult = randInt(2, 6);
+    const targetDenom = d * mult;
+    const targetNum = n * mult;
+    return {
+      id: nextId(`col${level[0]}_fraceq`),
+      level,
+      category: 'brevet_maths',
+      type: 'multiple_choice',
+      competenceCode,
+      prompt: `Fractions équivalentes : trouve le numérateur manquant dans l’égalité ${n}/${d} = ? / ${targetDenom}.`,
+      options: buildOptions(String(targetNum), [
+        String(n + (targetDenom - d)),
+        String(targetNum + n),
+        String(Math.max(1, targetNum - 1)),
+      ]),
+      correctAnswer: String(targetNum),
+      ruleTitle: `Fractions égales / équivalentes (${LEVEL_SHORT_LABEL[level]})`,
+      explanation: `Pour passer du dénominateur ${d} à ${targetDenom}, on multiplie par ${mult}. On multiplie donc aussi le numérateur par ${mult} : ${n} × ${mult} = ${targetNum}.`,
+      foxTip: `On ne change pas une fraction en multipliant le numérateur ET le dénominateur par le même nombre (ici × ${mult}) !`,
+      isProcedural: true,
+    };
+  }
+  if (variant === 2) {
+    // Simplification de fraction irréductible
+    const basePairs: [number, number][] = [
+      [1, 2],
+      [2, 3],
+      [3, 4],
+      [3, 5],
+      [4, 5],
+      [5, 6],
+      [2, 7],
+    ];
+    const [n, d] = pickOne(basePairs);
+    const k = pickOne([2, 3, 4, 5, 6]);
+    const bigN = n * k;
+    const bigD = d * k;
+    const correct = `${n}/${d}`;
+    return {
+      id: nextId(`col${level[0]}_fracsimp`),
+      level,
+      category: 'brevet_maths',
+      type: 'multiple_choice',
+      competenceCode,
+      prompt: `Simplifie au maximum la fraction ${bigN}/${bigD}.`,
+      options: buildOptions(correct, [
+        `${n}/${d + 1}`,
+        `${n + 1}/${d}`,
+        `${d}/${n}`,
+      ]),
+      correctAnswer: correct,
+      ruleTitle: `Simplifier une fraction (${LEVEL_SHORT_LABEL[level]})`,
+      explanation: `${bigN} = ${n} × ${k} et ${bigD} = ${d} × ${k}. En divisant le numérateur et le dénominateur par ${k}, on obtient la fraction irréductible ${correct}.`,
+      foxTip: `Cherche le plus grand diviseur commun de ${bigN} et ${bigD} (ici ${k}) et divise en haut et en bas !`,
+      isProcedural: true,
+    };
+  }
+  // Addition ou soustraction de fractions à dénominateurs égaux ou multiples
+  const d1 = pickOne([2, 3, 4, 5]);
+  const k = level === '6EME' ? 1 : pickOne([1, 2, 3]);
+  const d2 = d1 * k;
+  const isSub = Math.random() > 0.45;
+  let n1 = randInt(2, d1 + 2);
+  let n2 = randInt(1, d2 - 1);
+  if (isSub && n1 * k <= n2) {
+    n1 = Math.ceil((n2 + 1) / k) + 1;
+  }
+  const numRes = isSub ? n1 * k - n2 : n1 * k + n2;
+  const g = gcd(numRes, d2);
+  const correct = d2 / g === 1 ? String(numRes / g) : `${numRes / g}/${d2 / g}`;
+  return {
+    id: nextId(`col${level[0]}_fracop`),
+    level,
+    category: 'brevet_maths',
+    type: 'multiple_choice',
+    competenceCode,
+    prompt: `Fractions : calcule et simplifie si possible ${n1}/${d1} ${isSub ? '−' : '+'} ${n2}/${d2}.`,
+    options: buildOptions(correct, [
+      `${Math.max(1, isSub ? Math.abs(n1 - n2) : n1 + n2)}/${d1 + d2}`,
+      `${numRes + 1}/${d2}`,
+      `${Math.max(1, numRes - 1)}/${d2}`,
+    ]),
+    correctAnswer: correct,
+    ruleTitle: `${isSub ? 'Soustraction' : 'Addition'} de fractions (${LEVEL_SHORT_LABEL[level]})`,
+    explanation:
+      k === 1
+        ? `Les dénominateurs sont déjà égaux (${d2}) : (${n1} ${isSub ? '−' : '+'} ${n2})/${d2} = ${numRes}/${d2}${g > 1 ? ` = ${correct}` : ''}.`
+        : `On met au même dénominateur ${d2} : ${n1}/${d1} = ${n1 * k}/${d2}, puis ${n1 * k}/${d2} ${isSub ? '−' : '+'} ${n2}/${d2} = ${numRes}/${d2}${g > 1 ? ` = ${correct}` : ''}.`,
+    foxTip: 'On garde le dénominateur commun et on opère uniquement sur les numérateurs !',
+    isProcedural: true,
+  };
+}
+
+/**
+ * Équations du 1er degré calibrées :
+ * - 5ème : test d'égalité / équation à trou simple (x + a = b ou ax = b)
+ * - 4ème / 3ème : x + a = b, ax = b, ax + b = c à solution entière ou demi-entière exacte
+ */
+function generateCollegeFirstDegreeEquation(
+  level: '5EME' | '4EME' | '3EME'
+): Question {
+  const competenceCode =
+    level === '5EME'
+      ? 'C4-5E-MA-LITT'
+      : level === '4EME'
+      ? 'C4-4E-MA-LITT'
+      : 'C4-3E-MA-NUM';
+
+  if (level === '5EME') {
+    const isAdd = Math.random() > 0.5;
+    if (isAdd) {
+      const sol = randInt(3, 18);
+      const a = randInt(4, 15);
+      const b = sol + a;
+      return {
+        id: nextId('col5_eq_add'),
+        level: '5EME',
+        category: 'brevet_maths',
+        type: 'multiple_choice',
+        competenceCode,
+        prompt: `Test d’égalité (5ème) : pour quelle valeur de x l’égalité x + ${a} = ${b} est-elle vraie ?`,
+        options: buildOptions(`x = ${sol}`, [
+          `x = ${b + a}`,
+          `x = ${sol + 2}`,
+          `x = ${Math.max(1, sol - 2)}`,
+        ]),
+        correctAnswer: `x = ${sol}`,
+        ruleTitle: 'Tester une égalité et trouver une inconnue (5ème)',
+        explanation: `On cherche le nombre qui, ajouté à ${a}, donne ${b} : x = ${b} − ${a} = ${sol}. Vérification : ${sol} + ${a} = ${b}.`,
+        foxTip: 'Remplace x par ta valeur dans le membre de gauche pour vérifier si tu obtiens bien le membre de droite !',
+        isProcedural: true,
+      };
+    }
+    const a = randInt(3, 9);
+    const sol = randInt(2, 12);
+    const b = a * sol;
+    return {
+      id: nextId('col5_eq_mul'),
+      level: '5EME',
+      category: 'brevet_maths',
+      type: 'multiple_choice',
+      competenceCode,
+      prompt: `Test d’égalité (5ème) : pour quelle valeur de x a-t-on ${a}x = ${b} ?`,
+      options: buildOptions(`x = ${sol}`, [
+        `x = ${b - a}`,
+        `x = ${sol + 1}`,
+        `x = ${Math.max(1, sol - 1)}`,
+      ]),
+      correctAnswer: `x = ${sol}`,
+      ruleTitle: 'Résoudre une égalité multiplicative ax = b (5ème)',
+      explanation: `${a}x signifie ${a} × x. Donc x = ${b} ÷ ${a} = ${sol}.`,
+      foxTip: `Pour annuler une multiplication par ${a}, divise par ${a} !`,
+      isProcedural: true,
+    };
+  }
+
+  // 4ème / 3ème : solution entière ou demi-entière exacte (ex. 3,5 ou -2,5)
+  const form = randInt(1, 3);
+  if (form === 1) {
+    // x + a = b (avec relatifs)
+    const sol = randInt(-9, 12);
+    const a = randInt(-12, 14) || 5;
+    const b = sol + a;
+    const aStr = a > 0 ? `+ ${a}` : `− ${Math.abs(a)}`;
+    return {
+      id: nextId(`col${level[0]}_eq1`),
+      level,
+      category: 'brevet_maths',
+      type: 'multiple_choice',
+      competenceCode,
+      prompt: `Résous l’équation du 1er degré : x ${aStr} = ${b}`,
+      options: buildOptions(`x = ${sol}`, [
+        `x = ${b + a}`,
+        `x = ${-sol}`,
+        `x = ${sol + 2}`,
+      ]),
+      correctAnswer: `x = ${sol}`,
+      ruleTitle: `Résolution d’une équation x + a = b (${LEVEL_SHORT_LABEL[level]})`,
+      explanation: `On isole x en faisant l’opération inverse de « ${aStr} » : x = ${b} ${a > 0 ? `− ${a}` : `+ ${Math.abs(a)}`} = ${sol}.`,
+      foxTip: 'Quand un terme change de membre, il change de signe (+ devient −, − devient +) !',
+      isProcedural: true,
+    };
+  }
+  if (form === 2) {
+    // ax = b avec solution entière ou demi-entière (ex. 2x = 7 -> 3,5)
+    const useHalf = Math.random() > 0.5;
+    const a = useHalf ? pickOne([2, 4]) : randInt(3, 9);
+    const sol = useHalf ? randInt(-5, 7) + 0.5 : randInt(-8, 9) || 4;
+    const b = Math.round(a * sol);
+    const solFmt = formatFrNumber(sol);
+    return {
+      id: nextId(`col${level[0]}_eq2`),
+      level,
+      category: 'brevet_maths',
+      type: 'multiple_choice',
+      competenceCode,
+      prompt: `Résous l’équation : ${a}x = ${b}`,
+      options: buildOptions(`x = ${solFmt}`, [
+        `x = ${formatFrNumber(-sol)}`,
+        `x = ${formatFrNumber(b - a)}`,
+        `x = ${formatFrNumber(sol + 1)}`,
+      ]),
+      correctAnswer: `x = ${solFmt}`,
+      ruleTitle: `Résolution d’une équation ax = b (${LEVEL_SHORT_LABEL[level]})`,
+      explanation: `On divise les deux membres par ${a} : x = ${b} ÷ ${a} = ${solFmt}.`,
+      foxTip: `Pour isoler x dans ${a}x = ${b}, on divise ${b} par ${a} (attention : on ne soustrait pas ${a}) !`,
+      isProcedural: true,
+    };
+  }
+
+  // ax + b = c avec solution entière ou demi-entière exacte
+  const useHalf = Math.random() > 0.5;
+  const a = useHalf ? pickOne([2, 4]) : randInt(2, 7);
+  const sol = useHalf ? randInt(-4, 6) + 0.5 : randInt(-6, 8);
+  const b = randInt(-12, 14) || 3;
+  const c = Math.round(a * sol + b);
+  const bStr = b > 0 ? `+ ${b}` : `− ${Math.abs(b)}`;
+  const solFmt = formatFrNumber(sol);
+  return {
+    id: nextId(`col${level[0]}_eq3`),
+    level,
+    category: 'brevet_maths',
+    type: 'multiple_choice',
+    competenceCode,
+    prompt: `Résous l’équation du 1er degré : ${a}x ${bStr} = ${c}`,
+    options: buildOptions(`x = ${solFmt}`, [
+      `x = ${formatFrNumber(-sol)}`,
+      `x = ${formatFrNumber(sol + 1)}`,
+      `x = ${formatFrNumber(c - b)}`,
+    ]),
+    correctAnswer: `x = ${solFmt}`,
+    ruleTitle: `Résolution d’une équation ax + b = c (${LEVEL_SHORT_LABEL[level]})`,
+    explanation: `Étape 1 : ${a}x = ${c} ${b > 0 ? `− ${b}` : `+ ${Math.abs(b)}`} = ${c - b}. Étape 2 : x = ${c - b} ÷ ${a} = ${solFmt}.`,
+    foxTip: `Isole d’abord ${a}x puis divise par ${a}, et vérifie en remplaçant x par ${solFmt} !`,
+    isProcedural: true,
+  };
+}
+
+const LEVEL_SHORT_LABEL: Record<CollegeLevel, string> = {
+  '6EME': '6ème',
+  '5EME': '5ème',
+  '4EME': '4ème',
+  '3EME': '3ème',
+};
+
 export function generateCollegeMathsProceduralQuestion(level: CollegeLevel): Question {
   if (level === '6EME') {
-    const kind = randInt(1, 4);
+    const kind = randInt(1, 7);
+    if (kind === 5) return generateCollegeProportionalityOrPercent('6EME');
+    if (kind === 6) return generateCollegeFractionExtended('6EME');
+    if (kind === 7) return generateCollegeAreaVolumeConversion('6EME');
     if (kind === 1) {
       // Fraction d'une quantité (6N30)
       const denom = pickOne([3, 4, 5, 6, 8]);
@@ -907,7 +1514,11 @@ export function generateCollegeMathsProceduralQuestion(level: CollegeLevel): Que
   }
 
   if (level === '5EME') {
-    const kind = randInt(1, 4);
+    const kind = randInt(1, 8);
+    if (kind === 5) return generateCollegeProportionalityOrPercent('5EME');
+    if (kind === 6) return generateCollegeFractionExtended('5EME');
+    if (kind === 7) return generateCollegeAreaVolumeConversion('5EME');
+    if (kind === 8) return generateCollegeFirstDegreeEquation('5EME');
     if (kind === 1) {
       // Addition / soustraction de nombres relatifs (5R20)
       const a = randInt(-12, 12) || -5;
@@ -1019,7 +1630,11 @@ export function generateCollegeMathsProceduralQuestion(level: CollegeLevel): Que
   }
 
   if (level === '4EME') {
-    const kind = randInt(1, 4);
+    const kind = randInt(1, 8);
+    if (kind === 5) return generateCollegeProportionalityOrPercent('4EME');
+    if (kind === 6) return generateCollegeFractionExtended('4EME');
+    if (kind === 7) return generateCollegeAreaVolumeConversion('4EME');
+    if (kind === 8) return generateCollegeFirstDegreeEquation('4EME');
     if (kind === 1) {
       // Produit de relatifs (4C10)
       const a = -randInt(2, 9);
@@ -1171,8 +1786,9 @@ export function generateCollegeMathsProceduralQuestion(level: CollegeLevel): Que
     };
   }
 
-  // 3EME : Thalès avec figure SVG, Équation produit nul, Identité remarquable a² - b²
-  const kind = randInt(1, 3);
+  // 3EME : Thalès avec figure SVG, Équation produit nul, Identité remarquable a² - b², Équation 1er degré
+  const kind = randInt(1, 4);
+  if (kind === 4) return generateCollegeFirstDegreeEquation('3EME');
   if (kind === 1) {
     // Théorème de Thalès avec figure SVG (3G20)
     const am = randInt(2, 5);
@@ -1370,23 +1986,22 @@ export function generateCollegeSciencesProceduralQuestion(level: CollegeLevel): 
     const powerW = pickOne([500, 1000, 1500, 2000]);
     const hours = randInt(2, 5);
     const kwh = (powerW / 1000) * hours;
-    const fmt = (x: number) => String(x).replace('.', ',');
     return {
       id: nextId('dnb_nrj'),
       level: '3EME',
       category: 'brevet_sciences',
       type: 'multiple_choice',
       competenceCode: 'C4-3E-SC-DNB',
-      prompt: `Physique-Chimie DNB : un radiateur de puissance P = ${powerW} W fonctionne pendant t = ${hours} h. Quelle énergie électrique E consomme-t-il en kWh ?`,
-      options: buildOptions(`${fmt(kwh)} kWh`, [
-        `${powerW * hours} kWh`,
-        `${fmt(powerW / 1000 + hours)} kWh`,
-        `${fmt(Math.round((powerW / 1000 / hours) * 100) / 100)} kWh`,
+      prompt: `Physique-Chimie DNB : un radiateur de puissance P = ${formatFrNumber(powerW)} W fonctionne pendant t = ${hours} h. Quelle énergie électrique E consomme-t-il en kWh ?`,
+      options: buildOptions(`${formatFrNumber(kwh)} kWh`, [
+        `${formatFrNumber(powerW * hours)} kWh`,
+        `${formatFrNumber(powerW / 1000 + hours)} kWh`,
+        `${formatFrNumber(Math.round((powerW / 1000 / hours) * 100) / 100)} kWh`,
       ]),
-      correctAnswer: `${fmt(kwh)} kWh`,
+      correctAnswer: `${formatFrNumber(kwh)} kWh`,
       ruleTitle: 'Physique-Chimie — Énergie électrique E = P × t (DNB)',
-      explanation: `On convertit d’abord la puissance en kilowatts : P = ${powerW} W = ${fmt(powerW / 1000)} kW. Puis E = P × t = ${fmt(powerW / 1000)} kW × ${hours} h = ${fmt(kwh)} kWh.`,
-      foxTip: 'Pour obtenir des kWh, convertis TOUJOURS les Watts en kilowatts (÷ 1 000) avant de multiplier par les heures !',
+      explanation: `On convertit d’abord la puissance en kilowatts : P = ${formatFrNumber(powerW)} W = ${formatFrNumber(powerW / 1000)} kW. Puis E = P × t = ${formatFrNumber(powerW / 1000)} kW × ${hours} h = ${formatFrNumber(kwh)} kWh.`,
+      foxTip: 'Pour obtenir des kWh, convertis TOUJOURS les Watts en kilowatts (÷ 1\u202F000) avant de multiplier par les heures !',
       isProcedural: true,
     };
   }
@@ -1411,6 +2026,956 @@ export function generateCollegeSciencesProceduralQuestion(level: CollegeLevel): 
     ruleTitle: 'Physique-Chimie — Poids et masse P = m × g (DNB)',
     explanation: `Le poids se calcule avec P = m × g = ${mass} kg × 9,8 N/kg = ${fmt(weightExact)} N (alors que la masse reste en kg).`,
     foxTip: 'Ne confonds jamais masse m (en kg, invariable) et poids P (force en Newtons : P = m × g) !',
+    isProcedural: true,
+  };
+}
+
+// ============================================================================
+// 4. VARIANTES PROCÉDURALES À 2 ÉTAPES — PALIER EXPERT (PRIMAIRE & COLLÈGE)
+// ============================================================================
+
+/**
+ * Génère un problème procédural à 2 étapes en saisie directe (`numeric_input`)
+ * pour le Primaire (CE2–CM2, et variante douce en CE1).
+ */
+export function generatePrimaryExpertTwoStepQuestion(
+  level: PrimaryLevel,
+  category: QuestionCategory
+): Question {
+  const cyc = level === 'CE1' || level === 'CE2' ? 'C2' : 'C3';
+  const targetCategory: QuestionCategory =
+    category === 'maths_grandeurs_mesures' || category === 'maths_multiplication'
+      ? category
+      : 'maths_calcul_mental';
+  const competenceCode =
+    targetCategory === 'maths_grandeurs_mesures'
+      ? `${cyc}-${level}-MA-MES`
+      : targetCategory === 'maths_calcul_mental'
+      ? `${cyc}-${level}-MA-CALC`
+      : undefined;
+
+  // CE1 : problème doux à 2 étapes (addition puis soustraction < 100)
+  if (level === 'CE1') {
+    const a = randInt(12, 28);
+    const b = randInt(10, 24);
+    const spent = randInt(5, a + b - 5);
+    const total = a + b;
+    const rem = total - spent;
+    return {
+      id: nextId('exp_ce1_2step'),
+      level,
+      category: targetCategory,
+      type: 'numeric_input',
+      competenceCode,
+      prompt: `Problème à 2 étapes : Léo a ${a} billes rouges et ${b} billes bleues. Il donne ${spent} billes à son ami. Combien de billes lui reste-t-il ?`,
+      correctAnswer: String(rem),
+      numericUnit: 'billes',
+      allowDecimal: false,
+      allowNegative: false,
+      difficultyTier: 'expert',
+      ruleTitle: 'Problème à 2 étapes : addition puis soustraction (CE1 Expert)',
+      explanation: `Étape 1 : ${a} + ${b} = ${total} billes au total. Étape 2 : ${total} − ${spent} = ${rem} billes restantes.`,
+      foxTip: 'Calcule d’abord le nombre total de billes avant d’enlever celles qui sont données !',
+      isProcedural: true,
+    };
+  }
+
+  // CE2–CM2 : 3 gabarits à 2 opérations
+  const variant =
+    targetCategory === 'maths_grandeurs_mesures'
+      ? pickOne([1, 2])
+      : pickOne([1, 2, 3]);
+
+  // 1. Achat multiple + rendu de monnaie
+  if (variant === 1) {
+    const qty = randInt(3, level === 'CE2' ? 6 : 8);
+    const unitPrice = randInt(4, level === 'CE2' ? 9 : 14);
+    const totalCost = qty * unitPrice;
+    const bill = totalCost <= 50 ? 50 : totalCost <= 100 ? 100 : 200;
+    const change = bill - totalCost;
+    return {
+      id: nextId(`exp_${level.toLowerCase()}_monnaie`),
+      level,
+      category: targetCategory,
+      type: 'numeric_input',
+      competenceCode,
+      prompt: `Problème à 2 étapes : Lina achète ${qty} livres à ${unitPrice} € chacun et paie avec un billet de ${bill} €. Combien lui rend le libraire ?`,
+      correctAnswer: formatFrNumber(change),
+      numericUnit: '€',
+      allowDecimal: false,
+      allowNegative: false,
+      difficultyTier: 'expert',
+      ruleTitle: `Problème à 2 étapes : achat multiple et rendu de monnaie (${level} Expert)`,
+      explanation: `Étape 1 (coût total) : ${qty} × ${unitPrice} € = ${totalCost} €. Étape 2 (monnaie rendue) : ${bill} € − ${totalCost} € = ${change} €.`,
+      foxTip: 'Calcule d’abord le prix total des livres (multiplication), puis soustrais-le au billet donné !',
+      isProcedural: true,
+    };
+  }
+
+  // 2. Périmètre d'un rectangle puis conversion m -> cm (ou km -> m)
+  if (variant === 2) {
+    const L = randInt(6, level === 'CE2' ? 12 : 18);
+    const l = randInt(3, L - 2);
+    const perimM = 2 * (L + l);
+    const perimCm = perimM * 100;
+    return {
+      id: nextId(`exp_${level.toLowerCase()}_perim_conv`),
+      level,
+      category: targetCategory,
+      type: 'numeric_input',
+      competenceCode,
+      prompt: `Problème à 2 étapes : un potager rectangulaire mesure ${L} m de long et ${l} m de large. Quel est son périmètre en centimètres (cm) ?`,
+      geometryPayload: {
+        shapeType: 'rectangle',
+        caption: `Potager rectangulaire : ${L} m × ${l} m`,
+      },
+      correctAnswer: formatFrNumber(perimCm),
+      numericUnit: 'cm',
+      allowDecimal: false,
+      allowNegative: false,
+      difficultyTier: 'expert',
+      ruleTitle: `Périmètre puis conversion d’unité (${level} Expert)`,
+      explanation: `Étape 1 (périmètre en m) : 2 × (${L} + ${l}) = ${perimM} m. Étape 2 (conversion en cm) : ${perimM} × 100 = ${formatFrNumber(perimCm)} cm.`,
+      foxTip: 'Trouve d’abord le périmètre en mètres, puis multiplie par 100 pour convertir en centimètres !',
+      isProcedural: true,
+    };
+  }
+
+  // 3. Multiplication puis ajout ou retrait (avec grand nombre formaté en CM1/CM2)
+  const boxes = randInt(4, 9);
+  const perBox = level === 'CE2' ? randInt(12, 25) : randInt(150, 320);
+  const delta = level === 'CE2' ? randInt(10, 30) : randInt(80, 240);
+  const isSubtract = Math.random() > 0.45;
+  const prod = boxes * perBox;
+  const result = isSubtract ? prod - delta : prod + delta;
+  return {
+    id: nextId(`exp_${level.toLowerCase()}_mul_step`),
+    level,
+    category: targetCategory,
+    type: 'numeric_input',
+    competenceCode,
+    prompt: isSubtract
+      ? `Problème à 2 étapes : une médiathèque reçoit ${boxes} cartons contenant chacun ${formatFrNumber(perBox)} livres. Elle en prête ${formatFrNumber(delta)} le premier jour. Combien reste-t-il de livres ?`
+      : `Problème à 2 étapes : une école commande ${boxes} caisses de ${formatFrNumber(perBox)} cahiers chacune, et possède déjà ${formatFrNumber(delta)} cahiers en réserve. Combien de cahiers a-t-elle au total ?`,
+    correctAnswer: formatFrNumber(result),
+    numericUnit: isSubtract ? 'livres' : 'cahiers',
+    allowDecimal: false,
+    allowNegative: false,
+    difficultyTier: 'expert',
+    ruleTitle: `Problème à 2 étapes : multiplication puis ${isSubtract ? 'retrait' : 'ajout'} (${level} Expert)`,
+    explanation: isSubtract
+      ? `Étape 1 : ${boxes} × ${formatFrNumber(perBox)} = ${formatFrNumber(prod)} livres. Étape 2 : ${formatFrNumber(prod)} − ${formatFrNumber(delta)} = ${formatFrNumber(result)} livres.`
+      : `Étape 1 : ${boxes} × ${formatFrNumber(perBox)} = ${formatFrNumber(prod)} cahiers. Étape 2 : ${formatFrNumber(prod)} + ${formatFrNumber(delta)} = ${formatFrNumber(result)} cahiers.`,
+    foxTip: `Commence par calculer le produit (${boxes} × ${formatFrNumber(perBox)}), puis ${isSubtract ? 'soustrais' : 'ajoute'} ${formatFrNumber(delta)} !`,
+    isProcedural: true,
+  };
+}
+
+/**
+ * Génère un problème procédural à 2 étapes en saisie directe (`numeric_input`)
+ * calibré pour le Collège (6ème–3ème).
+ */
+export function generateCollegeExpertTwoStepQuestion(level: CollegeLevel): Question {
+  // 6ème & 5ème : pourcentage appliqué à un prix OU aire/volume combiné
+  if (level === '6EME' || level === '5EME') {
+    const isPercent = Math.random() > 0.45;
+    if (isPercent) {
+      const rate = pickOne([10, 20, 25, 50]);
+      const basePrice = pickOne([40, 60, 80, 120, 160, 200]);
+      const isIncrease = level === '5EME' && Math.random() > 0.5;
+      const delta = (basePrice * rate) / 100;
+      const finalPrice = isIncrease ? basePrice + delta : basePrice - delta;
+      return {
+        id: nextId(`exp_${level.toLowerCase()}_pct`),
+        level,
+        category: 'brevet_maths',
+        type: 'numeric_input',
+        competenceCode: level === '6EME' ? 'C3-6E-MA-PROP' : 'C4-5E-MA-LITT',
+        prompt: isIncrease
+          ? `Problème à 2 étapes : un article coûte ${basePrice} €. Son prix augmente de ${rate} %. Quel est son nouveau prix ?`
+          : `Problème à 2 étapes : un article coûte ${basePrice} €. Il bénéficie d’une réduction de ${rate} %. Quel est son prix final ?`,
+        correctAnswer: formatFrNumber(finalPrice),
+        numericUnit: '€',
+        allowDecimal: false,
+        allowNegative: false,
+        difficultyTier: 'expert',
+        ruleTitle: `Appliquer une ${isIncrease ? 'augmentation' : 'réduction'} en pourcentage (${level} Expert)`,
+        explanation: `Étape 1 : ${rate} % de ${basePrice} € = ${delta} €. Étape 2 : ${basePrice} € ${isIncrease ? '+' : '−'} ${delta} € = ${finalPrice} €.`,
+        foxTip: `Calcule d’abord le montant des ${rate} %, puis ${isIncrease ? 'ajoute-le au' : 'retranche-le du'} prix initial !`,
+        isProcedural: true,
+      };
+    }
+
+    // Aire combinée de 2 pièces rectangulaires
+    const l1 = randInt(5, 10);
+    const w1 = randInt(4, 7);
+    const l2 = randInt(3, 6);
+    const w2 = randInt(2, 5);
+    const area1 = l1 * w1;
+    const area2 = l2 * w2;
+    const totalArea = area1 + area2;
+    return {
+      id: nextId(`exp_${level.toLowerCase()}_area2`),
+      level,
+      category: 'brevet_maths',
+      type: 'numeric_input',
+      competenceCode: level === '6EME' ? 'C3-6E-MA-GEOM' : 'C4-5E-MA-GEOM',
+      prompt: `Problème à 2 étapes : un atelier est formé d’une salle principale rectangulaire de ${l1} m × ${w1} m et d’une annexe de ${l2} m × ${w2} m. Quelle est l’aire totale de l’atelier ?`,
+      correctAnswer: formatFrNumber(totalArea),
+      numericUnit: 'm²',
+      allowDecimal: false,
+      allowNegative: false,
+      difficultyTier: 'expert',
+      ruleTitle: `Aire composée de deux rectangles (${level} Expert)`,
+      explanation: `Étape 1 : aire salle = ${l1} × ${w1} = ${area1} m² et aire annexe = ${l2} × ${w2} = ${area2} m². Étape 2 : ${area1} + ${area2} = ${totalArea} m².`,
+      foxTip: 'Calcule l’aire de chaque rectangle séparément puis additionne les deux surfaces !',
+      isProcedural: true,
+    };
+  }
+
+  // 4ème & 3ème : pourcentage d'évolution, équation ax + b = c, vitesse/distance avec conversion, ou Pythagore arrondi au dixième
+  const variant = randInt(1, 4);
+
+  if (variant === 1) {
+    // Pourcentage d'augmentation / réduction sur prix
+    const rate = pickOne([5, 10, 15, 20, 25, 30]);
+    const basePrice = pickOne([40, 60, 80, 120, 150, 240]);
+    const isIncrease = Math.random() > 0.5;
+    const delta = Math.round(((basePrice * rate) / 100) * 100) / 100;
+    const finalPrice = Math.round((isIncrease ? basePrice + delta : basePrice - delta) * 100) / 100;
+    return {
+      id: nextId(`exp_${level.toLowerCase()}_pct2`),
+      level,
+      category: 'brevet_maths',
+      type: 'numeric_input',
+      competenceCode: level === '4EME' ? 'C4-4E-MA-LITT' : 'C4-3E-MA-NUM',
+      prompt: isIncrease
+        ? `Problème à 2 étapes : un abonnement coûte ${basePrice} € par an. Son tarif augmente de ${rate} %. Quel est le nouveau tarif annuel ?`
+        : `Problème à 2 étapes : un vélo affiché à ${basePrice} € est soldé avec une remise de ${rate} %. Quel est le prix à payer ?`,
+      correctAnswer: formatFrNumber(finalPrice),
+      numericUnit: '€',
+      allowDecimal: true,
+      allowNegative: false,
+      difficultyTier: 'expert',
+      ruleTitle: `Pourcentage d’évolution (${level} Expert)`,
+      explanation: `Étape 1 : ${rate} % de ${basePrice} € = ${formatFrNumber(delta)} €. Étape 2 : ${basePrice} ${isIncrease ? '+' : '−'} ${formatFrNumber(delta)} = ${formatFrNumber(finalPrice)} €.`,
+      foxTip: `Tu peux aussi utiliser le coefficient multiplicateur : × ${formatFrNumber(isIncrease ? 1 + rate / 100 : 1 - rate / 100)} !`,
+      isProcedural: true,
+    };
+  }
+
+  if (variant === 2) {
+    // Équation ax + b = c en saisie directe
+    const a = randInt(3, 8);
+    const sol = randInt(-7, 9);
+    const b = randInt(-14, 15) || 5;
+    const c = a * sol + b;
+    const bStr = b > 0 ? `+ ${b}` : `− ${Math.abs(b)}`;
+    return {
+      id: nextId(`exp_${level.toLowerCase()}_eq`),
+      level,
+      category: 'brevet_maths',
+      type: 'numeric_input',
+      competenceCode: level === '4EME' ? 'C4-4E-MA-LITT' : 'C4-3E-MA-NUM',
+      prompt: `Résous en 2 étapes l’équation suivante et saisis la valeur de x : ${a}x ${bStr} = ${c}`,
+      correctAnswer: String(sol),
+      allowDecimal: false,
+      allowNegative: true,
+      difficultyTier: 'expert',
+      ruleTitle: `Résolution d’équation ax + b = c (${level} Expert)`,
+      explanation: `Étape 1 : on isole ${a}x = ${c} ${b > 0 ? `− ${b}` : `+ ${Math.abs(b)}`} = ${c - b}. Étape 2 : x = ${c - b} ÷ ${a} = ${sol}.`,
+      foxTip: `Commence par faire passer ${bStr} de l’autre côté (en changeant son signe), puis divise par ${a} !`,
+      isProcedural: true,
+    };
+  }
+
+  if (variant === 3) {
+    // Vitesse / distance / temps avec conversion simple de minutes en heures
+    const speed = pickOne([60, 80, 100, 120]);
+    const durationMin = pickOne([45, 90, 135, 150]); // 0,75h, 1,5h, 2,25h, 2,5h
+    const hoursDec = durationMin / 60;
+    const dist = Math.round(speed * hoursDec * 10) / 10;
+    const hWhole = Math.floor(durationMin / 60);
+    const mRem = durationMin % 60;
+    const durLabel = hWhole > 0 ? `${hWhole} h ${mRem} min` : `${mRem} min`;
+    return {
+      id: nextId(`exp_${level.toLowerCase()}_vit`),
+      level,
+      category: 'brevet_maths',
+      type: 'numeric_input',
+      competenceCode: level === '4EME' ? 'C4-4E-MA-LITT' : 'C4-3E-MA-NUM',
+      prompt: `Problème à 2 étapes : un train roule à la vitesse constante de ${speed} km/h pendant ${durLabel}. Quelle distance parcourt-il ?`,
+      correctAnswer: formatFrNumber(dist),
+      numericUnit: 'km',
+      allowDecimal: true,
+      allowNegative: false,
+      difficultyTier: 'expert',
+      ruleTitle: `Vitesse, distance et conversion de durée (${level} Expert)`,
+      explanation: `Étape 1 (conversion) : ${durLabel} = ${durationMin} ÷ 60 = ${formatFrNumber(hoursDec)} h. Étape 2 : d = v × t = ${speed} × ${formatFrNumber(hoursDec)} = ${formatFrNumber(dist)} km.`,
+      foxTip: 'Convertis d’abord la durée en heures décimales (divise les minutes par 60), puis applique d = v × t !',
+      isProcedural: true,
+    };
+  }
+
+  // 4. Pythagore arrondi au dixième
+  const pairs: [number, number][] = [
+    [4, 7],
+    [5, 7],
+    [5, 8],
+    [6, 7],
+    [6, 9],
+    [7, 9],
+  ];
+  const [ab, ac] = pickOne(pairs);
+  const hypSq = ab * ab + ac * ac;
+  const hypRounded = Math.round(Math.sqrt(hypSq) * 10) / 10;
+  return {
+    id: nextId(`exp_${level.toLowerCase()}_pyth_dec`),
+    level,
+    category: 'brevet_maths',
+    type: 'numeric_input',
+    competenceCode: level === '4EME' ? 'C4-4E-MA-PYTH' : 'C4-3E-MA-GEOM',
+    prompt: `Problème à 2 étapes : dans le triangle ABC rectangle en A, AB = ${ab} cm et AC = ${ac} cm. Calcule la longueur de l’hypoténuse [BC], arrondie au dixième près.`,
+    geometryPayload: {
+      shapeType: 'pythagore_triangle',
+      labels: {
+        top: 'B',
+        right: 'A',
+        bottomRight: 'C',
+        adj1: `${ab} cm`,
+        adj2: `${ac} cm`,
+        hyp: 'BC ≈ ?',
+      },
+      caption: 'Triangle ABC rectangle en A (arrondi au dixième)',
+    },
+    correctAnswer: formatFrNumber(hypRounded),
+    numericUnit: 'cm',
+    allowDecimal: true,
+    allowNegative: false,
+    difficultyTier: 'expert',
+    ruleTitle: `Théorème de Pythagore avec arrondi au dixième (${level} Expert)`,
+    explanation: `Étape 1 : BC² = ${ab}² + ${ac}² = ${ab * ab} + ${ac * ac} = ${hypSq}. Étape 2 : BC = √${hypSq} ≈ ${formatFrNumber(hypRounded)} cm (arrondi au dixième).`,
+    foxTip: `Calcule d’abord la somme des carrés (${ab}² + ${ac}² = ${hypSq}), puis estime la racine carrée au dixième près !`,
+    isProcedural: true,
+  };
+}
+
+
+// ============================================================================
+// 5. GÉNÉRATEURS LANGUES VIVANTES COLLÈGE — ANGLAIS (6ÈME–3ÈME) & ESPAGNOL (5ÈME–3ÈME)
+// ============================================================================
+
+function shuffleNotIdentical(tokens: string[]): string[] {
+  if (tokens.length <= 1) return [...tokens];
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const mixed = shuffle(tokens);
+    const same = mixed.every((t, idx) => t === tokens[idx]);
+    if (!same) return mixed;
+  }
+  return [...tokens.slice(1), tokens[0]];
+}
+
+interface EnglishIrregularVerb {
+  base: string;
+  preterit: string;
+  participle: string;
+  fr: string;
+  /** true = socle prioritaire 6ème/5ème, false = approfondissement 4ème/3ème */
+  core: boolean;
+  traps: string[];
+}
+
+const ENGLISH_IRREGULAR_VERBS: EnglishIrregularVerb[] = [
+  { base: 'be', preterit: 'was / were', participle: 'been', fr: 'être', core: true, traps: ['beed', 'being', 'is'] },
+  { base: 'have', preterit: 'had', participle: 'had', fr: 'avoir', core: true, traps: ['haved', 'has', 'having'] },
+  { base: 'do', preterit: 'did', participle: 'done', fr: 'faire', core: true, traps: ['doed', 'does', 'doing'] },
+  { base: 'go', preterit: 'went', participle: 'gone', fr: 'aller', core: true, traps: ['goed', 'goes', 'goned'] },
+  { base: 'see', preterit: 'saw', participle: 'seen', fr: 'voir', core: true, traps: ['seed', 'sawn', 'sees'] },
+  { base: 'eat', preterit: 'ate', participle: 'eaten', fr: 'manger', core: true, traps: ['eated', 'aten', 'eats'] },
+  { base: 'drink', preterit: 'drank', participle: 'drunk', fr: 'boire', core: true, traps: ['drinked', 'drunken', 'drinks'] },
+  { base: 'take', preterit: 'took', participle: 'taken', fr: 'prendre', core: true, traps: ['taked', 'tooken', 'takes'] },
+  { base: 'give', preterit: 'gave', participle: 'given', fr: 'donner', core: true, traps: ['gived', 'gaven', 'gives'] },
+  { base: 'make', preterit: 'made', participle: 'made', fr: 'fabriquer / faire', core: true, traps: ['maked', 'maden', 'makes'] },
+  { base: 'come', preterit: 'came', participle: 'come', fr: 'venir', core: true, traps: ['comed', 'camen', 'comes'] },
+  { base: 'get', preterit: 'got', participle: 'got', fr: 'obtenir', core: true, traps: ['getted', 'gotten', 'gets'] },
+  { base: 'say', preterit: 'said', participle: 'said', fr: 'dire', core: true, traps: ['sayed', 'says', 'saiden'] },
+  { base: 'buy', preterit: 'bought', participle: 'bought', fr: 'acheter', core: true, traps: ['buyed', 'brought', 'buys'] },
+  { base: 'find', preterit: 'found', participle: 'found', fr: 'trouver', core: true, traps: ['finded', 'founded', 'finds'] },
+  { base: 'write', preterit: 'wrote', participle: 'written', fr: 'écrire', core: true, traps: ['writed', 'wroten', 'writes'] },
+  { base: 'read', preterit: 'read', participle: 'read', fr: 'lire', core: true, traps: ['readed', 'red', 'reads'] },
+  { base: 'run', preterit: 'ran', participle: 'run', fr: 'courir', core: true, traps: ['runned', 'ranned', 'runs'] },
+  { base: 'speak', preterit: 'spoke', participle: 'spoken', fr: 'parler', core: true, traps: ['speaked', 'spoked', 'speaks'] },
+  { base: 'know', preterit: 'knew', participle: 'known', fr: 'savoir / connaître', core: false, traps: ['knowed', 'knewed', 'knows'] },
+  { base: 'think', preterit: 'thought', participle: 'thought', fr: 'penser', core: false, traps: ['thinked', 'thank', 'thinks'] },
+  { base: 'tell', preterit: 'told', participle: 'told', fr: 'raconter', core: false, traps: ['telled', 'tolded', 'tells'] },
+  { base: 'break', preterit: 'broke', participle: 'broken', fr: 'casser', core: false, traps: ['breaked', 'broked', 'breaks'] },
+  { base: 'choose', preterit: 'chose', participle: 'chosen', fr: 'choisir', core: false, traps: ['choosed', 'chosed', 'chooses'] },
+  { base: 'drive', preterit: 'drove', participle: 'driven', fr: 'conduire', core: false, traps: ['drived', 'droven', 'drives'] },
+  { base: 'fall', preterit: 'fell', participle: 'fallen', fr: 'tomber', core: false, traps: ['falled', 'fellen', 'falls'] },
+  { base: 'feel', preterit: 'felt', participle: 'felt', fr: 'ressentir', core: false, traps: ['feeled', 'fallen', 'feels'] },
+  { base: 'fly', preterit: 'flew', participle: 'flown', fr: 'voler (dans les airs)', core: false, traps: ['flied', 'flewed', 'flies'] },
+  { base: 'forget', preterit: 'forgot', participle: 'forgotten', fr: 'oublier', core: false, traps: ['forgetted', 'forgotted', 'forgets'] },
+  { base: 'hear', preterit: 'heard', participle: 'heard', fr: 'entendre', core: false, traps: ['heared', 'harden', 'hears'] },
+  { base: 'keep', preterit: 'kept', participle: 'kept', fr: 'garder', core: false, traps: ['keeped', 'kepted', 'keeps'] },
+  { base: 'leave', preterit: 'left', participle: 'left', fr: 'quitter / partir', core: false, traps: ['leaved', 'lefted', 'leaves'] },
+  { base: 'lose', preterit: 'lost', participle: 'lost', fr: 'perdre', core: false, traps: ['losed', 'loosed', 'loses'] },
+  { base: 'meet', preterit: 'met', participle: 'met', fr: 'rencontrer', core: false, traps: ['meeted', 'metted', 'meets'] },
+  { base: 'send', preterit: 'sent', participle: 'sent', fr: 'envoyer', core: false, traps: ['sended', 'sented', 'sends'] },
+  { base: 'sing', preterit: 'sang', participle: 'sung', fr: 'chanter', core: false, traps: ['singed', 'sanged', 'sings'] },
+  { base: 'sleep', preterit: 'slept', participle: 'slept', fr: 'dormir', core: false, traps: ['sleeped', 'slepted', 'sleeps'] },
+  { base: 'swim', preterit: 'swam', participle: 'swum', fr: 'nager', core: false, traps: ['swimmed', 'swamed', 'swims'] },
+  { base: 'teach', preterit: 'taught', participle: 'taught', fr: 'enseigner', core: false, traps: ['teached', 'thought', 'teaches'] },
+  { base: 'understand', preterit: 'understood', participle: 'understood', fr: 'comprendre', core: false, traps: ['understanded', 'understook', 'understands'] },
+  { base: 'wear', preterit: 'wore', participle: 'worn', fr: 'porter (un vêtement)', core: false, traps: ['weared', 'woren', 'wears'] },
+  { base: 'win', preterit: 'won', participle: 'won', fr: 'gagner', core: false, traps: ['winned', 'woned', 'wins'] },
+];
+
+interface LanguageReorderItem {
+  tokens: string[];
+  translationFr: string;
+  ruleTitle: string;
+  explanation: string;
+  foxTip: string;
+  minLevel: CollegeLevel;
+}
+
+const ENGLISH_REORDER_BANK: LanguageReorderItem[] = [
+  {
+    tokens: ['Do', 'you', 'like', 'playing', 'football', '?'],
+    translationFr: 'Aimes-tu jouer au football ?',
+    ruleTitle: 'Forme interrogative au présent simple (Do + sujet + BV)',
+    explanation: 'En anglais, une question au présent simple commence par l’auxiliaire Do/Does, suivi du sujet puis de la base verbale : « Do you like playing football ? ».',
+    foxTip: 'Retiens la formule magique de la question en anglais : Auxiliaire (Do/Does) + Sujet + Base Verbale !',
+    minLevel: '6EME',
+  },
+  {
+    tokens: ['Does', 'she', 'live', 'in', 'London', '?'],
+    translationFr: 'Habite-t-elle à Londres ?',
+    ruleTitle: 'Question à la 3e personne du singulier (Does + sujet + BV)',
+    explanation: 'À la 3e personne du singulier, l’auxiliaire porte le -s (Does) et le verbe reste à la base verbale (live) : « Does she live in London ? ».',
+    foxTip: 'Avec Does, le -s est déjà dans l’auxiliaire : le verbe qui suit ne prend jamais de -s !',
+    minLevel: '6EME',
+  },
+  {
+    tokens: ['I', 'have', 'a', 'big', 'blue', 'bag', '.'],
+    translationFr: 'J’ai un grand sac bleu.',
+    ruleTitle: 'Place de l’adjectif en anglais',
+    explanation: 'En anglais, les adjectifs se placent toujours AVANT le nom (taille avant couleur) et restent invariables : « I have a big blue bag . ».',
+    foxTip: 'En anglais, l’adjectif passe toujours devant le nom (un « grand bleu sac ») !',
+    minLevel: '6EME',
+  },
+  {
+    tokens: ['He', 'always', 'eats', 'an', 'apple', '.'],
+    translationFr: 'Il mange toujours une pomme.',
+    ruleTitle: 'Place de l’adverbe de fréquence',
+    explanation: 'Un adverbe de fréquence (always, often, never) se place AVANT le verbe lexical : « He always eats an apple . ».',
+    foxTip: 'Place always/never juste avant le verbe d’action (mais après BE) !',
+    minLevel: '6EME',
+  },
+  {
+    tokens: ['Did', 'you', 'go', 'to', 'school', 'yesterday', '?'],
+    translationFr: 'Es-tu allé(e) à l’école hier ?',
+    ruleTitle: 'Forme interrogative au prétérit (Did + sujet + BV)',
+    explanation: 'Pour poser une question au passé, on utilise Did + sujet + base verbale (go, jamais went) : « Did you go to school yesterday ? ».',
+    foxTip: 'Did porte déjà la marque du passé : le verbe revient à sa base verbale (go) !',
+    minLevel: '5EME',
+  },
+  {
+    tokens: ['She', 'never', 'watches', 'TV', 'at', 'night', '.'],
+    translationFr: 'Elle ne regarde jamais la télé le soir.',
+    ruleTitle: 'Adverbe de fréquence et 3e personne du singulier',
+    explanation: 'L’adverbe « never » se place avant le verbe conjugué « watches » : « She never watches TV at night . ».',
+    foxTip: 'Avec « never », pas besoin d’ajouter « not » : « never » exprime déjà la négation !',
+    minLevel: '5EME',
+  },
+  {
+    tokens: ['We', 'visited', 'a', 'very', 'old', 'castle', '.'],
+    translationFr: 'Nous avons visité un très vieux château.',
+    ruleTitle: 'Prétérit simple et groupe nominal adjectif + nom',
+    explanation: 'L’adverbe « very » précède l’adjectif « old », lui-même placé avant le nom « castle » : « We visited a very old castle . ».',
+    foxTip: 'En anglais, l’ordre du groupe nominal est : article + very + adjectif + nom !',
+    minLevel: '5EME',
+  },
+  {
+    tokens: ['Have', 'you', 'ever', 'visited', 'New York', '?'],
+    translationFr: 'As-tu déjà visité New York ?',
+    ruleTitle: 'Present Perfect interrogatif avec « ever »',
+    explanation: 'Pour demander une expérience de vie : Have/Has + sujet + ever + participe passé → « Have you ever visited New York ? ».',
+    foxTip: 'Dans une question au Present Perfect, « ever » se glisse juste entre le sujet et le participe passé !',
+    minLevel: '4EME',
+  },
+  {
+    tokens: ['She', 'has', 'already', 'finished', 'her', 'homework', '.'],
+    translationFr: 'Elle a déjà fini ses devoirs.',
+    ruleTitle: 'Present Perfect affirmatif avec « already »',
+    explanation: '« already » se place entre l’auxiliaire have/has et le participe passé : « She has already finished her homework . ».',
+    foxTip: 'Glisse « already » entre has et le participe passé (finished) !',
+    minLevel: '4EME',
+  },
+  {
+    tokens: ['Why', 'did', 'they', 'leave', 'so', 'early', '?'],
+    translationFr: 'Pourquoi sont-ils partis si tôt ?',
+    ruleTitle: 'Question en Wh- au prétérit (Wh- + did + sujet + BV)',
+    explanation: 'Mot interrogatif (Why) + did + sujet (they) + base verbale (leave) : « Why did they leave so early ? ».',
+    foxTip: 'Même avec Why/What/Where, garde toujours l’ordre : Mot interrogatif + did + sujet + base verbale !',
+    minLevel: '4EME',
+  },
+  {
+    tokens: ['He', 'has', 'lived', 'here', 'for', 'three', 'years', '.'],
+    translationFr: 'Il habite ici depuis trois ans.',
+    ruleTitle: 'Durée avec Present Perfect + for',
+    explanation: 'Pour une action commencée dans le passé qui dure encore, on emploie le Present Perfect + for devant une durée : « He has lived here for three years . ».',
+    foxTip: 'Devant une durée chiffrée (three years), utilise toujours « for » (et « since » devant une date) !',
+    minLevel: '4EME',
+  },
+];
+
+export function generateCollegeEnglishProceduralQuestion(level: CollegeLevel): Question {
+  const competenceCode =
+    level === '6EME'
+      ? 'C3-6E-LV-ANG'
+      : level === '5EME'
+      ? 'C4-5E-LV-ANG'
+      : level === '4EME'
+      ? 'C4-4E-LV-ANG'
+      : 'C4-3E-LV-ANG';
+
+  // ~35 % de production active en remise en ordre de phrase (`reorder_sentence`)
+  if (Math.random() < 0.36) {
+    const lvlOrder: Record<CollegeLevel, number> = { '6EME': 0, '5EME': 1, '4EME': 2, '3EME': 3 };
+    const eligible = ENGLISH_REORDER_BANK.filter(
+      (item) => lvlOrder[item.minLevel] <= lvlOrder[level]
+    );
+    const chosen = pickOne(eligible);
+    return {
+      id: nextId(`en_order_${level.toLowerCase()}`),
+      level,
+      category: 'brevet_anglais',
+      type: 'reorder_sentence',
+      competenceCode,
+      prompt: `Anglais (${LEVEL_SHORT_LABEL[level]}) — Remets les mots dans le bon ordre pour dire : « ${chosen.translationFr} »`,
+      options: shuffleNotIdentical(chosen.tokens),
+      correctAnswer: chosen.tokens,
+      ruleTitle: chosen.ruleTitle,
+      explanation: chosen.explanation,
+      foxTip: chosen.foxTip,
+      isProcedural: true,
+    };
+  }
+
+  // Sinon : verbes irréguliers et temps usuels calibrés au niveau CECRL
+  const verbPool =
+    level === '6EME' || level === '5EME'
+      ? ENGLISH_IRREGULAR_VERBS.filter((v) => v.core)
+      : ENGLISH_IRREGULAR_VERBS;
+  const verb = pickOne(verbPool);
+
+  // En 6ème : 45 % présent simple 3e personne / auxiliaires, 55 % découverte prétérit de base
+  if (level === '6EME' && Math.random() < 0.45) {
+    const presentItems = [
+      {
+        sentence: 'Every morning, she ... to school by bus.',
+        infinitive: 'go',
+        correct: 'goes',
+        wrongs: ['go', 'gos', 'going'],
+        tip: 'Les verbes en -o (go, do) prennent -es à la 3e personne du singulier : she goes !',
+      },
+      {
+        sentence: 'My brother ... a red bicycle.',
+        infinitive: 'have',
+        correct: 'has',
+        wrongs: ['have', 'haves', 'having'],
+        tip: 'Avec he/she/it, « have » devient irrégulièrement « has » !',
+      },
+      {
+        sentence: 'He ... his homework after dinner.',
+        infinitive: 'do',
+        correct: 'does',
+        wrongs: ['do', 'dos', 'doing'],
+        tip: 'À la 3e personne du singulier (he/she/it), « do » devient « does » !',
+      },
+      {
+        sentence: 'Look! The students ... in the library.',
+        infinitive: 'be',
+        correct: 'are',
+        wrongs: ['is', 'am', 'be'],
+        tip: '« The students » est pluriel (= they) : avec BE au présent, on utilise « are » !',
+      },
+      {
+        sentence: 'She always ... a book before sleeping.',
+        infinitive: 'read',
+        correct: 'reads',
+        wrongs: ['read', 'reading', 'reades'],
+        tip: 'Au présent simple avec he/she/it, n’oublie jamais le -s final au verbe !',
+      },
+    ];
+    const item = pickOne(presentItems);
+    return {
+      id: nextId('en_6e_pres'),
+      level: '6EME',
+      category: 'brevet_anglais',
+      type: 'multiple_choice',
+      competenceCode,
+      prompt: `Anglais 6ème (Présent simple) — Complète avec le verbe « ${item.infinitive} » : « ${item.sentence} »`,
+      options: buildOptions(item.correct, item.wrongs),
+      correctAnswer: item.correct,
+      ruleTitle: 'Présent simple en anglais (CECRL A1+)',
+      explanation: `Dans la phrase « ${item.sentence.replace('...', item.correct)} », la forme attendue du verbe « ${item.infinitive} » est « ${item.correct} ».`,
+      foxTip: item.tip,
+      isProcedural: true,
+    };
+  }
+
+  // En 4ème / 3ème : alterner prétérit simple et participe passé (Present Perfect)
+  const askParticiple =
+    (level === '4EME' || level === '3EME') && Math.random() > 0.48;
+
+  if (askParticiple) {
+    const correct = verb.participle;
+    const distractors = [
+      verb.preterit !== correct ? verb.preterit : `${verb.base}ed`,
+      ...verb.traps,
+      `${verb.base}ing`,
+    ];
+    return {
+      id: nextId(`en_pp_${level.toLowerCase()}`),
+      level,
+      category: 'brevet_anglais',
+      type: 'multiple_choice',
+      competenceCode,
+      prompt: `Verbes irréguliers (${LEVEL_SHORT_LABEL[level]}) : quel est le participe passé (3e colonne, utilisé au Present Perfect) du verbe « to ${verb.base} » (${verb.fr}) ?`,
+      options: buildOptions(correct, distractors),
+      correctAnswer: correct,
+      ruleTitle: `Verbe irrégulier anglais : ${verb.base} — ${verb.preterit} — ${verb.participle}`,
+      explanation: `La série des trois formes du verbe « to ${verb.base} » (${verb.fr}) est : ${verb.base} (base) / ${verb.preterit} (prétérit) / ${verb.participle} (participe passé).`,
+      foxTip: `Mémorise les 3 colonnes en rythme : ${verb.base} – ${verb.preterit} – ${verb.participle} !`,
+      isProcedural: true,
+    };
+  }
+
+  // Prétérit simple (2e colonne)
+  const correct = verb.preterit;
+  const distractors = [
+    verb.participle !== correct ? verb.participle : `${verb.base}ed`,
+    ...verb.traps,
+    `${verb.base}s`,
+  ];
+  return {
+    id: nextId(`en_pret_${level.toLowerCase()}`),
+    level,
+    category: 'brevet_anglais',
+    type: 'multiple_choice',
+    competenceCode,
+    prompt: `Verbes irréguliers (${LEVEL_SHORT_LABEL[level]}) : quel est le prétérit simple (2e colonne) du verbe « to ${verb.base} » (${verb.fr}) ?`,
+    options: buildOptions(correct, distractors),
+    correctAnswer: correct,
+    ruleTitle: `Prétérit irrégulier : to ${verb.base} → ${verb.preterit}`,
+    explanation: `Au prétérit simple (actions passées et datées), « to ${verb.base} » (${verb.fr}) devient « ${verb.preterit} » (participe passé : ${verb.participle}).`,
+    foxTip: `Retiens la triplette : ${verb.base} → ${verb.preterit} → ${verb.participle} !`,
+    isProcedural: true,
+  };
+}
+
+// --- ESPAGNOL LV2 (5ÈME → 3ÈME) ---
+
+interface SpanishVerbEntry {
+  infinitive: string;
+  fr: string;
+  group: string;
+  present: [string, string, string, string, string, string];
+  /** Passé composé (participio) pour 4ème/3ème */
+  participio: string;
+  /** Prétérit simple (indefinido) pour 4ème/3ème */
+  indefinido: [string, string, string, string, string, string];
+  complement: string;
+}
+
+const SPANISH_SUBJECTS: Array<{ idx: number; label: string }> = [
+  { idx: 0, label: 'Yo' },
+  { idx: 1, label: 'Tú' },
+  { idx: 2, label: 'Él' },
+  { idx: 2, label: 'Ella' },
+  { idx: 3, label: 'Nosotros' },
+  { idx: 4, label: 'Vosotros' },
+  { idx: 5, label: 'Ellos' },
+];
+
+const HABER_PRESENT: [string, string, string, string, string, string] = [
+  'he',
+  'has',
+  'ha',
+  'hemos',
+  'habéis',
+  'han',
+];
+
+const SPANISH_VERBS: SpanishVerbEntry[] = [
+  {
+    infinitive: 'hablar',
+    fr: 'parler',
+    group: '1er groupe (-ar régulier)',
+    present: ['hablo', 'hablas', 'habla', 'hablamos', 'habláis', 'hablan'],
+    participio: 'hablado',
+    indefinido: ['hablé', 'hablaste', 'habló', 'hablamos', 'hablasteis', 'hablaron'],
+    complement: 'español en clase.',
+  },
+  {
+    infinitive: 'estudiar',
+    fr: 'étudier',
+    group: '1er groupe (-ar régulier)',
+    present: ['estudio', 'estudias', 'estudia', 'estudiamos', 'estudiáis', 'estudian'],
+    participio: 'estudiado',
+    indefinido: ['estudié', 'estudiaste', 'estudió', 'estudiamos', 'estudiasteis', 'estudiaron'],
+    complement: 'para el examen.',
+  },
+  {
+    infinitive: 'comer',
+    fr: 'manger',
+    group: '2e groupe (-er régulier)',
+    present: ['como', 'comes', 'come', 'comemos', 'coméis', 'comen'],
+    participio: 'comido',
+    indefinido: ['comí', 'comiste', 'comió', 'comimos', 'comisteis', 'comieron'],
+    complement: 'una paella deliciosa.',
+  },
+  {
+    infinitive: 'vivir',
+    fr: 'vivre / habiter',
+    group: '3e groupe (-ir régulier)',
+    present: ['vivo', 'vives', 'vive', 'vivimos', 'vivís', 'viven'],
+    participio: 'vivido',
+    indefinido: ['viví', 'viviste', 'vivió', 'vivimos', 'vivisteis', 'vivieron'],
+    complement: 'en Sevilla.',
+  },
+  {
+    infinitive: 'ser',
+    fr: 'être (identité / origine)',
+    group: 'irrégulier essentiel',
+    present: ['soy', 'eres', 'es', 'somos', 'sois', 'son'],
+    participio: 'sido',
+    indefinido: ['fui', 'fuiste', 'fue', 'fuimos', 'fuisteis', 'fueron'],
+    complement: 'estudiante de colegio.',
+  },
+  {
+    infinitive: 'estar',
+    fr: 'être (lieu / état)',
+    group: 'irrégulier essentiel',
+    present: ['estoy', 'estás', 'está', 'estamos', 'estáis', 'están'],
+    participio: 'estado',
+    indefinido: ['estuve', 'estuviste', 'estuvo', 'estuvimos', 'estuvisteis', 'estuvieron'],
+    complement: 'en la biblioteca.',
+  },
+  {
+    infinitive: 'tener',
+    fr: 'avoir / posséder',
+    group: 'irrégulier essentiel',
+    present: ['tengo', 'tienes', 'tiene', 'tenemos', 'tenéis', 'tienen'],
+    participio: 'tenido',
+    indefinido: ['tuve', 'tuviste', 'tuvo', 'tuvimos', 'tuvisteis', 'tuvieron'],
+    complement: 'dos hermanos.',
+  },
+  {
+    infinitive: 'ir',
+    fr: 'aller',
+    group: 'irrégulier essentiel',
+    present: ['voy', 'vas', 'va', 'vamos', 'vais', 'van'],
+    participio: 'ido',
+    indefinido: ['fui', 'fuiste', 'fue', 'fuimos', 'fuisteis', 'fueron'],
+    complement: 'al cine con amigos.',
+  },
+  {
+    infinitive: 'hacer',
+    fr: 'faire',
+    group: 'irrégulier essentiel',
+    present: ['hago', 'haces', 'hace', 'hacemos', 'hacéis', 'hacen'],
+    participio: 'hecho',
+    indefinido: ['hice', 'hiciste', 'hizo', 'hicimos', 'hicisteis', 'hicieron'],
+    complement: 'los deberes por la tarde.',
+  },
+  {
+    infinitive: 'escribir',
+    fr: 'écrire',
+    group: '3e groupe (-ir, participe irrégulier)',
+    present: ['escribo', 'escribes', 'escribe', 'escribimos', 'escribís', 'escriben'],
+    participio: 'escrito',
+    indefinido: ['escribí', 'escribiste', 'escribió', 'escribimos', 'escribisteis', 'escribieron'],
+    complement: 'una carta a mi amigo.',
+  },
+];
+
+const SPANISH_REORDER_BANK: LanguageReorderItem[] = [
+  {
+    tokens: ['Me', 'gusta', 'mucho', 'la', 'música', 'española', '.'],
+    translationFr: 'J’aime beaucoup la musique espagnole.',
+    ruleTitle: 'Structure affective avec « gustar » (5ème)',
+    explanation: 'Avec « gustar », on utilise un pronom indirect (Me) + gusta (au singulier car « la música » est singulier) : « Me gusta mucho la música española . ».',
+    foxTip: '« Gustar » s’accorde avec ce que l’on aime : singulier → gusta, pluriel → gustan !',
+    minLevel: '5EME',
+  },
+  {
+    tokens: ['No', 'tengo', 'hermanos', 'en', 'mi', 'familia', '.'],
+    translationFr: 'Je n’ai pas de frères et sœurs dans ma famille.',
+    ruleTitle: 'La négation simple en espagnol (No + verbe)',
+    explanation: 'En espagnol, la négation se forme simplement en plaçant « No » juste devant le verbe conjugué : « No tengo hermanos en mi familia . ».',
+    foxTip: 'En espagnol, il n’y a pas de « pas » : place seulement « No » devant le verbe !',
+    minLevel: '5EME',
+  },
+  {
+    tokens: ['A', 'María', 'le', 'gustan', 'los', 'gatos', '.'],
+    translationFr: 'María aime les chats.',
+    ruleTitle: 'Accord de « gustar » au pluriel (gustan)',
+    explanation: 'Comme « los gatos » est au pluriel, « gustar » prend la forme plurielle « gustan » : « A María le gustan los gatos . ».',
+    foxTip: 'Regarde le nom après gustar : « los gatos » est pluriel, donc il faut « gustan » !',
+    minLevel: '5EME',
+  },
+  {
+    tokens: ['Mi', 'amigo', 'vive', 'en', 'Madrid', '.'],
+    translationFr: 'Mon ami habite à Madrid.',
+    ruleTitle: 'Présent de l’indicatif et préposition de lieu « en »',
+    explanation: 'Pour situer un lieu où l’on habite (sans mouvement), on utilise toujours « en » : « Mi amigo vive en Madrid . ».',
+    foxTip: 'En espagnol, on dit « vivir en » (et « ir a » quand il y a un déplacement) !',
+    minLevel: '5EME',
+  },
+  {
+    tokens: ['Ayer', 'fui', 'al', 'cine', 'con', 'mis', 'amigos', '.'],
+    translationFr: 'Hier je suis allé(e) au cinéma avec mes amis.',
+    ruleTitle: 'Prétérit simple (indefinido) avec « ayer »',
+    explanation: 'Avec un repère passé daté comme « Ayer » (hier), on emploie le prétérit simple : « fui » (verbe ir) → « Ayer fui al cine con mis amigos . ».',
+    foxTip: '« al » est la contraction obligatoire de « a + el » devant un nom masculin singulier !',
+    minLevel: '4EME',
+  },
+  {
+    tokens: ['Tienes', 'que', 'estudiar', 'para', 'el', 'examen', '.'],
+    translationFr: 'Tu dois étudier pour l’examen.',
+    ruleTitle: 'L’obligation personnelle : tener que + infinitif',
+    explanation: 'Pour exprimer l’obligation personnelle (« devoir »), on utilise « tener que » suivi de l’infinitif : « Tienes que estudiar para el examen . ».',
+    foxTip: 'Obligation personnelle = tener que + infinitif ; obligation impersonnelle (« il faut ») = hay que + infinitif !',
+    minLevel: '4EME',
+  },
+  {
+    tokens: ['No', 'he', 'terminado', 'todavía', 'mis', 'deberes', '.'],
+    translationFr: 'Je n’ai pas encore fini mes devoirs.',
+    ruleTitle: 'Passé composé espagnol (haber + participio)',
+    explanation: 'En espagnol, le passé composé se forme toujours avec l’auxiliaire « haber » (he/has/ha…) + participe passé invariable : « No he terminado todavía mis deberes . ».',
+    foxTip: 'Ne sépare jamais l’auxiliaire « he » et le participe « terminado » !',
+    minLevel: '4EME',
+  },
+  {
+    tokens: ['El', 'verano', 'pasado', 'visitamos', 'Barcelona', '.'],
+    translationFr: 'L’été dernier, nous avons visité Barcelone.',
+    ruleTitle: 'Prétérit simple (nosotros) et repère temporel passé',
+    explanation: 'Pour un événement terminé (« El verano pasado »), on emploie le prétérit simple : « El verano pasado visitamos Barcelona . ».',
+    foxTip: 'En espagnol, l’adjectif « pasado » se place après le nom (« el verano pasado ») !',
+    minLevel: '4EME',
+  },
+];
+
+export function generateCollegeSpanishProceduralQuestion(
+  level: '5EME' | '4EME' | '3EME'
+): Question {
+  const competenceCode =
+    level === '5EME'
+      ? 'C4-5E-LV-ESP'
+      : level === '4EME'
+      ? 'C4-4E-LV-ESP'
+      : 'C4-3E-LV-ESP';
+
+  // ~35 % de production active en remise en ordre de phrase (`reorder_sentence`)
+  if (Math.random() < 0.36) {
+    const lvlOrder: Record<'5EME' | '4EME' | '3EME', number> = { '5EME': 0, '4EME': 1, '3EME': 2 };
+    const eligible = SPANISH_REORDER_BANK.filter(
+      (item) => item.minLevel !== '6EME' && lvlOrder[item.minLevel as '5EME' | '4EME' | '3EME'] <= lvlOrder[level]
+    );
+    const chosen = pickOne(eligible);
+    return {
+      id: nextId(`es_order_${level.toLowerCase()}`),
+      level,
+      category: 'brevet_espagnol',
+      type: 'reorder_sentence',
+      competenceCode,
+      prompt: `Espagnol (${LEVEL_SHORT_LABEL[level]}) — Remets les mots dans le bon ordre pour dire : « ${chosen.translationFr} »`,
+      options: shuffleNotIdentical(chosen.tokens),
+      correctAnswer: chosen.tokens,
+      ruleTitle: chosen.ruleTitle,
+      explanation: chosen.explanation,
+      foxTip: chosen.foxTip,
+      isProcedural: true,
+    };
+  }
+
+  const verb = pickOne(SPANISH_VERBS);
+  const subj = pickOne(SPANISH_SUBJECTS);
+
+  // En 5ème : présent uniquement ; en 4ème/3ème : présent, passé composé ou prétérit simple
+  const tense: 'present' | 'passe_compose' | 'indefinido' =
+    level === '5EME'
+      ? 'present'
+      : pickOne(['present', 'passe_compose', 'indefinido']);
+
+  if (tense === 'present') {
+    const correct = verb.present[subj.idx];
+    const distractors = verb.present.filter((f) => f !== correct);
+    return {
+      id: nextId(`es_pres_${level.toLowerCase()}`),
+      level,
+      category: 'brevet_espagnol',
+      type: 'multiple_choice',
+      competenceCode,
+      prompt: `Espagnol (${LEVEL_SHORT_LABEL[level]}) — Conjugue « ${verb.infinitive} » (${verb.fr}) au présent : « ${subj.label} ... ${verb.complement} »`,
+      options: buildOptions(correct, shuffle(distractors)),
+      correctAnswer: correct,
+      ruleTitle: `Présent de l’indicatif espagnol — ${verb.infinitive} (${verb.group})`,
+      explanation: `Avec le sujet « ${subj.label} », le verbe « ${verb.infinitive} » au présent de l’indicatif donne « ${correct} ».`,
+      foxTip: `Repère bien le sujet « ${subj.label} » et la terminaison de « ${verb.infinitive} » !`,
+      isProcedural: true,
+    };
+  }
+
+  if (tense === 'passe_compose') {
+    const aux = HABER_PRESENT[subj.idx];
+    const correct = `${aux} ${verb.participio}`;
+    const wrongParticiple = verb.infinitive.endsWith('ar')
+      ? `${verb.infinitive.slice(0, -2)}ido`
+      : `${verb.infinitive.slice(0, -2)}ado`;
+    const otherAux = HABER_PRESENT[(subj.idx + 1) % 6];
+    const distractors = [
+      `${otherAux} ${verb.participio}`,
+      `${aux} ${wrongParticiple}`,
+      `${verb.present[subj.idx]} ${verb.participio}`,
+    ];
+    return {
+      id: nextId(`es_pc_${level.toLowerCase()}`),
+      level,
+      category: 'brevet_espagnol',
+      type: 'multiple_choice',
+      competenceCode,
+      prompt: `Espagnol (${LEVEL_SHORT_LABEL[level]}) — Conjugue « ${verb.infinitive} » (${verb.fr}) au passé composé (pretérito perfecto) : « Hoy, ${subj.label.toLowerCase()} ... ${verb.complement} »`,
+      options: buildOptions(correct, distractors),
+      correctAnswer: correct,
+      ruleTitle: `Passé composé espagnol : haber + participio (${verb.infinitive} → ${verb.participio})`,
+      explanation: `Au passé composé, on utilise toujours l’auxiliaire « haber » (${aux} avec ${subj.label}) suivi du participe passé invariable « ${verb.participio} » : « ${correct} ».`,
+      foxTip: 'En espagnol, l’auxiliaire du passé composé est TOUJOURS haber (he, has, ha, hemos, habéis, han) !',
+      isProcedural: true,
+    };
+  }
+
+  // Prétérit simple (pretérito indefinido)
+  const correct = verb.indefinido[subj.idx];
+  const distractors = [
+    ...verb.indefinido.filter((f) => f !== correct).slice(0, 2),
+    verb.present[subj.idx],
+  ];
+  return {
+    id: nextId(`es_indef_${level.toLowerCase()}`),
+    level,
+    category: 'brevet_espagnol',
+    type: 'multiple_choice',
+    competenceCode,
+    prompt: `Espagnol (${LEVEL_SHORT_LABEL[level]}) — Conjugue « ${verb.infinitive} » (${verb.fr}) au prétérit simple (indefinido) : « Ayer, ${subj.label.toLowerCase()} ... ${verb.complement} »`,
+    options: buildOptions(correct, distractors),
+    correctAnswer: correct,
+    ruleTitle: `Prétérit simple (indefinido) — ${verb.infinitive} (${LEVEL_SHORT_LABEL[level]})`,
+    explanation: `Avec un repère passé daté (« Ayer »), « ${verb.infinitive} » conjugué avec « ${subj.label} » au prétérit simple s’écrit « ${correct} ».`,
+    foxTip: 'Attention aux accents écrits au prétérit simple (ex. hablé / habló, comí / comió) : ils changent le temps du verbe !',
     isProcedural: true,
   };
 }

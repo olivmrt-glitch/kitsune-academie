@@ -170,10 +170,57 @@ export interface WeeklyDictationWord {
 }
 
 export interface ScreenTimeConfig {
+  /** Active ou désactive la gestion du temps d'écran pour ce profil enfant */
+  screenTimeEnabled: boolean;
   /** Durée de base par jour d'écran en minutes (par défaut: 60 min = 1h00) */
   baseMinutes: number;
   /** Jours autorisés (0=Dimanche, 1=Lundi ... 6=Samedi). Par défaut: [4, 5, 6, 0] (Jeu, Ven, Sam, Dim) */
   allowedDays: number[];
+}
+
+export type DysPresetId =
+  | 'standard'
+  | 'dyslexia'
+  | 'dysorthographia'
+  | 'dyscalculia'
+  | 'attention'
+  | 'custom';
+export type ReadingComfortLevel = 'standard' | 'large' | 'xl';
+export type AutoReadDelayMs = 0 | 1500 | 3000;
+export type SessionLengthSetting = 'auto' | 8 | 10 | 15 | 20;
+export type DictationMode = 'strict' | 'accent_tolerant';
+export type DifficultyTier = 'standard' | 'challenge' | 'expert';
+
+export interface DysAccommodationsConfig {
+  preset: DysPresetId;
+  autoReadPrompt: boolean;
+  autoReadDelayMs: AutoReadDelayMs;
+  readOptionsAloud: boolean;
+  /** Vitesse de lecture vocale (0.75 à 1.05, défaut 0.95) */
+  speechRate: number;
+  readingComfort: ReadingComfortLevel;
+  readingRuler: boolean;
+  sessionLength: SessionLengthSetting;
+  zenAnimations: boolean;
+  gentleScoring: boolean;
+  /** Mode de correction des dictées : strict ou tolérant aux accents */
+  dictationMode: DictationMode;
+  /** Affiche un diff visuel lettre-par-lettre en remédiation dictée */
+  showDictationDiff: boolean;
+  /** Plafonne à 1 dictée maximum par série mixte primaire */
+  reduceDictationQuota: boolean;
+  /** Affiche la frise historique en mode vertical sans scroll horizontal */
+  verticalTimeline: boolean;
+  /** Affiche 3 choix au lieu de 4 sur les QCM standards éligibles (hors Brevet Blanc) */
+  reducedDistractors: boolean;
+  /** Active les questions « Défi Passerelle (N+1) » pour les élèves à l'aise (CE1 à 4ème) */
+  enableBridgeChallenges: boolean;
+  /** Active la Boîte à outils Dyscalculie (Table de Pythagore, Droite numérique, Tableau C/D/U) sans malus */
+  mathToolboxEnabled: boolean;
+  /** Palier de difficulté procédural par profil enfant : Standard, Défi (saisie directe), Expert (2 étapes) */
+  difficultyTier: DifficultyTier;
+  /** Autorise l'option facultative « Défi Chrono » (strictement opt-in, 0 pénalité à expiration) */
+  allowChronoMode: boolean;
 }
 
 export type MultiplicationChallengeMode =
@@ -229,21 +276,48 @@ export interface Question {
   subType?: 'infinitif_participe' | 'accords_gn' | 'homophones' | 'mots_invariables' | 'general';
   /** Code officiel du référentiel intégré (ex: 'C2-CE2-MA-NUM', 'C3-6E-FR-GRAM', 'C4-4E-MA-PYTH') */
   competenceCode?: string;
+  /** Indique une question « Défi Passerelle » tirée du niveau N+1 (zéro malus, +2 étoiles bonus) */
+  isBridgeChallenge?: boolean;
+  /** Indique une question « Remise en confiance » injectée dynamiquement en cours de séance */
+  isConfidenceBooster?: boolean;
+  /** Unité attendue pour les questions de type 'numeric_input' (ex. 'cm', '€', 'm²', '%', 'Ω') */
+  numericUnit?: string;
+  /** Autorise la saisie de nombres négatifs sur 'numeric_input' */
+  allowNegative?: boolean;
+  /** Autorise la saisie de nombres décimaux sur 'numeric_input' (défaut true) */
+  allowDecimal?: boolean;
+  /** Palier de difficulté procédural associé à cette question générée */
+  difficultyTier?: DifficultyTier;
+  /** Clé SRS canonique associée à la question runtime (ex: ID d'origine pour variante isomorphe ou `proc::level::category::competenceCode`) */
+  srsKey?: string;
 }
 
 export interface QuestionAttempt {
   questionId: string;
   initialSuccess: boolean;
   remediationSuccess?: boolean;
+  usedHint?: boolean;
   userAnswer: any;
   timestamp: string;
 }
 
+export type LeitnerBox = 1 | 2 | 3 | 4;
+
 export interface SpacedItemData {
   questionId: string;
-  consecutiveSuccesses: number; // 2 required to graduate
+  consecutiveSuccesses: number;
   failuresCount: number;
   lastTestedAt: string;
+  /** Boîte Leitner calendaire (1: J+1, 2: J+3, 3: J+7, 4: J+21) */
+  box?: LeitnerBox;
+  /** Date calendaire locale de prochaine révision au format YYYY-MM-DD */
+  nextReviewDate?: string;
+  /** Dernière date calendaire locale (YYYY-MM-DD) de montée de boîte (1 montée/jour max) */
+  lastPromotedDate?: string;
+  competenceCode?: string;
+  category?: QuestionCategory;
+  level?: Level;
+  isProcedural?: boolean;
 }
 
 export interface PS5LogEntry {
@@ -257,10 +331,12 @@ export interface PS5DayState {
   date: string; // YYYY-MM-DD
   minutes: number; // between 15 and 75
   initialDayMinutes: number; // Temps initial obtenu après la 1ère série du jour (utilisé pour le seuil < 45 min)
+  /** Vrai une fois la 1re série quotidienne officielle terminée aujourd'hui (protège l'entraînement volontaire) */
+  firstOfficialSeriesCompleted?: boolean;
   logs: PS5LogEntry[];
   redemptionAttempted: boolean;
   isRedemptionUnlocked: boolean;
-  postGameCatchupAttempted: boolean; // Rattrapage post-jeu de 5 questions déjà tenté aujourd'hui ?
+  postGameCatchupAttempted: boolean; // Rattrapage post-jeu déjà tenté aujourd'hui ?
   postGameBonusMinutes: number; // Minutes gagnées au rattrapage post-jeu
 }
 

@@ -161,6 +161,18 @@ export function createProfile(data: {
   };
 
   saveProfiles([...profiles, newProfile]);
+
+  // Tout nouveau profil démarre sans contrat temps d'écran par défaut (activable en 1 clic dans l'Espace Parents)
+  safeSetRaw(
+    `kitsune_p_${newProfile.id}_screen_time_config`,
+    JSON.stringify({
+      screenTimeEnabled: false,
+      baseMinutes: 60,
+      allowedDays: [4, 5, 6, 0],
+    })
+  );
+  scheduleDiskSync();
+
   return newProfile;
 }
 

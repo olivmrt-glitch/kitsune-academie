@@ -64,7 +64,7 @@ export const GrammarAnalyzer: React.FC<GrammarAnalyzerProps> = ({
       <div className="flex flex-wrap items-center justify-center gap-3 py-2 border-y border-slate-100">
         <span className="text-xs font-bold text-slate-400 uppercase mr-1">Choisis ton outil :</span>
 
-        {/* Pinceau Sujet (Bleu) */}
+        {/* Pinceau Sujet (Bleu ●) */}
         <button
           type="button"
           onClick={() => setActiveBrush('sujet')}
@@ -74,11 +74,16 @@ export const GrammarAnalyzer: React.FC<GrammarAnalyzerProps> = ({
               : 'bg-blue-50 text-blue-700 border-2 border-blue-200 hover:bg-blue-100'
           }`}
         >
-          <span className="w-4 h-4 rounded-full bg-blue-500 border-2 border-white inline-block"></span>
+          <span
+            aria-hidden="true"
+            className="text-base leading-none font-black"
+          >
+            ●
+          </span>
           Sujet (Bleu)
         </button>
 
-        {/* Pinceau Verbe (Rouge) */}
+        {/* Pinceau Verbe (Rouge ▲) */}
         <button
           type="button"
           onClick={() => setActiveBrush('verbe')}
@@ -88,11 +93,16 @@ export const GrammarAnalyzer: React.FC<GrammarAnalyzerProps> = ({
               : 'bg-red-50 text-red-700 border-2 border-red-200 hover:bg-red-100'
           }`}
         >
-          <span className="w-4 h-4 rounded-full bg-red-400 border-2 border-white inline-block"></span>
+          <span
+            aria-hidden="true"
+            className="text-sm leading-none font-black"
+          >
+            ▲
+          </span>
           Verbe (Rouge)
         </button>
 
-        {/* Pinceau Complément (Vert) */}
+        {/* Pinceau Complément (Vert ■) */}
         <button
           type="button"
           onClick={() => setActiveBrush('complement')}
@@ -102,7 +112,12 @@ export const GrammarAnalyzer: React.FC<GrammarAnalyzerProps> = ({
               : 'bg-emerald-50 text-emerald-700 border-2 border-emerald-200 hover:bg-emerald-100'
           }`}
         >
-          <span className="w-4 h-4 rounded-full bg-emerald-400 border-2 border-white inline-block"></span>
+          <span
+            aria-hidden="true"
+            className="text-sm leading-none font-black"
+          >
+            ■
+          </span>
           Complément (Vert)
         </button>
 
@@ -129,16 +144,20 @@ export const GrammarAnalyzer: React.FC<GrammarAnalyzerProps> = ({
 
           let styleClasses = 'bg-white text-slate-800 border-2 border-slate-300 hover:border-slate-400';
           let labelText = '';
+          let roleSymbol = '';
 
           if (role === 'sujet') {
             styleClasses = 'bg-[#DBEAFE] text-[#1E3A8A] border-[3px] border-[#3B82F6] shadow-md scale-105';
             labelText = 'Sujet';
+            roleSymbol = '●';
           } else if (role === 'verbe') {
             styleClasses = 'bg-[#FEE2E2] text-[#991B1B] border-[3px] border-[#EF4444] shadow-md scale-105';
             labelText = 'Verbe';
+            roleSymbol = '▲';
           } else if (role === 'complement') {
             styleClasses = 'bg-[#D1FAE5] text-[#065F46] border-[3px] border-[#10B981] shadow-md scale-105';
             labelText = 'Complément';
+            roleSymbol = '■';
           }
 
           return (
@@ -151,8 +170,9 @@ export const GrammarAnalyzer: React.FC<GrammarAnalyzerProps> = ({
             >
               <span>{w.word}</span>
               {labelText && (
-                <span className="text-[11px] uppercase tracking-wider font-black opacity-80">
-                  {labelText}
+                <span className="text-[11px] uppercase tracking-wider font-black opacity-85 flex items-center gap-1">
+                  <span aria-hidden="true">{roleSymbol}</span>
+                  <span>{labelText}</span>
                 </span>
               )}
             </button>

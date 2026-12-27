@@ -4,7 +4,6 @@ import {
   TrendingDown,
   Minus,
   Calendar,
-  AlertTriangle,
   Award,
   Target,
   Play,
@@ -15,12 +14,21 @@ import {
   CheckCircle2,
   BarChart3,
   Sparkles,
+  CalendarClock,
+  RefreshCw,
+  Compass,
 } from 'lucide-react';
 import { ChildProfile, QuestionCategory } from '../types';
-import { Cm1LessonSheet } from '../data/cm1LessonSheets';
-import { LEVEL_CURRICULUM_META } from '../data/curriculumReferentiel';
 import {
+  LessonSheet,
+  findLessonSheetByCompetence,
+} from '../utils/lessonSheetResolver';
+import { LEVEL_CURRICULUM_META } from '../data/curriculumReferentiel';
+import { getLocalDateKey, addLocalDays } from '../utils/spacedRepetition';
+import {
+  MasteryBadgeTier,
   MasteryStatus,
+  SubjectBadge,
   buildChildStatsSnapshot,
   buildEvolutionChartSeries,
   getSessionModeLabel,
@@ -29,12 +37,16 @@ import {
 
 interface ParentStatsViewProps {
   profile: ChildProfile;
-  onLaunchTargetedSubject: (profile: ChildProfile, category: QuestionCategory) => void;
+  onLaunchTargetedSubject: (
+    profile: ChildProfile,
+    category: QuestionCategory,
+    competenceCode?: string
+  ) => void;
   onStartFirstSeries: (profile: ChildProfile) => void;
-  onOpenCm1Sheet?: (profile: ChildProfile, sheet: Cm1LessonSheet) => void;
+  onOpenCm1Sheet?: (profile: ChildProfile, sheet: LessonSheet) => void;
 }
 
-type SubjectFilter = 'all' | 'to_work' | 'in_progress' | 'mastered';
+type SubjectFilter = 'all' | 'to_work' | 'watch' | 'in_progress' | 'mastered';
 
 function getStatusBadgeMeta(status: MasteryStatus): {
   label: string;
@@ -45,10 +57,17 @@ function getStatusBadgeMeta(status: MasteryStatus): {
   switch (status) {
     case 'to_work':
       return {
-        label: 'À travailler',
+        label: 'Lacune confirmée',
         dot: '🔴',
         pillClass: 'bg-red-50 text-red-800 border-red-200',
         barClass: 'bg-red-500',
+      };
+    case 'watch':
+      return {
+        label: 'À surveiller',
+        dot: '🟡',
+        pillClass: 'bg-yellow-50 text-yellow-800 border-yellow-300',
+        barClass: 'bg-yellow-400',
       };
     case 'in_progress':
       return {
@@ -67,12 +86,53 @@ function getStatusBadgeMeta(status: MasteryStatus): {
     case 'not_evaluated':
     default:
       return {
-        label: 'Non encore évalué',
+        label: 'Non évalué',
         dot: '⚪',
         pillClass: 'bg-slate-100 text-slate-600 border-slate-200',
         barClass: 'bg-slate-300',
       };
   }
+}
+
+function getMasteryMedalMeta(tier: MasteryBadgeTier): {
+  emoji: string;
+  label: string;
+  pillClass: string;
+} | null {
+  switch (tier) {
+    case 'gold':
+      return {
+        emoji: '🥇',
+        label: 'Or',
+        pillClass: 'bg-amber-50 text-amber-950 border-amber-300',
+      };
+    case 'silver':
+      return {
+        emoji: '🥈',
+        label: 'Argent',
+        pillClass: 'bg-slate-100 text-slate-800 border-slate-300',
+      };
+    case 'bronze':
+      return {
+        emoji: '🥉',
+        label: 'Bronze',
+        pillClass: 'bg-orange-50 text-orange-900 border-orange-200',
+      };
+    default:
+      return null;
+  }
+}
+
+function formatLocalDateKeyFr(dateKey: string | null): string {
+  if (!dateKey) return 'bientôt';
+  const todayKey = getLocalDateKey();
+  if (dateKey <= todayKey) return "aujourd'hui";
+  if (dateKey === addLocalDays(todayKey, 1)) return 'demain';
+  const parts = dateKey.split('-').map(Number);
+  if (parts.length !== 3) return dateKey;
+  const d = new Date(parts[0], parts[1] - 1, parts[2]);
+  if (Number.isNaN(d.getTime())) return dateKey;
+  return `le ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`;
 }
 
 function formatDateFr(iso: string | null): string {
@@ -133,17 +193,151 @@ export const ParentStatsView: React.FC<ParentStatsViewProps> = ({
     return snapshot.subjects.filter((s) => s.status === subjectFilter);
   }, [snapshot.subjects, subjectFilter]);
 
+  const subjectBadgeByCategory = useMemo(() => {
+    const map = new Map<QuestionCategory, SubjectBadge>();
+    for (const b of snapshot.subjectBadges) {
+      map.set(b.category, b);
+    }
+    return map;
+  }, [snapshot.subjectBadges]);
+
   const subjectCounts = useMemo(() => {
     let toWork = 0;
+    let watch = 0;
     let inProgress = 0;
     let mastered = 0;
     for (const s of snapshot.subjects) {
       if (s.status === 'to_work') toWork++;
+      else if (s.status === 'watch') watch++;
       else if (s.status === 'in_progress') inProgress++;
       else if (s.status === 'mastered') mastered++;
     }
-    return { total: snapshot.subjects.length, toWork, inProgress, mastered };
+    return { total: snapshot.subjects.length, toWork, watch, inProgress, mastered };
   }, [snapshot.subjects]);
+
+  // Actions concrètes pour le bloc « Plan d'action de la semaine » (2 à 3 max, langage simple parent)
+  const weeklyPlanActions = useMemo(() => {
+    const actions: Array<{
+      id: string;
+      badge: string;
+      badgeClass: string;
+      text: string;
+      ctaLabel?: string;
+      onCta?: () => void;
+    }> = [];
+
+    const allComps = snapshot.subjects.flatMap((s) => s.competencies);
+    const topConfirmed = snapshot.priorities.find((p) => p.status === 'to_work');
+    const topWatch = snapshot.priorities.find((p) => p.status === 'watch');
+    const staleMastered = allComps.find((c) => c.needsRefresh);
+    const unevaluatedSubject = snapshot.subjects.find((s) => s.status === 'not_evaluated');
+
+    // Action 1 : Priorité pédagogique principale
+    if (topConfirmed) {
+      actions.push({
+        id: 'priority-confirmed',
+        badge: 'Priorité n°1',
+        badgeClass: 'bg-red-100 text-red-800 border-red-200',
+        text: `Consolidons « ${topConfirmed.notionTitle} » (${topConfirmed.subjectLabel}) : une petite série ciblée de 8 questions suffira à débloquer cette notion.`,
+        ctaLabel: 'Lancer 8 questions ciblées',
+        onCta: () =>
+          onLaunchTargetedSubject(profile, topConfirmed.category, topConfirmed.code),
+      });
+    } else if (staleMastered) {
+      actions.push({
+        id: 'refresh-mastered',
+        badge: 'À réactiver',
+        badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+        text: `Tout est au vert ! « ${staleMastered.domain} » (${staleMastered.subjectLabel}) est maîtrisée mais n'a pas été revue depuis plus de 30 jours.`,
+        ctaLabel: 'Réactiver (8 q.)',
+        onCta: () =>
+          onLaunchTargetedSubject(profile, staleMastered.category, staleMastered.code),
+      });
+    } else if (topWatch) {
+      actions.push({
+        id: 'check-watch',
+        badge: 'À vérifier',
+        badgeClass: 'bg-yellow-100 text-yellow-800 border-yellow-300',
+        text: `Une seule petite erreur repérée en « ${topWatch.notionTitle} » (${topWatch.subjectLabel}) : probablement une simple étourderie, à confirmer en douceur.`,
+        ctaLabel: 'Vérifier cette notion',
+        onCta: () =>
+          onLaunchTargetedSubject(profile, topWatch.category, topWatch.code),
+      });
+    } else {
+      actions.push({
+        id: 'all-green',
+        badge: 'Bravo !',
+        badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        text: `Aucune lacune confirmée pour ${profile.firstName} ! Gardez le rythme avec 2 ou 3 séries courtes cette semaine pour entretenir les acquis.`,
+        ctaLabel: 'Lancer une série du jour',
+        onCta: () => onStartFirstSeries(profile),
+      });
+    }
+
+    // Action 2 : État du calendrier de répétition espacée (SRS Leitner)
+    if (snapshot.srsSummary.dueTodayCount > 0) {
+      actions.push({
+        id: 'srs-due',
+        badge: 'Mémoire active',
+        badgeClass: 'bg-amber-100 text-amber-900 border-amber-200',
+        text: `${snapshot.srsSummary.dueTodayCount} carte${
+          snapshot.srsSummary.dueTodayCount > 1 ? 's' : ''
+        } de révision espacée ${
+          snapshot.srsSummary.dueTodayCount > 1 ? 'sont prêtes' : 'est prête'
+        } aujourd'hui${
+          snapshot.srsSummary.scheduledFutureCount > 0
+            ? ` (et ${snapshot.srsSummary.scheduledFutureCount} autre${
+                snapshot.srsSummary.scheduledFutureCount > 1 ? 's' : ''
+              } planifiée${snapshot.srsSummary.scheduledFutureCount > 1 ? 's' : ''} pour plus tard)`
+            : ''
+        }. Elles seront glissées automatiquement dans la prochaine série du jour.`,
+      });
+    } else if (snapshot.srsSummary.scheduledFutureCount > 0) {
+      actions.push({
+        id: 'srs-scheduled',
+        badge: 'Révisions planifiées',
+        badgeClass: 'bg-blue-100 text-blue-800 border-blue-200',
+        text: `Aucune révision urgente aujourd'hui : ${snapshot.srsSummary.scheduledFutureCount} notion${
+          snapshot.srsSummary.scheduledFutureCount > 1 ? 's sont' : ' est'
+        } en cours de mémorisation long terme (prochaine révision ${formatLocalDateKeyFr(
+          snapshot.srsSummary.nextScheduledDate
+        )}).`,
+      });
+    }
+
+    // Action 3 : Régularité, réactivation secondaire ou découverte d'une matière non encore évaluée
+    if (actions.length < 3) {
+      if (topConfirmed && staleMastered) {
+        actions.push({
+          id: 'secondary-refresh',
+          badge: 'Entretien (>30 j)',
+          badgeClass: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+          text: `Pensez aussi à réactiver « ${staleMastered.domain} » (${staleMastered.subjectLabel}), non pratiquée depuis plus d'un mois.`,
+          ctaLabel: 'Réactiver',
+          onCta: () =>
+            onLaunchTargetedSubject(profile, staleMastered.category, staleMastered.code),
+        });
+      } else if (snapshot.kpis.activeDaysLast30Days < 4) {
+        actions.push({
+          id: 'routine-tip',
+          badge: 'Régularité',
+          badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
+          text: `Mieux vaut 10 minutes 3 fois par semaine qu'une longue séance isolée : visez 3 petits rendez-vous réguliers cette semaine.`,
+        });
+      } else if (unevaluatedSubject) {
+        actions.push({
+          id: 'explore-subject',
+          badge: 'Découverte',
+          badgeClass: 'bg-purple-50 text-purple-800 border-purple-200',
+          text: `La matière « ${unevaluatedSubject.label} » n'a pas encore été évaluée : une courte séance permettra de dresser un bilan complet.`,
+          ctaLabel: 'Explorer',
+          onCta: () => onLaunchTargetedSubject(profile, unevaluatedSubject.category),
+        });
+      }
+    }
+
+    return actions.slice(0, 3);
+  }, [snapshot, profile, onLaunchTargetedSubject, onStartFirstSeries]);
 
   // =========================================================================
   // ÉTAT VIDE BIENVEILLANT (PROFIL SANS SÉANCE ENCORE ENREGISTRÉE)
@@ -276,17 +470,28 @@ export const ParentStatsView: React.FC<ParentStatsViewProps> = ({
           </span>
         </div>
 
-        {/* KPI 3 : Lacunes actives */}
+        {/* KPI 3 : Révisions espacées SRS (dues aujourd'hui vs planifiées) */}
         <div className="bg-amber-50/80 border border-amber-200 p-3.5 sm:p-4 rounded-2xl flex flex-col justify-between gap-1.5 min-w-0">
           <span className="text-[11px] font-extrabold text-amber-800 uppercase tracking-wide flex items-center gap-1">
-            <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
-            <span className="truncate">Lacunes actives</span>
+            <CalendarClock className="w-3.5 h-3.5 flex-shrink-0" />
+            <span className="truncate">Révisions SRS</span>
           </span>
-          <span className="text-2xl sm:text-3xl font-black text-amber-950">
-            {snapshot.kpis.activeLacunesCount}
-          </span>
+          <div className="flex items-baseline gap-1.5 flex-wrap">
+            <span className="text-2xl sm:text-3xl font-black text-amber-950">
+              {snapshot.srsSummary.dueTodayCount}
+            </span>
+            <span className="text-xs font-bold text-amber-800">
+              due{snapshot.srsSummary.dueTodayCount > 1 ? 's' : ''} aujourd&apos;hui
+            </span>
+          </div>
           <span className="text-[11px] text-amber-700/90">
-            À valider 2 fois de suite
+            {snapshot.srsSummary.scheduledFutureCount > 0
+              ? `${snapshot.srsSummary.scheduledFutureCount} planifiée${
+                  snapshot.srsSummary.scheduledFutureCount > 1 ? 's' : ''
+                } (${formatLocalDateKeyFr(snapshot.srsSummary.nextScheduledDate)})`
+              : snapshot.srsSummary.dueTodayCount > 0
+              ? 'Boîtes Leitner J+1 / J+3 / J+7 / J+21'
+              : 'Aucune carte en attente'}
           </span>
         </div>
 
@@ -310,6 +515,57 @@ export const ParentStatsView: React.FC<ParentStatsViewProps> = ({
           </span>
         </div>
       </div>
+
+      {/* ========================================================= */}
+      {/* 1 BIS. ENCADRÉ « PLAN D'ACTION DE LA SEMAINE »            */}
+      {/* ========================================================= */}
+      <section className="p-4 sm:p-5 bg-gradient-to-br from-indigo-50/80 via-white to-orange-50/60 rounded-2xl border-2 border-indigo-200/80 shadow-sm flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2">
+            <Compass className="w-5 h-5 text-indigo-600 flex-shrink-0" />
+            <div>
+              <h4 className="font-black text-slate-900 text-sm sm:text-base">
+                Plan d&apos;action de la semaine pour {profile.firstName}
+              </h4>
+              <p className="text-xs text-slate-500">
+                Synthèse simple et concrète générée automatiquement à partir des derniers résultats.
+              </p>
+            </div>
+          </div>
+          <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-white border border-indigo-200 text-indigo-800">
+            {snapshot.srsSummary.dueTodayCount} due{snapshot.srsSummary.dueTodayCount > 1 ? 's' : ''} •{' '}
+            {snapshot.srsSummary.scheduledFutureCount} planifiée{snapshot.srsSummary.scheduledFutureCount > 1 ? 's' : ''}
+          </span>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          {weeklyPlanActions.map((act) => (
+            <div
+              key={act.id}
+              className="p-3 bg-white/95 rounded-xl border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+            >
+              <div className="flex items-start gap-2.5 min-w-0">
+                <span
+                  className={`text-[10px] font-black uppercase tracking-wide px-2 py-0.5 rounded-full border whitespace-nowrap mt-0.5 flex-shrink-0 ${act.badgeClass}`}
+                >
+                  {act.badge}
+                </span>
+                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{act.text}</p>
+              </div>
+              {act.ctaLabel && act.onCta && (
+                <button
+                  type="button"
+                  onClick={act.onCta}
+                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-black text-xs whitespace-nowrap shadow-sm transition-all flex items-center justify-center gap-1.5 flex-shrink-0"
+                >
+                  <Play className="w-3.5 h-3.5 fill-white" />
+                  <span>{act.ctaLabel}</span>
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* ========================================================= */}
       {/* 2. BLOC « PRIORITÉS À TRAVAILLER » (TOP 3 ACTIONNABLES)   */}
@@ -354,7 +610,7 @@ export const ParentStatsView: React.FC<ParentStatsViewProps> = ({
                       <span
                         className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border flex-shrink-0 ${badge.pillClass}`}
                       >
-                        {badge.dot} {item.successRate !== null ? `${item.successRate}%` : 'À revoir'}
+                        {badge.dot} {badge.label}
                       </span>
                     </div>
 
@@ -369,11 +625,11 @@ export const ParentStatsView: React.FC<ParentStatsViewProps> = ({
                       <span>
                         {item.errorCount} erreur{item.errorCount > 1 ? 's' : ''} / {item.attempts} essai
                         {item.attempts > 1 ? 's' : ''}
+                        {item.successRate !== null ? ` (${item.successRate}%)` : ''}
                       </span>
-                      {item.activeLacunesCount > 0 && (
-                        <span className="text-red-700 bg-red-50 px-1.5 py-0.5 rounded">
-                          {item.activeLacunesCount} lacune{item.activeLacunesCount > 1 ? 's' : ''} active
-                          {item.activeLacunesCount > 1 ? 's' : ''}
+                      {item.srsBox !== null && (
+                        <span className="text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">
+                          Boîte {item.srsBox}/4 • {formatLocalDateKeyFr(item.srsNextReviewDate)}
                         </span>
                       )}
                     </div>
@@ -382,23 +638,30 @@ export const ParentStatsView: React.FC<ParentStatsViewProps> = ({
                   <div className="flex flex-col gap-1.5 pt-1">
                     <button
                       type="button"
-                      onClick={() => onLaunchTargetedSubject(profile, item.category)}
+                      onClick={() => onLaunchTargetedSubject(profile, item.category, item.code)}
                       className="min-h-[40px] w-full px-3 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-[0.98] text-white font-black text-xs shadow-sm transition-all flex items-center justify-center gap-1.5"
                     >
                       <Play className="w-3.5 h-3.5 fill-white" />
                       <span>Travailler ce sujet</span>
                     </button>
 
-                    {profile.level === 'CM1' && item.cm1Sheet && onOpenCm1Sheet && (
-                      <button
-                        type="button"
-                        onClick={() => onOpenCm1Sheet(profile, item.cm1Sheet!)}
-                        className="min-h-[34px] w-full px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-bold text-[11px] transition-colors flex items-center justify-center gap-1.5 truncate"
-                      >
-                        <BookOpen className="w-3.5 h-3.5 flex-shrink-0" />
-                        <span className="truncate">Fiche Mémo CM1</span>
-                      </button>
-                    )}
+                    {(() => {
+                      const resolvedSheet =
+                        item.cm1Sheet ||
+                        findLessonSheetByCompetence(profile.level, item.code, item.category);
+                      if (!resolvedSheet || !onOpenCm1Sheet) return null;
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => onOpenCm1Sheet(profile, resolvedSheet)}
+                          className="min-h-[34px] w-full px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-bold text-[11px] transition-colors flex items-center justify-center gap-1.5 truncate"
+                          title={resolvedSheet.title}
+                        >
+                          <BookOpen className="w-3.5 h-3.5 flex-shrink-0" />
+                          <span className="truncate">Voir la fiche</span>
+                        </button>
+                      );
+                    })()}
                   </div>
                 </div>
               );
@@ -427,7 +690,8 @@ export const ParentStatsView: React.FC<ParentStatsViewProps> = ({
             {(
               [
                 { id: 'all', label: `Toutes (${subjectCounts.total})` },
-                { id: 'to_work', label: `🔴 À travailler (${subjectCounts.toWork})` },
+                { id: 'to_work', label: `🔴 Lacunes (${subjectCounts.toWork})` },
+                { id: 'watch', label: `🟡 À surveiller (${subjectCounts.watch})` },
                 { id: 'in_progress', label: `🟠 En cours (${subjectCounts.inProgress})` },
                 { id: 'mastered', label: `🟢 Maîtrisées (${subjectCounts.mastered})` },
               ] as const
@@ -459,6 +723,8 @@ export const ParentStatsView: React.FC<ParentStatsViewProps> = ({
           <div className="flex flex-col gap-2">
             {filteredSubjects.map((subj) => {
               const badge = getStatusBadgeMeta(subj.status);
+              const srsBadge = subjectBadgeByCategory.get(subj.category);
+              const medal = srsBadge ? getMasteryMedalMeta(srsBadge.tier) : null;
               const isOpen = expandedCategory === subj.category;
               const pct = subj.successRate ?? 0;
 
@@ -476,7 +742,7 @@ export const ParentStatsView: React.FC<ParentStatsViewProps> = ({
                     className="w-full p-3.5 sm:p-4 text-left hover:bg-slate-50/70 transition-colors flex flex-col gap-2.5"
                   >
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <div className="flex items-center gap-2 min-w-0">
+                      <div className="flex items-center gap-2 min-w-0 flex-wrap">
                         <span className="font-black text-slate-900 text-sm truncate">
                           {subj.label}
                         </span>
@@ -485,6 +751,14 @@ export const ParentStatsView: React.FC<ParentStatsViewProps> = ({
                         >
                           {badge.dot} {badge.label}
                         </span>
+                        {medal && (
+                          <span
+                            title={srsBadge?.nextStepHint}
+                            className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full border whitespace-nowrap ${medal.pillClass}`}
+                          >
+                            {medal.emoji} {medal.label}
+                          </span>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-2.5 flex-shrink-0">
@@ -514,6 +788,16 @@ export const ParentStatsView: React.FC<ParentStatsViewProps> = ({
                   {/* ACCORDÉON : DÉTAIL COMPÉTENCE PAR COMPÉTENCE */}
                   {isOpen && (
                     <div className="px-3.5 sm:px-4 pb-4 pt-2 border-t border-slate-100 bg-slate-50/60 flex flex-col gap-2.5">
+                      {srsBadge && (
+                        <div className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-600 flex items-center justify-between gap-2 flex-wrap">
+                          <span>
+                            <strong className="font-extrabold text-slate-800">
+                              {medal ? `${medal.emoji} Badge ${medal.label}` : '🎯 Prochain badge (Bronze)'} :
+                            </strong>{' '}
+                            {srsBadge.nextStepHint}
+                          </span>
+                        </div>
+                      )}
                       {subj.competencies.map((comp) => {
                         const cBadge = getStatusBadgeMeta(comp.status);
                         return (
@@ -531,13 +815,25 @@ export const ParentStatsView: React.FC<ParentStatsViewProps> = ({
                                 >
                                   {cBadge.dot} {cBadge.label}
                                 </span>
+                                {comp.needsRefresh && (
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                    <RefreshCw className="w-2.5 h-2.5" />
+                                    À réactiver (&gt;30 j)
+                                  </span>
+                                )}
+                                {comp.srsBox !== null && (
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                                    Boîte {comp.srsBox}/4 • prochaine révision{' '}
+                                    {formatLocalDateKeyFr(comp.srsNextReviewDate)}
+                                  </span>
+                                )}
                               </div>
                               <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
                                 {comp.officialAttendu}
                               </p>
                             </div>
 
-                            <div className="flex items-center gap-3 flex-wrap sm:flex-nowrap text-xs flex-shrink-0">
+                            <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap text-xs flex-shrink-0">
                               <div className="text-right">
                                 <div className="font-black text-slate-800">
                                   {comp.successRate !== null ? `${comp.successRate}%` : '—'}
@@ -547,22 +843,63 @@ export const ParentStatsView: React.FC<ParentStatsViewProps> = ({
                                   {formatDateFr(comp.lastSeenIso)}
                                 </div>
                               </div>
+                              {(() => {
+                                const compSheet = findLessonSheetByCompetence(
+                                  profile.level,
+                                  comp.code,
+                                  comp.category
+                                );
+                                if (!compSheet || !onOpenCm1Sheet) return null;
+                                return (
+                                  <button
+                                    type="button"
+                                    onClick={() => onOpenCm1Sheet(profile, compSheet)}
+                                    className="min-h-[32px] px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-bold text-[11px] flex items-center gap-1 transition-colors whitespace-nowrap"
+                                    title={`Voir la fiche : ${compSheet.title}`}
+                                  >
+                                    <BookOpen className="w-3 h-3 flex-shrink-0" />
+                                    <span>Voir la fiche</span>
+                                  </button>
+                                );
+                              })()}
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onLaunchTargetedSubject(profile, comp.category, comp.code)
+                                }
+                                className="min-h-[32px] px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-800 font-extrabold text-[11px] flex items-center gap-1 transition-colors whitespace-nowrap"
+                                title={`Travailler précisément « ${comp.domain} »`}
+                              >
+                                <Play className="w-3 h-3 fill-orange-600 text-orange-600" />
+                                <span>Travailler</span>
+                              </button>
                             </div>
                           </div>
                         );
                       })}
 
                       <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
-                        {profile.level === 'CM1' && subj.cm1Sheet && onOpenCm1Sheet && (
-                          <button
-                            type="button"
-                            onClick={() => onOpenCm1Sheet(profile, subj.cm1Sheet!)}
-                            className="min-h-[36px] px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-bold text-xs flex items-center gap-1.5"
-                          >
-                            <BookOpen className="w-3.5 h-3.5" />
-                            <span>Voir la Fiche Mémo CM1</span>
-                          </button>
-                        )}
+                        {(() => {
+                          const subjSheet =
+                            subj.cm1Sheet ||
+                            findLessonSheetByCompetence(
+                              profile.level,
+                              subj.competencies[0]?.code || '',
+                              subj.category
+                            );
+                          if (!subjSheet || !onOpenCm1Sheet) return null;
+                          return (
+                            <button
+                              type="button"
+                              onClick={() => onOpenCm1Sheet(profile, subjSheet)}
+                              className="min-h-[36px] px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-bold text-xs flex items-center gap-1.5"
+                              title={subjSheet.title}
+                            >
+                              <BookOpen className="w-3.5 h-3.5" />
+                              <span>Voir la fiche</span>
+                            </button>
+                          );
+                        })()}
                         <button
                           type="button"
                           onClick={() => onLaunchTargetedSubject(profile, subj.category)}

@@ -1,12 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Volume2, CheckCircle2, Turtle, MessageSquareQuote, Megaphone } from 'lucide-react';
+import { Volume2, CheckCircle2, Turtle, MessageSquareQuote, Megaphone, Lightbulb, Sparkles } from 'lucide-react';
 import { DictationPayload } from '../../types';
 import { speakText, speakSequence, stopSpeech } from '../../utils/speech';
+import { buildWordSkeleton } from '../../utils/weeklyWords';
 
 interface DictationExerciseProps {
   payload: DictationPayload;
   onAnswerSubmit: (typedText: string) => void;
   disabled?: boolean;
+  allowHint?: boolean;
+  onUseHint?: () => void;
+  accentReminder?: string | null;
 }
 
 const FRENCH_ACCENTS = ['é', 'è', 'ê', 'à', 'ù', 'ç', 'î', 'ô', 'ï', 'œ', "'"];
@@ -15,9 +19,13 @@ export const DictationExercise: React.FC<DictationExerciseProps> = ({
   payload,
   onAnswerSubmit,
   disabled = false,
+  allowHint = true,
+  onUseHint,
+  accentReminder = null,
 }) => {
   const [typedText, setTypedText] = useState('');
   const [hasListenedOnce, setHasListenedOnce] = useState(payload.mode === 'weekly_words');
+  const [showSkeletonHint, setShowSkeletonHint] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const isWeeklyMode = payload.mode === 'weekly_words';
@@ -31,6 +39,7 @@ export const DictationExercise: React.FC<DictationExerciseProps> = ({
   useEffect(() => {
     setTypedText('');
     setHasListenedOnce(isWeeklyMode);
+    setShowSkeletonHint(false);
 
     // Focus automatique UNIQUEMENT sur appareil à pointeur fin (PC), pas sur tablette tactile
     let focusTimer: number | undefined;
@@ -213,9 +222,43 @@ export const DictationExercise: React.FC<DictationExerciseProps> = ({
 
       {/* ZONE DE SAISIE AU CLAVIER */}
       <div className="flex flex-col gap-3">
-        <label className="text-xs font-black uppercase tracking-wider text-slate-500">
-          ✍️ Tape ta réponse au clavier :
-        </label>
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <label className="text-xs font-black uppercase tracking-wider text-slate-500">
+            ✍️ Tape ta réponse au clavier :
+          </label>
+          {allowHint && !disabled && !showSkeletonHint && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowSkeletonHint(true);
+                onUseHint?.();
+              }}
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition-colors active:scale-95"
+            >
+              <Lightbulb className="w-4 h-4 text-amber-600" />
+              <span>Aide lettres 💡</span>
+            </button>
+          )}
+        </div>
+
+        {showSkeletonHint && (
+          <div className="px-4 py-3 rounded-2xl bg-amber-50/90 border-2 border-amber-200 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 animate-fade-in">
+            <span className="text-xs font-black uppercase tracking-wider text-amber-800 flex items-center gap-1.5 shrink-0">
+              <Lightbulb className="w-4 h-4 text-amber-600" />
+              Squelette du mot :
+            </span>
+            <span className="font-mono text-base sm:text-lg font-black text-slate-900 tracking-wider break-words">
+              {buildWordSkeleton(payload.targetText)}
+            </span>
+          </div>
+        )}
+
+        {accentReminder && (
+          <div className="px-4 py-3 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-950 font-extrabold text-sm sm:text-base flex items-center gap-2.5 animate-fade-in">
+            <Sparkles className="w-5 h-5 text-emerald-600 shrink-0" />
+            <span>{accentReminder}</span>
+          </div>
+        )}
 
         <input
           ref={inputRef}

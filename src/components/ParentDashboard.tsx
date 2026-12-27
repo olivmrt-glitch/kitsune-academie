@@ -6,10 +6,16 @@ import {
   ForcedModeSetting,
   QuestionCategory,
   WeeklyDictationWord,
+  DysAccommodationsConfig,
+  DysPresetId,
+  DifficultyTier,
+  AutoReadDelayMs,
+  ReadingComfortLevel,
+  SessionLengthSetting,
   ALL_LEVELS,
   isCollegeLevel,
 } from '../types';
-import { Cm1LessonSheet } from '../data/cm1LessonSheets';
+import { LessonSheet } from '../utils/lessonSheetResolver';
 import { ParentStatsView } from './ParentStatsView';
 import { ALL_QUESTIONS } from '../data/questionsBank';
 import {
@@ -50,13 +56,18 @@ import {
   speakText,
 } from '../utils/speech';
 import {
+  DYS_PRESET_CARDS,
+  applyDysPreset,
+  getDysAccommodations,
+  resolveSessionLength,
+  updateDysAccommodations,
+} from '../utils/dysAccommodations';
+import {
   PARENT_PIN_KEY,
   PROFILES_KEY,
   PROFILE_AVATAR_COLORS,
   getGlobalItem,
   setGlobalItem,
-  getProfileItem,
-  setProfileItem,
   createProfile,
   updateProfile,
   deleteProfile,
@@ -95,6 +106,8 @@ import {
   Pencil,
   Check,
   X,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 
 export type ParentTab = 'stats' | 'lacunes' | 'screen_time' | 'weekly_words' | 'referentiel' | 'settings';
@@ -105,9 +118,13 @@ interface ParentDashboardProps {
   onProfilesChanged: () => void;
   onForcedModeChange?: (mode: ForcedModeSetting) => void;
   onConfigUpdated?: () => void;
-  onLaunchTargetedSubject?: (profile: ChildProfile, category: QuestionCategory) => void;
+  onLaunchTargetedSubject?: (
+    profile: ChildProfile,
+    category: QuestionCategory,
+    competenceCode?: string
+  ) => void;
   onStartFirstSeries?: (profile: ChildProfile) => void;
-  onOpenCm1Sheet?: (profile: ChildProfile, sheet: Cm1LessonSheet) => void;
+  onOpenCm1Sheet?: (profile: ChildProfile, sheet: LessonSheet) => void;
   initialTab?: ParentTab;
   onClose: () => void;
 }
@@ -123,6 +140,64 @@ const WEEK_DAYS_ORDERED: { dayIndex: number; shortLabel: string; fullLabel: stri
 ];
 
 const DURATION_PRESETS = [30, 45, 60, 75, 90, 120];
+
+const DYS_CARD_STYLES: Record<
+  Exclude<DysPresetId, 'custom'>,
+  {
+    selectedCard: string;
+    unselectedCard: string;
+    iconBadgeSelected: string;
+    iconBadgeUnselected: string;
+    summarySelected: string;
+    pillUnselected: string;
+  }
+> = {
+  standard: {
+    selectedCard: 'bg-slate-800 text-white border-slate-900 shadow-md ring-2 ring-slate-300',
+    unselectedCard:
+      'bg-white text-slate-800 border-slate-200 hover:border-slate-400 hover:bg-slate-50/80',
+    iconBadgeSelected: 'bg-white/15 text-white border-white/25',
+    iconBadgeUnselected: 'bg-slate-100 text-slate-700 border-slate-200',
+    summarySelected: 'text-slate-200',
+    pillUnselected: 'bg-slate-100 text-slate-600',
+  },
+  dyslexia: {
+    selectedCard: 'bg-indigo-600 text-white border-indigo-700 shadow-md ring-2 ring-indigo-200',
+    unselectedCard:
+      'bg-white text-slate-800 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40',
+    iconBadgeSelected: 'bg-white/15 text-white border-white/25',
+    iconBadgeUnselected: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    summarySelected: 'text-indigo-100',
+    pillUnselected: 'bg-indigo-50 text-indigo-800',
+  },
+  dysorthographia: {
+    selectedCard: 'bg-teal-600 text-white border-teal-700 shadow-md ring-2 ring-teal-200',
+    unselectedCard:
+      'bg-white text-slate-800 border-slate-200 hover:border-teal-400 hover:bg-teal-50/40',
+    iconBadgeSelected: 'bg-white/15 text-white border-white/25',
+    iconBadgeUnselected: 'bg-teal-50 text-teal-800 border-teal-200',
+    summarySelected: 'text-teal-50',
+    pillUnselected: 'bg-teal-50 text-teal-800',
+  },
+  dyscalculia: {
+    selectedCard: 'bg-amber-600 text-white border-amber-700 shadow-md ring-2 ring-amber-200',
+    unselectedCard:
+      'bg-white text-slate-800 border-slate-200 hover:border-amber-400 hover:bg-amber-50/40',
+    iconBadgeSelected: 'bg-white/15 text-white border-white/25',
+    iconBadgeUnselected: 'bg-amber-50 text-amber-800 border-amber-200',
+    summarySelected: 'text-amber-50',
+    pillUnselected: 'bg-amber-50 text-amber-900',
+  },
+  attention: {
+    selectedCard: 'bg-emerald-600 text-white border-emerald-700 shadow-md ring-2 ring-emerald-200',
+    unselectedCard:
+      'bg-white text-slate-800 border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40',
+    iconBadgeSelected: 'bg-white/15 text-white border-white/25',
+    iconBadgeUnselected: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    summarySelected: 'text-emerald-50',
+    pillUnselected: 'bg-emerald-50 text-emerald-800',
+  },
+};
 
 export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   profiles,
@@ -186,11 +261,22 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   useEffect(() => subscribeDiskSyncState(setDiskSyncState), []);
 
   // Réglages Temps d'écran & Jours d'écran
+  const [screenTimeEnabledInput, setScreenTimeEnabledInput] = useState<boolean>(
+    () => getScreenTimeConfig(selectedProfileId).screenTimeEnabled
+  );
   const [baseMinutesInput, setBaseMinutesInput] = useState<number>(
     () => getScreenTimeConfig(selectedProfileId).baseMinutes
   );
   const [allowedDaysInput, setAllowedDaysInput] = useState<number[]>(
     () => getScreenTimeConfig(selectedProfileId).allowedDays
+  );
+
+  // Aménagements & Profil Dys par enfant
+  const [dysConfig, setDysConfig] = useState<DysAccommodationsConfig>(() =>
+    getDysAccommodations(selectedProfileId)
+  );
+  const [isFineTuningOpen, setIsFineTuningOpen] = useState<boolean>(
+    () => getDysAccommodations(selectedProfileId).preset === 'custom'
   );
 
   // Gestion des Mots de la semaine
@@ -211,43 +297,61 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   const [editProfileName, setEditProfileName] = useState('');
   const [editProfileLevel, setEditProfileLevel] = useState<Level>('CE2');
 
-  // Voix TTS & Accessibilité mascotte
+  // Voix TTS
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoice, setSelectedVoice] = useState<string>(() => getSelectedVoiceName());
-  const [calmMascot, setCalmMascot] = useState<boolean>(() => {
-    try {
-      return getProfileItem('calm_mascot', selectedProfileId) === 'true';
-    } catch {
-      return false;
-    }
-  });
 
   // Synchroniser les états locaux lorsque le parent change d'enfant dans le sélecteur
   useEffect(() => {
     const cfg = getScreenTimeConfig(selectedProfileId);
+    setScreenTimeEnabledInput(cfg.screenTimeEnabled);
     setBaseMinutesInput(cfg.baseMinutes);
     setAllowedDaysInput(cfg.allowedDays);
     setForcedMode(getForcedModeSetting(selectedProfileId));
     setPs5State(getOrCreateTodayPS5State(undefined, selectedProfileId));
     setWeeklyWords(getWeeklyWords(selectedProfileId));
-    setCalmMascot(getProfileItem('calm_mascot', selectedProfileId) === 'true');
+    const nextDys = getDysAccommodations(selectedProfileId);
+    setDysConfig(nextDys);
+    setIsFineTuningOpen(nextDys.preset === 'custom');
     if (selectedProfile && isCollegeLevel(selectedProfile.level) && activeTab === 'weekly_words') {
       setActiveTab('screen_time');
     }
   }, [selectedProfileId]);
 
-  const handleToggleCalmMascot = () => {
-    setCalmMascot((prev) => {
-      const next = !prev;
-      setProfileItem('calm_mascot', String(next), selectedProfileId);
-      if (onConfigUpdated) onConfigUpdated();
-      showNotice(
-        next
-          ? 'Animations douces de la mascotte activées.'
-          : 'Animations normales de la mascotte rétablies.'
-      );
-      return next;
-    });
+  const handleToggleScreenTimeEnabled = () => {
+    const nextEnabled = !screenTimeEnabledInput;
+    setScreenTimeEnabledInput(nextEnabled);
+    saveScreenTimeConfig(
+      {
+        screenTimeEnabled: nextEnabled,
+        baseMinutes: baseMinutesInput || 60,
+        allowedDays: allowedDaysInput,
+      },
+      selectedProfileId
+    );
+    if (onConfigUpdated) onConfigUpdated();
+    showNotice(
+      nextEnabled
+        ? `Contrat Temps d’écran activé pour ${selectedProfile?.firstName || 'cet enfant'}.`
+        : `Mode Apprentissage & Assiduité activé pour ${selectedProfile?.firstName || 'cet enfant'} (sans temps d’écran).`
+    );
+  };
+
+  const handleApplyDysPreset = (presetId: Exclude<DysPresetId, 'custom'>) => {
+    const next = applyDysPreset(presetId, selectedProfileId);
+    setDysConfig(next);
+    setIsFineTuningOpen(false);
+    if (onConfigUpdated) onConfigUpdated();
+    const card = DYS_PRESET_CARDS.find((c) => c.id === presetId);
+    showNotice(`Préset « ${card?.title || presetId} » appliqué pour ${selectedProfile?.firstName || 'cet enfant'} !`);
+  };
+
+  const handleUpdateDysField = (
+    patch: Partial<Omit<DysAccommodationsConfig, 'preset'>>
+  ) => {
+    const next = updateDysAccommodations(patch, selectedProfileId);
+    setDysConfig(next);
+    if (onConfigUpdated) onConfigUpdated();
   };
 
   useEffect(() => {
@@ -274,13 +378,23 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
     showNotice('Voix française mise à jour !');
   };
 
-  const activeRemediations = getActiveRemediationQuestions(undefined, selectedProfileId);
+  const activeRemediations = getActiveRemediationQuestions(undefined, selectedProfileId, {
+    includeNotDue: true,
+  });
   const rawSpacedQueue = getSpacedRepetitionQueue(selectedProfileId);
 
-  const previewRules = getScreenTimeRules({
-    baseMinutes: baseMinutesInput || 60,
-    allowedDays: allowedDaysInput,
-  });
+  const resolvedSessionCount = resolveSessionLength(currentLevel, dysConfig.sessionLength);
+  const previewRules = getScreenTimeRules(
+    {
+      screenTimeEnabled: screenTimeEnabledInput,
+      baseMinutes: baseMinutesInput || 60,
+      allowedDays: allowedDaysInput,
+    },
+    {
+      questionCount: resolvedSessionCount,
+      gentleScoring: dysConfig.gentleScoring,
+    }
+  );
 
   const toggleAllowedDay = (dayIdx: number) => {
     setAllowedDaysInput((prev) =>
@@ -291,11 +405,13 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   const handleSaveScreenTimeConfig = (alsoResetToday: boolean) => {
     const saved = saveScreenTimeConfig(
       {
+        screenTimeEnabled: screenTimeEnabledInput,
         baseMinutes: baseMinutesInput || 60,
         allowedDays: allowedDaysInput,
       },
       selectedProfileId
     );
+    setScreenTimeEnabledInput(saved.screenTimeEnabled);
     setBaseMinutesInput(saved.baseMinutes);
     setAllowedDaysInput(saved.allowedDays);
 
@@ -873,6 +989,56 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
           {/* ========================================================= */}
           {activeTab === 'screen_time' && (
             <div className="flex flex-col gap-6">
+              {/* INTERRUPTEUR PRINCIPAL : OPTION FACULTATIVE PAR PROFIL ENFANT */}
+              <div
+                className={`p-5 rounded-2xl border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
+                  screenTimeEnabledInput
+                    ? 'bg-blue-50/70 border-blue-300'
+                    : 'bg-emerald-50/70 border-emerald-300'
+                }`}
+              >
+                <div className="flex flex-col gap-1">
+                  <h4 className="font-black text-slate-900 text-base flex items-center gap-2">
+                    <Monitor className="w-5 h-5 text-blue-600 flex-shrink-0" />
+                    <span>
+                      Activer le contrat Temps d&apos;écran pour{' '}
+                      {selectedProfile?.firstName || 'cet enfant'}
+                    </span>
+                  </h4>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Option facultative d&apos;aide à l&apos;assiduité. Lorsqu&apos;elle est désactivée, l&apos;application fonctionne uniquement en mode <strong>Apprentissage &amp; Assiduité</strong> (étoiles ⭐ et suivi des progrès, sans calcul de minutes ni malus).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={screenTimeEnabledInput}
+                  onClick={handleToggleScreenTimeEnabled}
+                  className={`relative inline-flex h-8 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 self-start sm:self-center ${
+                    screenTimeEnabledInput ? 'bg-blue-600' : 'bg-slate-300'
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-7 w-7 transform rounded-full bg-white shadow transition duration-200 ${
+                      screenTimeEnabledInput ? 'translate-x-6' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {!screenTimeEnabledInput && (
+                <div className="p-4 bg-white border border-emerald-200 rounded-2xl text-xs text-emerald-900 font-semibold">
+                  ⭐ Le contrat Temps d&apos;écran est actuellement <strong>désactivé</strong> pour{' '}
+                  {selectedProfile?.firstName || 'cet enfant'}. Tous les badges et compteurs de temps d&apos;écran sont masqués de son interface. Activez l&apos;interrupteur ci-dessus à tout moment pour configurer des jours et une durée.
+                </div>
+              )}
+
+              <div
+                className={`flex flex-col gap-6 transition-opacity ${
+                  screenTimeEnabledInput ? '' : 'opacity-45 pointer-events-none select-none'
+                }`}
+                aria-disabled={!screenTimeEnabledInput}
+              >
               {/* CONFIGURATION DES JOURS ET DE LA DURÉE DE BASE */}
               <div className="p-5 bg-slate-50 border-2 border-blue-200 rounded-2xl flex flex-col gap-5">
                 <div>
@@ -881,7 +1047,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                     Paramètres des jours et de la durée de temps d&apos;écran
                   </h4>
                   <p className="text-xs text-slate-500 mt-1">
-                    Choisissez quels jours déclenchent le <strong>Mode Évaluation (Temps d&apos;écran)</strong> et la durée de référence accordée. Les autres jours basculent automatiquement en <strong>Mode Entraînement</strong>.
+                    Choisissez quels jours déclenchent le <strong>Mode Évaluation (Temps d&apos;écran)</strong> et la durée de référence accordée. Seule la <strong>1re série quotidienne officielle</strong> ajuste le compteur ; les séries supplémentaires et ciblées rapportent uniquement des étoiles.
                   </p>
                 </div>
 
@@ -957,7 +1123,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                     <span className="text-sm font-black text-slate-800">{formatMinutes(previewRules.baseMinutes)}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Min / Max (20 q.)</span>
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Min / Max ({resolvedSessionCount} q.)</span>
                     <span className="text-sm font-black text-blue-700">
                       {formatMinutes(previewRules.minMinutes)} → {formatMinutes(previewRules.maxMinutes)}
                     </span>
@@ -968,7 +1134,9 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                   </div>
                   <div>
                     <span className="text-[10px] font-bold text-slate-400 uppercase block">Par erreur</span>
-                    <span className="text-sm font-black text-red-600">{previewRules.penaltyError} min</span>
+                    <span className={`text-sm font-black ${dysConfig.gentleScoring ? 'text-emerald-600' : 'text-amber-700'}`}>
+                      {dysConfig.gentleScoring ? '0 min (mode doux)' : `${previewRules.penaltyError} min`}
+                    </span>
                   </div>
                 </div>
 
@@ -1037,6 +1205,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                     ))}
                   </div>
                 </div>
+              </div>
               </div>
             </div>
           )}
@@ -1199,9 +1368,9 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
             selectedProfile ? (
               <ParentStatsView
                 profile={selectedProfile}
-                onLaunchTargetedSubject={(prof, cat) => {
+                onLaunchTargetedSubject={(prof, cat, compCode) => {
                   if (onLaunchTargetedSubject) {
-                    onLaunchTargetedSubject(prof, cat);
+                    onLaunchTargetedSubject(prof, cat, compCode);
                   }
                 }}
                 onStartFirstSeries={(prof) => {
@@ -1369,7 +1538,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                     Questions dans la file de répétition espacée
                   </h4>
                   <p className="text-xs text-slate-500">
-                    Ces questions réapparaissent automatiquement jusqu&apos;à 2 réussites consécutives du 1er coup.
+                    Moteur Leitner calendaire (J+1 / J+3 / J+7 / J+21) : chaque réussite autonome fait progresser la notion jusqu&apos;à la consolidation définitive.
                   </p>
                 </div>
                 {activeRemediations.length > 0 && (
@@ -1394,27 +1563,40 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
               ) : (
                 <div className="flex flex-col gap-2">
                   {activeRemediations.map((q) => {
-                    const itemData = rawSpacedQueue[q.id];
+                    const srsKey = q.srsKey || q.id;
+                    const itemData = rawSpacedQueue[srsKey];
                     return (
                       <div
-                        key={q.id}
+                        key={srsKey}
                         className="p-4 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-4 shadow-sm"
                       >
                         <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
+                          <div className="flex items-center gap-2 mb-1 flex-wrap">
                             <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-bold uppercase">
                               {q.level}
                             </span>
+                            {itemData?.isProcedural && (
+                              <span className="text-[10px] bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded font-bold">
+                                Procédural (variante fraîche)
+                              </span>
+                            )}
+                            <span className="text-xs font-bold text-indigo-700 bg-indigo-50/60 px-2 py-0.5 rounded">
+                              Boîte {itemData?.box ?? 1}/4
+                            </span>
+                            {itemData?.nextReviewDate && (
+                              <span className="text-xs text-slate-500">
+                                Prochaine révision : {itemData.nextReviewDate}
+                              </span>
+                            )}
                             <span className="text-xs text-slate-400">
-                              Échecs : {itemData?.failuresCount ?? 1} | Réussites d&apos;affilée :{' '}
-                              {itemData?.consecutiveSuccesses ?? 0}/2
+                              Échecs : {itemData?.failuresCount ?? 1}
                             </span>
                           </div>
                           <p className="text-sm font-bold text-slate-800">{q.prompt}</p>
                           <p className="text-xs text-slate-500 mt-1">💡 Règle : {q.explanation}</p>
                         </div>
                         <button
-                          onClick={() => handleRemoveLacune(q.id)}
+                          onClick={() => handleRemoveLacune(srsKey)}
                           className="text-xs text-slate-400 hover:text-red-500 p-2 rounded-lg hover:bg-slate-100 transition-colors"
                           title="Supprimer manuellement cette question de la file"
                         >
@@ -1433,6 +1615,763 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
           {/* ========================================================= */}
           {activeTab === 'settings' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {/* AMÉNAGEMENTS & PROFIL DYS PAR ENFANT (PLEINE LARGEUR) */}
+              <div className="lg:col-span-2 p-5 bg-gradient-to-br from-indigo-50/70 via-white to-amber-50/50 rounded-2xl border-2 border-indigo-200 flex flex-col gap-4">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h4 className="font-black text-slate-900 text-base flex items-center gap-2">
+                      <Sparkles className="w-5 h-5 text-indigo-600" />
+                      <span>
+                        Aménagements &amp; Profil Dys — {selectedProfile?.firstName || 'Enfant'}
+                      </span>
+                    </h4>
+                    <p className="text-xs text-slate-600 mt-0.5">
+                      Choisissez un préset en 1 clic adapté aux besoins de votre enfant ou ajustez chaque réglage finement.
+                    </p>
+                  </div>
+                  {dysConfig.preset === 'custom' && (
+                    <span className="text-[11px] font-black uppercase tracking-wide bg-indigo-100 text-indigo-800 border border-indigo-300 px-2.5 py-1 rounded-full">
+                      Personnalisé
+                    </span>
+                  )}
+                </div>
+
+                {/* 5 CARTES PRÉSETS EN 1 CLIC : STANDARD PLEINE LARGEUR + 4 CARTES DYS EN GRILLE 2×2 */}
+                {(() => {
+                  const standardCard = DYS_PRESET_CARDS.find((c) => c.id === 'standard');
+                  const dysCards = DYS_PRESET_CARDS.filter((c) => c.id !== 'standard');
+                  return (
+                    <div className="flex flex-col gap-3">
+                      {standardCard && (() => {
+                        const isSelected = dysConfig.preset === standardCard.id;
+                        const theme = DYS_CARD_STYLES[standardCard.id];
+                        return (
+                          <button
+                            key={standardCard.id}
+                            type="button"
+                            onClick={() => handleApplyDysPreset(standardCard.id)}
+                            className={`w-full p-3.5 rounded-2xl border-2 text-left transition-all flex flex-col md:flex-row md:items-center justify-between gap-2.5 ${
+                              isSelected ? theme.selectedCard : theme.unselectedCard
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span
+                                className={`w-8 h-8 rounded-xl border flex items-center justify-center text-base shrink-0 ${
+                                  isSelected ? theme.iconBadgeSelected : theme.iconBadgeUnselected
+                                }`}
+                              >
+                                {standardCard.emoji}
+                              </span>
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="font-black text-sm">{standardCard.title}</span>
+                                  {isSelected && (
+                                    <span className="text-[10px] font-black uppercase bg-white/20 px-2 py-0.5 rounded-full">
+                                      Actif
+                                    </span>
+                                  )}
+                                </div>
+                                <p
+                                  className={`text-xs leading-snug ${
+                                    isSelected ? theme.summarySelected : 'text-slate-600'
+                                  }`}
+                                >
+                                  {standardCard.summary}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex flex-wrap gap-1 md:justify-end shrink-0">
+                              {standardCard.highlights.map((h) => (
+                                <span
+                                  key={h}
+                                  className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                                    isSelected ? 'bg-white/15 text-white' : theme.pillUnselected
+                                  }`}
+                                >
+                                  {h}
+                                </span>
+                              ))}
+                            </div>
+                          </button>
+                        );
+                      })()}
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {dysCards.map((card) => {
+                          const isSelected = dysConfig.preset === card.id;
+                          const theme = DYS_CARD_STYLES[card.id];
+                          return (
+                            <button
+                              key={card.id}
+                              type="button"
+                              onClick={() => handleApplyDysPreset(card.id)}
+                              className={`p-3.5 rounded-2xl border-2 text-left transition-all flex flex-col justify-between gap-2 ${
+                                isSelected ? theme.selectedCard : theme.unselectedCard
+                              }`}
+                            >
+                              <div className="flex flex-col gap-1.5">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="font-black text-sm flex items-center gap-2 min-w-0">
+                                    <span
+                                      className={`w-7 h-7 rounded-xl border flex items-center justify-center text-sm shrink-0 ${
+                                        isSelected
+                                          ? theme.iconBadgeSelected
+                                          : theme.iconBadgeUnselected
+                                      }`}
+                                    >
+                                      {card.emoji}
+                                    </span>
+                                    <span className="leading-tight">{card.title}</span>
+                                  </span>
+                                  {isSelected && (
+                                    <span className="text-[10px] font-black uppercase bg-white/20 px-2 py-0.5 rounded-full shrink-0">
+                                      Actif
+                                    </span>
+                                  )}
+                                </div>
+                                <p
+                                  className={`text-xs leading-snug ${
+                                    isSelected ? theme.summarySelected : 'text-slate-600'
+                                  }`}
+                                >
+                                  {card.summary}
+                                </p>
+                              </div>
+                              <div className="flex flex-wrap gap-1 pt-0.5">
+                                {card.highlights.map((h) => (
+                                  <span
+                                    key={h}
+                                    className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                                      isSelected ? 'bg-white/15 text-white' : theme.pillUnselected
+                                    }`}
+                                  >
+                                    {h}
+                                  </span>
+                                ))}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* ACCORDÉON PERSONNALISATION FINE */}
+                <div className="border border-slate-200 rounded-xl bg-white overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setIsFineTuningOpen((prev) => !prev)}
+                    aria-expanded={isFineTuningOpen}
+                    className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-50 transition-colors"
+                  >
+                    <span className="font-extrabold text-sm text-slate-800 flex items-center gap-2">
+                      <Sliders className="w-4 h-4 text-indigo-600" />
+                      <span>Personnalisation fine</span>
+                    </span>
+                    <span className="text-xs font-bold text-slate-500 flex items-center gap-1">
+                      <span>{isFineTuningOpen ? 'Masquer' : 'Afficher les réglages'}</span>
+                      {isFineTuningOpen ? (
+                        <ChevronUp className="w-4 h-4" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4" />
+                      )}
+                    </span>
+                  </button>
+
+                  {isFineTuningOpen && (
+                    <div className="p-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50/50">
+                      {/* 1. Lecture automatique des énoncés + délai */}
+                      <div className="p-3.5 bg-white rounded-xl border border-slate-200 flex flex-col gap-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <div className="font-bold text-xs sm:text-sm text-slate-800">
+                              Lecture automatique des énoncés
+                            </div>
+                            <div className="text-[11px] text-slate-500">
+                              Lit la consigne à voix haute automatiquement.
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={dysConfig.autoReadPrompt}
+                            onClick={() =>
+                              handleUpdateDysField({ autoReadPrompt: !dysConfig.autoReadPrompt })
+                            }
+                            className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                              dysConfig.autoReadPrompt ? 'bg-indigo-600' : 'bg-slate-300'
+                            }`}
+                          >
+                            <span
+                              className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition ${
+                                dysConfig.autoReadPrompt ? 'translate-x-5' : 'translate-x-0'
+                              }`}
+                            />
+                          </button>
+                        </div>
+                        {dysConfig.autoReadPrompt && (
+                          <div className="flex items-center gap-1.5 flex-wrap pt-1 border-t border-slate-100">
+                            <span className="text-[11px] font-bold text-slate-500 mr-1">Délai :</span>
+                            {([0, 1500, 3000] as AutoReadDelayMs[]).map((ms) => (
+                              <button
+                                key={ms}
+                                type="button"
+                                onClick={() => handleUpdateDysField({ autoReadDelayMs: ms })}
+                                className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition-colors ${
+                                  dysConfig.autoReadDelayMs === ms
+                                    ? 'bg-indigo-600 text-white border-indigo-600'
+                                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-indigo-300'
+                                }`}
+                              >
+                                {ms === 0 ? 'Immédiat' : `${ms / 1000} s`}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* 2. Lecture des options QCM */}
+                      <div className="p-3.5 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                        <div>
+                          <div className="font-bold text-xs sm:text-sm text-slate-800">
+                            Bouton 🔊 sur chaque option QCM
+                          </div>
+                          <div className="text-[11px] text-slate-500">
+                            Permet d&apos;écouter chaque choix sans le sélectionner.
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={dysConfig.readOptionsAloud}
+                          onClick={() =>
+                            handleUpdateDysField({ readOptionsAloud: !dysConfig.readOptionsAloud })
+                          }
+                          className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                            dysConfig.readOptionsAloud ? 'bg-indigo-600' : 'bg-slate-300'
+                          }`}
+                        >
+                          <span
+                            className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition ${
+                              dysConfig.readOptionsAloud ? 'translate-x-5' : 'translate-x-0'
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      {/* 3. Débit vocal (0.75 à 1.05) */}
+                      <div className="p-3.5 bg-white rounded-xl border border-slate-200 flex flex-col gap-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-xs sm:text-sm text-slate-800">
+                            Vitesse de la voix :{' '}
+                            <span className="text-indigo-700">{dysConfig.speechRate.toFixed(2)}×</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              speakText(
+                                'Bonjour ! Voici ma vitesse de lecture actuelle.',
+                                undefined,
+                                dysConfig.speechRate
+                              )
+                            }
+                            className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px] flex items-center gap-1"
+                          >
+                            <Volume2 className="w-3.5 h-3.5" />
+                            Tester
+                          </button>
+                        </div>
+                        <input
+                          type="range"
+                          min={0.75}
+                          max={1.05}
+                          step={0.05}
+                          value={dysConfig.speechRate}
+                          onChange={(e) =>
+                            handleUpdateDysField({ speechRate: parseFloat(e.target.value) })
+                          }
+                          className="w-full accent-indigo-600"
+                        />
+                        <div className="flex justify-between text-[10px] font-bold text-slate-400">
+                          <span>Lent (0,75×)</span>
+                          <span>Normal (0,95×)</span>
+                          <span>Vif (1,05×)</span>
+                        </div>
+                      </div>
+
+                      {/* 4. Confort de lecture (taille / espacement) */}
+                      <div className="p-3.5 bg-white rounded-xl border border-slate-200 flex flex-col gap-2">
+                        <div className="font-bold text-xs sm:text-sm text-slate-800">
+                          Confort de lecture (taille &amp; espacements)
+                        </div>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {(
+                            [
+                              { id: 'standard', label: 'Standard' },
+                              { id: 'large', label: 'Grand' },
+                              { id: 'xl', label: 'Très grand' },
+                            ] as { id: ReadingComfortLevel; label: string }[]
+                          ).map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => handleUpdateDysField({ readingComfort: opt.id })}
+                              className={`py-1.5 px-2 rounded-lg text-xs font-extrabold border transition-colors ${
+                                dysConfig.readingComfort === opt.id
+                                  ? 'bg-indigo-600 text-white border-indigo-600'
+                                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-indigo-300'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* 5. Guide visuel horizontal */}
+                      <div className="p-3.5 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                        <div>
+                          <div className="font-bold text-xs sm:text-sm text-slate-800">
+                            Guide de lecture horizontal
+                          </div>
+                          <div className="text-[11px] text-slate-500">
+                            Surlignage discret sur les énoncés longs pour suivre les lignes.
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={dysConfig.readingRuler}
+                          onClick={() =>
+                            handleUpdateDysField({ readingRuler: !dysConfig.readingRuler })
+                          }
+                          className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                            dysConfig.readingRuler ? 'bg-indigo-600' : 'bg-slate-300'
+                          }`}
+                        >
+                          <span
+                            className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition ${
+                              dysConfig.readingRuler ? 'translate-x-5' : 'translate-x-0'
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      {/* 6. Longueur de séance */}
+                      <div className="p-3.5 bg-white rounded-xl border border-slate-200 flex flex-col gap-2">
+                        <div className="font-bold text-xs sm:text-sm text-slate-800">
+                          Longueur d&apos;une séance
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {(['auto', 8, 10, 15, 20] as SessionLengthSetting[]).map((len) => (
+                            <button
+                              key={String(len)}
+                              type="button"
+                              onClick={() => handleUpdateDysField({ sessionLength: len })}
+                              className={`px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition-colors ${
+                                dysConfig.sessionLength === len
+                                  ? 'bg-indigo-600 text-white border-indigo-600'
+                                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-indigo-300'
+                              }`}
+                            >
+                              {len === 'auto'
+                                ? `Auto (${resolveSessionLength(currentLevel, 'auto')} q.)`
+                                : `${len} q.`}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* 7. Mode Zen (animations apaisées) */}
+                      <div className="p-3.5 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                        <div>
+                          <div className="font-bold text-xs sm:text-sm text-slate-800">
+                            Mode Zen (animations réduites)
+                          </div>
+                          <div className="text-[11px] text-slate-500">
+                            Coupe confettis, rebonds et mouvements distrayants en séance.
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={dysConfig.zenAnimations}
+                          onClick={() =>
+                            handleUpdateDysField({ zenAnimations: !dysConfig.zenAnimations })
+                          }
+                          className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                            dysConfig.zenAnimations ? 'bg-emerald-500' : 'bg-slate-300'
+                          }`}
+                        >
+                          <span
+                            className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition ${
+                              dysConfig.zenAnimations ? 'translate-x-5' : 'translate-x-0'
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      {/* 8. Barème bienveillant sans malus */}
+                      <div className="p-3.5 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                        <div>
+                          <div className="font-bold text-xs sm:text-sm text-slate-800">
+                            Barème bienveillant (0 malus)
+                          </div>
+                          <div className="text-[11px] text-slate-500">
+                            Si le temps d&apos;écran est actif : aucun retrait sur erreur, bonus d&apos;effort uniquement.
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={dysConfig.gentleScoring}
+                          onClick={() =>
+                            handleUpdateDysField({ gentleScoring: !dysConfig.gentleScoring })
+                          }
+                          className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                            dysConfig.gentleScoring ? 'bg-emerald-500' : 'bg-slate-300'
+                          }`}
+                        >
+                          <span
+                            className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition ${
+                              dysConfig.gentleScoring ? 'translate-x-5' : 'translate-x-0'
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      {/* 9. Dictée tolérante aux accents */}
+                      <div className="p-3.5 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                        <div>
+                          <div className="font-bold text-xs sm:text-sm text-slate-800">
+                            Dictée tolérante aux accents
+                          </div>
+                          <div className="text-[11px] text-slate-500">
+                            Accepte une saisie juste sans les accents tout en affichant un rappel doux.
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={dysConfig.dictationMode === 'accent_tolerant'}
+                          onClick={() =>
+                            handleUpdateDysField({
+                              dictationMode:
+                                dysConfig.dictationMode === 'accent_tolerant'
+                                  ? 'strict'
+                                  : 'accent_tolerant',
+                            })
+                          }
+                          className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                            dysConfig.dictationMode === 'accent_tolerant'
+                              ? 'bg-indigo-600'
+                              : 'bg-slate-300'
+                          }`}
+                        >
+                          <span
+                            className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition ${
+                              dysConfig.dictationMode === 'accent_tolerant'
+                                ? 'translate-x-5'
+                                : 'translate-x-0'
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      {/* 10. Diff lettre-par-lettre en remédiation dictée */}
+                      <div className="p-3.5 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                        <div>
+                          <div className="font-bold text-xs sm:text-sm text-slate-800">
+                            Diff visuel lettre-par-lettre (dictée)
+                          </div>
+                          <div className="text-[11px] text-slate-500">
+                            Surligne les lettres justes et manquantes lors de la correction d&apos;une dictée.
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={dysConfig.showDictationDiff}
+                          onClick={() =>
+                            handleUpdateDysField({
+                              showDictationDiff: !dysConfig.showDictationDiff,
+                            })
+                          }
+                          className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                            dysConfig.showDictationDiff ? 'bg-indigo-600' : 'bg-slate-300'
+                          }`}
+                        >
+                          <span
+                            className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition ${
+                              dysConfig.showDictationDiff ? 'translate-x-5' : 'translate-x-0'
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      {/* 11. Réduction du quota de dictées */}
+                      <div className="p-3.5 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                        <div>
+                          <div className="font-bold text-xs sm:text-sm text-slate-800">
+                            Alléger les dictées (max 1 / série)
+                          </div>
+                          <div className="text-[11px] text-slate-500">
+                            Plafonne à 1 dictée par série mixte primaire au lieu de 3.
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={dysConfig.reduceDictationQuota}
+                          onClick={() =>
+                            handleUpdateDysField({
+                              reduceDictationQuota: !dysConfig.reduceDictationQuota,
+                            })
+                          }
+                          className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                            dysConfig.reduceDictationQuota ? 'bg-indigo-600' : 'bg-slate-300'
+                          }`}
+                        >
+                          <span
+                            className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition ${
+                              dysConfig.reduceDictationQuota ? 'translate-x-5' : 'translate-x-0'
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      {/* 12. Frise historique verticale */}
+                      <div className="p-3.5 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                        <div>
+                          <div className="font-bold text-xs sm:text-sm text-slate-800">
+                            Frise historique verticale
+                          </div>
+                          <div className="text-[11px] text-slate-500">
+                            Empile les périodes en 1 colonne sans défilement horizontal.
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={dysConfig.verticalTimeline}
+                          onClick={() =>
+                            handleUpdateDysField({
+                              verticalTimeline: !dysConfig.verticalTimeline,
+                            })
+                          }
+                          className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                            dysConfig.verticalTimeline ? 'bg-emerald-500' : 'bg-slate-300'
+                          }`}
+                        >
+                          <span
+                            className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition ${
+                              dysConfig.verticalTimeline ? 'translate-x-5' : 'translate-x-0'
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      {/* 13. Réduction des distracteurs QCM (3 choix au lieu de 4) */}
+                      <div className="p-3.5 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                        <div>
+                          <div className="font-bold text-xs sm:text-sm text-slate-800">
+                            QCM allégés (3 choix au lieu de 4)
+                          </div>
+                          <div className="text-[11px] text-slate-500">
+                            Réduit la charge visuelle en masquant 1 distracteur (hors Brevet Blanc).
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={dysConfig.reducedDistractors}
+                          onClick={() =>
+                            handleUpdateDysField({
+                              reducedDistractors: !dysConfig.reducedDistractors,
+                            })
+                          }
+                          className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                            dysConfig.reducedDistractors ? 'bg-emerald-500' : 'bg-slate-300'
+                          }`}
+                        >
+                          <span
+                            className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition ${
+                              dysConfig.reducedDistractors ? 'translate-x-5' : 'translate-x-0'
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      {/* 14. Questions Défi Passerelle (niveau N+1) */}
+                      <div className="p-3.5 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                        <div>
+                          <div className="font-bold text-xs sm:text-sm text-slate-800">
+                            Défis Passerelle (niveau N+1)
+                          </div>
+                          <div className="text-[11px] text-slate-500">
+                            Propose 1 à 2 questions du niveau supérieur (0 malus, +2 ⭐) quand l&apos;élève est très à l&apos;aise (CE1 à 4ème).
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={dysConfig.enableBridgeChallenges}
+                          onClick={() =>
+                            handleUpdateDysField({
+                              enableBridgeChallenges: !dysConfig.enableBridgeChallenges,
+                            })
+                          }
+                          className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                            dysConfig.enableBridgeChallenges ? 'bg-indigo-600' : 'bg-slate-300'
+                          }`}
+                        >
+                          <span
+                            className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition ${
+                              dysConfig.enableBridgeChallenges ? 'translate-x-5' : 'translate-x-0'
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      {/* 15. Boîte à outils Dyscalculie non pénalisée */}
+                      <div className="p-3.5 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                        <div>
+                          <div className="font-bold text-xs sm:text-sm text-slate-800">
+                            Boîte à outils Maths / Dyscalculie 🧮
+                          </div>
+                          <div className="text-[11px] text-slate-500">
+                            Table de Pythagore, droite numérique et tableau C/D/U accessibles en maths sans aucun malus (hors Brevet Blanc).
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={dysConfig.mathToolboxEnabled}
+                          onClick={() =>
+                            handleUpdateDysField({
+                              mathToolboxEnabled: !dysConfig.mathToolboxEnabled,
+                            })
+                          }
+                          className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                            dysConfig.mathToolboxEnabled ? 'bg-emerald-500' : 'bg-slate-300'
+                          }`}
+                        >
+                          <span
+                            className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition ${
+                              dysConfig.mathToolboxEnabled ? 'translate-x-5' : 'translate-x-0'
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      {/* 16. Mode Défi Chrono opt-in et bienveillant */}
+                      <div className="p-3.5 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                        <div>
+                          <div className="font-bold text-xs sm:text-sm text-slate-800">
+                            Autoriser le mode Défi Chrono (élèves rapides) ⚡
+                          </div>
+                          <div className="text-[11px] text-slate-500">
+                            Reste strictement facultatif côté élève et non punitif : à 0 s, la question continue normalement et seul le bonus +1 ⭐ ⚡ n&apos;est plus attribué (toujours désactivé dans les présets Dys et en Brevet Blanc).
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={dysConfig.allowChronoMode}
+                          onClick={() =>
+                            handleUpdateDysField({
+                              allowChronoMode: !dysConfig.allowChronoMode,
+                            })
+                          }
+                          className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                            dysConfig.allowChronoMode ? 'bg-amber-500' : 'bg-slate-300'
+                          }`}
+                        >
+                          <span
+                            className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition ${
+                              dysConfig.allowChronoMode ? 'translate-x-5' : 'translate-x-0'
+                            }`}
+                          />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* SÉLECTEUR DE PALIER DE DIFFICULTÉ PROCÉDURAL (STANDARD / DÉFI / EXPERT) */}
+                <div className="p-4 bg-white rounded-xl border border-indigo-200 flex flex-col gap-3">
+                  <div>
+                    <div className="font-extrabold text-sm text-slate-800 flex items-center gap-2">
+                      <span>🎯 Palier de difficulté procédural</span>
+                    </div>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Choisissez le niveau d&apos;exigence des exercices de maths et sciences générés pour{' '}
+                      <strong>{selectedProfile?.firstName || 'cet enfant'}</strong> (hors Brevet Blanc).
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {(
+                      [
+                        {
+                          id: 'standard',
+                          title: '✨ Standard',
+                          desc: 'QCM classiques à 4 choix et exercices guidés.',
+                          activeClass: 'bg-indigo-600 text-white border-indigo-600 ring-2 ring-indigo-200',
+                        },
+                        {
+                          id: 'challenge',
+                          title: '⚡ Défi',
+                          desc: 'Saisie directe au clavier/pavé numérique sans QCM sur les calculs.',
+                          activeClass: 'bg-amber-600 text-white border-amber-600 ring-2 ring-amber-200',
+                        },
+                        {
+                          id: 'expert',
+                          title: '🔥 Expert',
+                          desc: 'Saisie directe + problèmes procéduraux à 2 étapes adaptés au cycle.',
+                          activeClass: 'bg-rose-600 text-white border-rose-600 ring-2 ring-rose-200',
+                        },
+                      ] as { id: DifficultyTier; title: string; desc: string; activeClass: string }[]
+                    ).map((tier) => {
+                      const isSelected = dysConfig.difficultyTier === tier.id;
+                      return (
+                        <button
+                          key={tier.id}
+                          type="button"
+                          onClick={() => {
+                            handleUpdateDysField({ difficultyTier: tier.id });
+                            showNotice(
+                              `Palier « ${tier.title} » activé pour ${selectedProfile?.firstName || 'cet enfant'} !`
+                            );
+                          }}
+                          className={`p-3 rounded-xl border-2 text-left transition-all flex flex-col gap-1 ${
+                            isSelected
+                              ? `${tier.activeClass} shadow-md`
+                              : 'bg-slate-50 text-slate-800 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="font-black text-xs sm:text-sm">{tier.title}</span>
+                            {isSelected && (
+                              <span className="text-[10px] font-black uppercase bg-white/20 px-2 py-0.5 rounded-full">
+                                Actif
+                              </span>
+                            )}
+                          </div>
+                          <span
+                            className={`text-[11px] leading-snug ${
+                              isSelected ? 'text-white/90' : 'text-slate-500'
+                            }`}
+                          >
+                            {tier.desc}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
               {/* SÉLECTEUR DE MODE ENTRAÎNEMENT VS ÉVALUATION (PLEINE LARGEUR) */}
               <div className="lg:col-span-2 p-4 bg-slate-50 rounded-2xl border-2 border-indigo-200 flex flex-col gap-3">
                 <div className="flex items-center gap-2">
@@ -1442,7 +2381,9 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                   </h4>
                 </div>
                 <p className="text-xs text-slate-500">
-                  En mode Automatique, l&apos;application active le Mode Évaluation (Temps d&apos;écran) les jours configurés ({formatAllowedDaysLabel(allowedDaysInput)}).
+                  {screenTimeEnabledInput
+                    ? `En mode Automatique, l'application active le Mode Évaluation (Temps d'écran) les jours configurés (${formatAllowedDaysLabel(allowedDaysInput)}).`
+                    : `Le contrat Temps d'écran est désactivé pour ${selectedProfile?.firstName || 'cet enfant'} : l'application reste en mode Apprentissage & Assiduité.`}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
                   <button
@@ -1622,34 +2563,6 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                     Ajouter
                   </button>
                 </form>
-              </div>
-
-              {/* ANIMATIONS DOUCES DE LA MASCOTTE (kitsune_calm_mascot) */}
-              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
-                <div>
-                  <h4 className="font-bold text-slate-800 text-sm flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-orange-500" />
-                    Animations douces de la mascotte
-                  </h4>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Réduit les mouvements de Kitsune (utile pour les profils sensibles ou TDA).
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={calmMascot}
-                  onClick={handleToggleCalmMascot}
-                  className={`relative inline-flex h-8 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
-                    calmMascot ? 'bg-emerald-500' : 'bg-slate-300'
-                  }`}
-                >
-                  <span
-                    className={`pointer-events-none inline-block h-7 w-7 transform rounded-full bg-white shadow transition duration-200 ${
-                      calmMascot ? 'translate-x-6' : 'translate-x-0'
-                    }`}
-                  />
-                </button>
               </div>
 
               {/* CHOIX DE LA VOIX FRANÇAISE (TTS) */}

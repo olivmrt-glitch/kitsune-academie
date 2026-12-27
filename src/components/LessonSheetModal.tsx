@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   BookOpen,
   Lightbulb,
@@ -15,16 +15,20 @@ import {
   GraduationCap,
   ChevronRight,
 } from 'lucide-react';
+import { Level, isCollegeLevel } from '../types';
+import { LEVEL_CURRICULUM_META } from '../data/curriculumReferentiel';
 import {
-  CM1_LESSON_SHEETS,
-  Cm1LessonSheet,
-  Cm1SheetSubjectGroup,
-  buildCm1SheetSpeechText,
-} from '../data/cm1LessonSheets';
+  LessonSheet,
+  LessonSheetSubjectGroup,
+  buildLessonSheetSpeechText,
+  getLessonSheetsForLevel,
+  getViewedLessonSheetIds,
+  markLessonSheetViewed,
+} from '../utils/lessonSheetResolver';
 import { speakText, stopSpeech } from '../utils/speech';
 
 interface Cm1LessonSheetBodyProps {
-  sheet: Cm1LessonSheet;
+  sheet: LessonSheet;
   compact?: boolean;
 }
 
@@ -175,19 +179,33 @@ export const Cm1LessonSheetBody: React.FC<Cm1LessonSheetBodyProps> = ({
 };
 
 interface LessonSheetModalProps {
-  sheet: Cm1LessonSheet;
+  sheet: LessonSheet;
+  level?: Level;
+  profileId?: string | null;
   onClose: () => void;
-  /** Affiché lorsqu'on ouvre la fiche depuis l'accueil / le classeur CM1 (hors série en cours) */
-  onStartFlashQuiz?: (sheet: Cm1LessonSheet) => void;
+  /** Affiché lorsqu'on ouvre la fiche depuis l'accueil / le classeur (hors série en cours) */
+  onStartFlashQuiz?: (sheet: LessonSheet) => void;
+  onSheetViewed?: () => void;
   isRecommendedLacune?: boolean;
 }
 
 export const LessonSheetModal: React.FC<LessonSheetModalProps> = ({
   sheet,
+  level = 'CM1',
+  profileId,
   onClose,
   onStartFlashQuiz,
+  onSheetViewed,
   isRecommendedLacune = false,
 }) => {
+  const isCollege = isCollegeLevel(level);
+  const levelLabel = LEVEL_CURRICULUM_META[level].label;
+
+  useEffect(() => {
+    markLessonSheetViewed(sheet.id, profileId);
+    if (onSheetViewed) onSheetViewed();
+  }, [sheet.id, profileId]);
+
   const handleClose = () => {
     stopSpeech();
     onClose();
@@ -198,11 +216,17 @@ export const LessonSheetModal: React.FC<LessonSheetModalProps> = ({
       className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="cm1-sheet-modal-title"
+      aria-labelledby="lesson-sheet-modal-title"
     >
       <div className="bg-[#FFFDF9] border-3 border-indigo-200 rounded-3xl shadow-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-scale-up">
         {/* EN-TÊTE DE LA FICHE MÉMO */}
-        <div className="bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-700 text-white px-5 sm:px-7 py-5 flex items-start justify-between gap-4">
+        <div
+          className={`text-white px-5 sm:px-7 py-5 flex items-start justify-between gap-4 ${
+            isCollege
+              ? 'bg-gradient-to-r from-slate-800 via-indigo-900 to-slate-900'
+              : 'bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-700'
+          }`}
+        >
           <div className="flex items-start gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-2xl flex-shrink-0 shadow-sm">
               {sheet.icon}
@@ -210,12 +234,17 @@ export const LessonSheetModal: React.FC<LessonSheetModalProps> = ({
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[11px] font-black uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">
-                  Fiche Mémo CM1 • {sheet.subjectGroup}
+                  {isCollege ? `Fiche Méthode ${levelLabel}` : `Fiche Mémo ${levelLabel}`} • {sheet.subjectGroup}
                 </span>
                 <span className="text-[11px] font-bold bg-indigo-950/40 px-2.5 py-0.5 rounded-full flex items-center gap-1">
                   <Clock className="w-3 h-3" />
                   Lecture ~{sheet.readingSeconds} s
                 </span>
+                {sheet.isAutoSynthesized && (
+                  <span className="text-[11px] font-bold bg-sky-400/25 border border-sky-300/40 px-2.5 py-0.5 rounded-full">
+                    Synthèse ciblée
+                  </span>
+                )}
                 {isRecommendedLacune && (
                   <span className="text-[11px] font-black bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full flex items-center gap-1">
                     <Sparkles className="w-3 h-3" />
@@ -224,7 +253,7 @@ export const LessonSheetModal: React.FC<LessonSheetModalProps> = ({
                 )}
               </div>
               <h3
-                id="cm1-sheet-modal-title"
+                id="lesson-sheet-modal-title"
                 className="text-lg sm:text-2xl font-black text-white mt-1 leading-snug"
               >
                 {sheet.title}
@@ -254,7 +283,7 @@ export const LessonSheetModal: React.FC<LessonSheetModalProps> = ({
 
           <button
             type="button"
-            onClick={() => speakText(buildCm1SheetSpeechText(sheet))}
+            onClick={() => speakText(buildLessonSheetSpeechText(sheet))}
             className="text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm transition-all active:scale-95"
           >
             <Volume2 className="w-4 h-4" />
@@ -306,45 +335,63 @@ export const LessonSheetModal: React.FC<LessonSheetModalProps> = ({
   );
 };
 
-interface Cm1LessonLibraryModalProps {
+interface LessonLibraryModalProps {
+  level?: Level;
+  profileId?: string | null;
   recommendedEntries: Array<{
-    sheet: Cm1LessonSheet;
+    sheet: LessonSheet;
     lacuneCount: number;
     lastErrorAt: string;
   }>;
-  onSelectSheet: (sheet: Cm1LessonSheet) => void;
-  onStartFlashQuiz: (sheet: Cm1LessonSheet) => void;
+  onSelectSheet: (sheet: LessonSheet) => void;
+  onStartFlashQuiz: (sheet: LessonSheet) => void;
   onClose: () => void;
 }
 
-const SUBJECT_FILTERS: Array<'Toutes' | 'À réviser' | Cm1SheetSubjectGroup> = [
-  'Toutes',
-  'À réviser',
+const ALL_SUBJECT_ORDER: LessonSheetSubjectGroup[] = [
   'Orthographe',
   'Français',
   'Mathématiques',
+  'Sciences',
   'Histoire-Géo & Culture',
   'Anglais',
+  'Langues',
 ];
 
 /**
- * Classeur complet des 20 Fiches Mémo de cours CM1, avec filtre par matière et par lacunes actives
+ * Classeur multi-niveaux des Fiches Mémo / Fiches Méthode (CE1 → 3ème),
+ * avec filtre par matière, suivi des fiches vues et mise en avant des lacunes actives.
  */
-export const Cm1LessonLibraryModal: React.FC<Cm1LessonLibraryModalProps> = ({
+export const Cm1LessonLibraryModal: React.FC<LessonLibraryModalProps> = ({
+  level = 'CM1',
+  profileId,
   recommendedEntries,
   onSelectSheet,
   onStartFlashQuiz,
   onClose,
 }) => {
-  const [activeFilter, setActiveFilter] = useState<'Toutes' | 'À réviser' | Cm1SheetSubjectGroup>(
-    recommendedEntries.length > 0 ? 'À réviser' : 'Toutes'
-  );
+  const isCollege = isCollegeLevel(level);
+  const levelLabel = LEVEL_CURRICULUM_META[level].label;
+  const levelSheets = useMemo(() => getLessonSheetsForLevel(level), [level]);
+  const viewedIds = useMemo(() => getViewedLessonSheetIds(profileId), [profileId]);
+
+  const subjectFilters = useMemo(() => {
+    const presentGroups = new Set(levelSheets.map((s) => s.subjectGroup));
+    const orderedGroups = ALL_SUBJECT_ORDER.filter((g) => presentGroups.has(g));
+    return ['Toutes', 'À réviser', ...orderedGroups] as Array<
+      'Toutes' | 'À réviser' | LessonSheetSubjectGroup
+    >;
+  }, [levelSheets]);
+
+  const [activeFilter, setActiveFilter] = useState<
+    'Toutes' | 'À réviser' | LessonSheetSubjectGroup
+  >(recommendedEntries.length > 0 ? 'À réviser' : 'Toutes');
 
   const recommendedMap = new Map(
     recommendedEntries.map((entry) => [entry.sheet.id, entry.lacuneCount])
   );
 
-  const filteredSheets = CM1_LESSON_SHEETS.filter((sheet) => {
+  const filteredSheets = levelSheets.filter((sheet) => {
     if (activeFilter === 'Toutes') return true;
     if (activeFilter === 'À réviser') return recommendedMap.has(sheet.id);
     return sheet.subjectGroup === activeFilter;
@@ -358,17 +405,25 @@ export const Cm1LessonLibraryModal: React.FC<Cm1LessonLibraryModalProps> = ({
     >
       <div className="bg-[#FFFDF9] border-3 border-indigo-200 rounded-3xl shadow-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-scale-up">
         {/* EN-TÊTE */}
-        <div className="bg-gradient-to-r from-indigo-700 via-indigo-800 to-slate-900 text-white px-6 py-5 flex items-center justify-between gap-4">
+        <div
+          className={`text-white px-6 py-5 flex items-center justify-between gap-4 ${
+            isCollege
+              ? 'bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900'
+              : 'bg-gradient-to-r from-indigo-700 via-indigo-800 to-slate-900'
+          }`}
+        >
           <div className="flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center shadow-md flex-shrink-0">
               <BookOpen className="w-6 h-6" />
             </div>
             <div>
               <h3 className="text-xl sm:text-2xl font-black">
-                Classeur des Fiches Mémo de cours — CM1
+                {isCollege
+                  ? `Fiches Méthode & Révision — ${levelLabel}`
+                  : `Mon classeur de Fiches Mémo — ${levelLabel}`}
               </h3>
               <p className="text-xs sm:text-sm text-indigo-200">
-                20 fiches synthétiques alignées sur les attendus Éduscol, Canopé / Lumni, Sésamath &amp; Dubois-Buyse
+                {levelSheets.length} fiches synthétiques alignées sur les attendus Éduscol / BO ({LEVEL_CURRICULUM_META[level].cycleLabel})
               </p>
             </div>
           </div>
@@ -386,15 +441,15 @@ export const Cm1LessonLibraryModal: React.FC<Cm1LessonLibraryModalProps> = ({
         {/* FILTRES PAR MATIÈRE & LACUNES (avec indicateur discret de défilement latéral) */}
         <div className="relative bg-slate-50 border-b border-slate-200">
           <div className="px-6 pr-12 py-3 flex items-center gap-2 overflow-x-auto">
-            {SUBJECT_FILTERS.map((filter) => {
+            {subjectFilters.map((filter) => {
               if (filter === 'À réviser' && recommendedEntries.length === 0) return null;
               const isSelected = activeFilter === filter;
               const count =
                 filter === 'Toutes'
-                  ? CM1_LESSON_SHEETS.length
+                  ? levelSheets.length
                   : filter === 'À réviser'
                   ? recommendedEntries.length
-                  : CM1_LESSON_SHEETS.filter((s) => s.subjectGroup === filter).length;
+                  : levelSheets.filter((s) => s.subjectGroup === filter).length;
 
               return (
                 <button
@@ -430,6 +485,7 @@ export const Cm1LessonLibraryModal: React.FC<Cm1LessonLibraryModalProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filteredSheets.map((sheet) => {
               const lacuneWeight = recommendedMap.get(sheet.id) || 0;
+              const isViewed = viewedIds.has(sheet.id);
               return (
                 <div
                   key={sheet.id}
@@ -448,11 +504,15 @@ export const Cm1LessonLibraryModal: React.FC<Cm1LessonLibraryModalProps> = ({
                         <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600">
                           {sheet.subjectGroup}
                         </span>
-                        {lacuneWeight > 0 && (
+                        {lacuneWeight > 0 ? (
                           <span className="text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full">
                             🎯 Recommandée suite à tes erreurs
                           </span>
-                        )}
+                        ) : isViewed ? (
+                          <span className="text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
+                            ✓ Consultée
+                          </span>
+                        ) : null}
                       </div>
                       <h4 className="font-black text-slate-900 text-sm sm:text-base mt-0.5 leading-snug">
                         {sheet.title}

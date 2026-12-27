@@ -10,7 +10,11 @@ import {
   LEVEL_CURRICULUM_META,
   getCategoryDisplayForLevel,
 } from '../data/curriculumReferentiel';
-import { Cm1LessonSheet } from '../data/cm1LessonSheets';
+import {
+  LessonSheet,
+  getLessonSheetsForLevel,
+  getViewedLessonSheetIds,
+} from '../utils/lessonSheetResolver';
 import { PRIMARY_TABLES_CURRICULUM } from '../utils/multiplicationWorkshop';
 import {
   formatMinutes,
@@ -20,6 +24,11 @@ import {
 import { FoxMascot, FoxAccessory } from './FoxMascot';
 import { KitsuneHomeStage } from './KitsuneStage';
 import { KitsuneDailyState } from '../utils/kitsuneDaily';
+import {
+  MasteryBadgeTier,
+  SubjectBadge,
+  getSubjectBadgesForProfile,
+} from '../utils/statsAggregator';
 import {
   ArrowRight,
   Monitor,
@@ -38,15 +47,21 @@ import {
   Compass,
   Layers,
   CheckCircle2,
+  Award,
 } from 'lucide-react';
 
 export interface RecommendedCm1Entry {
-  sheet: Cm1LessonSheet;
+  sheet: LessonSheet;
 }
 
 export interface HomeViewProps {
   level: Level;
+  activeProfileId?: string | null;
+  sheetProgressTick?: number;
   appMode: AppMode;
+  screenTimeEnabled: boolean;
+  sessionQuestionCount: number;
+  gentleScoring: boolean;
   ps5State: PS5DayState;
   starsEarned: number;
   screenRules: {
@@ -63,6 +78,9 @@ export interface HomeViewProps {
   kitsuneDaily: KitsuneDailyState;
   currentAccessory: FoxAccessory;
   autoSpeech: boolean;
+  allowChronoMode: boolean;
+  chronoEnabled: boolean;
+  onToggleChronoEnabled: () => void;
   onStartSeries: (mode: 'mixed' | 'targeted' | 'redemption', category?: QuestionCategory) => void;
   onStartPlayStationSession: (minutes: number) => void;
   onStartWeeklyWordsDictation: () => void;
@@ -70,14 +88,12 @@ export interface HomeViewProps {
   onOpenMultiplicationHub: () => void;
   onOpenBrevetBlancIntro: () => void;
   onOpenCm1Library: () => void;
-  onOpenCm1Sheet: (sheet: Cm1LessonSheet) => void;
-  onStartCm1FlashQuiz: (sheet: Cm1LessonSheet) => void;
+  onOpenCm1Sheet: (sheet: LessonSheet) => void;
+  onStartCm1FlashQuiz: (sheet: LessonSheet) => void;
 }
 
 type PrimaryPole = 'francais' | 'maths' | 'decouverte';
 type C3Filter = 'all' | 'francais' | 'maths' | 'autres';
-
-const TOTAL_CM1_SHEETS = 20;
 
 function classifyPrimaryPole(cat: QuestionCategory, subject: string): PrimaryPole {
   const c = cat.toLowerCase();
@@ -119,7 +135,12 @@ function classifyPrimaryPole(cat: QuestionCategory, subject: string): PrimaryPol
 
 export const HomeView: React.FC<HomeViewProps> = ({
   level,
+  activeProfileId,
+  sheetProgressTick = 0,
   appMode,
+  screenTimeEnabled,
+  sessionQuestionCount,
+  gentleScoring,
   ps5State,
   starsEarned,
   screenRules,
@@ -128,6 +149,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
   kitsuneDaily,
   currentAccessory,
   autoSpeech,
+  allowChronoMode,
+  chronoEnabled,
+  onToggleChronoEnabled,
   onStartSeries,
   onStartPlayStationSession,
   onStartWeeklyWordsDictation,
@@ -141,11 +165,183 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const isCollege = isCollegeLevel(level);
   const isCycle2 = level === 'CE1' || level === 'CE2';
   const isCycle3Primary = level === 'CM1' || level === 'CM2';
+  const isScreenTimeEval = screenTimeEnabled && appMode === 'evaluation';
+  const isFirstOfficialDone = Boolean(ps5State.firstOfficialSeriesCompleted);
 
   const [activeC2Pole, setActiveC2Pole] = useState<PrimaryPole>('francais');
   const [activeC3Filter, setActiveC3Filter] = useState<C3Filter>('all');
+  const [selectedBadgeCat, setSelectedBadgeCat] = useState<QuestionCategory | null>(null);
 
   const activeCategories = LEVEL_CURRICULUM_META[level].activeCategories;
+
+  // Badges de maîtrise SRS (Bronze / Argent / Or) calculés purement à la lecture
+  const subjectBadges = useMemo(
+    () => getSubjectBadgesForProfile(level, activeProfileId),
+    [level, activeProfileId, sheetProgressTick]
+  );
+
+  // Commutateur opt-in « ⚡ Défi Chrono » (visible uniquement si autorisé par le parent, jamais en Brevet Blanc)
+  const renderChronoToggle = () => {
+    if (!allowChronoMode) return null;
+    return (
+      <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-0.5">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={chronoEnabled}
+          onClick={onToggleChronoEnabled}
+          className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-extrabold transition-all active:scale-95 ${
+            chronoEnabled
+              ? 'bg-amber-100 border-amber-400 text-amber-950 shadow-sm'
+              : 'bg-white/90 border-slate-200 text-slate-600 hover:border-amber-300 hover:text-amber-900'
+          }`}
+          title="Mode rapide optionnel : +1 ⭐ ⚡ par bonne réponse dans le temps, aucune pénalité à expiration"
+        >
+          <Zap className={`w-3.5 h-3.5 ${chronoEnabled ? 'text-amber-600 fill-amber-500' : 'text-slate-400'}`} />
+          <span>Défi Chrono</span>
+          <span
+            className={`px-1.5 py-0.5 rounded-md text-[10px] font-black uppercase ${
+              chronoEnabled ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-600'
+            }`}
+          >
+            {chronoEnabled ? 'ON' : 'OFF'}
+          </span>
+        </button>
+        {chronoEnabled && (
+          <span className="text-[11px] font-semibold text-amber-800">
+            +1 ⭐ ⚡ si juste dans le temps (0 malus à 0 s)
+          </span>
+        )}
+      </div>
+    );
+  };
+
+  // Bandeau compact « Mes badges de maîtrise » (Bronze / Argent / Or)
+  const renderMasteryBadgesStrip = () => {
+    if (subjectBadges.length === 0) return null;
+    const earned = subjectBadges.filter((b) => b.tier !== 'none');
+    const goldCount = earned.filter((b) => b.tier === 'gold').length;
+    const silverCount = earned.filter((b) => b.tier === 'silver').length;
+    const bronzeCount = earned.filter((b) => b.tier === 'bronze').length;
+
+    const activeBadge: SubjectBadge | undefined =
+      subjectBadges.find((b) => b.category === selectedBadgeCat) ||
+      earned[0] ||
+      subjectBadges[0];
+
+    const getTierVisual = (tier: MasteryBadgeTier) => {
+      switch (tier) {
+        case 'gold':
+          return {
+            medal: '🥇',
+            name: 'Or',
+            pill: 'bg-amber-50 border-amber-300 text-amber-950',
+          };
+        case 'silver':
+          return {
+            medal: '🥈',
+            name: 'Argent',
+            pill: 'bg-slate-100 border-slate-300 text-slate-800',
+          };
+        case 'bronze':
+          return {
+            medal: '🥉',
+            name: 'Bronze',
+            pill: 'bg-orange-50 border-orange-200 text-orange-900',
+          };
+        default:
+          return {
+            medal: '⚪',
+            name: 'À débloquer',
+            pill: 'bg-slate-50 border-slate-200 text-slate-500',
+          };
+      }
+    };
+
+    return (
+      <div
+        className={
+          isCollege
+            ? 'bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col gap-3'
+            : 'bg-gradient-to-br from-amber-50/70 via-white to-orange-50/60 border-2 border-amber-200/90 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-3'
+        }
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Award className={`w-4 h-4 ${isCollege ? 'text-indigo-600' : 'text-amber-600'}`} />
+            <h3 className={`font-black text-slate-900 ${isCollege ? 'text-sm sm:text-base' : 'text-base sm:text-lg'}`}>
+              Mes badges de maîtrise
+            </h3>
+          </div>
+          <div className="flex items-center gap-2 text-xs font-extrabold text-slate-700">
+            <span className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200">🥇 {goldCount}</span>
+            <span className="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200">🥈 {silverCount}</span>
+            <span className="px-2 py-0.5 rounded-full bg-orange-50 border border-orange-200">🥉 {bronzeCount}</span>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {(earned.length > 0 ? subjectBadges : subjectBadges.slice(0, 6)).map((b) => {
+            const vis = getTierVisual(b.tier);
+            const isSelected = activeBadge?.category === b.category;
+            return (
+              <button
+                key={b.category}
+                type="button"
+                onClick={() => setSelectedBadgeCat(b.category)}
+                title={`${b.label} (${vis.name}) — ${b.nextStepHint}`}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-extrabold transition-all ${
+                  vis.pill
+                } ${isSelected ? 'ring-2 ring-indigo-400 shadow-sm' : 'hover:opacity-90'}`}
+              >
+                <span>{vis.medal}</span>
+                <span className="max-w-[160px] truncate">{b.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {activeBadge && (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-200/70 text-xs">
+            <div className="text-slate-600 leading-snug">
+              <strong className="font-extrabold text-slate-900">{activeBadge.label} :</strong>{' '}
+              {activeBadge.nextStepHint}
+            </div>
+            {activeBadge.tier !== 'gold' && (
+              <button
+                type="button"
+                onClick={() => onStartSeries('targeted', activeBadge.category)}
+                className="self-start sm:self-auto px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-extrabold text-[11px] whitespace-nowrap transition-colors"
+              >
+                S&apos;entraîner →
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // Fiches Mémo / Fiches Méthode pour tous les niveaux (CM1 : 20 fiches, autres niveaux : 8 fiches piliers)
+  const levelSheets = useMemo(() => getLessonSheetsForLevel(level), [level]);
+  const totalLevelSheets = levelSheets.length;
+  const viewedSheetIds = useMemo(
+    () => getViewedLessonSheetIds(activeProfileId),
+    [activeProfileId, sheetProgressTick]
+  );
+  const recommendedSheetIdSet = useMemo(
+    () => new Set(recommendedCm1Entries.map((e) => e.sheet.id)),
+    [recommendedCm1Entries]
+  );
+  const completedSheetsCount = useMemo(() => {
+    if (level === 'CM1') {
+      return Math.max(0, totalLevelSheets - recommendedCm1Entries.length);
+    }
+    return levelSheets.filter(
+      (s) => viewedSheetIds.has(s.id) && !recommendedSheetIdSet.has(s.id)
+    ).length;
+  }, [level, totalLevelSheets, recommendedCm1Entries.length, levelSheets, viewedSheetIds, recommendedSheetIdSet]);
+  const topRecommendedSheet = recommendedCm1Entries[0]?.sheet;
 
   const categorizedItems = useMemo(
     () =>
@@ -159,7 +355,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
   // Jauge réutilisable (Écran vs Étoiles) adaptée au cycle
   const renderDailyGauge = (compact = false) => {
-    if (appMode === 'evaluation') {
+    if (isScreenTimeEval) {
       const pct = Math.min(
         100,
         Math.max(10, Math.round((ps5State.minutes / Math.max(1, screenRules.maxMinutes)) * 100))
@@ -218,7 +414,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           />
         </div>
         <div className="flex items-center justify-between text-[10px] font-bold text-emerald-700/80">
-          <span>Entraînement sans malus</span>
+          <span>{screenTimeEnabled ? 'Entraînement sans malus' : 'Apprentissage & Assiduité'}</span>
           <span>Prochain palier : {Math.ceil((starsEarned + 1) / 20) * 20}</span>
         </div>
       </div>
@@ -259,7 +455,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         {/* CARTE HERO DOUCE & AÉRÉE */}
         <div
           className={`border-2 rounded-3xl overflow-hidden shadow-md ${
-            appMode === 'training'
+            !isScreenTimeEval
               ? 'bg-gradient-to-br from-emerald-50/90 via-white to-amber-50/60 border-emerald-200'
               : 'bg-gradient-to-br from-amber-50/90 via-white to-orange-50/60 border-amber-200'
           }`}
@@ -267,19 +463,23 @@ export const HomeView: React.FC<HomeViewProps> = ({
           {/* Ruban simple sans jargon */}
           <div
             className={`px-5 sm:px-7 py-2.5 text-white flex flex-wrap items-center justify-between gap-2 ${
-              appMode === 'training'
+              !isScreenTimeEval
                 ? 'bg-gradient-to-r from-emerald-600 to-teal-600'
                 : 'bg-gradient-to-r from-orange-600 to-amber-600'
             }`}
           >
             <span className="text-xs sm:text-sm font-black tracking-wide">
-              {appMode === 'training'
+              {!screenTimeEnabled
+                ? `⭐ Apprentissage du ${getDayName()} — À ton rythme`
+                : !isScreenTimeEval
                 ? `📚 Entraînement du ${getDayName()} — Zéro stress`
                 : `🖥️ Défi du ${getDayName()} — Temps d’écran`}
             </span>
             <span className="text-xs font-extrabold bg-white/20 px-3 py-0.5 rounded-full">
-              {appMode === 'training'
+              {!isScreenTimeEval
                 ? '+1 ⭐ par bonne réponse'
+                : isFirstOfficialDone
+                ? `Temps acquis : ${formatMinutes(ps5State.minutes)} • Séries bonus ⭐`
                 : `Actuel : ${formatMinutes(ps5State.minutes)}`}
             </span>
           </div>
@@ -297,9 +497,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </h2>
 
               <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
-                {appMode === 'evaluation'
-                  ? '20 petites questions pour gagner ton temps d’écran du jour. Prends bien ton temps pour lire !'
-                  : '20 petites questions pour t’entraîner tranquillement et gagner plein d’étoiles !'}
+                {isScreenTimeEval && !isFirstOfficialDone
+                  ? `${sessionQuestionCount} petites questions pour gagner ton temps d’écran du jour. Prends bien ton temps pour lire !`
+                  : `${sessionQuestionCount} petites questions pour t’entraîner tranquillement et gagner plein d’étoiles !`}
               </p>
 
               {/* Boutons tactiles min-h-[56px] et texte 18px */}
@@ -308,16 +508,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   type="button"
                   onClick={() => onStartSeries('mixed')}
                   className={`flex-1 min-h-[58px] active:scale-95 text-white font-black text-[18px] px-6 py-4 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2.5 ${
-                    appMode === 'training'
+                    !isScreenTimeEval
                       ? 'bg-emerald-600 hover:bg-emerald-700'
                       : 'bg-orange-600 hover:bg-orange-700'
                   }`}
                 >
-                  <span>🚀 C’est parti ! (20 questions)</span>
+                  <span>🚀 C’est parti ! ({sessionQuestionCount} questions)</span>
                   <ArrowRight className="w-5 h-5 flex-shrink-0" />
                 </button>
 
-                {appMode === 'evaluation' && ps5State.minutes > 0 && (
+                {isScreenTimeEval && ps5State.minutes > 0 && (
                   <button
                     type="button"
                     onClick={() => onStartPlayStationSession(ps5State.minutes)}
@@ -328,6 +528,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   </button>
                 )}
               </div>
+              {renderChronoToggle()}
             </div>
 
             {/* Droite : Kitsune animé + jauge */}
@@ -335,7 +536,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <div className="w-full rounded-2xl border-2 border-orange-200/80 bg-white/95 p-4 flex flex-col justify-between items-center gap-3 shadow-sm">
                 <KitsuneHomeStage
                   dailyState={kitsuneDaily}
-                  isRedemptionUnlocked={ps5State.isRedemptionUnlocked}
+                  isRedemptionUnlocked={isScreenTimeEval && ps5State.isRedemptionUnlocked}
                   muted={!autoSpeech}
                 />
                 {renderDailyGauge(true)}
@@ -345,7 +546,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
 
         {/* BANNIÈRE RATTRAPAGE EXPRESS (SI ÉLIGIBLE) */}
-        {appMode === 'evaluation' && ps5State.isRedemptionUnlocked && (
+        {isScreenTimeEval && ps5State.isRedemptionUnlocked && (
           <div className="bg-gradient-to-r from-rose-500 to-red-600 text-white rounded-3xl p-5 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <span className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl flex-shrink-0">
@@ -368,8 +569,67 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
         )}
 
-        {/* ATELIERS PRIMAIRE : RANGÉE COMPACTE 2 COLONNES JUSTE SOUS LA HERO */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* MES BADGES DE MAÎTRISE (BRONZE / ARGENT / OR) */}
+        {renderMasteryBadgesStrip()}
+
+        {/* ATELIERS PRIMAIRE : RANGÉE COMPACTE 3 COLONNES (DICTÉE, TABLES, FICHES MÉMO) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Mon classeur de Fiches Mémo */}
+          <div className="bg-white border-2 border-indigo-200 rounded-3xl p-5 flex flex-col justify-between gap-4 shadow-sm">
+            <div className="flex flex-col gap-2.5">
+              <div className="flex items-start gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-sm flex-shrink-0">
+                  <BookOpen className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-base sm:text-lg font-black text-indigo-950 leading-tight">
+                    Mes Fiches Mémo
+                  </h3>
+                  <span className="text-xs font-extrabold text-emerald-700">
+                    {completedSheetsCount} / {totalLevelSheets} fiches vues
+                  </span>
+                </div>
+              </div>
+
+              <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500"
+                  style={{
+                    width: `${totalLevelSheets > 0 ? Math.round((completedSheetsCount / totalLevelSheets) * 100) : 0}%`,
+                  }}
+                />
+              </div>
+
+              {topRecommendedSheet ? (
+                <button
+                  type="button"
+                  onClick={() => onOpenCm1Sheet(topRecommendedSheet)}
+                  className="text-left bg-amber-50 hover:bg-amber-100/80 border border-amber-200 rounded-xl p-2 transition-colors"
+                >
+                  <span className="text-[10px] font-black uppercase text-amber-800 block">
+                    🎯 À revoir ({recommendedCm1Entries.length})
+                  </span>
+                  <span className="text-xs font-black text-slate-900 truncate block">
+                    {topRecommendedSheet.icon} {topRecommendedSheet.title}
+                  </span>
+                </button>
+              ) : (
+                <p className="text-xs text-slate-600">
+                  {totalLevelSheets} petites fiches illustrées pour retenir les règles du {level}.
+                </p>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenCm1Library}
+              className="w-full min-h-[52px] bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-black text-sm sm:text-base px-4 py-3 rounded-2xl shadow-sm flex items-center justify-center gap-2 transition-all"
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>Ouvrir le classeur ({totalLevelSheets})</span>
+            </button>
+          </div>
+
           {/* Mots de la semaine */}
           <div className="bg-indigo-50/80 border-2 border-indigo-200 rounded-3xl p-5 flex flex-col justify-between gap-4 shadow-sm">
             <div className="flex items-start gap-3.5">
@@ -481,7 +741,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     {meta.label}
                   </h4>
                   <span className="text-xs font-bold text-slate-500 block mt-0.5">
-                    20 questions ciblées
+                    {sessionQuestionCount} questions ciblées
                   </span>
                 </div>
                 <ArrowRight className="w-5 h-5 text-orange-400 group-hover:translate-x-1 transition-transform flex-shrink-0" />
@@ -499,8 +759,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
   // =========================================================================
   if (isCycle3Primary) {
     const tablesRange = PRIMARY_TABLES_CURRICULUM[level].recommendedTables;
-    const masteredCm1Count = Math.max(0, TOTAL_CM1_SHEETS - recommendedCm1Entries.length);
-    const topRecommendedSheet = recommendedCm1Entries[0]?.sheet;
 
     const filteredC3Items =
       activeC3Filter === 'all'
@@ -521,26 +779,30 @@ export const HomeView: React.FC<HomeViewProps> = ({
         {/* CARTE HERO COMPACTE SANS JARGON ADMINISTRATIF */}
         <div
           className={`border-2 rounded-3xl overflow-hidden shadow-md ${
-            appMode === 'training'
+            !isScreenTimeEval
               ? 'bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/60 border-emerald-200'
               : 'bg-gradient-to-br from-indigo-50/70 via-white to-amber-50/60 border-indigo-200'
           }`}
         >
           <div
             className={`px-5 sm:px-6 py-2.5 text-white flex flex-wrap items-center justify-between gap-2 ${
-              appMode === 'training'
+              !isScreenTimeEval
                 ? 'bg-gradient-to-r from-emerald-600 to-teal-600'
                 : 'bg-gradient-to-r from-indigo-700 to-purple-700'
             }`}
           >
             <span className="text-xs sm:text-sm font-black tracking-wide">
-              {appMode === 'training'
+              {!screenTimeEnabled
+                ? `⭐ Apprentissage & Assiduité — ${getDayName()}`
+                : !isScreenTimeEval
                 ? `📚 Entraînement — ${getDayName()}`
                 : `🖥️ Défi Temps d’écran — ${getDayName()}`}
             </span>
             <span className="text-xs font-extrabold bg-white/20 px-3 py-0.5 rounded-full">
-              {appMode === 'training'
-                ? 'Zéro malus • +1 ⭐ par réussite'
+              {!isScreenTimeEval
+                ? 'Objectif du jour • +1 ⭐ par réussite'
+                : isFirstOfficialDone
+                ? `1re série validée • Séries suivantes : +1 ⭐ sans malus`
                 : `Base ${formatMinutes(screenRules.baseMinutes)} • Bornes ${formatMinutes(screenRules.minMinutes)} à ${formatMinutes(screenRules.maxMinutes)}`}
             </span>
           </div>
@@ -558,9 +820,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </h2>
 
                 <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-                  {appMode === 'evaluation'
-                    ? '20 questions variées pour débloquer et optimiser ton temps d’écran. Lis bien chaque consigne avant de répondre !'
-                    : '20 questions variées en français, maths, histoire-géo, sciences et anglais pour progresser à ton rythme.'}
+                  {isScreenTimeEval && !isFirstOfficialDone
+                    ? `${sessionQuestionCount} questions variées pour débloquer et optimiser ton temps d’écran. Lis bien chaque consigne avant de répondre !`
+                    : `${sessionQuestionCount} questions variées en français, maths, histoire-géo, sciences et anglais pour progresser à ton rythme.`}
                 </p>
               </div>
 
@@ -568,24 +830,26 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <div className="grid grid-cols-3 gap-2.5 text-left">
                 <div className="bg-white/90 border border-slate-200 rounded-xl p-2.5">
                   <span className="text-[10px] font-bold uppercase text-slate-400 block">Format</span>
-                  <span className="text-sm font-black text-slate-900">20 questions</span>
+                  <span className="text-sm font-black text-slate-900">{sessionQuestionCount} questions</span>
                 </div>
                 <div className="bg-emerald-50/80 border border-emerald-200 rounded-xl p-2.5">
                   <span className="text-[10px] font-bold uppercase text-emerald-700 block">1er essai</span>
                   <span className="text-sm font-black text-emerald-900">
-                    {appMode === 'evaluation'
+                    {isScreenTimeEval && !isFirstOfficialDone
                       ? formatDeltaDuration(screenRules.bonusFirstTry)
                       : '+1 étoile'}
                   </span>
                 </div>
                 <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-2.5">
-                  <span className="text-[10px] font-bold uppercase text-amber-800 block">Sur erreur</span>
+                  <span className="text-[10px] font-bold uppercase text-amber-800 block">
+                    {isScreenTimeEval && !isFirstOfficialDone ? 'Sur erreur' : 'Accompagnement'}
+                  </span>
                   <span className="text-sm font-black text-amber-950">
-                    {appMode === 'evaluation'
-                      ? formatDeltaDuration(screenRules.penaltyError)
-                      : level === 'CM1'
-                      ? 'Fiche Mémo'
-                      : 'Règle & astuce'}
+                    {isScreenTimeEval && !isFirstOfficialDone
+                      ? gentleScoring
+                        ? '0 malus (doux)'
+                        : formatDeltaDuration(screenRules.penaltyError)
+                      : 'Fiche Mémo'}
                   </span>
                 </div>
               </div>
@@ -595,16 +859,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   type="button"
                   onClick={() => onStartSeries('mixed')}
                   className={`flex-1 active:scale-95 text-white font-black text-base px-6 py-3.5 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 ${
-                    appMode === 'training'
+                    !isScreenTimeEval
                       ? 'bg-emerald-600 hover:bg-emerald-700'
                       : 'bg-indigo-600 hover:bg-indigo-700'
                   }`}
                 >
-                  <span>🚀 Lancer ma série du jour (20)</span>
+                  <span>🚀 Lancer ma série du jour ({sessionQuestionCount})</span>
                   <ArrowRight className="w-5 h-5" />
                 </button>
 
-                {appMode === 'evaluation' && ps5State.minutes > 0 && (
+                {isScreenTimeEval && ps5State.minutes > 0 && (
                   <button
                     type="button"
                     onClick={() => onStartPlayStationSession(ps5State.minutes)}
@@ -615,6 +879,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   </button>
                 )}
               </div>
+              {renderChronoToggle()}
             </div>
 
             {/* Droite : Kitsune animé + jauge */}
@@ -622,7 +887,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <div className="w-full rounded-2xl border-2 border-indigo-200/80 bg-white/95 p-4 flex flex-col justify-between items-center gap-3 shadow-sm">
                 <KitsuneHomeStage
                   dailyState={kitsuneDaily}
-                  isRedemptionUnlocked={ps5State.isRedemptionUnlocked}
+                  isRedemptionUnlocked={isScreenTimeEval && ps5State.isRedemptionUnlocked}
                   muted={!autoSpeech}
                 />
                 {renderDailyGauge(true)}
@@ -632,7 +897,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
 
         {/* BANNIÈRE RATTRAPAGE EXPRESS (SI ÉLIGIBLE) */}
-        {appMode === 'evaluation' && ps5State.isRedemptionUnlocked && (
+        {isScreenTimeEval && ps5State.isRedemptionUnlocked && (
           <div className="bg-gradient-to-r from-rose-600 to-red-600 text-white rounded-2xl p-4 sm:p-5 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <span className="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center text-2xl flex-shrink-0">
@@ -657,81 +922,81 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
         )}
 
-        {/* GRILLE D'OUTILS RAPIDES (3 COLONNES EN CM1 / 2 COLONNES EN CM2) */}
-        <div
-          className={`grid grid-cols-1 gap-4 ${
-            level === 'CM1' ? 'md:grid-cols-3' : 'md:grid-cols-2'
-          }`}
-        >
-          {/* Outil 1 (CM1 uniquement) : Fiches Mémo avec progression synthétique X / 20 */}
-          {level === 'CM1' && (
-            <div className="bg-white border-2 border-indigo-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
-                      <BookOpen className="w-4 h-4" />
+        {/* MES BADGES DE MAÎTRISE (BRONZE / ARGENT / OR) */}
+        {renderMasteryBadgesStrip()}
+
+        {/* GRILLE D'OUTILS RAPIDES (3 COLONNES POUR CM1 & CM2) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Outil 1 : Fiches Mémo avec progression synthétique X / N */}
+          <div className="bg-white border-2 border-indigo-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                    <BookOpen className="w-4 h-4" />
+                  </span>
+                  <div>
+                    <h3 className="text-sm sm:text-base font-black text-indigo-950 leading-tight">
+                      Fiches Mémo {level}
+                    </h3>
+                    <span className="text-xs font-extrabold text-emerald-700">
+                      {completedSheetsCount} / {totalLevelSheets}{' '}
+                      {level === 'CM1' ? 'fiches maîtrisées' : 'fiches vues/maîtrisées'}
                     </span>
-                    <div>
-                      <h3 className="text-sm sm:text-base font-black text-indigo-950 leading-tight">
-                        Fiches Mémo CM1
-                      </h3>
-                      <span className="text-xs font-extrabold text-emerald-700">
-                        {masteredCm1Count} / {TOTAL_CM1_SHEETS} fiches maîtrisées
-                      </span>
-                    </div>
                   </div>
                 </div>
-
-                {/* Barre de progression synthétique */}
-                <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500"
-                    style={{ width: `${Math.round((masteredCm1Count / TOTAL_CM1_SHEETS) * 100)}%` }}
-                  />
-                </div>
-
-                {topRecommendedSheet ? (
-                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <span className="text-[10px] font-black uppercase text-amber-800 block">
-                        🎯 Prioritaire ({recommendedCm1Entries.length} à revoir)
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => onOpenCm1Sheet(topRecommendedSheet)}
-                        className="text-xs font-black text-slate-900 hover:text-indigo-700 truncate block max-w-full text-left"
-                      >
-                        {topRecommendedSheet.icon} {topRecommendedSheet.title}
-                      </button>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onStartCm1FlashQuiz(topRecommendedSheet)}
-                      className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] flex items-center gap-1 flex-shrink-0"
-                      title="Mini-test flash de 3 questions"
-                    >
-                      <Zap className="w-3 h-3" />
-                      <span>3 q</span>
-                    </button>
-                  </div>
-                ) : (
-                  <p className="text-xs text-slate-600">
-                    Toutes les notions sont au vert ! Consulte les 20 fiches synthétiques avec lecture vocale.
-                  </p>
-                )}
               </div>
 
-              <button
-                type="button"
-                onClick={onOpenCm1Library}
-                className="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all"
-              >
-                <BookOpen className="w-4 h-4" />
-                <span>Ouvrir le classeur (20)</span>
-              </button>
+              {/* Barre de progression synthétique */}
+              <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500"
+                  style={{
+                    width: `${totalLevelSheets > 0 ? Math.round((completedSheetsCount / totalLevelSheets) * 100) : 0}%`,
+                  }}
+                />
+              </div>
+
+              {topRecommendedSheet ? (
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-black uppercase text-amber-800 block">
+                      🎯 Prioritaire ({recommendedCm1Entries.length} à revoir)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onOpenCm1Sheet(topRecommendedSheet)}
+                      className="text-xs font-black text-slate-900 hover:text-indigo-700 truncate block max-w-full text-left"
+                    >
+                      {topRecommendedSheet.icon} {topRecommendedSheet.title}
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onStartCm1FlashQuiz(topRecommendedSheet)}
+                    className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] flex items-center gap-1 flex-shrink-0"
+                    title="Mini-test flash de 3 questions"
+                  >
+                    <Zap className="w-3 h-3" />
+                    <span>3 q</span>
+                  </button>
+                </div>
+              ) : (
+                <p className="text-xs text-slate-600">
+                  Toutes les notions sont au vert ! Consulte les {totalLevelSheets} fiches synthétiques avec lecture vocale.
+                </p>
+              )}
             </div>
-          )}
+
+            <button
+              type="button"
+              onClick={onOpenCm1Library}
+              className="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all"
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>Ouvrir le classeur ({totalLevelSheets})</span>
+            </button>
+          </div>
 
           {/* Outil 2 : Dictée Mots de la semaine */}
           <div className="bg-white border-2 border-blue-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
@@ -854,7 +1119,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <h4 className="font-extrabold text-slate-900 text-sm sm:text-base group-hover:text-indigo-700 transition-colors truncate">
                     {meta.label}
                   </h4>
-                  <span className="text-[11px] text-slate-500">Série ciblée • 20 questions</span>
+                  <span className="text-[11px] text-slate-500">Série ciblée • {sessionQuestionCount} questions</span>
                 </div>
               </button>
             ))}
@@ -885,11 +1150,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
         <div className="flex items-center gap-3 text-xs font-bold text-slate-500">
           <span>
-            {appMode === 'training'
+            {!screenTimeEnabled
+              ? `Apprentissage & Assiduité · ${starsEarned} ⭐`
+              : !isScreenTimeEval
               ? 'Mode Entraînement (sans malus)'
               : `Mode Évaluation · Base ${formatMinutes(screenRules.baseMinutes)}`}
           </span>
-          {appMode === 'evaluation' && ps5State.minutes > 0 && (
+          {isScreenTimeEval && ps5State.minutes > 0 && (
             <button
               type="button"
               onClick={() => onStartPlayStationSession(ps5State.minutes)}
@@ -906,7 +1173,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {is3eme ? (
         /* SPÉCIFIQUE 3ÈME DNB : 2 ENTRÉES MAJEURES CÔTE À CÔTE DÈS LA LIGNE DE FLOTTAISON */
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-          {/* Entrée 1 : Série quotidienne DNB (20 questions) */}
+          {/* Entrée 1 : Série quotidienne DNB */}
           <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
             <div className="flex flex-col gap-2.5">
               <div className="flex items-center justify-between gap-2">
@@ -914,7 +1181,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <Target className="w-3.5 h-3.5" />
                   <span>Entraînement quotidien</span>
                 </span>
-                <span className="text-xs font-bold text-slate-500">20 questions</span>
+                <span className="text-xs font-bold text-slate-500">{sessionQuestionCount} questions</span>
               </div>
 
               <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
@@ -922,19 +1189,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </h2>
 
               <p className="text-sm text-slate-600 leading-relaxed">
-                Révision transversale pondérée selon les épreuves du Brevet : 6 Français, 4 Maths,
-                4 Histoire-Géo-EMC, 2 Sciences, 2 Anglais LV1 et 2 Espagnol LV2.
+                Révision transversale pondérée selon les épreuves du Brevet : Français, Maths,
+                Histoire-Géo-EMC, Sciences, Anglais LV1 et Espagnol LV2.
               </p>
 
               <div className="grid grid-cols-3 gap-2 pt-1">
                 <div className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2">
                   <span className="text-[10px] font-bold uppercase text-slate-400 block">Format</span>
-                  <span className="text-xs sm:text-sm font-black text-slate-900">20 q · 6 matières</span>
+                  <span className="text-xs sm:text-sm font-black text-slate-900">{sessionQuestionCount} q · 6 matières</span>
                 </div>
                 <div className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2">
                   <span className="text-[10px] font-bold uppercase text-slate-400 block">1er essai</span>
                   <span className="text-xs sm:text-sm font-black text-emerald-700">
-                    {appMode === 'evaluation'
+                    {isScreenTimeEval && !isFirstOfficialDone
                       ? formatDeltaDuration(screenRules.bonusFirstTry)
                       : '+1 étoile'}
                   </span>
@@ -942,22 +1209,27 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <div className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2">
                   <span className="text-[10px] font-bold uppercase text-slate-400 block">Corrigé</span>
                   <span className="text-xs sm:text-sm font-black text-slate-800">
-                    {appMode === 'evaluation'
-                      ? formatDeltaDuration(screenRules.penaltyError)
+                    {isScreenTimeEval && !isFirstOfficialDone
+                      ? gentleScoring
+                        ? '0 malus (doux)'
+                        : formatDeltaDuration(screenRules.penaltyError)
                       : 'Méthode DNB'}
                   </span>
                 </div>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onStartSeries('mixed')}
-              className="w-full bg-indigo-700 hover:bg-indigo-800 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base px-5 py-3.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2"
-            >
-              <span>Lancer la série quotidienne (20)</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => onStartSeries('mixed')}
+                className="w-full bg-indigo-700 hover:bg-indigo-800 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base px-5 py-3.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2"
+              >
+                <span>Lancer la série quotidienne ({sessionQuestionCount})</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              {renderChronoToggle()}
+            </div>
           </div>
 
           {/* Entrée 2 : Brevet Blanc complet (40 questions) */}
@@ -991,7 +1263,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </span>
                 <span className="inline-flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-md">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                  Sans malus écran
+                  {screenTimeEnabled ? 'Sans malus écran' : 'Entraînement complet'}
                 </span>
               </div>
             </div>
@@ -1024,19 +1296,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
               <p className="text-sm text-slate-600 leading-relaxed">
                 {level === '6EME'
-                  ? '20 questions transversales alignées sur les attendus de 6ème : 6 Français, 5 Maths, 4 Histoire-Géo-EMC, 3 Sciences & Technologie et 2 Anglais LV1.'
-                  : `20 questions transversales alignées sur les repères annuels de ${levelLabel} : 5 Français, 5 Maths, 4 Histoire-Géo-EMC, 2 Sciences, 2 Anglais LV1 et 2 Espagnol LV2.`}
+                  ? `${sessionQuestionCount} questions transversales alignées sur les attendus de 6ème : Français, Maths, Histoire-Géo-EMC, Sciences & Technologie et Anglais LV1.`
+                  : `${sessionQuestionCount} questions transversales alignées sur les repères annuels de ${levelLabel} : Français, Maths, Histoire-Géo-EMC, Sciences, Anglais LV1 et Espagnol LV2.`}
               </p>
 
               <div className="grid grid-cols-3 gap-2.5 pt-1">
                 <div className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
                   <span className="text-[10px] font-bold uppercase text-slate-400 block">Format</span>
-                  <span className="text-sm font-black text-slate-900">20 questions</span>
+                  <span className="text-sm font-black text-slate-900">{sessionQuestionCount} questions</span>
                 </div>
                 <div className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
                   <span className="text-[10px] font-bold uppercase text-slate-400 block">1er essai</span>
                   <span className="text-sm font-black text-emerald-700">
-                    {appMode === 'evaluation'
+                    {isScreenTimeEval && !isFirstOfficialDone
                       ? formatDeltaDuration(screenRules.bonusFirstTry)
                       : '+1 étoile'}
                   </span>
@@ -1044,8 +1316,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <div className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
                   <span className="text-[10px] font-bold uppercase text-slate-400 block">Méthode</span>
                   <span className="text-sm font-black text-slate-800">
-                    {appMode === 'evaluation'
-                      ? formatDeltaDuration(screenRules.penaltyError)
+                    {isScreenTimeEval && !isFirstOfficialDone
+                      ? gentleScoring
+                        ? '0 malus (doux)'
+                        : formatDeltaDuration(screenRules.penaltyError)
                       : 'Corrigé détaillé'}
                   </span>
                 </div>
@@ -1058,11 +1332,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 onClick={() => onStartSeries('mixed')}
                 className="flex-1 bg-indigo-700 hover:bg-indigo-800 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base px-5 py-3.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2"
               >
-                <span>Lancer la série du jour (20)</span>
+                <span>Lancer la série du jour ({sessionQuestionCount})</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
-              {appMode === 'evaluation' && ps5State.minutes > 0 && (
+              {isScreenTimeEval && ps5State.minutes > 0 && (
                 <button
                   type="button"
                   onClick={() => onStartPlayStationSession(ps5State.minutes)}
@@ -1073,12 +1347,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </button>
               )}
             </div>
+            {renderChronoToggle()}
           </div>
 
           <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-between items-center gap-3">
             <FoxMascot
               level={level}
-              mood={ps5State.isRedemptionUnlocked ? 'redemption' : 'idle'}
+              mood={isScreenTimeEval && ps5State.isRedemptionUnlocked ? 'redemption' : 'idle'}
               accessory={currentAccessory}
               size="md"
               layout="vertical"
@@ -1095,7 +1370,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <div className="lg:col-span-8">
             <FoxMascot
               level={level}
-              mood={ps5State.isRedemptionUnlocked ? 'redemption' : 'idle'}
+              mood={isScreenTimeEval && ps5State.isRedemptionUnlocked ? 'redemption' : 'idle'}
               accessory={currentAccessory}
               size="sm"
               layout="horizontal"
@@ -1107,7 +1382,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       )}
 
       {/* BANNIÈRE RATTRAPAGE EXPRESS COLLÈGE (SOBRE, SANS ANIMATION ENFANTINE) */}
-      {appMode === 'evaluation' && ps5State.isRedemptionUnlocked && (
+      {isScreenTimeEval && ps5State.isRedemptionUnlocked && (
         <div className="bg-rose-50 border border-rose-300 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center flex-shrink-0">
@@ -1132,6 +1407,72 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </button>
         </div>
       )}
+
+      {/* MES BADGES DE MAÎTRISE COLLÈGE (SOBRE) */}
+      {renderMasteryBadgesStrip()}
+
+      {/* FICHES MÉTHODE & RÉVISION COLLÈGE (COMPACT & SOBRE) */}
+      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
+          <div className="w-10 h-10 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 flex items-center justify-center flex-shrink-0">
+            <BookOpen className="w-5 h-5" />
+          </div>
+          <div className="min-w-0 flex-1 flex flex-col gap-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-sm sm:text-base font-black text-slate-900">
+                Fiches Méthode &amp; Révision — {levelLabel}
+              </h3>
+              <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                {completedSheetsCount} / {totalLevelSheets} vues/maîtrisées
+              </span>
+            </div>
+            <div className="flex items-center gap-3 flex-wrap">
+              <div className="w-36 h-1.5 bg-slate-100 rounded-full overflow-hidden flex-shrink-0">
+                <div
+                  className="h-full bg-indigo-600 rounded-full transition-all duration-500"
+                  style={{
+                    width: `${totalLevelSheets > 0 ? Math.round((completedSheetsCount / totalLevelSheets) * 100) : 0}%`,
+                  }}
+                />
+              </div>
+              {topRecommendedSheet ? (
+                <button
+                  type="button"
+                  onClick={() => onOpenCm1Sheet(topRecommendedSheet)}
+                  className="text-xs font-bold text-amber-800 hover:text-indigo-700 truncate"
+                >
+                  🎯 Prioritaire : {topRecommendedSheet.title}
+                </button>
+              ) : (
+                <span className="text-xs text-slate-500">
+                  Synthèses clés du programme ({LEVEL_CURRICULUM_META[level].cycleLabel})
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 flex-shrink-0">
+          {topRecommendedSheet && (
+            <button
+              type="button"
+              onClick={() => onStartCm1FlashQuiz(topRecommendedSheet)}
+              className="px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold text-xs flex items-center gap-1 transition-colors whitespace-nowrap"
+            >
+              <Zap className="w-3.5 h-3.5" />
+              <span>3 q flash</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onOpenCm1Library}
+            className="px-4 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition-all whitespace-nowrap"
+          >
+            <BookOpen className="w-4 h-4" />
+            <span>Ouvrir les fiches ({totalLevelSheets})</span>
+          </button>
+        </div>
+      </div>
 
       {/* RÉVISIONS CIBLÉES PAR MATIÈRE (SOBRE, 3 COLONNES) */}
       <div className="flex flex-col gap-3">
@@ -1165,7 +1506,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   {meta.label}
                 </h4>
                 <span className="text-[11px] text-slate-500 block mt-0.5">
-                  Série ciblée · 20 questions
+                  Série ciblée · {sessionQuestionCount} questions
                 </span>
               </div>
               <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all flex-shrink-0" />

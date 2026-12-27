@@ -13,6 +13,9 @@ import { PRIMARY_REFERENTIEL_QUESTIONS } from './primaryReferentielQuestions';
 import { COLLEGE_6EME_QUESTIONS } from './college/college6emeQuestions';
 import { COLLEGE_5EME_QUESTIONS } from './college/college5emeQuestions';
 import { COLLEGE_4EME_QUESTIONS } from './college/college4emeQuestions';
+import { COLLEGE_6E_EXTENSION_QUESTIONS } from './college6eExtension';
+import { COLLEGE_5E_EXTENSION_QUESTIONS } from './college5eExtension';
+import { COLLEGE_4E_EXTENSION_QUESTIONS } from './college4eExtension';
 import { BREVET_MATHS_QUESTIONS } from './brevet/brevetMathsQuestions';
 import { BREVET_FRANCAIS_QUESTIONS } from './brevet/brevetFrancaisQuestions';
 import { BREVET_HISTOIRE_GEO_EMC_QUESTIONS } from './brevet/brevetHistoireGeoEmcQuestions';
@@ -34,8 +37,11 @@ export const ALL_QUESTIONS: Question[] = [
   ...ENGLISH_QUESTIONS,
   ...PRIMARY_REFERENTIEL_QUESTIONS,
   ...COLLEGE_6EME_QUESTIONS,
+  ...COLLEGE_6E_EXTENSION_QUESTIONS,
   ...COLLEGE_5EME_QUESTIONS,
+  ...COLLEGE_5E_EXTENSION_QUESTIONS,
   ...COLLEGE_4EME_QUESTIONS,
+  ...COLLEGE_4E_EXTENSION_QUESTIONS,
   ...BREVET_MATHS_QUESTIONS,
   ...BREVET_FRANCAIS_QUESTIONS,
   ...BREVET_HISTOIRE_GEO_EMC_QUESTIONS,
