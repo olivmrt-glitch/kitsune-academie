@@ -99,7 +99,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     correctAnswer: '12 mois',
     ruleTitle: 'Le calendrier : les mois de l\'année',
     explanation: 'Une année compte toujours 12 mois, de Janvier à Décembre.',
-    foxTip: 'Il y a 12 mois dans l\'année, comme les 12 chiffres sur une horloge !',
+    foxTip: 'Compte sur tes doigts de janvier à décembre : il y en a autant que de chiffres sur le cadran d\'une horloge !',
   },
 
   // ==========================================
@@ -148,7 +148,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     correctAnswer: 'Février',
     ruleTitle: 'Le mois le plus court : Février',
     explanation: 'Février a 28 jours, ou 29 jours tous les 4 ans lors d\'une année bissextile.',
-    foxTip: 'Tous les autres mois ont 30 ou 31 jours, sauf Février !',
+    foxTip: 'C\'est le deuxième mois de l\'année, en plein hiver, juste après janvier : il gagne un jour les années bissextiles.',
   },
   {
     id: 'sg_ce2_cardinaux_1',
@@ -236,7 +236,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     correctAnswer: 'La Seine',
     ruleTitle: 'Les grands fleuves de France',
     explanation: 'La Seine traverse Paris et se jette dans la Manche au Havre.',
-    foxTip: 'Les bateaux-mouches naviguent sur la Seine à Paris !',
+    foxTip: 'C\'est le fleuve sur lequel naviguent les célèbres bateaux-mouches, avant de se jeter dans la Manche.',
   },
   {
     id: 'sg_cm1_continents_1',
@@ -249,7 +249,8 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     correctAnswer: '6 continents',
     ruleTitle: 'Les continents de la Terre',
     explanation: 'On compte généralement 6 continents : Afrique, Amérique, Antarctique, Asie, Europe et Océanie.',
-    foxTip: 'Europe, Afrique, Asie, Amérique, Océanie, Antarctique : 6 continents !',
+    foxTip: 'Compte-les un par un : Europe, Afrique, Asie, Amérique, Océanie et Antarctique !',
+    postAnswerMnemonic: 'Europe, Afrique, Asie, Amérique, Océanie, Antarctique = 6 continents !',
   },
   {
     id: 'sg_cm1_siecle_1',
@@ -262,7 +263,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     correctAnswer: '100 ans',
     ruleTitle: 'Les durées historiques',
     explanation: '1 décennie = 10 ans, 1 siècle = 100 ans, 1 millénaire = 1 000 ans.',
-    foxTip: 'Siècle = 100 ans (comme centimètre = 100e de mètre) !',
+    foxTip: 'Pense au mot « centenaire » ou au préfixe « centi- » : autant d\'années que de centimètres dans 1 mètre !',
   },
 
   // ==========================================
@@ -297,7 +298,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     correctAnswer: 'Liberté, Égalité, Fraternité',
     ruleTitle: 'Les symboles de la République française',
     explanation: 'La devise de la République est « Liberté, Égalité, Fraternité ». Elle est inscrite sur les mairies et les écoles publiques.',
-    foxTip: 'Liberté, Égalité, Fraternité : les 3 mots écrits sur le fronton des mairies !',
+    foxTip: 'Cherche les trois valeurs écrites sur le fronton des mairies et des écoles publiques françaises.',
   },
   {
     id: 'sg_cm2_europe_1',
@@ -310,7 +311,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     correctAnswer: '12 étoiles',
     ruleTitle: 'Le drapeau européen',
     explanation: 'Le drapeau européen comporte toujours 12 étoiles d\'or en cercle sur fond bleu, symbole d\'unité et de perfection.',
-    foxTip: 'Même s\'il y a 27 pays membres, le drapeau garde toujours 12 étoiles !',
+    foxTip: 'Piège : le nombre d\'étoiles ne correspond pas au nombre de pays membres, mais symbolise l\'unité (comme les mois de l\'année).',
   },
   {
     id: 'sg_cm2_clock_24h_1',
@@ -336,7 +337,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     correctAnswer: 'Le dioxygène (O₂)',
     ruleTitle: 'La respiration humaine',
     explanation: 'Nos poumons absorbent le dioxygène (O₂) de l\'air et rejettent du dioxyde de carbone (CO₂).',
-    foxTip: 'On inspire le dioxygène (O₂) et on expire le CO₂ !',
+    foxTip: 'Ne confonds pas le gaz vital que l\'on inspire avec le gaz carbonique (CO₂) que nos poumons rejettent !',
   },
 
   // ==========================================
@@ -353,7 +354,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     correctAnswer: 'L\'odorat',
     ruleTitle: 'Les 5 sens du corps humain',
     explanation: 'Nos 5 sens sont : la vue (yeux), l\'ouïe (oreilles), l\'odorat (nez), le goût (langue) et le toucher (peau).',
-    foxTip: 'Odeur -> Odorat avec le nez !',
+    foxTip: 'Cherche le nom de sens qui est de la même famille que le mot « odeur » !',
   },
   {
     id: 'sg_ce1_ovipare_1',
@@ -366,7 +367,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     correctAnswer: 'La poule',
     ruleTitle: 'Le monde du vivant : la naissance des animaux',
     explanation: 'Les oiseaux (comme la poule), la plupart des poissons, reptiles et insectes pondent des œufs (ils sont ovipares).',
-    foxTip: 'La poule couve ses œufs avant la naissance des poussins !',
+    foxTip: 'Demande-toi lequel de ces animaux est un oiseau de la ferme qui couve ses œufs pour faire naître des poussins.',
   },
   {
     id: 'sg_ce1_semaine_nb',
@@ -379,7 +380,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     correctAnswer: '7 jours',
     ruleTitle: 'Se repérer dans la semaine',
     explanation: 'Une semaine compte toujours 7 jours : lundi, mardi, mercredi, jeudi, vendredi, samedi et dimanche.',
-    foxTip: 'Lundi à dimanche = 7 jours !',
+    foxTip: 'Compte sur tes doigts du lundi jusqu\'au dimanche sans en oublier aucun !',
   },
   {
     id: 'sg_ce1_pieton_1',
@@ -453,7 +454,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     correctAnswer: 'Un herbivore',
     ruleTitle: 'Les régimes alimentaires des animaux',
     explanation: 'Herbivore = mange des végétaux (vache, lapin). Carnivore = mange de la viande (lion). Omnivore = mange de tout (renard, ours, humain).',
-    foxTip: 'Herbe -> Herbivore !',
+    foxTip: 'Observe le début du mot : il contient le mot « herbe » suivi de « -vore » (qui mange).',
   },
   {
     id: 'sg_ce2_drapeau_fr',
@@ -466,7 +467,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     correctAnswer: ['Bleu', 'Blanc', 'Rouge'],
     ruleTitle: 'Le drapeau tricolore français',
     explanation: 'Le drapeau de la France est composé de trois bandes verticales : Bleu (côté mât à gauche), Blanc (au milieu) et Rouge (à droite).',
-    foxTip: 'Bleu, Blanc, Rouge !',
+    foxTip: 'Commence par la couleur du ciel près du mât, place la couleur la plus claire au milieu, et termine par la couleur la plus vive.',
   },
   {
     id: 'sg_ce2_conducteur_elec',
@@ -492,7 +493,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     correctAnswer: '24 heures',
     ruleTitle: 'La rotation de la Terre en 24 heures',
     explanation: 'La Terre met 24 heures pour faire un tour complet sur elle-même : c\'est la durée d\'un jour complet.',
-    foxTip: '12 heures le matin + 12 heures l\'après-midi/soir = 24 heures !',
+    foxTip: 'L\'aiguille des heures fait deux tours complets du cadran : ajoute les 12 heures du matin et les 12 heures de l\'après-midi/soir.',
   },
   {
     id: 'sg_ce2_squelette_1',
@@ -535,7 +536,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     correctAnswer: 'L\'océan Pacifique',
     ruleTitle: 'Les océans du monde',
     explanation: 'L\'océan Pacifique (situé entre l\'Asie/Océanie et l\'Amérique) est le plus grand océan du monde : il couvre un tiers de la surface terrestre !',
-    foxTip: 'Le plus géant des océans est l\'océan Pacifique ! (Celui qui borde la France à l\'ouest est l\'Atlantique).',
+    foxTip: 'Attention : ce n\'est pas celui qui borde la France à l\'ouest, mais l\'immense océan situé entre l\'Asie et l\'Amérique.',
   },
   {
     id: 'sg_cm1_mont_blanc',
@@ -548,7 +549,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     correctAnswer: 'Le mont Blanc',
     ruleTitle: 'Les reliefs de la France',
     explanation: 'Le mont Blanc culmine à environ 4 806 mètres dans le massif des Alpes. (L\'Everest est le plus haut du monde, mais en Asie dans l\'Himalaya).',
-    foxTip: 'Son sommet est couvert de neiges éternelles toutes blanches : le mont Blanc !',
+    foxTip: 'Son nom vient de la couleur des neiges éternelles qui recouvrent son sommet toute l\'année !',
   },
   {
     id: 'sg_cm1_annee_bissextile',
@@ -587,7 +588,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     correctAnswer: 'Le verre',
     ruleTitle: 'Écologie et tri des déchets',
     explanation: 'Déposé dans le conteneur à verre, le verre est refondu pour fabriquer de nouvelles bouteilles et bocaux à l\'infini !',
-    foxTip: 'Le verre se recycle à 100 % et à l\'infini !',
+    foxTip: 'Pense au matériau transparent des bouteilles et des bocaux que l\'on dépose dans un conteneur spécial.',
   },
 
   // ==========================================
@@ -666,7 +667,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     correctAnswer: 'La Marseillaise',
     ruleTitle: 'Les symboles de la République française',
     explanation: 'La Marseillaise est l\'hymne national français (tandis que L\'Ode à la joie de Beethoven est l\'hymne de l\'Union européenne).',
-    foxTip: 'Hymne de la France = La Marseillaise !',
+    foxTip: 'Son nom vient d\'une grande ville du sud de la France dont les soldats l\'ont chantée en montant à Paris !',
   },
   {
     id: 'sg_cm2_lune_phases',

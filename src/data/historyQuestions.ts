@@ -271,7 +271,7 @@ export const HISTORY_QUESTIONS: Question[] = [
     correctAnswer: 'Le mammouth',
     ruleTitle: 'La vie à la Préhistoire',
     explanation: 'Attention : les dinosaures avaient disparu bien avant l\'apparition des humains ! Les hommes préhistoriques chassaient le mammouth et le renne.',
-    foxTip: 'Piège célèbre : jamais aucun humain n\'a croisé un dinosaure ! C\'était le mammouth !',
+    foxTip: 'Attention au piège : aucun humain n\'a jamais croisé de dinosaure ! Cherche un cousin poilu de l\'éléphant.',
   },
   {
     id: 'hist_ce1_ecole_autrefois',
@@ -342,7 +342,7 @@ export const HISTORY_QUESTIONS: Question[] = [
     correctAnswer: 'Vercingétorix',
     ruleTitle: 'Les Gaulois et les Romains',
     explanation: 'Vercingétorix a uni les tribus gauloises face aux légions romaines de Jules César, mais a dû déposer les armes à Alésia en 52 av. J.-C.',
-    foxTip: 'Astérix est un héros de BD, le vrai chef historique gaulois est Vercingétorix !',
+    foxTip: 'Attention au piège de la bande dessinée : cherche le vrai chef historique des Gaulois, pas un héros de fiction !',
   },
   {
     id: 'hist_ce2_gallo_romains_1',
@@ -402,7 +402,8 @@ export const HISTORY_QUESTIONS: Question[] = [
     correctAnswer: { ev_menhirs: 'prehistoire', ev_cathedrales: 'moyen_age' },
     ruleTitle: 'Monuments de la Préhistoire et du Moyen Âge',
     explanation: 'Les menhirs et dolmens datent de la fin de la Préhistoire, tandis que les grandes cathédrales gothiques ont été bâties au Moyen Âge.',
-    foxTip: 'Menhirs = Préhistoire ; Cathédrales et châteaux forts = Moyen Âge !',
+    foxTip: 'Demande-toi lequel a été dressé bien avant l\'écriture, et lequel date de l\'époque des chevaliers !',
+    postAnswerMnemonic: 'Menhirs = Préhistoire ; cathédrales et châteaux forts = Moyen Âge !',
   },
 
   // ==========================================
@@ -419,7 +420,7 @@ export const HISTORY_QUESTIONS: Question[] = [
     correctAnswer: 'Clovis',
     ruleTitle: 'Clovis et le royaume des Francs',
     explanation: 'Clovis (dynastie des Mérovingiens) a unifié le royaume des Francs et s\'est fait baptiser à Reims à la fin du Ve siècle.',
-    foxTip: 'Les Francs ont donné leur nom à la France, et leur grand roi était Clovis !',
+    foxTip: 'Cherche le premier grand roi des Francs, célèbre aussi pour l\'histoire du vase de Soissons.',
   },
   {
     id: 'hist_cm1_jeanne_darc',
@@ -455,7 +456,7 @@ export const HISTORY_QUESTIONS: Question[] = [
     correctAnswer: 'L\'imprimerie',
     ruleTitle: 'Gutenberg et l\'invention de l\'imprimerie',
     explanation: 'Avant Gutenberg, les moines recopiaient chaque livre à la main ! Grâce aux caractères mobiles en métal, l\'imprimerie a diffusé le savoir dans toute l\'Europe.',
-    foxTip: 'Gutenberg = l\'imprimerie (les premiers livres imprimés) !',
+    foxTip: 'Avant Gutenberg, les moines recopiaient chaque livre à la main : quelle machine a permis de reproduire les pages en série ?',
   },
   {
     id: 'hist_cm1_francois_1er',
@@ -468,7 +469,8 @@ export const HISTORY_QUESTIONS: Question[] = [
     correctAnswer: 'François Ier',
     ruleTitle: 'La Renaissance et François Ier',
     explanation: 'François Ier (1515 - Marignan) est le grand roi de la Renaissance française. Léonard de Vinci a apporté La Joconde avec lui en France !',
-    foxTip: '1515 = Marignan = François Ier et Léonard de Vinci !',
+    foxTip: 'Relie ces trois indices célèbres de la Renaissance : la date 1515, la bataille de Marignan et le château de Chambord.',
+    postAnswerMnemonic: '1515 = Marignan = François Ier et Léonard de Vinci !',
   },
   {
     id: 'hist_cm1_henri_iv',
@@ -481,7 +483,7 @@ export const HISTORY_QUESTIONS: Question[] = [
     correctAnswer: 'L\'édit de Nantes',
     ruleTitle: 'Henri IV et l\'édit de Nantes (1598)',
     explanation: 'Pour arrêter les guerres de Religion, Henri IV signe l\'édit de Nantes en 1598, accordant la liberté de culte aux protestants.',
-    foxTip: 'Henri IV = la paix religieuse grâce à l\'édit de Nantes !',
+    foxTip: 'C\'est une loi royale (un édit) qui porte le nom d\'une grande ville de l\'ouest de la France, au bord de la Loire.',
   },
   {
     id: 'hist_cm1_double_frise_2',
@@ -508,7 +510,8 @@ export const HISTORY_QUESTIONS: Question[] = [
     correctAnswer: { ev_alesia: 'antiquite', ev_chambord: 'temps_modernes' },
     ruleTitle: 'Se repérer entre Antiquité et Temps modernes',
     explanation: 'Alésia (-52 av. J.-C.) appartient à l\'Antiquité, tandis que la Renaissance et les châteaux de la Loire (XVIe siècle) appartiennent aux Temps modernes.',
-    foxTip: 'Châteaux forts = Moyen Âge, mais châteaux de la Renaissance (Chambord) = Temps modernes !',
+    foxTip: 'Attention : les Gaulois et les Romains vivent avant le Moyen Âge, et la Renaissance arrive juste après le Moyen Âge !',
+    postAnswerMnemonic: 'Alésia = Antiquité ; châteaux de la Renaissance (Chambord) = Temps modernes !',
   },
 
   // ==========================================
@@ -530,7 +533,7 @@ export const HISTORY_QUESTIONS: Question[] = [
     correctAnswer: 'La Déclaration des droits de l\'homme et du citoyen',
     ruleTitle: '1789 : La Révolution française',
     explanation: 'Le 26 août 1789, les députés votent la Déclaration des droits de l\'homme et du citoyen (DDHC), mettant fin aux privilèges de la monarchie absolue.',
-    foxTip: 'Août 1789 = Déclaration des droits de l\'homme et du citoyen !',
+    foxTip: 'Repère dans la citation les mots clés « hommes », « libres » et « droits » : ils se retrouvent dans le titre du texte.',
   },
   {
     id: 'hist_cm2_napoleon_1',
@@ -566,7 +569,7 @@ export const HISTORY_QUESTIONS: Question[] = [
     correctAnswer: 'Jules Ferry',
     ruleTitle: 'Les lois scolaires de Jules Ferry (1881-1882)',
     explanation: 'Le ministre Jules Ferry a fait voter en 1881-1882 les lois rendant l\'école gratuite et l\'instruction obligatoire pour tous les garçons et toutes les filles.',
-    foxTip: 'Beaucoup d\'écoles portent son nom en France : Jules Ferry !',
+    foxTip: 'Ce ministre de la IIIe République a donné son nom à de très nombreuses écoles primaires en France !',
   },
   {
     id: 'hist_cm2_pasteur_1',
@@ -579,7 +582,7 @@ export const HISTORY_QUESTIONS: Question[] = [
     correctAnswer: 'Louis Pasteur',
     ruleTitle: 'Les progrès scientifiques au XIXe siècle',
     explanation: 'Louis Pasteur a découvert le rôle des microbes et mis au point la pasteurisation ainsi que le vaccin contre la rage en 1885.',
-    foxTip: 'Pasteurisation et vaccin contre la rage = Louis Pasteur !',
+    foxTip: 'Son nom de famille a aussi donné le mot « pasteurisation », utilisé pour conserver le lait sans microbes.',
   },
   {
     id: 'hist_cm2_11_novembre',

@@ -103,8 +103,11 @@ const bankMod = loadTsModule(path.join(projectRoot, 'src/data/questionsBank.ts')
 const procMod = loadTsModule(path.join(projectRoot, 'src/utils/proceduralGenerators.ts'));
 const srMod = loadTsModule(path.join(projectRoot, 'src/utils/spacedRepetition.ts'));
 const cm1SheetsMod = loadTsModule(path.join(projectRoot, 'src/data/cm1LessonSheets.ts'));
+const hintSanitizerMod = loadTsModule(path.join(projectRoot, 'src/utils/hintSanitizer.ts'));
+const weeklyWordsMod = loadTsModule(path.join(projectRoot, 'src/utils/weeklyWords.ts'));
+const multWorkshopMod = loadTsModule(path.join(projectRoot, 'src/utils/multiplicationWorkshop.ts'));
 
-const { ALL_LEVELS, isCollegeLevel } = typesMod;
+const { ALL_LEVELS, PRIMARY_LEVELS, isCollegeLevel } = typesMod;
 const {
   CURRICULUM_COMPETENCES,
   COMPETENCE_BY_CODE,
@@ -120,9 +123,15 @@ const {
   resolveCm1LessonSheet,
   buildCm1FlashQuizForSheet,
 } = cm1SheetsMod;
+const { detectFoxTipSpoiler } = hintSanitizerMod;
+const { buildWeeklyWordsSeries } = weeklyWordsMod;
+const { generateVariedMultiplicationQuestion } = multWorkshopMod;
 
 const errors = [];
 const warnings = [];
+const staticSpoilerWarnings = [];
+let dictationCheckedCount = 0;
+let proceduralSpoilerCheckedCount = 0;
 
 function validateSingleQuestion(q, sourceLabel, seenIds) {
   const ctx = `[${sourceLabel} • id=${q?.id || 'SANS_ID'} • lvl=${q?.level}]`;
@@ -257,6 +266,34 @@ function validateSingleQuestion(q, sourceLabel, seenIds) {
   if (!resolved || resolved.level !== q.level) {
     errors.push(`${ctx} Impossible de rattacher la question à un attendu officiel du niveau ${q.level}.`);
   }
+
+  // Vérification anti-spoiler sur `foxTip` (bloquant sur 100 % dictées & 100 % procédural, warning sur statique hors-dictée)
+  const isStrictSpoilerScope =
+    q.type === 'dictation_input' ||
+    Boolean(q.isProcedural) ||
+    sourceLabel.startsWith('PROCEDURAL(') ||
+    sourceLabel.startsWith('WORKSHOP_MULT(') ||
+    sourceLabel.startsWith('WEEKLY_WORDS(');
+
+  if (q.type === 'dictation_input' && (sourceLabel === 'BANQUE_STATIQUE' || sourceLabel.startsWith('WEEKLY_WORDS('))) {
+    dictationCheckedCount++;
+  }
+  if (sourceLabel.startsWith('PROCEDURAL(') || sourceLabel.startsWith('WORKSHOP_MULT(')) {
+    proceduralSpoilerCheckedCount++;
+  }
+
+  const spoilerCheck = detectFoxTipSpoiler(q);
+  if (spoilerCheck.isSpoiler) {
+    if (isStrictSpoilerScope) {
+      errors.push(
+        `${ctx} SPOILER dans foxTip (${spoilerCheck.reason}) : « ${q.foxTip} »`
+      );
+    } else if (sourceLabel === 'BANQUE_STATIQUE') {
+      staticSpoilerWarnings.push(
+        `${ctx} (${spoilerCheck.reason}) : « ${q.foxTip} »`
+      );
+    }
+  }
 }
 
 console.log('=============================================================================');
@@ -295,7 +332,7 @@ const PROCEDURAL_CATEGORIES_COLLEGE_CYCLE4 = [
 let proceduralSamplesTested = 0;
 const DIFFICULTY_TIERS = ['standard', 'challenge', 'expert'];
 for (const tier of DIFFICULTY_TIERS) {
-  const samplePerCat = tier === 'standard' ? 10 : 8;
+  const samplePerCat = 20;
   for (const lvl of ALL_LEVELS) {
     const cats = !isCollegeLevel(lvl)
       ? PROCEDURAL_CATEGORIES_PRIMARY
@@ -309,6 +346,33 @@ for (const tier of DIFFICULTY_TIERS) {
         proceduralSamplesTested++;
       }
     }
+  }
+}
+
+// 2 bis. Audit de l'Atelier Tables de multiplication (tous modes × niveaux primaires)
+const WORKSHOP_MODES = [
+  'visual_array',
+  'keypad_direct',
+  'missing_factor',
+  'match_pairs',
+  'skip_counting',
+  'target_expressions',
+];
+for (const lvl of PRIMARY_LEVELS) {
+  for (const mode of WORKSHOP_MODES) {
+    for (let i = 0; i < 20; i++) {
+      const wq = generateVariedMultiplicationQuestion(lvl, [2, 3, 4, 5, 6, 7, 8, 9, 10], mode);
+      validateSingleQuestion(wq, `WORKSHOP_MULT(${lvl}/${mode})`, null);
+      proceduralSamplesTested++;
+    }
+  }
+}
+
+// 2 ter. Audit des Mots de la semaine (`weeklyWords`)
+for (const lvl of ['CM1', '3EME']) {
+  const weeklySeries = buildWeeklyWordsSeries(lvl);
+  for (const wq of weeklySeries) {
+    validateSingleQuestion(wq, `WEEKLY_WORDS(${lvl})`, null);
   }
 }
 
@@ -421,7 +485,8 @@ if (!Array.isArray(CM1_LESSON_SHEETS) || CM1_LESSON_SHEETS.length !== 20) {
 
 // 4. Tableau de couverture par niveau et par compétence officielle
 console.log(`Total questions statiques auditées : ${ALL_QUESTIONS.length}`);
-console.log(`Échantillons procéduraux testés    : ${proceduralSamplesTested}`);
+console.log(`Dictées vérifiées anti-spoiler     : ${dictationCheckedCount} (tolérance 0)`);
+console.log(`Échantillons procéduraux testés    : ${proceduralSamplesTested} (anti-spoiler vérifié : ${proceduralSpoilerCheckedCount}, tolérance 0)`);
 console.log(`Compétences officielles référencées: ${CURRICULUM_COMPETENCES.length}`);
 console.log(`Fiches Mémo de cours CM1 auditées  : ${CM1_LESSON_SHEETS.length}\n`);
 
@@ -453,6 +518,16 @@ for (const lvl of ALL_LEVELS) {
 }
 
 console.log('');
+if (staticSpoilerWarnings.length > 0) {
+  console.log(
+    `⚠️  AVERTISSEMENTS ANTI-SPOILER STATIQUES HORS-DICTÉE (${staticSpoilerWarnings.length} restant(s) pour Lots 1B/1C) :`
+  );
+  for (const sw of staticSpoilerWarnings.slice(0, 10)) console.log(`   - ${sw}`);
+  if (staticSpoilerWarnings.length > 10) {
+    console.log(`   ... et ${staticSpoilerWarnings.length - 10} autre(s) avertissement(s) statique(s).`);
+  }
+  console.log('');
+}
 if (warnings.length > 0) {
   console.log(`⚠️  AVERTISSEMENTS DE COUVERTURE (${warnings.length}) :`);
   for (const w of warnings) console.log(`   - ${w}`);

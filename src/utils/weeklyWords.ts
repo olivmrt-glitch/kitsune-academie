@@ -2,6 +2,7 @@ import { Question, Level, PrimaryLevel, WeeklyDictationWord, isCollegeLevel } fr
 import { shuffleArray } from './spacedRepetition';
 import { DUBOIS_BUYSE_WORDS, DUBOIS_BUYSE_SENTENCES } from '../data/duboisBuyseData';
 import { getProfileItem, setProfileItem } from './profileStorage';
+import { buildBlindWordOrthoHint } from './hintSanitizer';
 
 export const WEEKLY_WORDS_STORAGE_SUFFIX = 'weekly_dictation_words';
 export const WEEKLY_WORDS_STORAGE_KEY = 'kitsune_weekly_dictation_words';
@@ -452,7 +453,8 @@ export function buildWeeklyWordsSeries(level: Level): Question[] {
       explanation: item.sentence
         ? `Le mot s'écrit « ${item.word} » (${epelledLetters}). Exemple : « ${item.sentence} »`
         : `Le mot à retenir s'écrit « ${item.word} » (${epelledLetters}).`,
-      foxTip: 'Observe bien chaque lettre et les accents du mot pour le photographier dans ta mémoire !',
+      foxTip: buildBlindWordOrthoHint(item.word),
+      postAnswerMnemonic: `Épellation à photographier : ${epelledLetters}`,
     };
   });
 }

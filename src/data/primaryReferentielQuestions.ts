@@ -79,7 +79,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'L’Espagne',
     ruleTitle: 'Identifier l’Espagne',
     explanation: 'L’Espagne est le grand pays situé au sud-ouest de la France, de l’autre côté des montagnes des Pyrénées.',
-    foxTip: 'Sous la France, vers le sud-ouest, c’est toujours l’Espagne !',
+    foxTip: 'Observe la carte : ce grand pays voisin se trouve juste au sud-ouest de la France, de l\'autre côté des Pyrénées !',
   },
   {
     id: 'prim_ref_ce1_004',
@@ -98,7 +98,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'La Belgique',
     ruleTitle: 'La Belgique, voisine du nord de la France',
     explanation: 'La Belgique partage une longue frontière avec le nord de la France. Sa capitale est Bruxelles.',
-    foxTip: 'Juste au-dessus du nord de la France, sans traverser la mer, c’est la Belgique !',
+    foxTip: 'Regarde tout au nord de la France, sans traverser la mer : ce petit pays voisin parle aussi français et néerlandais !',
   },
   {
     id: 'prim_ref_ce1_005',
@@ -117,7 +117,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'L’océan Atlantique',
     ruleTitle: 'L’océan à l’ouest de la France',
     explanation: 'À l’ouest de la France (de la Bretagne au Pays basque), les plages donnent sur l’océan Atlantique.',
-    foxTip: 'À gauche de la France sur la carte (à l’ouest), c’est le grand océan Atlantique !',
+    foxTip: 'Repère le côté gauche (ouest) de la France sur la carte : c\'est le grand océan qui sépare l\'Europe de l\'Amérique !',
   },
   {
     id: 'prim_ref_ce1_006',
@@ -136,7 +136,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'La mer Méditerranée',
     ruleTitle: 'La mer au sud de la France',
     explanation: 'Au sud-est de la France, près de Marseille et Nice, et tout autour de la Corse, se trouve la mer Méditerranée.',
-    foxTip: 'Au sud, là où il fait chaud l’été près de la Corse, c’est la mer Méditerranée !',
+    foxTip: 'Repère le sud-est de la France et l\'île de la Corse : cette mer chaude presque fermée est bordée par l\'Italie et l\'Espagne.',
   },
   {
     id: 'prim_ref_ce1_007',
@@ -150,7 +150,8 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'La Manche',
     ruleTitle: 'La Manche entre la France et le Royaume-Uni',
     explanation: 'Le bras de mer étroit qui sépare la France du Royaume-Uni s’appelle la Manche (un tunnel passe même dessous !).',
-    foxTip: 'Elle a le même nom que la manche d’un pull : la Manche !',
+    foxTip: 'Indice amusant : cette mer porte exactement le même nom que la partie d\'un pull dans laquelle tu glisses ton bras !',
+    postAnswerMnemonic: 'La Manche a le même nom que la manche d\'un pull !',
   },
   {
     id: 'prim_ref_ce1_008',
@@ -164,7 +165,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'La Seine',
     ruleTitle: 'Le fleuve de Paris',
     explanation: 'La Seine est le grand fleuve français qui traverse Paris au pied de la Tour Eiffel avant de se jeter dans la Manche.',
-    foxTip: 'Les bateaux-mouches de Paris naviguent sur la Seine !',
+    foxTip: 'Pense au célèbre fleuve parisien sur lequel naviguent les bateaux-mouches, avant de se jeter dans la Manche.',
   },
 
   // --- CE1 • MATHS GRANDEURS & MESURES (9 questions : prim_ref_ce1_009 à 017, nombres <= 1 000) ---
@@ -180,7 +181,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '100 centimes',
     ruleTitle: 'Équivalence euro et centimes',
     explanation: 'Il faut réunir 100 centimes pour obtenir 1 euro (par exemple deux pièces de 50 centimes).',
-    foxTip: 'Dans « centime », on entend « cent » : 1 euro = 100 centimes !',
+    foxTip: 'Écoute bien le début du mot « centime » : il contient le nombre exact qu\'il faut pour obtenir 1 euro !',
   },
   {
     id: 'prim_ref_ce1_010',
@@ -222,7 +223,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '1 000 g',
     ruleTitle: 'Du kilogramme au gramme',
     explanation: 'Le préfixe « kilo » veut dire mille : 1 kilogramme est égal à 1 000 grammes.',
-    foxTip: 'Kilo = 1 000 ! Donc 1 kg = 1 000 g.',
+    foxTip: 'Rappelle-toi la valeur du préfixe « kilo- » (comme dans kilomètre) : il indique combien de grammes tiennent dans 1 kg !',
   },
   {
     id: 'prim_ref_ce1_013',
@@ -250,7 +251,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '100 cL',
     ruleTitle: 'Contenances : litre et centilitre',
     explanation: 'Dans 1 litre, il y a exactement 100 centilitres (centi veut dire centième).',
-    foxTip: 'Comme 1 mètre = 100 cm et 1 euro = 100 centimes, 1 litre = 100 cL !',
+    foxTip: 'Écoute le préfixe « centi- » dans centilitre (comme dans centimètre ou centime) : il te donne le nombre exact dans 1 unité !',
   },
   {
     id: 'prim_ref_ce1_015',
@@ -264,7 +265,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '24 heures',
     ruleTitle: 'Durée d’un jour',
     explanation: 'Une journée entière (de minuit au minuit suivant) dure toujours 24 heures.',
-    foxTip: 'La petite aiguille de l’horloge fait 2 tours de 12 heures : 12 + 12 = 24 heures !',
+    foxTip: 'La petite aiguille de l\'horloge fait deux tours complets de 12 heures : additionne un tour pour le matin et un tour pour l\'après-midi/soir !',
   },
   {
     id: 'prim_ref_ce1_016',
@@ -278,7 +279,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '60 minutes',
     ruleTitle: 'Relation heure et minutes',
     explanation: 'Une heure complète compte 60 minutes. Une demi-heure compte donc 30 minutes.',
-    foxTip: 'Quand la grande aiguille fait tout le tour du cadran, 60 minutes se sont écoulées !',
+    foxTip: 'Compte de 5 en 5 sur les 12 graduations du cadran d\'une horloge quand la grande aiguille fait un tour complet !',
   },
   {
     id: 'prim_ref_ce1_017',
@@ -341,7 +342,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Tes grands-parents',
     ruleTitle: 'Les générations de la famille',
     explanation: 'Une génération sépare les enfants de leurs parents. Les parents de tes parents forment la génération de tes grands-parents.',
-    foxTip: 'En remontant l’arbre généalogique : toi, puis tes parents, puis tes grands-parents !',
+    foxTip: 'Remonte d\'un étage au-dessus de tes parents sur l\'arbre généalogique : comment appelle-t-on tes mamies et papis ensemble ?',
   },
   {
     id: 'prim_ref_ce1_020',
@@ -374,7 +375,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'La Préhistoire',
     ruleTitle: 'La première période : la Préhistoire',
     explanation: 'La Préhistoire est la plus ancienne et la plus longue période : elle commence avec les premiers humains et se termine avec l’invention de l’écriture.',
-    foxTip: '« Pré- » veut dire « avant » : la Préhistoire vient tout au début de la frise !',
+    foxTip: 'Regarde le début du mot : le préfixe « pré- » signifie « avant » ! Quelle période vient tout au début, avant l\'écriture ?',
   },
   {
     id: 'prim_ref_ce1_022',
@@ -388,7 +389,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'L’Époque contemporaine',
     ruleTitle: 'Notre période actuelle',
     explanation: 'Nous vivons dans la cinquième période de la frise chronologique, appelée l’Époque contemporaine.',
-    foxTip: 'Ne te laisse pas piéger par le mot « moderne » : aujourd’hui, c’est l’Époque contemporaine !',
+    foxTip: 'Ne te laisse pas piéger par le mot « moderne » : la période qui commence en 1789 et continue aujourd\'hui porte un autre nom !',
   },
   {
     id: 'prim_ref_ce1_023',
@@ -421,7 +422,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'L’imprimerie',
     ruleTitle: 'Une grande invention : l’imprimerie',
     explanation: 'Avant l’imprimerie de Gutenberg, les moines recopiaient chaque livre à la main. L’imprimerie a permis de diffuser les livres partout en Europe.',
-    foxTip: 'On dit encore « imprimer » une feuille aujourd’hui : cela vient de l’imprimerie !',
+    foxTip: 'Pense au verbe que l\'on utilise encore aujourd\'hui quand on sort une feuille sur une machine pour reproduire un texte !',
   },
 
   // --- CE1 • MATHS GÉOMÉTRIE (7 questions : prim_ref_ce1_025 à 031, dont 5 avec geometryPayload) ---
@@ -441,7 +442,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '8 sommets',
     ruleTitle: 'Les sommets du cube',
     explanation: 'Un cube a 4 sommets en haut et 4 sommets en bas, soit 4 + 4 = 8 sommets en tout (et 6 faces carrées).',
-    foxTip: 'Compte 4 coins sur le dessus + 4 coins sur le dessous = 8 sommets !',
+    foxTip: 'Compte méthodiquement les coins pointus du dé : d\'abord ceux de la face du haut, puis ajoute ceux de la face du bas !',
   },
   {
     id: 'prim_ref_ce1_026',
@@ -459,7 +460,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Un rectangle',
     ruleTitle: 'Reconnaître un rectangle',
     explanation: 'Le rectangle est un polygone à 4 côtés avec 4 angles droits, 2 grands côtés égaux (longueurs) et 2 petits côtés égaux (largeurs).',
-    foxTip: 'Comme la forme d’une feuille de cahier ou d’une porte : c’est un rectangle !',
+    foxTip: 'Pense à la forme d\'une feuille de cahier ou d\'une porte : 4 angles droits, mais plus longue que large !',
   },
   {
     id: 'prim_ref_ce1_027',
@@ -477,7 +478,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'L’équerre',
     ruleTitle: 'Vérifier un angle droit avec l’équerre',
     explanation: 'L’équerre a elle-même la forme d’un triangle rectangle : son coin droit sert à vérifier et tracer les angles droits.',
-    foxTip: 'Regarde la forme de ce triangle : c’est exactement la forme de ton équerre !',
+    foxTip: 'Observe la forme triangulaire avec un coin bien droit : cherche l\'outil de ta trousse qui a exactement cette forme !',
   },
   {
     id: 'prim_ref_ce1_028',
@@ -514,7 +515,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Le compas',
     ruleTitle: 'Tracer un cercle au compas',
     explanation: 'On pique la pointe du compas sur le centre et on fait tourner la mine sans changer l’écartement pour tracer un cercle.',
-    foxTip: 'Une pointe qui pique au centre et une mine qui tourne : c’est le compas !',
+    foxTip: 'Cherche l\'outil à deux branches : une pointe pique le centre de la feuille pendant que le crayon tourne autour !',
   },
   {
     id: 'prim_ref_ce1_030',
@@ -669,7 +670,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'beau',
     ruleTitle: 'Trouver un synonyme simple',
     explanation: '« Beau » et « joli » sont des synonymes : on peut dire « un beau dessin » sans changer le sens.',
-    foxTip: 'Remplace le mot dans la phrase : un joli dessin = un beau dessin !',
+    foxTip: 'Essaie chaque mot dans la phrase « un ... dessin » et garde celui qui garde un sens positif et agréable à regarder !',
   },
   {
     id: 'prim_ref_ce1_038',
@@ -683,7 +684,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'descendre',
     ruleTitle: 'Les mots contraires (antonymes)',
     explanation: 'Le contraire de « monter » un escalier est « descendre » l’escalier. (« Grimper » est au contraire un synonyme !)',
-    foxTip: 'Attention à la consigne : on cherche le CONTRAIRE de monter, donc descendre !',
+    foxTip: 'Attention à la consigne : on cherche l\'action inverse (aller vers le bas) et non un synonyme !',
   },
   {
     id: 'prim_ref_ce1_039',
@@ -711,7 +712,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'jouerons',
     ruleTitle: 'Découvrir le futur des verbes en -er',
     explanation: 'Avec « Demain », la phrase est au futur ! On garde l’infinitif entier « jouer » et on ajoute « -ons » pour nous : nous jouerons.',
-    foxTip: '« Demain » annonce le futur : jouer + ons = nous jouerons !',
+    foxTip: 'L\'indice de temps « Demain » annonce le futur : garde l\'infinitif complet « jouer » et ajoute la terminaison « -ons » !',
   },
   {
     id: 'prim_ref_ce1_041',
@@ -739,7 +740,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'aimais',
     ruleTitle: 'L’imparfait avec je et tu (-ais)',
     explanation: 'À l’imparfait, avec « tu », la terminaison s’écrit toujours « -ais » : tu aimais.',
-    foxTip: 'Rappelle-toi : le pronom « tu » garde toujours son fidèle S -> tu aimAIS !',
+    foxTip: 'À l\'imparfait, le pronom « tu » garde toujours son fidèle S final : choisis la terminaison « -ais » !',
   },
   {
     id: 'prim_ref_ce1_043',
@@ -754,7 +755,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'grande',
     ruleTitle: 'L’accord au féminin singulier dans le groupe nominal',
     explanation: '« Une cabane » est féminin singulier. L’adjectif « grand » prend donc un « e » muet : « une grande cabane ».',
-    foxTip: '« Une » annonce le féminin singulier : on ajoute un E à grande, sans S !',
+    foxTip: 'Repère le déterminant « Une » : le nom est féminin singulier, donc l\'adjectif prend un E final, sans S !',
   },
   {
     id: 'prim_ref_ce1_044',
@@ -850,7 +851,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Berlin',
     ruleTitle: 'L’Allemagne et sa capitale Berlin',
     explanation: 'Berlin est la capitale et la plus grande ville d’Allemagne, notre grand voisin de l’est.',
-    foxTip: 'Allemagne = Berlin ! (Bruxelles est en Belgique et Berne en Suisse.)',
+    foxTip: 'Élimine les capitales de la Belgique, de la Suisse et de l\'Autriche : cherche celle de notre grand voisin à l\'est !',
   },
   {
     id: 'prim_ref_ce2_004',
@@ -888,7 +889,8 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Bruxelles',
     ruleTitle: 'La Belgique et sa capitale Bruxelles',
     explanation: 'Bruxelles est la capitale de la Belgique (et accueille aussi de grandes institutions de l’Union européenne).',
-    foxTip: 'Belgique et Bruxelles commencent toutes les deux par la lettre B !',
+    foxTip: 'Astuce de la première lettre : ce pays voisin au nord de la France et sa capitale commencent tous les deux par la lettre B !',
+    postAnswerMnemonic: 'B comme Belgique, B comme Bruxelles !',
   },
   {
     id: 'prim_ref_ce2_006',
@@ -907,7 +909,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'La Suisse',
     ruleTitle: 'Localiser la Suisse',
     explanation: 'La Suisse est située entre la France, l’Allemagne, l’Autriche et l’Italie, au cœur de la chaîne des Alpes.',
-    foxTip: 'Coincée entre l’est de la France et le nord de l’Italie dans les Alpes : c’est la Suisse !',
+    foxTip: 'Repère ce pays montagneux coincé dans les Alpes entre l\'est de la France et le nord de l\'Italie !',
   },
   {
     id: 'prim_ref_ce2_007',
@@ -940,7 +942,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'La Loire',
     ruleTitle: 'Les grands fleuves français : la Loire',
     explanation: 'Avec environ 1 000 kilomètres, la Loire est le plus long fleuve entièrement situé en France, célèbre pour ses châteaux.',
-    foxTip: 'Pense aux châteaux de la Loire : c’est le plus long fleuve de France !',
+    foxTip: 'Pense au fleuve célèbre pour ses nombreux châteaux de la Renaissance (comme Chambord ou Chenonceau) !',
   },
 
   // --- CE2 • MATHS GRANDEURS & MESURES (9 questions : prim_ref_ce2_009 à 017, nombres <= 10 000) ---
@@ -970,7 +972,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '3 250 g',
     ruleTitle: 'Convertir des kilogrammes et grammes',
     explanation: 'Comme 1 kg = 1 000 g, on a 3 kg = 3 000 g. On ajoute 250 g : 3 000 + 250 = 3 250 g.',
-    foxTip: '3 kg = 3 000 g, puis + 250 g = 3 250 g !',
+    foxTip: 'Convertis d\'abord les kilogrammes en grammes (1 kg = 1 000 g), puis ajoute les grammes restants !',
   },
   {
     id: 'prim_ref_ce2_011',
@@ -1012,7 +1014,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '10 dL',
     ruleTitle: 'Le décilitre (dL)',
     explanation: 'Le préfixe « déci » signifie dixième : il faut 10 décilitres pour faire 1 litre (et chaque décilitre vaut 10 cL).',
-    foxTip: 'Déci = 10, Centi = 100 : 1 L = 10 dL = 100 cL !',
+    foxTip: 'Écoute le préfixe « déci- » (comme dans décimètre ou dixième) : il t\'indique combien de parts forment 1 litre !',
   },
   {
     id: 'prim_ref_ce2_014',
@@ -1026,7 +1028,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '85 minutes',
     ruleTitle: 'Convertir heures et minutes en minutes',
     explanation: 'Attention, 1 heure vaut 60 minutes (et non 100 !). On calcule donc 60 + 25 = 85 minutes.',
-    foxTip: 'Piège classique : 1 h = 60 min ! Donc 60 + 25 = 85 minutes.',
+    foxTip: 'Attention au piège : 1 heure vaut 60 minutes (et non 100 !). Ajoute ensuite les 25 minutes restantes.',
   },
   {
     id: 'prim_ref_ce2_015',
@@ -1046,7 +1048,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '4 000 m',
     ruleTitle: 'Convertir des kilomètres en mètres',
     explanation: '1 kilomètre = 1 000 mètres, donc 4 km = 4 000 m. Dans le tableau, on complète par trois zéros jusqu’à la colonne m.',
-    foxTip: 'Place 4 dans km, puis un 0 dans hm, dam et m : tu obtiens 4 000 m !',
+    foxTip: 'Dans le tableau de conversion, place le chiffre dans la colonne km, puis complète avec des zéros jusqu\'à la colonne m !',
   },
   {
     id: 'prim_ref_ce2_016',
@@ -1074,7 +1076,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '15 h 00',
     ruleTitle: 'Calculer l’heure de fin d’un événement',
     explanation: '15 minutes + 45 minutes = 60 minutes, ce qui forme exactement 1 heure supplémentaire : 14 h + 1 h = 15 h 00.',
-    foxTip: '15 min + 45 min = 60 min = 1 heure pile ! Après 14 h, on passe donc à 15 h 00.',
+    foxTip: 'Additionne d\'abord les minutes entre elles : quand tu atteins 60 minutes, tu passes exactement à l\'heure suivante !',
   },
 
   // --- CE2 • HISTOIRE & TEMPS (7 questions : prim_ref_ce2_018 à 024) ---
@@ -1210,7 +1212,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Thomas Edison',
     ruleTitle: 'L’arrivée de l’électricité à l’Époque contemporaine',
     explanation: 'En 1879, l’inventeur américain Thomas Edison met au point une ampoule électrique durable qui va transformer l’éclairage des villes et des maisons.',
-    foxTip: 'Ampoule électrique = Thomas Edison !',
+    foxTip: 'Élimine les personnages du Moyen Âge et de la Renaissance : cherche le grand inventeur américain de la fin du XIXe siècle !',
   },
 
   // --- CE2 • MATHS GÉOMÉTRIE (7 questions : prim_ref_ce2_025 à 031, dont 5 avec geometryPayload) ---
@@ -1230,7 +1232,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '12 arêtes',
     ruleTitle: 'Faces, sommets et arêtes du cube',
     explanation: 'Un cube (comme un pavé droit) possède 6 faces, 8 sommets et 12 arêtes : 4 arêtes en haut, 4 en bas et 4 verticales.',
-    foxTip: '4 en haut + 4 en bas + 4 debout sur les côtés = 12 arêtes !',
+    foxTip: 'Compte les traits par étages : 4 arêtes en haut, 4 arêtes en bas, et 4 arêtes verticales qui les relient !',
   },
   {
     id: 'prim_ref_ce2_026',
@@ -1285,7 +1287,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '1 seul angle droit',
     ruleTitle: 'Propriété du triangle rectangle',
     explanation: 'Un triangle ne peut jamais avoir plus d’un angle droit : un triangle rectangle possède exactement 1 angle droit (et 2 angles plus petits).',
-    foxTip: 'S’il avait 2 angles droits, ses côtés ne pourraient plus se refermer en triangle ! Donc 1 seul angle droit.',
+    foxTip: 'Imagine tracer deux angles droits dans un triangle : les côtés seraient parallèles et ne pourraient plus se refermer !',
   },
   {
     id: 'prim_ref_ce2_029',
@@ -1303,7 +1305,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Perpendiculaires',
     ruleTitle: 'Droites perpendiculaires',
     explanation: 'Deux droites qui se croisent en formant un angle droit (vérifiable avec l’équerre) s’appellent des droites perpendiculaires.',
-    foxTip: 'Petit carré rouge d’angle droit au croisement = droites perpendiculaires !',
+    foxTip: 'Repère le petit carré rouge au croisement : il indique un angle droit, contrairement à deux droites qui ne se coupent jamais.',
   },
   {
     id: 'prim_ref_ce2_030',
@@ -1389,7 +1391,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     },
     ruleTitle: 'Complément de temps en tête de phrase',
     explanation: '« Ce matin » est un complément déplaçable qui indique le moment (Vert). Le vrai sujet qui fait l’action est « Camille » (Bleu), le verbe est « traverse » (Rouge) et « le parc » est aussi un complément (Vert).',
-    foxTip: 'Ne colorie pas automatiquement le premier mot en bleu ! Demande-toi : qui est-ce qui traverse ? C’est Camille !',
+    foxTip: 'Attention : le sujet n\'est pas toujours au début ! Pour le sujet (Bleu), demande-toi « Qui fait l\'action ? » ; pour le verbe (Rouge), cherche l\'action.',
   },
   {
     id: 'prim_ref_ce2_034',
@@ -1485,7 +1487,8 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'dites',
     ruleTitle: 'Les formes irrégulières fréquentes au présent : vous dites / vous faites',
     explanation: 'Attention à cette exception très importante : au présent avec « vous », le verbe dire fait « vous dites » (comme « vous faites ») et jamais « disez » !',
-    foxTip: 'Deux exceptions stars avec VOUS au présent : vous FAITES et vous DITES !',
+    foxTip: 'Attention à cette exception célèbre avec « Vous » au présent : ce verbe se termine en « -tes », exactement comme « vous faites » !',
+    postAnswerMnemonic: 'Deux exceptions stars avec VOUS au présent : vous FAITES et vous DITES !',
   },
   {
     id: 'prim_ref_ce2_040',
@@ -1513,7 +1516,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'prenions',
     ruleTitle: 'L’imparfait avec nous (-ions)',
     explanation: 'À l’imparfait, la terminaison avec « nous » est toujours « -ions » (n’oublie pas le i qui distingue l’imparfait du présent « nous prenons » !).',
-    foxTip: 'À l’imparfait avec nous, il y a toujours un I : nous prenIONS !',
+    foxTip: 'À l\'imparfait avec « Nous », n\'oublie pas le « i » dans la terminaison « -ions » pour bien le distinguer du présent !',
   },
   {
     id: 'prim_ref_ce2_042',
@@ -1527,7 +1530,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'protégeaient',
     ruleTitle: 'Les verbes en -ger à l’imparfait (ge devant a)',
     explanation: 'Devant la voyelle « a » de « -aient », il faut conserver un « e » après le « g » pour garder le son doux [j] : ils protégeaient.',
-    foxTip: 'Sans le E après le G, on lirait « proté-gaient » ! On écrit donc toujours G-E-A : protégeaient.',
+    foxTip: 'Verbe en « -ger » : devant le « a » de la terminaison « -aient », ajoute un « e » muet après le « g » pour garder le son doux [j] !',
   },
   {
     id: 'prim_ref_ce2_043',
@@ -1577,7 +1580,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'pourtant',
     ruleTitle: 'Orthographier les mots invariables fréquents',
     explanation: '« Pourtant » est un mot invariable qui s’écrit toujours en un seul mot avec « -ant » et un « t » muet à la fin.',
-    foxTip: 'Un mot invariable ne change jamais d’orthographe : p-o-u-r-t-a-n-t !',
+    foxTip: 'Décompose ce mot invariable en deux petits mots simples que tu connais bien : « pour » suivi de « tant » (avec un T muet) !',
   },
 
   // =========================================================================
@@ -1644,7 +1647,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Amsterdam',
     ruleTitle: 'Les Pays-Bas et leur capitale Amsterdam',
     explanation: 'Amsterdam, célèbre pour ses canaux et ses vélos, est la capitale des Pays-Bas.',
-    foxTip: 'Canaux, tulipes et vélos aux Pays-Bas : la capitale est Amsterdam !',
+    foxTip: 'Pense à la capitale célèbre pour ses canaux, ses champs de tulipes et ses très nombreux vélos !',
   },
   {
     id: 'prim_ref_cm1_004',
@@ -1663,7 +1666,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Athènes',
     ruleTitle: 'La Grèce et sa capitale Athènes',
     explanation: 'Athènes, dominée par l’Acropole et le Parthénon depuis l’Antiquité, est la capitale de la Grèce.',
-    foxTip: 'Pense à la déesse grecque Athéna : elle a donné son nom à Athènes !',
+    foxTip: 'Pense à la déesse grecque de la sagesse, Athéna : elle a donné son nom à cette grande cité antique !',
   },
   {
     id: 'prim_ref_cm1_005',
@@ -1701,7 +1704,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'La Pologne',
     ruleTitle: 'Identifier la Pologne sur la carte d’Europe',
     explanation: 'La Pologne est le grand pays bordé par la mer Baltique au nord et situé entre l’Allemagne à l’ouest et l’Ukraine à l’est. Sa capitale est Varsovie.',
-    foxTip: 'Juste à droite de l’Allemagne au bord de la mer Baltique : c’est la Pologne !',
+    foxTip: 'Observe la carte : ce grand pays d\'Europe centrale touche l\'est de l\'Allemagne et borde la mer Baltique au nord.',
   },
   {
     id: 'prim_ref_cm1_007',
@@ -1715,7 +1718,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Le Rhin',
     ruleTitle: 'Le Rhin, grand fleuve européen',
     explanation: 'Prenant sa source en Suisse dans les Alpes, le Rhin borde Strasbourg à la frontière franco-allemande, traverse l’Allemagne et se jette en mer du Nord aux Pays-Bas.',
-    foxTip: 'Strasbourg est dans le département du Bas-Rhin : le fleuve frontière avec l’Allemagne est le Rhin !',
+    foxTip: 'Pense aux départements alsaciens (le Bas-… et le Haut-…) : ils portent directement le nom de ce grand fleuve européen !',
   },
   {
     id: 'prim_ref_cm1_008',
@@ -1813,7 +1816,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '28 m²',
     ruleTitle: 'Découvrir l’aire du rectangle',
     explanation: 'Il y a 4 rangées de 7 dalles de 1 m², soit 7 × 4 = 28 dalles. L’aire de la pièce est donc de 28 m².',
-    foxTip: 'Pour l’aire (la surface intérieure), on multiplie Longueur × largeur : 7 × 4 = 28 m² !',
+    foxTip: 'Pour trouver l\'aire (le nombre total de dalles à l\'intérieur), multiplie le nombre de dalles sur la longueur par celui sur la largeur !',
   },
   {
     id: 'prim_ref_cm1_014',
@@ -1827,7 +1830,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '250 mL',
     ruleTitle: 'Contenances : passer des centilitres (cL) aux millilitres (mL)',
     explanation: '1 L = 100 cL = 1 000 mL, donc 1 cL = 10 mL. Ainsi, 25 cL = 25 × 10 = 250 mL.',
-    foxTip: 'Entre cL et mL, on multiplie par 10 : 25 cL = 250 mL !',
+    foxTip: 'Utilise le tableau de conversion des contenances : pour passer de cL à mL, décale d\'une colonne vers la droite (× 10) !',
   },
   {
     id: 'prim_ref_cm1_015',
@@ -1841,7 +1844,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '6 verres',
     ruleTitle: 'Problème de partage de contenances',
     explanation: 'On convertit tout en centilitres : 1 L 50 cL = 150 cL. Or 4 × 25 cL = 100 cL et 6 × 25 cL = 150 cL : il remplit 6 verres.',
-    foxTip: 'Il faut 4 verres de 25 cL pour 1 L, plus 2 verres pour les 50 cL restants : 4 + 2 = 6 verres !',
+    foxTip: 'Convertis d\'abord 1 L 50 cL en centilitres, puis cherche combien de verres de 25 cL tiennent dans 100 cL et dans 50 cL !',
   },
   {
     id: 'prim_ref_cm1_016',
@@ -1855,7 +1858,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '600 g',
     ruleTitle: 'Proportionnalité dans une recette',
     explanation: '12 personnes, c’est 3 fois plus que 4 personnes (4 × 3 = 12). Il faut donc 3 fois plus de farine : 200 g × 3 = 600 g.',
-    foxTip: 'De 4 personnes à 12 personnes, on multiplie par 3 : 200 g × 3 = 600 g !',
+    foxTip: 'Compare le nombre de personnes : 12 personnes, c\'est combien de fois 4 personnes ? Multiplie la masse de farine par ce même nombre !',
   },
   {
     id: 'prim_ref_cm1_017',
@@ -1944,7 +1947,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Vercingétorix',
     ruleTitle: 'Celtes, Gaulois et conquête romaine : Alésia (-52)',
     explanation: 'Après sa victoire à Gergovie, le chef arverne Vercingétorix est assiégé à Alésia en 52 av. J.-C. par les légions romaines de Jules César. La Gaule devient ensuite gallo-romaine.',
-    foxTip: 'Les noms de chefs gaulois se terminent souvent en « -rix » (qui voulait dire roi) : Vercingétorix !',
+    foxTip: 'Indice historique : beaucoup de noms de chefs gaulois se terminent en « -rix » (qui signifiait « roi » en gaulois) !',
   },
   {
     id: 'prim_ref_cm1_021',
@@ -1958,7 +1961,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Charlemagne',
     ruleTitle: 'L’empire carolingien : Charlemagne (800)',
     explanation: 'Couronné empereur le jour de Noël de l’an 800, Charlemagne dirige un immense empire européen depuis Aix-la-Chapelle, nomme des comtes et développe les écoles palatines.',
-    foxTip: 'An 800 = couronnement de l’empereur Charlemagne !',
+    foxTip: 'Repère l\'indice « dynastie carolingienne » et la date de l\'an 800 : ce grand empereur avait pour nom latin Carolus Magnus !',
   },
   {
     id: 'prim_ref_cm1_022',
@@ -1972,7 +1975,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Jeanne d’Arc',
     ruleTitle: 'La guerre de Cent Ans et Jeanne d’Arc (1429)',
     explanation: 'Pendant la guerre de Cent Ans opposant les royaumes de France et d’Angleterre, Jeanne d’Arc libère Orléans en 1429 et fait sacrer le roi Charles VII à Reims.',
-    foxTip: 'Libération d’Orléans et sacre de Charles VII à Reims en 1429 = Jeanne d’Arc !',
+    foxTip: 'Cherche la célèbre héroïne de la guerre de Cent Ans, originaire de Domrémy, surnommée la Pucelle d\'Orléans.',
   },
   {
     id: 'prim_ref_cm1_023',
@@ -1986,7 +1989,8 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'François Ier',
     ruleTitle: 'François Ier et la Renaissance au XVIe siècle',
     explanation: 'Vainqueur à Marignan en 1515, François Ier est un grand mécène de la Renaissance (Léonard de Vinci au Clos Lucé, château de Chambord) et renforce l’usage officiel de la langue française (1539).',
-    foxTip: '1515, Chambord et Léonard de Vinci : c’est François Ier !',
+    foxTip: 'Relie trois grands repères de la Renaissance : le château de Chambord, Léonard de Vinci et la langue française imposée en 1539 !',
+    postAnswerMnemonic: '1515, Marignan, Chambord et Léonard de Vinci = François Ier !',
   },
   {
     id: 'prim_ref_cm1_024',
@@ -2000,7 +2004,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Henri IV',
     ruleTitle: 'Henri IV et l’Édit de Nantes (1598)',
     explanation: 'Après des décennies de guerres civiles entre catholiques et protestants, le roi Henri IV rétablit la paix religieuse dans le royaume grâce à l’Édit de Nantes en 1598. (Plus tard, en 1685, son petit-fils Louis XIV le révoquera.)',
-    foxTip: 'Édit de Nantes (1598) pour ramener la paix entre catholiques et protestants = le bon roi Henri IV !',
+    foxTip: 'Ce roi très populaire de la fin du XVIe siècle, premier de la lignée des Bourbons, a ramené la paix religieuse en 1598.',
   },
 
   // --- CM1 • MATHS GÉOMÉTRIE (7 questions : prim_ref_cm1_025 à 031, dont 5 avec geometryPayload) ---
@@ -2021,7 +2025,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '12 cm',
     ruleTitle: 'Relation entre le rayon et le diamètre d’un cercle',
     explanation: 'Le diamètre passe par le centre et traverse tout le cercle : il mesure toujours le double du rayon (2 × 6 cm = 12 cm).',
-    foxTip: 'Diamètre = 2 × rayon ! Ici, 2 × 6 cm = 12 cm.',
+    foxTip: 'Rappelle-toi la règle du cercle : le diamètre traverse tout le cercle et vaut toujours le double du rayon !',
   },
   {
     id: 'prim_ref_cm1_026',
@@ -2276,7 +2280,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'paisible',
     ruleTitle: 'Précision du vocabulaire : les synonymes en contexte',
     explanation: '« Paisible » (où règne la paix, tranquille) est un synonyme précis de « calme », tandis qu’« agitée » et « furieuse » sont des antonymes.',
-    foxTip: 'Dans « paisible », on reconnaît le mot « paix » : une mer paisible est une mer très calme !',
+    foxTip: 'Cherche un adjectif positif de la même famille que le mot « paix », et élimine ceux qui évoquent la tempête !',
   },
   {
     id: 'prim_ref_cm1_039',
@@ -2304,7 +2308,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'sont parties',
     ruleTitle: 'Passé composé avec l’auxiliaire être : accord avec le sujet',
     explanation: 'Le verbe « partir » se conjugue avec l’auxiliaire être. Le participe passé s’accorde donc avec le sujet « les hirondelles » (féminin pluriel) : elles sont parties (-ies).',
-    foxTip: 'Avec l’auxiliaire ÊTRE, le participe passé s’accorde toujours avec le sujet : les hirondelles (fém. plur.) ➔ sont partIES !',
+    foxTip: 'Avec l\'auxiliaire être, le participe passé s\'accorde avec le sujet : vérifie que « les hirondelles » est féminin pluriel !',
   },
   {
     id: 'prim_ref_cm1_041',
@@ -2332,7 +2336,8 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'étudiions',
     ruleTitle: 'Les verbes en -ier à l’imparfait avec nous et vous (-iions / -iiez)',
     explanation: 'Le radical du verbe étudier se termine déjà par un « i » (étudi-). En ajoutant la terminaison « -ions » de l’imparfait, on écrit deux « i » : nous étudiions ! (« nous étudions » est au présent.)',
-    foxTip: 'Radical « étudi- » + terminaison « -ions » = deux I côte à côte à l’imparfait : nous étudiions !',
+    foxTip: 'Colle le radical du verbe (« étudi- ») avec la terminaison de l\'imparfait pour « nous » (« -ions ») : attention au doublé de voyelles !',
+    postAnswerMnemonic: 'Radical « étudi- » + terminaison « -ions » = deux I côte à côte : nous étudiions !',
   },
   {
     id: 'prim_ref_cm1_043',
@@ -2446,7 +2451,8 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Stockholm',
     ruleTitle: 'Capitales d’Europe du Nord : Suède',
     explanation: 'Stockholm est la capitale de la Suède (construite sur un archipel de la mer Baltique). Oslo est en Norvège, Helsinki en Finlande et Copenhague au Danemark.',
-    foxTip: 'S comme Suède, S comme Stockholm !',
+    foxTip: 'Astuce de la première lettre : ce grand pays scandinave et sa capitale commencent tous les deux par la lettre S !',
+    postAnswerMnemonic: 'S comme Suède, S comme Stockholm !',
   },
   {
     id: 'prim_ref_cm2_004',
@@ -2465,7 +2471,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Vienne',
     ruleTitle: 'Capitales d’Europe centrale : Autriche',
     explanation: 'Vienne, grande cité musicale traversée par le Danube, est la capitale de l’Autriche.',
-    foxTip: 'Autriche = Vienne (célèbre pour Mozart et les valses de Vienne) ! Varsovie est en Pologne et Berne en Suisse.',
+    foxTip: 'Pense à la capitale impériale au bord du Danube, célèbre dans le monde entier pour Mozart et ses valses !',
   },
   {
     id: 'prim_ref_cm2_005',
@@ -2484,7 +2490,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Varsovie',
     ruleTitle: 'La Pologne et sa capitale Varsovie',
     explanation: 'Varsovie, traversée par la Vistule, est la capitale et la plus grande métropole de Pologne.',
-    foxTip: 'Pologne = Varsovie ! (Tandis que Kiev est la capitale de l’Ukraine.)',
+    foxTip: 'Élimine les capitales de l\'Ukraine, de l\'Autriche et du Danemark : cherche la ville polonaise qui commence par V !',
   },
   {
     id: 'prim_ref_cm2_006',
@@ -2503,7 +2509,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'L’Ukraine',
     ruleTitle: 'Repérer l’Ukraine en Europe de l’Est',
     explanation: 'Située à l’est de la Pologne et au nord de la mer Noire, l’Ukraine a pour capitale Kiev, arrosée par le fleuve Dniepr.',
-    foxTip: 'Grand territoire à l’est de la Pologne bordant la mer Noire, capitale Kiev : c’est l’Ukraine !',
+    foxTip: 'Observe ce très vaste pays d\'Europe de l\'Est situé entre la Pologne et la mer Noire, dont le nom commence par U !',
   },
   {
     id: 'prim_ref_cm2_007',
@@ -2517,7 +2523,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Le Danube',
     ruleTitle: 'Les grands fleuves européens : le Danube',
     explanation: 'Long de près de 2 850 km, le Danube traverse l’Europe centrale d’ouest en est (Vienne, Bratislava, Budapest, Belgrade) jusqu’à la mer Noire.',
-    foxTip: 'Pense à la célèbre valse « Le Beau Danube bleu » à Vienne : c’est le fleuve qui traverse 10 pays d’Europe !',
+    foxTip: 'Pense à la célèbre valse autrichienne qui évoque ce fleuve « bleu » traversant Vienne et Budapest !',
   },
   {
     id: 'prim_ref_cm2_008',
@@ -2630,7 +2636,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '6 flacons',
     ruleTitle: 'Volumes et contenances décimales (L et mL)',
     explanation: 'On convertit 1,5 L en millilitres : 1,5 × 1 000 = 1 500 mL. Comme 4 × 250 mL = 1 000 mL et 2 × 250 mL = 500 mL, on remplit 6 flacons (6 × 250 = 1 500 mL).',
-    foxTip: '1,5 L = 1 500 mL. Dans 1 000 mL il y a 4 fois 250 mL, et dans 500 mL il y en a 2 : 4 + 2 = 6 flacons !',
+    foxTip: 'Convertis d\'abord 1,5 L en millilitres (× 1 000), puis compte combien de fois 250 mL tiennent dans 1 000 mL et dans 500 mL !',
   },
   {
     id: 'prim_ref_cm2_014',
@@ -2644,7 +2650,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '30 €',
     ruleTitle: 'Proportionnalité : méthode du passage à l’unité',
     explanation: 'On calcule d’abord le prix d’1 kg : 18 € ÷ 3 = 6 € le kilogramme. Pour 5 kg, on paie donc 5 × 6 € = 30 €.',
-    foxTip: 'Passe par 1 kg ! Si 3 kg coûtent 18 €, alors 1 kg coûte 6 €, donc 5 kg coûtent 5 × 6 = 30 €.',
+    foxTip: 'Passe par le prix d\'1 kg : divise d\'abord le prix total par 3, puis multiplie le prix d\'1 kg par 5 !',
   },
   {
     id: 'prim_ref_cm2_015',
@@ -2658,7 +2664,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '360 g',
     ruleTitle: 'Proportionnalité additive et multiplicative dans une recette',
     explanation: 'Pour 3 personnes (la moitié de 6), il faut la moitié de 240 g, soit 120 g. Pour 9 personnes (6 + 3 personnes), il faut 240 g + 120 g = 360 g !',
-    foxTip: 'Astuce futée : 9 personnes = 6 personnes + 3 personnes (la moitié de 6) ➔ 240 g + 120 g = 360 g !',
+    foxTip: 'Astuce de proportionnalité : 9 personnes, c\'est 6 personnes + 3 personnes (la moitié de 6). Additionne les deux quantités !',
   },
   {
     id: 'prim_ref_cm2_016',
@@ -2672,7 +2678,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '5,30 €',
     ruleTitle: 'Résoudre un problème de monnaie à plusieurs étapes avec décimaux',
     explanation: 'Étape 1 : prix des 3 cahiers = 3 × 2,40 € = 7,20 €. Étape 2 : total = 7,20 € + 7,50 € = 14,70 €. Étape 3 : monnaie rendue = 20 € - 14,70 € = 5,30 €.',
-    foxTip: 'Procède étape par étape : 3 × 2,40 = 7,20 €, puis 7,20 + 7,50 = 14,70 €, et enfin 20 - 14,70 = 5,30 € !',
+    foxTip: 'Procède en 3 étapes : calcule le prix des 3 cahiers, ajoute le prix de la trousse, puis soustrais le total du billet de 20 € !',
   },
   {
     id: 'prim_ref_cm2_017',
@@ -2686,7 +2692,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '22 h 10',
     ruleTitle: 'Additionner un horaire et une durée avec franchissement d’heure',
     explanation: '19 h 45 + 2 h = 21 h 45. On ajoute ensuite 25 min : +15 min donne 22 h 00, puis il reste +10 min, soit 22 h 10.',
-    foxTip: 'Ajoute d’abord les 2 h (21 h 45), puis décompose 25 min en 15 min (pour arriver à 22 h 00) + 10 min = 22 h 10 !',
+    foxTip: 'Ajoute d\'abord les 2 heures, puis découpe les 25 minutes en 15 minutes (pour atteindre l\'heure pile) plus le reste !',
   },
 
   // --- CM2 • HISTOIRE (7 questions : prim_ref_cm2_018 à 024) ---
@@ -2780,7 +2786,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Louis Pasteur',
     ruleTitle: 'Sciences et progrès au XIXe siècle : Louis Pasteur',
     explanation: 'Au XIXe siècle, Louis Pasteur révolutionne la médecine et l’hygiène (pasteurisation, asepsie) et sauve le jeune Joseph Meister en 1885 grâce au premier vaccin contre la rage.',
-    foxTip: 'Microbes, pasteurisation et vaccin contre la rage (1885) = Louis Pasteur !',
+    foxTip: 'Son nom a donné le verbe « pasteuriser » (chauffer un aliment pour éliminer les microbes) !',
   },
   {
     id: 'prim_ref_cm2_022',
@@ -2813,7 +2819,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Jean Moulin',
     ruleTitle: '1939-1945 : le général de Gaulle, Jean Moulin et la Résistance',
     explanation: 'Tandis que la Première Guerre mondiale a duré de 1914 au 11 novembre 1918, lors de la Seconde Guerre mondiale (1939-1945), Charles de Gaulle lance l’Appel du 18 juin 1940 et Jean Moulin unifie la Résistance en créant le Conseil national de la Résistance (CNR) en 1943.',
-    foxTip: '18 juin 1940 = Appel du général de Gaulle à Londres ; unification de la Résistance intérieure = Jean Moulin !',
+    foxTip: 'Ce grand héros de la Résistance, ancien préfet d\'Eure-et-Loir, a présidé le Conseil national de la Résistance (CNR).',
   },
   {
     id: 'prim_ref_cm2_024',
@@ -2854,7 +2860,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '9 cm',
     ruleTitle: 'Calcul décimal du diamètre et du rayon',
     explanation: 'Le diamètre est égal au double du rayon : 2 × 4,5 cm = 9 cm.',
-    foxTip: '2 × 4 cm = 8 cm et 2 × 0,5 cm = 1 cm ➔ 8 + 1 = 9 cm !',
+    foxTip: 'Le diamètre vaut le double du rayon : double d\'abord la partie entière (4), puis double la partie décimale (0,5) et additionne !',
   },
   {
     id: 'prim_ref_cm2_026',
@@ -2943,7 +2949,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '60 cm',
     ruleTitle: 'Longueur totale des arêtes d’un cube',
     explanation: 'Un cube possède 12 arêtes de même longueur. Il faut donc 12 × 5 cm = 60 cm de fil de fer.',
-    foxTip: 'Un cube a 12 arêtes (et non 6, qui est le nombre de faces !) : 12 × 5 cm = 60 cm.',
+    foxTip: 'Piège classique : ne confonds pas le nombre de faces (6) avec le nombre d\'arêtes d\'un cube (12), puis multiplie par la longueur d\'une arête !',
   },
   {
     id: 'prim_ref_cm2_030',
@@ -2957,7 +2963,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Un losange',
     ruleTitle: 'Propriétés caractéristiques du losange',
     explanation: 'Le losange possède 4 côtés de même longueur et des diagonales perpendiculaires qui se coupent en leur milieu (s’il avait en plus un angle droit, ce serait un carré).',
-    foxTip: '4 côtés égaux sans angle droit = un losange !',
+    foxTip: 'Imagine un carré que l\'on incline sur le côté : 4 côtés égaux, diagonales perpendiculaires, mais aucun angle droit !',
   },
   {
     id: 'prim_ref_cm2_031',
@@ -3114,7 +3120,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ],
     ruleTitle: 'Construire un groupe nominal enrichi par une proposition relative',
     explanation: 'La proposition relative « que Jade a emprunté à la bibliothèque » complète le nom noyau « Le roman d’aventures » avant le verbe principal « est captivant. »',
-    foxTip: 'Qu’est-ce qui est captivant ? « Le roman d’aventures que Jade a emprunté à la bibliothèque » !',
+    foxTip: 'Commence par le groupe nominal qui porte la majuscule, place juste après la proposition introduite par « que », puis le verbe final !',
   },
   {
     id: 'prim_ref_cm2_037',
@@ -3128,7 +3134,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'résider',
     ruleTitle: 'Les trois registres de langue (familier, courant, soutenu)',
     explanation: 'Une même idée peut s’exprimer selon trois niveaux de langue : « crêcher » (familier), « habiter » (courant) et « résider » ou « demeurer » (soutenu).',
-    foxTip: 'Pense au mot « une résidence » : en langage soutenu, habiter se dit « résider » !',
+    foxTip: 'Cherche un verbe de la même famille que le nom « une résidence » pour désigner le fait d\'habiter quelque part !',
   },
   {
     id: 'prim_ref_cm2_038',
@@ -3194,7 +3200,8 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'vérifiiez',
     ruleTitle: 'Les verbes en -ier et -yer à l’imparfait avec nous et vous',
     explanation: 'Le radical de vérifier est « vérifi- ». À l’imparfait avec « vous », on ajoute la terminaison « -iez », ce qui donne deux « i » successifs : « vous vérifiiez » (« vous vérifiez » avec un seul i est au présent !).',
-    foxTip: 'Vérifi- (radical) + -iez (terminaison de l’imparfait) = deux I obligatoires : vous vérifIIez !',
+    foxTip: 'Additionne le radical du verbe (« vérifi- ») et la terminaison de l\'imparfait avec « Vous » (« -iez ») : n\'oublie aucun « i » !',
+    postAnswerMnemonic: 'Vérifi- (radical) + -iez (imparfait) = deux I obligatoires : vous vérifiiez !',
   },
   {
     id: 'prim_ref_cm2_042',
@@ -3208,7 +3215,8 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'essuyions',
     ruleTitle: 'Conserver « y + i » à l’imparfait des verbes en -yer',
     explanation: 'Pour un verbe en -yer comme essuyer ou payer, on garde le « y » du radical ET on ajoute le « i » de la terminaison « -ions » à l’imparfait : nous essuyions (« nous essuyons » est le présent).',
-    foxTip: 'À l’imparfait avec nous/vous, le Y et le I se donnent la main : nous essuYIONS !',
+    foxTip: 'Pour les verbes en « -yer » à l\'imparfait avec « Nous », garde le « y » du radical et colle la terminaison « -ions » juste derrière !',
+    postAnswerMnemonic: 'À l\'imparfait avec nous/vous, le Y et le I se donnent la main : nous essuyions !',
   },
   {
     id: 'prim_ref_cm2_043',

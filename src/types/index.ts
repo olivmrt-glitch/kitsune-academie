@@ -260,6 +260,8 @@ export interface Question {
   hint?: string;
   explanation: string;
   foxTip?: string;
+  /** Moyen mnémotechnique affiché uniquement APRÈS la réponse (remédiation), jamais avant */
+  postAnswerMnemonic?: string;
   ruleTitle?: string; // Titre de la règle (ex: "Règle de l'infinitif en -er ou participe en -é")
   textToSpeak?: string;
   options?: string[];

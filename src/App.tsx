@@ -57,6 +57,7 @@ import {
   updateDysAccommodations,
 } from './utils/dysAccommodations';
 import { playSuccessChime } from './utils/soundEffects';
+import { detectFoxTipSpoiler } from './utils/hintSanitizer';
 import {
   getCurrentAppMode,
   getOrCreateTodayPS5State,
@@ -1867,7 +1868,16 @@ export const App: React.FC = () => {
                     isBrevetBlanc
                   )
                 : [];
-              const canOfferFoxTip = !isBrevetBlanc && Boolean(currentQuestion.foxTip);
+              const hintCheck = !isBrevetBlanc
+                ? detectFoxTipSpoiler(currentQuestion)
+                : { isSpoiler: false };
+              const safePreAnswerHint =
+                !isBrevetBlanc && currentQuestion.foxTip
+                  ? hintCheck.isSpoiler
+                    ? hintCheck.safeFallbackHint
+                    : currentQuestion.foxTip
+                  : undefined;
+              const canOfferFoxTip = !isBrevetBlanc && Boolean(safePreAnswerHint);
               const canEliminateDistractor =
                 !isBrevetBlanc &&
                 isMcq &&
@@ -2106,15 +2116,15 @@ export const App: React.FC = () => {
                   </div>
                 )}
 
-                {/* ENCADRÉ D'ASTUCE (ÉTAYAGE AVANT L'ÉCHEC) */}
-                {hintRevealed && currentQuestion.foxTip && !isBrevetBlanc && (
+                {/* ENCADRÉ D'ASTUCE (ÉTAYAGE AVANT L'ÉCHEC — FILTRÉ ANTI-SPOILER) */}
+                {hintRevealed && safePreAnswerHint && !isBrevetBlanc && (
                   <div className="px-4 py-3 rounded-2xl bg-amber-50/90 border-2 border-amber-200 text-amber-950 flex items-start gap-2.5 animate-fade-in">
                     <Lightbulb className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
                     <div className="text-sm sm:text-base leading-snug">
                       <span className="font-black mr-1.5">
                         {isCollegeLevel(level) ? 'Coup de pouce :' : 'Astuce de Kitsune :'}
                       </span>
-                      <span className="font-semibold">{currentQuestion.foxTip}</span>
+                      <span className="font-semibold">{safePreAnswerHint}</span>
                     </div>
                   </div>
                 )}

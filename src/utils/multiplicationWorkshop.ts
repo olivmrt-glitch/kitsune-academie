@@ -193,6 +193,40 @@ export function getPairMnemonic(a: number, b: number): string {
   return `Commutativité : ${a} × ${b} = ${b} × ${a} = ${prod}. Tu peux partir de ${max} × ${min - 1} = ${max * (min - 1)} et ajouter ${max} !`;
 }
 
+/**
+ * Génère une stratégie de calcul SANS jamais dévoiler le produit (pour l'indice pré-réponse `foxTip`).
+ */
+export function getPairHintWithoutProduct(a: number, b: number): string {
+  if (a === 10 || b === 10) {
+    return 'Pour ×10, transforme chaque unité en dizaine en ajoutant un 0 à droite !';
+  }
+  if (a === 2 || b === 2) {
+    return 'Pour ×2, calcule simplement le double du nombre (additionne-le avec lui-même) !';
+  }
+  if (a === 5 || b === 5) {
+    return 'Pour ×5, prends la moitié de ×10 (le résultat finit toujours par 0 ou 5) !';
+  }
+  if (a === 4 || b === 4) {
+    return 'Pour ×4, double une première fois puis double encore le résultat !';
+  }
+  if (a === 9 || b === 9) {
+    return 'Pour ×9, fais ×10 puis retire une fois le nombre (la somme des chiffres du résultat vaut 9) !';
+  }
+  if (a === 3 || b === 3) {
+    return 'Pour ×3, prends le double du nombre puis ajoute-le encore une fois !';
+  }
+  if (a === 6 || b === 6) {
+    return 'Pour ×6, décompose en (×5) + une fois le nombre, ou prends le double de (×3) !';
+  }
+  if (a === 7 || b === 7) {
+    return 'Décompose ×7 en (×5) + (×2), ou inverse l’ordre grâce à la commutativité !';
+  }
+  if (a === 8 || b === 8) {
+    return 'Pour ×8, double trois fois de suite, ou fais (×10) puis retire (×2) !';
+  }
+  return `Utilise la commutativité (${a} × ${b} = ${b} × ${a}) ou décompose le calcul en deux produits plus simples !`;
+}
+
 let workshopCounter = 1;
 
 function randInt(min: number, max: number): number {
@@ -281,7 +315,8 @@ export function generateVariedMultiplicationQuestion(
       textToSpeak: `Observe le quadrillage de ${rows} rangées de ${cols} cases. Combien font ${rows} fois ${cols} ?`,
       ruleTitle: `Sens visuel de la table de ${rows}`,
       explanation: `${rows} rangées de ${cols} cases = ${rows} × ${cols} = ${product} (c’est aussi ${cols} colonnes de ${rows} cases !). ${mnemonic}`,
-      foxTip: mnemonic,
+      foxTip: getPairHintWithoutProduct(rows, cols),
+      postAnswerMnemonic: mnemonic,
       correctAnswer: String(product),
       multiplicationPayload: {
         mode: 'visual_array',
@@ -313,7 +348,8 @@ export function generateVariedMultiplicationQuestion(
       textToSpeak: `Combien font ${factorA} fois ${factorB} ?`,
       ruleTitle: `Mémorisation — Table de ${a}`,
       explanation: `${factorA} × ${factorB} = ${product}. ${mnemonic}`,
-      foxTip: mnemonic,
+      foxTip: getPairHintWithoutProduct(factorA, factorB),
+      postAnswerMnemonic: mnemonic,
       correctAnswer: String(product),
       multiplicationPayload: {
         mode: 'keypad_direct',
@@ -348,6 +384,7 @@ export function generateVariedMultiplicationQuestion(
       ruleTitle: `Opération à trou — Table de ${a}`,
       explanation: `${a} × ${b} = ${product} (autrement dit, dans ${product} il y a ${b} fois ${a}). ${mnemonic}`,
       foxTip: `Cherche dans la table de ${a} quel multiple donne ${product} !`,
+      postAnswerMnemonic: mnemonic,
       correctAnswer: String(b),
       multiplicationPayload: {
         mode: 'missing_factor',

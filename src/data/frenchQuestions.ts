@@ -14,7 +14,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['suis', 'es', 'est', 'sommes'],
     correctAnswer: 'suis',
     explanation: 'Au présent, avec « je », le verbe être s\'écrit toujours « suis » (s-u-i-s).',
-    foxTip: 'Avec "Je", le verbe être finit toujours par un S : je suis !',
+    foxTip: 'Observe le pronom « Je » : au présent, le verbe être se termine toujours par un S à la 1re personne du singulier !',
   },
   {
     id: 'fr_conj_pres_etrav_ce1_2',
@@ -38,7 +38,8 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['sommes', 'sont', 'êtes', 'suis'],
     correctAnswer: 'sommes',
     explanation: 'Avec « nous », le verbe être devient « nous sommes » (avec deux m !).',
-    foxTip: 'Nous sommes, avec deux M comme deux Meilleurs amis !',
+    foxTip: 'Conjugue le verbe être au présent avec « Nous » : attention, cette forme cache deux M !',
+    postAnswerMnemonic: 'Nous sommes : deux M comme deux Meilleurs amis !',
   },
   {
     id: 'fr_conj_pres_etrav_ce1_4',
@@ -76,7 +77,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['sont', 'ont', 'son', 'est'],
     correctAnswer: 'sont',
     explanation: '« Les enfants » peut être remplacé par « ils ». Le verbe être fait « ils sont » (s-o-n-t).',
-    foxTip: 'Remplace "Les enfants" par "Ils" dans ta tête : Ils SONT attentifs !',
+    foxTip: 'Remplace le groupe sujet par le pronom « Ils » dans ta tête, puis choisis le verbe être au pluriel.',
   },
   {
     id: 'fr_conj_pres_etrav_ce2_2',
@@ -88,7 +89,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['avons', 'avez', 'ont', 'sommes'],
     correctAnswer: 'avons',
     explanation: '« Mon frère et moi » équivaut au pronom « nous » ! Donc : « nous avons ».',
-    foxTip: 'Dès qu\'il y a "... et moi", c\'est comme NOUS ! Nous avons !',
+    foxTip: 'Astuce : dès que le sujet contient « … et moi », remplace-le par le pronom « Nous » pour conjuguer le verbe avoir !',
   },
   {
     id: 'fr_conj_pres_etrav_ce2_3',
@@ -100,7 +101,8 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['êtes', 'avez', 'ète', 'sont'],
     correctAnswer: 'êtes',
     explanation: 'Avec « vous », le verbe être s\'écrit « vous êtes » avec un accent circonflexe sur le premier e.',
-    foxTip: 'Le petit chapeau sur le E de "vous êtes" lui donne un super style !',
+    foxTip: 'Avec « Vous », le verbe être au présent porte un accent circonflexe (petit chapeau) sur sa première lettre !',
+    postAnswerMnemonic: 'Le petit chapeau sur le Ê de « vous êtes » lui donne un super style !',
   },
   {
     id: 'fr_conj_pres_etrav_ce2_4',
@@ -138,7 +140,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['sont', 'ont', 'est', 'son'],
     correctAnswer: 'sont',
     explanation: 'Le sujet « Lucas et son ami » est pluriel (ils). On utilise « sont » du verbe être.',
-    foxTip: 'Deux personnes = pluriel ! Ils sont de grands sportifs.',
+    foxTip: 'Compte les personnes dans le sujet : deux amis réunis se remplacent par « Ils » au pluriel (verbe être).',
   },
   {
     id: 'fr_conj_pres_etrav_cm1_2',
@@ -150,7 +152,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['avons', 'sommes', 'avez', 'ont'],
     correctAnswer: 'avons',
     explanation: 'Avoir envie : « nous avons envie » (verbe avoir au présent).',
-    foxTip: 'On dit "avoir envie", donc avec nous cela donne "nous avons" !',
+    foxTip: 'Demande-toi si l\'on dit « être envie » ou « avoir envie », puis accorde ce verbe avec « Nous » !',
   },
   {
     id: 'fr_conj_pres_etrav_cm1_3',
@@ -162,7 +164,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['avez', 'avons', 'ont', 'êtes'],
     correctAnswer: 'avez',
     explanation: '« Toi et ... » équivaut au pronom « vous ». Donc : « vous avez ».',
-    foxTip: 'Astuce magique : "... et toi" = VOUS ! Donc vous avez !',
+    foxTip: 'Astuce magique : dès que le sujet contient « Toi et … », remplace-le par « Vous » pour conjuguer le verbe avoir !',
   },
   {
     id: 'fr_conj_pres_etrav_cm1_4',
@@ -174,7 +176,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['ai', 'es', 'est', 'as'],
     correctAnswer: 'ai',
     explanation: '« Avoir peur » avec « je » donne « j\'ai » (ou « je n\'ai pas » à la forme négative).',
-    foxTip: 'J\'ai s\'écrit A-I !',
+    foxTip: 'On dit « avoir peur » : conjugue le verbe avoir au présent à la 1re personne du singulier (en deux lettres).',
   },
 
   // CM2 Être & Avoir
@@ -200,7 +202,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['est', 'sont', 'a', 'ont'],
     correctAnswer: 'est',
     explanation: '« Toute la classe » est un groupe nominal féminin singulier (elle). On écrit « est ».',
-    foxTip: 'Même si toute la classe compte 25 élèves, le mot "classe" est au singulier !',
+    foxTip: 'Attention au piège du nom collectif : même si la classe compte 25 élèves, remplace « Toute la classe » par « Elle » (singulier) !',
   },
   {
     id: 'fr_conj_pres_etrav_cm2_3',
@@ -212,7 +214,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['sont', 'est', 'ont', 'sommes'],
     correctAnswer: 'sont',
     explanation: 'La formule « Ni l\'un ni l\'autre » entraîne un verbe au pluriel lorsqu\'ils sont plusieurs : « ne sont ».',
-    foxTip: 'Deux personnes sont désignées, le verbe se met au pluriel !',
+    foxTip: 'Deux personnes forment le sujet : remplace « Ni Hugo ni son ami » par « Ils » pour accorder le verbe être au pluriel !',
   },
 
   // ==========================================
@@ -240,7 +242,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['cours', 'court', 'courent', 'cour'],
     correctAnswer: 'cours',
     explanation: 'Avec « tu », le verbe prend presque toujours un « s » : « tu cours » !',
-    foxTip: 'Le "tu" adore son petit "s" ! Tu cours !',
+    foxTip: 'Avec le pronom « Tu », le verbe au présent garde toujours un S muet à la fin !',
   },
   {
     id: 'fr_conj_pres_gen_ce1_3',
@@ -300,7 +302,8 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['dites', 'disezv', 'disons', 'disent'],
     correctAnswer: 'dites',
     explanation: 'Attention au verbe dire avec « vous » (Maxime et toi) : on dit « vous dites » et non « disez » !',
-    foxTip: 'Piège classique ! On dit "vous dites", tout comme "vous faites" !',
+    foxTip: 'Remplace « Maxime et toi » par « Vous » : attention, le verbe dire fait partie des rares verbes en « -tes » à cette personne !',
+    postAnswerMnemonic: 'Piège classique : on écrit « vous dites », tout comme « vous faites » !',
   },
   {
     id: 'fr_conj_pres_gen_cm1_2',
@@ -312,7 +315,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['veulent', 'veule', 'voulent', 'veut'],
     correctAnswer: 'veulent',
     explanation: 'Le verbe vouloir à la 3e personne du pluriel s\'écrit « ils veulent ».',
-    foxTip: 'Ils veulent, avec -ent à la fin pour le pluriel !',
+    foxTip: 'Remplace le sujet par « Ils » : le radical du verbe vouloir change en « veul- » et prend la terminaison du pluriel.',
   },
   {
     id: 'fr_conj_pres_gen_cm2_1',
@@ -501,7 +504,7 @@ export const FRENCH_QUESTIONS: Question[] = [
       complement: ['w3', 'w4'],
     },
     explanation: '« Hugo » = Sujet (Bleu), « dessine » = Verbe (Rouge), « un renard » = Complément d\'objet direct (Vert).',
-    foxTip: 'Hugo fait l\'action (Bleu), dessine est l\'action (Rouge), un renard est ce qu\'il dessine (Vert) !',
+    foxTip: 'Pour le sujet (Bleu), demande-toi « Qui fait l\'action ? » ; pour le verbe (Rouge), cherche l\'action ; pour le complément (Vert), demande-toi « Quoi ? ».',
   },
   {
     id: 'fr_gram_svc_ce2_1',
@@ -598,7 +601,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['véloce', 'lent', 'lourd', 'calme'],
     correctAnswer: 'véloce',
     explanation: '« Véloce » signifie agile et très rapide, comme un renard en pleine course !',
-    foxTip: 'Pense à un vélo qui roule vite : véloce !',
+    foxTip: 'Cherche un mot de la même famille que « vélo » ou « vélocité » qui décrit quelqu\'un qui va très vite !',
   },
   {
     id: 'fr_lex_syn_ce2_1',
@@ -610,7 +613,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['gigantesque', 'minuscule', 'sombre', 'ancienne'],
     correctAnswer: 'gigantesque',
     explanation: '« Immense » et « gigantesque » veulent tous les deux dire extrêmement grand !',
-    foxTip: 'Comme un géant : gigantesque = immense !',
+    foxTip: 'Cherche un adjectif construit à partir du mot « géant » pour exprimer une taille extraordinaire !',
   },
   {
     id: 'fr_lex_syn_cm1_1',
@@ -622,7 +625,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['construire', 'détruire', 'peindre', 'démolir'],
     correctAnswer: 'construire',
     explanation: 'Bâtir une maison, c\'est la construire (bâtiment = construction).',
-    foxTip: 'Un bâtiment est une construction : bâtir = construire !',
+    foxTip: 'Pense à un bâtiment que l\'on édifie pierre par pierre : élimine les verbes qui signifient casser ou défaire.',
   },
   {
     id: 'fr_lex_syn_cm2_1',
@@ -686,7 +689,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['rouges', 'rouge', 'rougest', 'roux'],
     correctAnswer: 'rouges',
     explanation: '« Une pomme » est féminin, « des pommes » est féminin pluriel : « rouges » prend un « s ».',
-    foxTip: 'Plusieurs pommes = un S à la couleur rouges !',
+    foxTip: 'Repère le déterminant « Des » : il annonce plusieurs fruits, donc l\'adjectif de couleur doit prendre la marque du pluriel !',
   },
   {
     id: 'fr_orth_acc_cm1_1',
@@ -724,7 +727,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['viens', 'vient', 'venez', 'vien'],
     correctAnswer: 'viens',
     explanation: 'Avec « tu », le verbe venir prend un « s » : « tu viens » !',
-    foxTip: 'Le "tu" adore son petit "s" : tu viens !',
+    foxTip: 'Avec le pronom « Tu », le verbe venir au présent se termine par un S (comme « je ») !',
   },
   {
     id: 'fr_conj_pres_pouvoir_ce2_1',
@@ -736,7 +739,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['pouvons', 'pouvez', 'peuvent', 'pouvions'],
     correctAnswer: 'pouvons',
     explanation: 'Au présent, avec « nous », la terminaison est « -ons » : « nous pouvons ».',
-    foxTip: 'Avec "nous", on chante en "ons" : nous pouvons !',
+    foxTip: 'Avec le pronom « Nous » au présent, la terminaison régulière s\'entend clairement en « -ons » !',
   },
   {
     id: 'fr_conj_pres_voir_cm1_1',
@@ -748,7 +751,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['voyez', 'voyons', 'voient', 'voyiez'],
     correctAnswer: 'voyez',
     explanation: 'Avec « vous », le verbe voir s\'écrit avec un « y » et « -ez » : « vous voyez ».',
-    foxTip: 'Le "y" fait la passerelle : vous voyez !',
+    foxTip: 'Avec « Vous » au présent, le verbe voir transforme son « i » en « y » avant la terminaison « -ez » !',
   },
   {
     id: 'fr_orth_homo_ce1_1',
@@ -772,7 +775,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     options: ['et', 'est'],
     correctAnswer: 'et',
     explanation: '« et » permet de relier deux choses (comme un « + »). On ne peut pas dire « Nathan était son ami préparent... ».',
-    foxTip: 'Pense à un "et puis" : Nathan et puis son ami = ET !',
+    foxTip: 'Test de substitution : essaie de remplacer le mot manquant par « était » (verbe être) ou par « puis » (mot de liaison) !',
   },
   {
     id: 'fr_gram_svc_ce2_2',
@@ -811,7 +814,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     correctAnswer: 'finis',
     ruleTitle: 'Verbes en -ir (2e groupe) avec « je »',
     explanation: 'Au présent, les verbes du 2e groupe comme « finir » se terminent par -is avec « je » et « tu » : je finis.',
-    foxTip: 'Avec "je", finir prend un S : je finis !',
+    foxTip: 'Verbe du 2e groupe au présent : avec « Je », la terminaison se termine par « -is ».',
   },
   {
     id: 'fr_conj_pres_2g_ce2_1',
@@ -824,7 +827,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     correctAnswer: 'grandissent',
     ruleTitle: 'Verbes en -ir avec « ils/elles »',
     explanation: 'Avec « elles » (les plantes), les verbes comme grandir ou finir prennent « -issent » : elles grandissent !',
-    foxTip: 'Au pluriel avec elles, on entend "isse" : grandISSENT !',
+    foxTip: 'Verbe du 2e groupe avec « Elles » au présent : on entend le son « -iss- » avant la terminaison muette du pluriel !',
   },
   {
     id: 'fr_conj_pres_cm1_3',
@@ -837,7 +840,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     correctAnswer: 'choisissez',
     ruleTitle: 'Doublement du « s » avec nous/vous (2e groupe)',
     explanation: 'Avec « vous », le verbe choisir prend deux « s » pour garder le son [s] entre deux voyelles : vous choisissez.',
-    foxTip: 'N\'oublie pas les deux S : choisiSSez !',
+    foxTip: 'Verbe du 2e groupe avec « Vous » : attention, entre deux voyelles, il faut doubler le S pour garder le son [s] !',
   },
   {
     id: 'fr_conj_pres_cm2_2',
@@ -850,7 +853,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     correctAnswer: 'peuvent',
     ruleTitle: 'Verbe pouvoir au pluriel',
     explanation: 'Le sujet « Ces deux équipes » est au pluriel (elles). Le verbe pouvoir fait « elles peuvent ».',
-    foxTip: 'Elles peuvent, avec -ent à la fin !',
+    foxTip: 'Remplace « Ces deux équipes » par « Elles » : le verbe pouvoir au présent change de radical et finit par « -ent ».',
   },
   {
     id: 'fr_conj_imp_ce1_2',
@@ -889,7 +892,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     correctAnswer: 'mangions',
     ruleTitle: 'Verbes en -ger à l\'imparfait avec nous/vous',
     explanation: 'Devant le « i » de « -ions », la lettre g fait déjà le son [ʒ] : on n\'ajoute donc pas de « e » ! On écrit « nous mangions ».',
-    foxTip: 'Pas besoin de "e" devant le "i" : nous mangions !',
+    foxTip: 'À l\'imparfait avec « Nous », la lettre « g » reste douce devant le « i » de « -ions » : pas besoin d\'ajouter de « e » !',
   },
   {
     id: 'fr_conj_imp_cm2_2',
@@ -902,7 +905,8 @@ export const FRENCH_QUESTIONS: Question[] = [
     correctAnswer: 'criiez',
     ruleTitle: 'Verbes en -ier à l\'imparfait (-iiez)',
     explanation: 'Le radical est « cri- » et la terminaison de l\'imparfait avec vous est « -iez ». Collés ensemble, cela donne deux « i » : « vous criiez » !',
-    foxTip: 'Un "i" pour le verbe (cri-) + un "i" pour l\'imparfait (-iez) = deux i : criiez !',
+    foxTip: 'Décompose le radical du verbe (« cri- ») et la terminaison de l\'imparfait avec « Vous » (« -iez ») : colle les deux morceaux !',
+    postAnswerMnemonic: 'Un « i » du radical (cri-) + un « i » de l\'imparfait (-iez) = deux i : vous criiez !',
   },
   {
     id: 'fr_conj_pres_etrav_ce1_6',
@@ -915,7 +919,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     correctAnswer: 'est',
     ruleTitle: 'Verbe être au présent avec « elle »',
     explanation: 'Avec « il » ou « elle », le verbe être s\'écrit « est » (e-s-t).',
-    foxTip: 'Il/Elle est, avec un T à la fin !',
+    foxTip: 'Conjugue le verbe être au présent avec « Elle » : attention à la lettre finale muette (un T) !',
   },
   {
     id: 'fr_conj_pres_etrav_ce2_6',
@@ -928,7 +932,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     correctAnswer: 'ont',
     ruleTitle: 'Verbe avoir au présent au pluriel',
     explanation: '« Mes parents » = ils. Ils possèdent une voiture $\\rightarrow$ verbe avoir : « ils ont ».',
-    foxTip: 'Mes parents = ils ! Ils ont (avaient) une voiture.',
+    foxTip: 'Remplace « Mes parents » par « Ils » : vérifie si tu peux dire « avaient » pour choisir le verbe avoir au pluriel !',
   },
   {
     id: 'fr_gram_ordre_ce2_2',
@@ -1036,7 +1040,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     correctAnswer: 'passionnant',
     ruleTitle: 'Enrichir son vocabulaire',
     explanation: 'Un film captivant retient toute notre attention : il est passionnant !',
-    foxTip: 'Captivant = qui captive ton attention, donc passionnant !',
+    foxTip: 'Un film qui captive retient toute ton attention du début à la fin : élimine les adjectifs négatifs ou opposés.',
   },
   {
     id: 'fr_lex_syn_cm2_2',
@@ -1049,6 +1053,6 @@ export const FRENCH_QUESTIONS: Question[] = [
     correctAnswer: 'avare',
     ruleTitle: 'Les antonymes (contraires)',
     explanation: 'Une personne généreuse aime partager, tandis qu\'une personne avare garde tout pour elle.',
-    foxTip: 'Avare veut dire radin, c\'est l\'inverse de généreux !',
+    foxTip: 'Quelqu\'un de généreux aime partager et donner : cherche l\'adjectif qui décrit au contraire quelqu\'un qui refuse de dépenser.',
   },
 ];

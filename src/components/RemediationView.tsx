@@ -473,25 +473,38 @@ export const RemediationView: React.FC<RemediationViewProps> = ({
                   {question.explanation}
                 </p>
 
-                {question.foxTip && (
+                {(question.postAnswerMnemonic || question.foxTip) && (
                   <div
-                    className={`pt-2.5 border-t text-xs sm:text-sm font-extrabold flex items-start gap-2 ${
+                    className={`pt-2.5 border-t text-xs sm:text-sm font-extrabold flex flex-col gap-2 ${
                       isCollege
                         ? 'border-indigo-200/80 text-indigo-900'
                         : 'border-amber-200 text-orange-800'
                     }`}
                   >
-                    <Sparkles className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                    <div>
-                      <span className="mr-1">
-                        {level === '3EME'
-                          ? 'Point méthode Brevet :'
-                          : isCollege
-                          ? 'Point méthode :'
-                          : 'Astuce de Kitsune :'}
-                      </span>
-                      <span className="font-bold">{question.foxTip}</span>
-                    </div>
+                    {question.postAnswerMnemonic && (
+                      <div className="flex items-start gap-2">
+                        <Sparkles className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                        <div>
+                          <span className="mr-1">Moyen mnémotechnique :</span>
+                          <span className="font-bold">{question.postAnswerMnemonic}</span>
+                        </div>
+                      </div>
+                    )}
+                    {question.foxTip && (
+                      <div className="flex items-start gap-2">
+                        <Sparkles className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                        <div>
+                          <span className="mr-1">
+                            {level === '3EME'
+                              ? 'Point méthode Brevet :'
+                              : isCollege
+                              ? 'Point méthode :'
+                              : 'Astuce de Kitsune :'}
+                          </span>
+                          <span className="font-bold">{question.foxTip}</span>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 

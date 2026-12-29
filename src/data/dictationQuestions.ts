@@ -4,15 +4,21 @@ import {
   DUBOIS_BUYSE_SENTENCES,
   DUBOIS_BUYSE_ECHELONS,
 } from './duboisBuyseData';
+import {
+  buildBlindWordOrthoHint,
+  buildBlindSentenceOrthoHint,
+} from '../utils/hintSanitizer';
 
 /**
  * Analyse orthographique automatique d'un mot Dubois-Buyse pour fournir
- * une explication et une astuce pertinentes en cas d'erreur de l'enfant.
+ * une explication et une astuce pertinentes en cas d'erreur de l'enfant,
+ * sans jamais révéler le mot ni son épellation dans `foxTip` (pré-réponse).
  */
 function buildWordOrthoGuidance(word: string, level: PrimaryLevel): {
   ruleTitle: string;
   explanation: string;
   foxTip: string;
+  postAnswerMnemonic: string;
 } {
   const echelon = DUBOIS_BUYSE_ECHELONS[level];
   const tips: string[] = [];
@@ -73,10 +79,8 @@ function buildWordOrthoGuidance(word: string, level: PrimaryLevel): {
   return {
     ruleTitle: `Échelle Dubois-Buyse (${level} — ${echelon})`,
     explanation: `Orthographe exacte : « ${word} » (${spelled}). ${specificAdvice}`,
-    foxTip:
-      tips.length > 0
-        ? `Astuce : ${tips[0]} dans « ${word} » !`
-        : `Épelle-le dans ta tête : ${spelled}`,
+    foxTip: buildBlindWordOrthoHint(word),
+    postAnswerMnemonic: `Épellation à photographier : ${spelled}`,
   };
 }
 
@@ -115,7 +119,7 @@ function buildSentenceOrthoGuidance(sentence: string, level: PrimaryLevel, index
   return {
     ruleTitle: `Phrase de dictée n°${indexNum} (${level} — ${echelon})`,
     explanation: `Phrase exacte : « ${sentence} » — ${advice}`,
-    foxTip: 'Relis toujours ta phrase en vérifiant les accords entre le sujet, le verbe et les noms !',
+    foxTip: buildBlindSentenceOrthoHint(sentence),
   };
 }
 
@@ -158,6 +162,7 @@ function generateDuboisBuyseQuestions(): Question[] {
         ruleTitle: guidance.ruleTitle,
         explanation: guidance.explanation,
         foxTip: guidance.foxTip,
+        postAnswerMnemonic: guidance.postAnswerMnemonic,
       });
     });
 

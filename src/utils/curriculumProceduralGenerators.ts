@@ -666,7 +666,7 @@ export function generatePrimaryMentalMathProceduralQuestion(level: PrimaryLevel)
       correctAnswer: `${price2} €`,
       ruleTitle: 'Résoudre une situation de proportionnalité (CM1)',
       explanation: `Il y a ${mult} fois plus de cahiers (${qty1} × ${mult} = ${qty2}), le prix est donc multiplié par ${mult} : ${price1} € × ${mult} = ${price2} €.`,
-      foxTip: `Repère par combien la quantité est multipliée (× ${mult}), et multiplie le prix par le même nombre !`,
+      foxTip: 'Repère d’abord par combien la quantité est multipliée, puis multiplie le prix par le même nombre !',
       isProcedural: true,
     };
   }
@@ -1173,7 +1173,7 @@ function generateCollegeFractionExtended(
       correctAnswer: String(targetNum),
       ruleTitle: `Fractions égales / équivalentes (${LEVEL_SHORT_LABEL[level]})`,
       explanation: `Pour passer du dénominateur ${d} à ${targetDenom}, on multiplie par ${mult}. On multiplie donc aussi le numérateur par ${mult} : ${n} × ${mult} = ${targetNum}.`,
-      foxTip: `On ne change pas une fraction en multipliant le numérateur ET le dénominateur par le même nombre (ici × ${mult}) !`,
+      foxTip: 'On ne change pas une fraction en multipliant le numérateur ET le dénominateur par le même nombre !',
       isProcedural: true,
     };
   }
@@ -1208,7 +1208,7 @@ function generateCollegeFractionExtended(
       correctAnswer: correct,
       ruleTitle: `Simplifier une fraction (${LEVEL_SHORT_LABEL[level]})`,
       explanation: `${bigN} = ${n} × ${k} et ${bigD} = ${d} × ${k}. En divisant le numérateur et le dénominateur par ${k}, on obtient la fraction irréductible ${correct}.`,
-      foxTip: `Cherche le plus grand diviseur commun de ${bigN} et ${bigD} (ici ${k}) et divise en haut et en bas !`,
+      foxTip: `Cherche le plus grand diviseur commun de ${bigN} et ${bigD}, puis divise en haut et en bas par ce même nombre !`,
       isProcedural: true,
     };
   }
@@ -1388,7 +1388,7 @@ function generateCollegeFirstDegreeEquation(
     correctAnswer: `x = ${solFmt}`,
     ruleTitle: `Résolution d’une équation ax + b = c (${LEVEL_SHORT_LABEL[level]})`,
     explanation: `Étape 1 : ${a}x = ${c} ${b > 0 ? `− ${b}` : `+ ${Math.abs(b)}`} = ${c - b}. Étape 2 : x = ${c - b} ÷ ${a} = ${solFmt}.`,
-    foxTip: `Isole d’abord ${a}x puis divise par ${a}, et vérifie en remplaçant x par ${solFmt} !`,
+    foxTip: `Isole d’abord ${a}x puis divise par ${a}, et vérifie ta solution en la remplaçant dans l’équation de départ !`,
     isProcedural: true,
   };
 }
@@ -2355,7 +2355,7 @@ export function generateCollegeExpertTwoStepQuestion(level: CollegeLevel): Quest
     difficultyTier: 'expert',
     ruleTitle: `Théorème de Pythagore avec arrondi au dixième (${level} Expert)`,
     explanation: `Étape 1 : BC² = ${ab}² + ${ac}² = ${ab * ab} + ${ac * ac} = ${hypSq}. Étape 2 : BC = √${hypSq} ≈ ${formatFrNumber(hypRounded)} cm (arrondi au dixième).`,
-    foxTip: `Calcule d’abord la somme des carrés (${ab}² + ${ac}² = ${hypSq}), puis estime la racine carrée au dixième près !`,
+    foxTip: `Calcule d’abord la somme des carrés (${ab}² + ${ac}²), puis estime la racine carrée au dixième près !`,
     isProcedural: true,
   };
 }
@@ -2477,7 +2477,7 @@ const ENGLISH_REORDER_BANK: LanguageReorderItem[] = [
     translationFr: 'Es-tu allé(e) à l’école hier ?',
     ruleTitle: 'Forme interrogative au prétérit (Did + sujet + BV)',
     explanation: 'Pour poser une question au passé, on utilise Did + sujet + base verbale (go, jamais went) : « Did you go to school yesterday ? ».',
-    foxTip: 'Did porte déjà la marque du passé : le verbe revient à sa base verbale (go) !',
+    foxTip: 'Did porte déjà la marque du passé : le verbe revient toujours à sa base verbale !',
     minLevel: '5EME',
   },
   {
@@ -2509,7 +2509,7 @@ const ENGLISH_REORDER_BANK: LanguageReorderItem[] = [
     translationFr: 'Elle a déjà fini ses devoirs.',
     ruleTitle: 'Present Perfect affirmatif avec « already »',
     explanation: '« already » se place entre l’auxiliaire have/has et le participe passé : « She has already finished her homework . ».',
-    foxTip: 'Glisse « already » entre has et le participe passé (finished) !',
+    foxTip: 'Glisse « already » entre l’auxiliaire et le participe passé !',
     minLevel: '4EME',
   },
   {
@@ -2529,6 +2529,36 @@ const ENGLISH_REORDER_BANK: LanguageReorderItem[] = [
     minLevel: '4EME',
   },
 ];
+
+function getEnglishIrregularVerbHint(verb: EnglishIrregularVerb, askParticiple: boolean): string {
+  if (verb.base === verb.preterit && verb.preterit === verb.participle) {
+    return 'Famille des verbes invariables : les 3 formes s’écrivent exactement de la même manière !';
+  }
+  if (/(ought|aught)$/.test(verb.preterit)) {
+    return 'Famille en -ought / -aught : la terminaison contient le groupe muet « ght » (même forme au prétérit et au participe passé) !';
+  }
+  if (
+    verb.base.includes('i') &&
+    verb.preterit.includes('a') &&
+    verb.participle.includes('u') &&
+    verb.preterit !== verb.participle
+  ) {
+    return 'Famille à changement de voyelle (i → a → u) : la voyelle change au prétérit puis encore au participe passé !';
+  }
+  if (askParticiple && verb.participle.endsWith('en')) {
+    return 'Indice de famille : le participe passé (3e colonne) de ce verbe se termine par « -en » !';
+  }
+  if (verb.preterit === verb.participle) {
+    return 'Indice de famille : ce verbe a la même forme au prétérit (2e colonne) et au participe passé (3e colonne) !';
+  }
+  if (verb.base === verb.participle) {
+    return 'Famille en boucle : la 1re et la 3e colonne sont identiques, seule la 2e colonne change de voyelle !';
+  }
+  if (verb.preterit.endsWith('ew') && verb.participle.endsWith('n')) {
+    return 'Famille en -ew / -own (ou -awn) : le prétérit finit par -ew et le participe passé par -n !';
+  }
+  return 'Verbe irrégulier très fréquent : sa forme passée ne se construit pas avec la terminaison régulière -ed !';
+}
 
 export function generateCollegeEnglishProceduralQuestion(level: CollegeLevel): Question {
   const competenceCode =
@@ -2578,28 +2608,28 @@ export function generateCollegeEnglishProceduralQuestion(level: CollegeLevel): Q
         infinitive: 'go',
         correct: 'goes',
         wrongs: ['go', 'gos', 'going'],
-        tip: 'Les verbes en -o (go, do) prennent -es à la 3e personne du singulier : she goes !',
+        tip: 'À la 3e personne du singulier (he/she/it), les verbes terminés par -o prennent la terminaison -es !',
       },
       {
         sentence: 'My brother ... a red bicycle.',
         infinitive: 'have',
         correct: 'has',
         wrongs: ['have', 'haves', 'having'],
-        tip: 'Avec he/she/it, « have » devient irrégulièrement « has » !',
+        tip: 'Attention : à la 3e personne du singulier (he/she/it), ce verbe est irrégulier et ne prend pas simplement -s après sa base !',
       },
       {
         sentence: 'He ... his homework after dinner.',
         infinitive: 'do',
         correct: 'does',
         wrongs: ['do', 'dos', 'doing'],
-        tip: 'À la 3e personne du singulier (he/she/it), « do » devient « does » !',
+        tip: 'À la 3e personne du singulier (he/she/it), les verbes terminés par -o prennent la terminaison -es !',
       },
       {
         sentence: 'Look! The students ... in the library.',
         infinitive: 'be',
         correct: 'are',
         wrongs: ['is', 'am', 'be'],
-        tip: '« The students » est pluriel (= they) : avec BE au présent, on utilise « are » !',
+        tip: 'Repère si le sujet est singulier ou pluriel (= they) pour choisir la bonne forme de BE au présent !',
       },
       {
         sentence: 'She always ... a book before sleeping.',
@@ -2646,9 +2676,10 @@ export function generateCollegeEnglishProceduralQuestion(level: CollegeLevel): Q
       prompt: `Verbes irréguliers (${LEVEL_SHORT_LABEL[level]}) : quel est le participe passé (3e colonne, utilisé au Present Perfect) du verbe « to ${verb.base} » (${verb.fr}) ?`,
       options: buildOptions(correct, distractors),
       correctAnswer: correct,
-      ruleTitle: `Verbe irrégulier anglais : ${verb.base} — ${verb.preterit} — ${verb.participle}`,
+      ruleTitle: `Verbe irrégulier anglais : to ${verb.base} (participe passé)`,
       explanation: `La série des trois formes du verbe « to ${verb.base} » (${verb.fr}) est : ${verb.base} (base) / ${verb.preterit} (prétérit) / ${verb.participle} (participe passé).`,
-      foxTip: `Mémorise les 3 colonnes en rythme : ${verb.base} – ${verb.preterit} – ${verb.participle} !`,
+      foxTip: getEnglishIrregularVerbHint(verb, true),
+      postAnswerMnemonic: `Mémorise les 3 colonnes en rythme : ${verb.base} – ${verb.preterit} – ${verb.participle} !`,
       isProcedural: true,
     };
   }
@@ -2669,9 +2700,10 @@ export function generateCollegeEnglishProceduralQuestion(level: CollegeLevel): Q
     prompt: `Verbes irréguliers (${LEVEL_SHORT_LABEL[level]}) : quel est le prétérit simple (2e colonne) du verbe « to ${verb.base} » (${verb.fr}) ?`,
     options: buildOptions(correct, distractors),
     correctAnswer: correct,
-    ruleTitle: `Prétérit irrégulier : to ${verb.base} → ${verb.preterit}`,
+    ruleTitle: `Prétérit irrégulier : to ${verb.base}`,
     explanation: `Au prétérit simple (actions passées et datées), « to ${verb.base} » (${verb.fr}) devient « ${verb.preterit} » (participe passé : ${verb.participle}).`,
-    foxTip: `Retiens la triplette : ${verb.base} → ${verb.preterit} → ${verb.participle} !`,
+    foxTip: getEnglishIrregularVerbHint(verb, false),
+    postAnswerMnemonic: `Retiens la triplette : ${verb.base} → ${verb.preterit} → ${verb.participle} !`,
     isProcedural: true,
   };
 }
@@ -2824,7 +2856,7 @@ const SPANISH_REORDER_BANK: LanguageReorderItem[] = [
     translationFr: 'María aime les chats.',
     ruleTitle: 'Accord de « gustar » au pluriel (gustan)',
     explanation: 'Comme « los gatos » est au pluriel, « gustar » prend la forme plurielle « gustan » : « A María le gustan los gatos . ».',
-    foxTip: 'Regarde le nom après gustar : « los gatos » est pluriel, donc il faut « gustan » !',
+    foxTip: 'Regarde le nom qui suit le verbe : s’il est au pluriel, accorde le verbe au pluriel (-n) !',
     minLevel: '5EME',
   },
   {
@@ -2856,7 +2888,7 @@ const SPANISH_REORDER_BANK: LanguageReorderItem[] = [
     translationFr: 'Je n’ai pas encore fini mes devoirs.',
     ruleTitle: 'Passé composé espagnol (haber + participio)',
     explanation: 'En espagnol, le passé composé se forme toujours avec l’auxiliaire « haber » (he/has/ha…) + participe passé invariable : « No he terminado todavía mis deberes . ».',
-    foxTip: 'Ne sépare jamais l’auxiliaire « he » et le participe « terminado » !',
+    foxTip: 'En espagnol, on ne sépare jamais l’auxiliaire « haber » et le participe passé !',
     minLevel: '4EME',
   },
   {
@@ -2864,7 +2896,7 @@ const SPANISH_REORDER_BANK: LanguageReorderItem[] = [
     translationFr: 'L’été dernier, nous avons visité Barcelone.',
     ruleTitle: 'Prétérit simple (nosotros) et repère temporel passé',
     explanation: 'Pour un événement terminé (« El verano pasado »), on emploie le prétérit simple : « El verano pasado visitamos Barcelona . ».',
-    foxTip: 'En espagnol, l’adjectif « pasado » se place après le nom (« el verano pasado ») !',
+    foxTip: 'En espagnol, l’adjectif de temps se place généralement après le nom !',
     minLevel: '4EME',
   },
 ];
@@ -2953,7 +2985,7 @@ export function generateCollegeSpanishProceduralQuestion(
       correctAnswer: correct,
       ruleTitle: `Passé composé espagnol : haber + participio (${verb.infinitive} → ${verb.participio})`,
       explanation: `Au passé composé, on utilise toujours l’auxiliaire « haber » (${aux} avec ${subj.label}) suivi du participe passé invariable « ${verb.participio} » : « ${correct} ».`,
-      foxTip: 'En espagnol, l’auxiliaire du passé composé est TOUJOURS haber (he, has, ha, hemos, habéis, han) !',
+      foxTip: 'En espagnol, l’auxiliaire du passé composé est TOUJOURS « haber » conjugué au présent, suivi du participe passé invariable !',
       isProcedural: true,
     };
   }
@@ -2975,7 +3007,7 @@ export function generateCollegeSpanishProceduralQuestion(
     correctAnswer: correct,
     ruleTitle: `Prétérit simple (indefinido) — ${verb.infinitive} (${LEVEL_SHORT_LABEL[level]})`,
     explanation: `Avec un repère passé daté (« Ayer »), « ${verb.infinitive} » conjugué avec « ${subj.label} » au prétérit simple s’écrit « ${correct} ».`,
-    foxTip: 'Attention aux accents écrits au prétérit simple (ex. hablé / habló, comí / comió) : ils changent le temps du verbe !',
+    foxTip: 'Attention aux accents écrits au prétérit simple (1re et 3e personnes du singulier) : ils distinguent le passé du présent !',
     isProcedural: true,
   };
 }

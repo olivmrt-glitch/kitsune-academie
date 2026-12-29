@@ -40,7 +40,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     correctAnswer: 'Paris',
     ruleTitle: 'La capitale de la France',
     explanation: 'Paris est la capitale de la France, célèbre notamment pour la Tour Eiffel et la Seine.',
-    foxTip: 'C\'est la ville de la Tour Eiffel : Paris !',
+    foxTip: 'C\'est la grande ville où se trouvent la Tour Eiffel, le Louvre et le fleuve de la Seine !',
   },
   {
     id: 'geo_ce1_id_it',
@@ -58,7 +58,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     correctAnswer: 'L\'Italie',
     ruleTitle: 'Reconnaître l\'Italie sur une carte',
     explanation: 'L\'Italie s\'avance dans la mer Méditerranée avec une silhouette très reconnaissable en forme de botte !',
-    foxTip: 'Une botte qui tape dans un ballon (la Sicile) : c\'est l\'Italie !',
+    foxTip: 'Observe la silhouette en orange au sud des Alpes : elle ressemble à une botte qui tape dans un ballon (la Sicile) !',
   },
   {
     id: 'geo_ce1_id_gb',
@@ -76,7 +76,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     correctAnswer: 'Londres',
     ruleTitle: 'Royaume-Uni et sa capitale',
     explanation: 'Londres (London en anglais) est la capitale du Royaume-Uni, célèbre pour Big Ben et ses bus rouges à impériale.',
-    foxTip: 'Les bus rouges et Big Ben sont à Londres !',
+    foxTip: 'Pense à la ville célèbre pour ses bus rouges à deux étages, la Tamise et la grande horloge Big Ben !',
   },
 
   // ==========================================
@@ -139,7 +139,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     correctAnswer: 'Madrid',
     ruleTitle: 'Capitale de l\'Espagne',
     explanation: 'La capitale de l\'Espagne est Madrid, située en plein centre du pays.',
-    foxTip: 'Attention au piège : Barcelone est très connue, mais la capitale de l\'Espagne est Madrid !',
+    foxTip: 'Attention au piège : Barcelone est très connue, mais la capitale se trouve tout au centre du pays !',
   },
   {
     id: 'geo_ce2_cap_it',
@@ -157,7 +157,8 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     correctAnswer: 'Rome',
     ruleTitle: 'Capitale de l\'Italie',
     explanation: 'Rome est la capitale de l\'Italie (on y trouve le célèbre Colisée datant de l\'Antiquité).',
-    foxTip: 'Comme dit le proverbe : « Tous les chemins mènent à Rome » !',
+    foxTip: 'Pense à la ville antique du Colisée et au célèbre proverbe : « Tous les chemins mènent à… » !',
+    postAnswerMnemonic: 'Proverbe utile : « Tous les chemins mènent à Rome » (capitale de l\'Italie) !',
   },
   {
     id: 'geo_ce2_cap_de',
@@ -175,7 +176,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     correctAnswer: 'Berlin',
     ruleTitle: 'Capitale de l\'Allemagne',
     explanation: 'Berlin est la capitale et la plus grande ville d\'Allemagne.',
-    foxTip: 'Allemagne -> Berlin !',
+    foxTip: 'Cette grande capitale située à l\'est du pays est célèbre pour sa porte de Brandebourg et son ancien mur.',
   },
   {
     id: 'geo_ce2_cap_be',
@@ -193,7 +194,8 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     correctAnswer: 'Bruxelles',
     ruleTitle: 'Capitale de la Belgique',
     explanation: 'Bruxelles est la capitale de la Belgique (ainsi que l\'un des sièges de l\'Union européenne).',
-    foxTip: 'B comme Belgique, B comme Bruxelles !',
+    foxTip: 'Astuce de la première lettre : ce pays et sa capitale commencent tous les deux par la lettre B !',
+    postAnswerMnemonic: 'B comme Belgique, B comme Bruxelles !',
   },
 
   // ==========================================
@@ -256,7 +258,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     correctAnswer: 'Lisbonne',
     ruleTitle: 'Capitale du Portugal',
     explanation: 'Lisbonne est la capitale du Portugal, située au bord de l\'océan Atlantique.',
-    foxTip: 'Portugal -> Lisbonne (Madrid est en Espagne) !',
+    foxTip: 'Attention à ne pas confondre avec la capitale de l\'Espagne voisine : celle-ci donne sur l\'océan Atlantique.',
   },
   {
     id: 'geo_cm1_cap_gr',
@@ -274,7 +276,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     correctAnswer: 'Athènes',
     ruleTitle: 'Capitale de la Grèce',
     explanation: 'Athènes est la capitale historique de la Grèce, célèbre pour l\'Acropole et le Parthénon.',
-    foxTip: 'Berceau de la démocratie antique et des Jeux olympiques : Athènes !',
+    foxTip: 'Pense à la cité antique célèbre pour l\'Acropole, le Parthénon et la naissance de la démocratie !',
   },
   {
     id: 'geo_cm1_cap_nl',
@@ -292,7 +294,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     correctAnswer: 'Amsterdam',
     ruleTitle: 'Capitale des Pays-Bas',
     explanation: 'Amsterdam, célèbre pour ses canaux et ses vélos, est la capitale des Pays-Bas.',
-    foxTip: 'Les canaux, les tulipes et les vélos : Amsterdam !',
+    foxTip: 'Cette ville du nord est célèbre dans le monde entier pour ses canaux, ses vélos et le musée Van Gogh.',
   },
   {
     id: 'geo_cm1_cap_ch',
@@ -310,7 +312,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     correctAnswer: 'Berne',
     ruleTitle: 'Capitale de la Suisse',
     explanation: 'Attention au piège : Genève et Zurich sont très connues, mais la ville fédérale (capitale) de la Suisse est Berne !',
-    foxTip: 'Piège classique ! Ce n\'est pas Genève, c\'est Berne !',
+    foxTip: 'Piège classique : ce n\'est ni Genève ni Zurich, mais une ville plus centrale dont le nom commence par B !',
   },
 
   // ==========================================
@@ -353,7 +355,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     correctAnswer: 'Varsovie',
     ruleTitle: 'Capitale de la Pologne',
     explanation: 'Varsovie est la capitale de la Pologne, traversée par le fleuve Vistule.',
-    foxTip: 'Pologne -> Varsovie !',
+    foxTip: 'Cette grande capitale d\'Europe centrale est traversée par la Vistule et son nom commence par la lettre V.',
   },
   {
     id: 'geo_cm2_cap_at',
@@ -371,7 +373,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     correctAnswer: 'Vienne',
     ruleTitle: 'Capitale de l\'Autriche',
     explanation: 'Vienne, traversée par le Danube et célèbre pour la musique classique (Mozart), est la capitale de l\'Autriche.',
-    foxTip: 'Autriche -> Vienne, au bord du Danube !',
+    foxTip: 'Célèbre capitale de la musique classique (Mozart, Beethoven), située au bord du Danube !',
   },
   {
     id: 'geo_cm2_cap_ie',
@@ -389,7 +391,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     correctAnswer: 'Dublin',
     ruleTitle: 'Capitale de l\'Irlande',
     explanation: 'Dublin est la capitale de la République d\'Irlande.',
-    foxTip: 'Sur l\'île d\'émeraude (l\'Irlande), la capitale est Dublin !',
+    foxTip: 'Cherche la grande ville portuaire située sur la côte est de « l\'île d\'émeraude », dont le nom commence par D.',
   },
   {
     id: 'geo_cm2_cap_se',
@@ -407,7 +409,8 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     correctAnswer: 'Stockholm',
     ruleTitle: 'Capitales nordiques : la Suède',
     explanation: 'Stockholm est la capitale de la Suède (Oslo = Norvège, Helsinki = Finlande, Copenhague = Danemark).',
-    foxTip: 'S comme Suède, S comme Stockholm !',
+    foxTip: 'Astuce de la première lettre : ce pays scandinave et sa capitale commencent tous les deux par la lettre S !',
+    postAnswerMnemonic: 'S comme Suède, S comme Stockholm !',
   },
   {
     id: 'geo_cm2_cap_dk',
@@ -425,6 +428,6 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     correctAnswer: 'Le Danemark',
     ruleTitle: 'Le Danemark et Copenhague',
     explanation: 'Copenhague est la capitale du Danemark, situé au nord de l\'Allemagne.',
-    foxTip: 'Regarde le pays mis en orange juste au-dessus de l\'Allemagne : c\'est le Danemark !',
+    foxTip: 'Regarde le petit pays en orange situé juste au nord de l\'Allemagne, à l\'entrée de la Scandinavie !',
   },
 ];

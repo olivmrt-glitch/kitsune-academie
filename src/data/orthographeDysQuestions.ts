@@ -134,7 +134,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 'se',
     ruleTitle: 'Homophones ce / se',
     explanation: 'Devant un verbe (« promène »), on écrit « se » avec un s ! (« ce » avec un c se place devant un nom : « ce livre »).',
-    foxTip: 'Devant une action (un verbe), c\'est "se" avec un S !',
+    foxTip: 'Observe le mot placé juste après : devant un verbe (une action), on utilise le pronom réfléchi ; devant un nom, le déterminant.',
   },
   {
     id: 'ortho_homo_ce_se_2',
@@ -148,7 +148,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 'ce',
     ruleTitle: 'Démonstratif ce / se',
     explanation: 'On peut montrer du doigt le dessin : c\'est le déterminant démonstratif « ce » (c-e) !',
-    foxTip: 'Quand tu montres du doigt, c\'est "ce" avec un C !',
+    foxTip: 'Regarde ce qui suit : s\'agit-il d\'un objet que tu peux montrer du doigt (déterminant) ou d\'un verbe pronominal ?',
   },
   {
     id: 'ortho_homo_ces_ses_1',
@@ -162,7 +162,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 'ses',
     ruleTitle: 'Homophones ces / ses (Possession)',
     explanation: 'Ce sont les siennes (ses propres chaussures). On écrit « ses » avec un s ! (« ces » sert à montrer du doigt).',
-    foxTip: 'Ce sont les siennes ? C\'est SES avec un S comme Soi-même !',
+    foxTip: 'Pose-toi la question : peut-on ajouter « à lui » (possessif) ou montrer les objets du doigt « là-bas » (démonstratif) ?',
   },
   {
     id: 'ortho_homo_ces_ses_2',
@@ -176,7 +176,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 'ces',
     ruleTitle: 'Démonstratif ces / ses',
     explanation: 'On montre les oiseaux là-haut du doigt : c\'est « ces » (c-e-s, pluriel de ce/cette).',
-    foxTip: 'Tu montres du doigt au loin ? C\'est CES avec un C !',
+    foxTip: 'Pose-toi la question : les oiseaux appartiennent-ils à quelqu\'un (possessif) ou les montres-tu du doigt au loin (démonstratif) ?',
   },
   {
     id: 'ortho_homo_a_1',
@@ -250,7 +250,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 'rusés',
     ruleTitle: 'Accord de l\'adjectif au masculin pluriel',
     explanation: '« Deux renards » est masculin pluriel, donc l\'adjectif « rusé » prend un -s : « rusés » !',
-    foxTip: 'Plusieurs renards masculins = un S à l\'adjectif rusés !',
+    foxTip: 'Observe le genre et le nombre du nom : masculin pluriel signifie pas de E final, mais un S obligatoire à la fin !',
   },
   {
     id: 'ortho_gn_accord_3',
@@ -310,7 +310,8 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 'toujours',
     ruleTitle: 'Mot invariable : toujours',
     explanation: '« Toujours » s\'écrit TOUJOURS avec un « s » à la fin, même au singulier !',
-    foxTip: 'Pense à la rime : "Toujours prend TOUJOURS un S" !',
+    foxTip: 'Ce mot invariable de temps conserve sans exception une lettre S muette à la fin, même au singulier !',
+    postAnswerMnemonic: 'Rime utile : « Toujours prend TOUJOURS un S » !',
   },
   {
     id: 'ortho_invar_jamais_1',
@@ -324,7 +325,8 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 'jamais',
     ruleTitle: 'Mot invariable : jamais',
     explanation: '« Jamais » prend toujours un « s » muet final.',
-    foxTip: '"Jamais" ne perd JAMAIS son S final !',
+    foxTip: 'Retiens que ce mot invariable garde sa lettre S muette finale et ne double pas sa consonne du milieu !',
+    postAnswerMnemonic: '« Jamais » ne perd JAMAIS son S final !',
   },
   {
     id: 'ortho_invar_beaucoup_1',
@@ -337,7 +339,8 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     options: ['beaucoup', 'beaucou', 'bocoup', 'beauxcoup'],
     correctAnswer: 'beaucoup',
     explanation: '« Beaucoup » se termine toujours par la lettre muette « p » : b-e-a-u-c-o-u-p.',
-    foxTip: 'Pense au mot "coup" : beau + coup = beaucoup avec un P !',
+    foxTip: 'Découpe ce mot en deux petits mots français bien connus : l\'adjectif « beau » collé au nom « coup » (avec sa lettre muette finale) !',
+    postAnswerMnemonic: 'Beau + coup = beaucoup (avec un P muet à la fin) !',
   },
   {
     id: 'ortho_invar_parfois_1',
@@ -350,7 +353,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     options: ['parfois', 'parfoi', 'partfois', 'parffois'],
     correctAnswer: 'parfois',
     explanation: '« Parfois » vient de « par » et « fois », il se termine toujours par un « s » : p-a-r-f-o-i-s.',
-    foxTip: 'Comme "une fois", le mot "parfois" prend toujours un S !',
+    foxTip: 'Décompose ce mot invariable : la préposition « par » collée au mot « fois » (qui garde toujours son S) !',
   },
   {
     id: 'ortho_invar_soudain_1',
@@ -525,7 +528,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 's\'est',
     ruleTitle: 'Verbe pronominal : s\'est',
     explanation: '« Se coucher » est un verbe pronominal (il s\'est couché soi-même). Devant un participe passé, on écrit « s\'est » avec un S !',
-    foxTip: 'Avec "je me suis / tu t\'es / il s\'est", c\'est S\'EST avec un S !',
+    foxTip: 'Test de substitution : essaie de mettre la phrase avec « Je » (« je me suis… ») ou de remplacer par « cela est » !',
   },
 
   // =========================================================
@@ -557,7 +560,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 'une chambre',
     ruleTitle: 'M devant B (chambre)',
     explanation: 'Devant le « b » de chambre, on met un « m » : c-h-a-m-b-r-e.',
-    foxTip: 'Devant B comme Banane, N devient M : chaMbre !',
+    foxTip: 'Règle d\'or d\'orthographe : devant les lettres M, B ou P, le N se transforme presque toujours en M !',
   },
   {
     id: 'ortho_regle_cedille_1',
@@ -585,7 +588,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 'plongeons',
     ruleTitle: 'Le « e » muet après le g devant a et o',
     explanation: 'Pour garder le son [ʒ] (comme « j ») devant « -ons », on ajoute un « e » après le g : « nous plongeons ».',
-    foxTip: 'Sans le "e", ça se lirait "plongon" ! Il faut donc écrire "plongEons".',
+    foxTip: 'Pour les verbes en « -ger » avec « Nous », pense à glisser un « e » muet après le « g » afin de garder le son [j] devant le « o » !',
   },
   {
     id: 'ortho_gn_accord_6',
@@ -599,7 +602,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 'des chevaux',
     ruleTitle: 'Pluriel des noms en -al',
     explanation: 'La plupart des noms en -al font leur pluriel en -aux : un cheval -> des chevaux !',
-    foxTip: 'Un cheval -> des chevAUX ! Comme un animal -> des animAUX.',
+    foxTip: 'La plupart des noms terminés par « -al » au singulier changent leur terminaison en « -aux » au pluriel (comme animal) !',
   },
   {
     id: 'ortho_gn_accord_7',
@@ -627,7 +630,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 'jolies',
     ruleTitle: 'Accord féminin pluriel (-es)',
     explanation: '« Fleur » est féminin (« une fleur »). Comme il y en a plusieurs (« des fleurs »), on met -e pour le féminin et -s pour le pluriel : « jolies ».',
-    foxTip: 'Féminin = E, Pluriel = S -> joliES !',
+    foxTip: 'Vérifie le nom « fleurs » : il est féminin (une fleur) et pluriel (des fleurs), donc ajoute les deux marques d\'accord !',
   },
   {
     id: 'ortho_gn_accord_9',
@@ -655,7 +658,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 'aujourd\'hui',
     ruleTitle: 'Mot invariable : aujourd\'hui',
     explanation: '« Aujourd\'hui » prend toujours une apostrophe après le d : a-u-j-o-u-r-d-\'-h-u-i.',
-    foxTip: 'N\'oublie jamais l\'apostrophe et le H muet : aujourd\'Hui !',
+    foxTip: 'Attention aux deux pièges de ce mot de temps : n\'oublie ni l\'apostrophe après le « d », ni la lettre H muette qui suit !',
   },
   {
     id: 'ortho_invar_pendant_1',
@@ -683,7 +686,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 'bientôt',
     ruleTitle: 'Mot invariable : bientôt',
     explanation: '« Bientôt » s\'écrit en un seul mot avec un accent circonflexe sur le ô et un t muet final.',
-    foxTip: 'Bien + tôt = bientôt avec le petit chapeau sur le ô !',
+    foxTip: 'Ce mot invariable réunit « bien » et « tôt » : n\'oublie pas l\'accent circonflexe (petit chapeau) sur le « o » !',
   },
 
   // =========================================================
@@ -701,7 +704,8 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 'poisson',
     ruleTitle: 'S ou SS entre deux voyelles',
     explanation: 'Entre deux voyelles (i et o), un seul « s » fait le son [z] (« du poison » !). Pour faire le son [s], il faut deux « s » : un poiSSon !',
-    foxTip: 'Attention : 1 seul S = du poiZon dangereux ! 2 S = le poiSSon qui nage !',
+    foxTip: 'Entre deux voyelles, un seul S fait le son [z] (un liquide dangereux) alors que deux S font le son [s] (l\'animal marin) !',
+    postAnswerMnemonic: '1 S = poison [z] ; 2 S = poisson [s] !',
   },
   {
     id: 'ortho_dys_s_ss_ce1_2',
@@ -715,7 +719,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 'une fraise',
     ruleTitle: 'Le son [z] entre deux voyelles',
     explanation: 'Entre les voyelles « i » et « e », un seul « s » suffit pour faire le son [z] : une fraise.',
-    foxTip: 'Entre deux voyelles, le S chante Z tout seul : fraiSe !',
+    foxTip: 'Pour entendre le son [z] entre deux voyelles, un seul S suffit — pas besoin de Z ni de double S !',
   },
   {
     id: 'ortho_dys_gu_ce1_1',
@@ -729,7 +733,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 'guitare',
     ruleTitle: 'Faire le son [g] devant e et i (gu)',
     explanation: 'Devant « i » ou « e », la lettre « g » seule ferait le son [ʒ] (« jitare »). Il faut ajouter un « u » muet après le g : « guitare ».',
-    foxTip: 'Devant E et I, le G a besoin de son bouclier U pour faire [g] : GUitare, GUêpe !',
+    foxTip: 'Devant les voyelles E et I, la lettre G a besoin d\'un U muet (son bouclier) pour produire le son dur [g] !',
   },
   {
     id: 'ortho_dys_la_ce1_1',
@@ -757,7 +761,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 'blanche',
     ruleTitle: 'Féminin irrégulier : blanc -> blanche',
     explanation: 'L\'adjectif « blanc » fait « blanche » au féminin (c\'est d\'ailleurs pour cela que « blanc » a un c muet à la fin !).',
-    foxTip: 'Blanc -> blanche ! Sec -> sèche !',
+    foxTip: 'Certains adjectifs en « -c » changent de son au féminin : prononce la phrase à voix haute pour entendre le son [ch] final !',
   },
   {
     id: 'ortho_dys_mais_mes_ce2_1',
@@ -827,7 +831,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 'ensuite',
     ruleTitle: 'Mot invariable : ensuite',
     explanation: '« ensuite » s\'écrit en un seul mot, avec « en » au début et un seul « t » : e-n-s-u-i-t-e.',
-    foxTip: 'En + suite collés ensemble = ensuite !',
+    foxTip: 'Ce mot invariable s\'écrit en un seul morceau en collant « en » (avec E) et « suite » (avec un seul T) !',
   },
   {
     id: 'ortho_dys_leur_cm1_1',
@@ -897,7 +901,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 'Autrefois',
     ruleTitle: 'Mot invariable : autrefois',
     explanation: '« Autrefois » s\'écrit en un seul mot, sans s à « autre », mais avec un « s » final à « fois » : a-u-t-r-e-f-o-i-s.',
-    foxTip: 'Autre (singulier) + fois (avec S) en un seul mot = autrefois !',
+    foxTip: 'Réunis « autre » (au singulier, sans S) et « fois » (toujours avec S) en un seul mot sans trait d\'union !',
   },
   {
     id: 'ortho_dys_sujet_inverse_cm2_1',
@@ -967,6 +971,6 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 'cependant',
     ruleTitle: 'Mot invariable : cependant',
     explanation: '« cependant » s\'écrit en un seul mot : c-e-p-e-n-d-a-n-t (ce + pendant, avec « en » puis « an » et un « t » muet).',
-    foxTip: 'Ce + pendant collés ensemble = cependant !',
+    foxTip: 'Ce connecteur invariable s\'écrit en un seul mot en collant « ce » (avec C) et « pendant » (avec E) !',
   },
 ];
