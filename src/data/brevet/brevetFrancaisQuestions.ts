@@ -29,11 +29,15 @@ type ReorderTuple = [
   foxTip: string,
 ];
 
-function mapMcq(tuples: McqTuple[]): Question[] {
+function mapMcq(
+  tuples: McqTuple[],
+  competenceCode: string | ((id: string) => string)
+): Question[] {
   return tuples.map(([id, prompt, options, correctAnswer, ruleTitle, explanation, foxTip]) => ({
     id,
     level: '3EME',
     category: 'brevet_francais',
+    competenceCode: typeof competenceCode === 'function' ? competenceCode(id) : competenceCode,
     type: 'multiple_choice',
     prompt,
     options,
@@ -44,11 +48,15 @@ function mapMcq(tuples: McqTuple[]): Question[] {
   }));
 }
 
-function mapReorders(tuples: ReorderTuple[]): Question[] {
+function mapReorders(
+  tuples: ReorderTuple[],
+  competenceCode: string | ((id: string) => string)
+): Question[] {
   return tuples.map(([id, prompt, shuffledOptions, correctOrder, ruleTitle, explanation, foxTip]) => ({
     id,
     level: '3EME',
     category: 'brevet_francais',
+    competenceCode: typeof competenceCode === 'function' ? competenceCode(id) : competenceCode,
     type: 'reorder_sentence',
     prompt,
     options: shuffledOptions,
@@ -70,7 +78,7 @@ const GRAMMAIRE_MCQ: McqTuple[] = [
     'Attribut du sujet',
     'L\'attribut du sujet après un verbe d\'état',
     '« Demeurait » est un verbe d\'état (comme être, paraître, sembler, devenir, rester). L\'adjectif « impassible » exprime une caractéristique du sujet « le vieux gardien » par l\'intermédiaire de ce verbe : il est attribut du sujet.',
-    'Au Brevet, remplace le verbe par « était » : si la phrase garde son sens et que le mot qualifie le sujet, c\'est un attribut du sujet !',
+    'Test grammatical du Brevet : remplace le verbe conjugué par « était ». Si la phrase reste correcte et que l’adjectif qualifie le sujet par l’intermédiaire du verbe, tu tiens la fonction.',
   ],
   [
     'dnb_fr_002',
@@ -79,7 +87,7 @@ const GRAMMAIRE_MCQ: McqTuple[] = [
     'Attribut du COD',
     'Distinction entre épithète du COD et attribut du COD',
     'On peut pronominaliser le COD seul : « Les jurés l\'ont jugé remarquable ». « Remarquable » ne peut pas être supprimé sans dénaturer le sens du verbe « juger » : c\'est un attribut du COD « son plaidoyer ».',
-    'Pronominalise le GN par « le / la / les » : si l\'adjectif reste derrière le verbe (« ils l\'ont jugé remarquable »), c\'est un attribut du COD !',
+    'Manipulation syntaxique : pronominalise le groupe nominal par « l’ » devant le verbe (« ils l’ont jugé… »). L’adjectif reste derrière le verbe et qualifie ce complément direct.',
   ],
   [
     'dnb_fr_003',
@@ -88,7 +96,7 @@ const GRAMMAIRE_MCQ: McqTuple[] = [
     'Apposition (épithète détachée)',
     'L\'apposition (ou épithète détachée)',
     'Séparé du groupe nominal « les voyageurs » par une virgule, le groupe adjectival « Épuisés par leur longue marche » qualifie le nom sans verbe d\'état : il occupe la fonction d\'apposition (ou épithète détachée).',
-    'Un adjectif ou participe passé isolé par une virgule qui porte sur un nom ou un pronom est en apposition (épithète détachée).',
+    'Observe la ponctuation : ce groupe adjectival est séparé du nom qu’il qualifie par une virgule (détaché en tête de phrase) et ne passe pas par un verbe attributif.',
   ],
   [
     'dnb_fr_004',
@@ -97,7 +105,7 @@ const GRAMMAIRE_MCQ: McqTuple[] = [
     'Pronom personnel',
     'Nature de « leur » : pronom personnel ou déterminant possessif',
     'Placé devant un verbe (« a conseillé »), le premier « leur » remplace « aux élèves » (COI) et est invariable : c\'est un pronom personnel. Le second « leur », devant le nom « copie », est un déterminant possessif.',
-    'Devant un verbe = pronom personnel COI (jamais de -s !). Devant un nom = déterminant possessif (prend un -s au pluriel).',
+    'Observe le mot placé immédiatement après cette 1re occurrence : devant un verbe conjugué, ce mot invariable remplace « à eux » (COI), contrairement au déterminant placé devant un nom.',
   ],
   [
     'dnb_fr_005',
@@ -115,7 +123,7 @@ const GRAMMAIRE_MCQ: McqTuple[] = [
     'Complément d\'agent',
     'Le complément d\'agent introduit par « par » ou « de »',
     '« Plébiscité » est employé à valeur passive (« tous les critiques ont plébiscité ce roman »). Le groupe « de tous les critiques » désigne celui qui accomplit l\'action : c\'est un complément d\'agent.',
-    'Attention : le complément d\'agent n\'est pas toujours introduit par « par » ; avec les verbes de sentiment ou d\'appréciation (aimé, connu, craint, respecté), il est souvent introduit par « de » !',
+    'Repère le participe passé à valeur passive (« plébiscité ») : qui fait réellement l’action de plébisciter ? Attention, la préposition peut être « de » plutôt que « par ».',
   ],
   [
     'dnb_fr_007',
@@ -178,7 +186,7 @@ const GRAMMAIRE_MCQ: McqTuple[] = [
     'La conséquence',
     'La subordonnée circonstancielle de conséquence corrélative',
     'Le système corrélatif « si... que » (comme « tellement... que », « tant... que », « au point que ») exprime l\'intensité dans la principale et sa conséquence dans la subordonnée conjonctive.',
-    'Repère les adverbes d\'intensité (« si, tant, tellement ») annoncés dans la principale : la subordonnée en « que » qui suit exprime toujours la conséquence !',
+    'Repère l’adverbe d’intensité (« si ») placé dans la proposition principale : la subordonnée introduite par « qu’ » qui en découle exprime le résultat de cette intensité.',
   ],
   [
     'dnb_fr_014',
@@ -205,7 +213,7 @@ const GRAMMAIRE_MCQ: McqTuple[] = [
     'Le discours indirect libre',
     'Reconnaître le discours indirect libre dans un récit',
     'Le discours indirect libre mêle les marques du discours direct (modalités interrogative et exclamative : « ? », « ! », mot « donc ») et celles du discours indirect (absence de guillemets et de verbe introducteur, transposition à la 3e personne et aux temps du passé : « faisait », « avait eu »).',
-    'Pas de guillemets + pas de « qu\'elle se demandait » + ponctuation expressive (? / !) + imparfait/plus-que-parfait = discours indirect libre à coup sûr !',
+    'Cumule les 4 indices du texte : absence de guillemets, absence de verbe introducteur + « que », ponctuation expressive (? / !) et temps du récit (imparfait / plus-que-parfait).',
   ],
   [
     'dnb_fr_017',
@@ -309,7 +317,7 @@ const GRAMMAIRE_MCQ: McqTuple[] = [
   [
     'dnb_fr_028',
     'Quelle expansion du nom n\'appartient PAS à la même nature grammaticale que les trois autres dans : (1) « une bague en argent », (2) « le château de mon enfance », (3) « une joie sans bornes », (4) « un paysage féerique » ?',
-    ['« féerique » (adjectif qualificatif épithète, alors que les trois autres sont des groupes prépositionnels compléments du nom)', '« en argent » (attribut du sujet)', '« sans bornes » (proposition subordonnée relative)', '« de mon enfance » (apposition détachée)'],
+    ['« féerique » (adjectif qualificatif épithète, alors que les trois autres sont des groupes prépositionnels compléments du nom)', '« en argent » (attribut du sujet relié au nom par un verbe d\'état sous-entendu)', '« sans bornes » (proposition subordonnée relative introduite par un pronom relatif)', '« de mon enfance » (apposition détachée par une virgule et placée en tête de groupe)'],
     '« féerique » (adjectif qualificatif épithète, alors que les trois autres sont des groupes prépositionnels compléments du nom)',
     'Les trois expansions du nom au programme du Cycle 4',
     'Un nom peut recevoir trois grands types d\'expansions : l\'adjectif (ou participe) épithète (« féerique »), le complément du nom introduit par une préposition (« en argent, de mon enfance, sans bornes ») et la proposition subordonnée relative.',
@@ -382,7 +390,7 @@ const CONJUGAISON_MCQ: McqTuple[] = [
     'il résolut',
     'Passé simple des verbes du 3e groupe en -oudre',
     '« Résoudre » fait au passé simple : je résolus, tu résolus, il résolut, nous résolûmes, vous résolûtes, ils résolurent (à ne pas confondre avec « coudre » -> « il cousit » !).',
-    'Attention aux verbes en -dre au passé simple : prendre -> il prit ; craindre -> il craignit ; peindre -> il peignit ; résoudre -> il résolut ; coudre -> il cousit.',
+    'Attention aux verbes en -dre au passé simple : certains se forment en -it (il prit, il peignit), mais les verbes en -soudre adoptent un radical en -solu- avec terminaison en -t.',
   ],
   [
     'dnb_fr_036',
@@ -405,7 +413,7 @@ const CONJUGAISON_MCQ: McqTuple[] = [
   [
     'dnb_fr_038',
     'Quelle est la valeur du conditionnel présent dans cette phrase de presse : « Selon plusieurs sources diplomatiques, un accord *serait signé* dès la semaine prochaine » ?',
-    ['Information incertaine (non confirmée) dont le locuteur se distancie', 'Futur dans le passé', 'Souhait ou désir irréalisable', 'Atténuation de politesse'],
+    ['Information incertaine (non confirmée) dont le locuteur se distancie', 'Futur dans le passé rapportant un fait certain dans un récit au passé', 'Souhait ou désir irréalisable exprimé de manière emphatique par le journaliste', 'Atténuation de politesse employée pour formuler une demande respectueuse'],
     'Information incertaine (non confirmée) dont le locuteur se distancie',
     'Le conditionnel de l\'information incertaine (ou journalistique)',
     'En employant « serait signé » associé à « Selon plusieurs sources », le journaliste présente le fait comme une hypothèse non encore vérifiée dont il ne garantit pas la certitude.',
@@ -848,7 +856,7 @@ const LEXIQUE_STYLE_MCQ: McqTuple[] = [
     'Une métaphore',
     'Comparaison vs Métaphore (présence ou absence d\'outil comparatif)',
     'Le croissant de lune (comparé implicite) est directement assimilé à « cette faucille d\'or » (comparant) et le ciel au « champ des étoiles » SANS aucun outil grammatical de comparaison (« comme, tel, semblable à, pareil à ») : c\'est une métaphore.',
-    'Comparé + comparant + outil de comparaison = COMPARAISON. Assimilation directe SANS outil de comparaison = MÉTAPHORE !',
+    'Vérifie s’il existe un outil de comparaison (« comme », « tel », « semblable à ») : ici l’assimilation entre la lune et la faucille est directe et sans outil.',
   ],
   [
     'dnb_fr_094',
@@ -857,7 +865,7 @@ const LEXIQUE_STYLE_MCQ: McqTuple[] = [
     'Une métaphore filée',
     'La métaphore filée',
     'Lorsqu\'une image initiale (« monstre ») se prolonge sur tout un passage grâce à plusieurs termes appartenant au même champ lexical du comparant (« respire, dévore, tentacules »), on parle de métaphore filée.',
-    'Très valorisé au DNB : si tu repères deux ou trois métaphores issues du même champ lexical dans un paragraphe, nomme précisément la « métaphore filée » !',
+    'Repère le mécanisme décrit : plusieurs images appartenant au même champ lexical se prolongent sur plusieurs phrases pour développer une seule grande analogie.',
   ],
   [
     'dnb_fr_095',
@@ -866,7 +874,7 @@ const LEXIQUE_STYLE_MCQ: McqTuple[] = [
     'L\'allégorie',
     'Personnification vs Allégorie',
     'La personnification prête des traits humains à un objet concret ou un élément naturel (« Le vent murmurait »). L\'allégorie donne une forme concrète, vivante et symbolique (souvent signalée par une majuscule et des attributs codifiés comme le flambeau ou la faux) à une notion ABSTRAITE (la Liberté, la Justice, la Mort, le Temps).',
-    'Indice visuel immédiat dans un poème (Baudelaire, Hugo) : un nom abstrait avec une MAJUSCULE (« le Temps mange la vie », « la Mort », « l\'Espoir ») mis en scène comme un personnage = ALLÉGORIE !',
+    'Indice visuel classique en poésie et en peinture : une idée abstraite dotée d’une majuscule et d’attributs symboliques (ici un flambeau) est représentée sous les traits d’un personnage.',
   ],
   [
     'dnb_fr_096',
@@ -875,7 +883,7 @@ const LEXIQUE_STYLE_MCQ: McqTuple[] = [
     'Un oxymore',
     'Oxymore vs Antithèse : deux figures d\'opposition à ne pas confondre',
     'L\'oxymore (ou alliance de mots) soude directement dans un MÊME groupe syntaxique deux termes de sens contradictoire (ici l\'adjectif « obscure » épithète du nom « clarté »). Dans une antithèse, les deux termes opposés restent séparés dans deux groupes distincts de la phrase ou de la strophe.',
-    'Même groupe nominal (« un silence assourdissant », « un soleil noir », « une douce violence ») = OXYMORE. Deux bouts opposés de la phrase (« Je vis, je meurs ») = ANTITHÈSE !',
+    'Observe la proximité des deux termes contraires : ils sont collés l’un à l’autre au sein du même groupe nominal (à ne pas confondre avec une opposition entre deux morceaux de phrase).',
   ],
   [
     'dnb_fr_097',
@@ -902,7 +910,7 @@ const LEXIQUE_STYLE_MCQ: McqTuple[] = [
     'L\'hyperbole',
     'L\'hyperbole (figure d\'exagération)',
     'L\'hyperbole amplifie la réalité de manière volontairement exagérée (« meurs de soif », « un océan de larmes », « une éternité ») afin de frapper l\'imagination, d\'émouvoir (registre pathétique), de grandir (registre épique) ou de faire rire (registre comique/satirique).',
-    'L\'hyperbole est l\'arme favorite des registres ÉPIQUE (exploits surhumains), PATHÉTIQUE (douleur extrême) et SATIRIQUE (caricature) !',
+    'Observe l’ampleur des expressions (« meurs de soif », « océan de larmes », « éternité ») : elles amplifient démesurément la réalité pour frapper le lecteur.',
   ],
   [
     'dnb_fr_100',
@@ -920,7 +928,7 @@ const LEXIQUE_STYLE_MCQ: McqTuple[] = [
     'Une anaphore',
     'L\'anaphore rhétorique',
     'La reprise exactement identique d\'un mot ou d\'un groupe de mots au début de plusieurs vers, phrases ou propositions successifs est une anaphore. Elle crée un rythme incantatoire, solennel ou accusateur (comme le célèbre « J\'accuse...! » d\'Émile Zola).',
-    'Début de vers ou de phrases = ANAPHORE (un grand classique des textes engagés, lyriques et des discours argumentatifs au Brevet !).',
+    'Repère l’emplacement exact du mot répété : il revient systématiquement tout au début de chaque vers ou proposition successive.',
   ],
   [
     'dnb_fr_102',
@@ -947,7 +955,7 @@ const LEXIQUE_STYLE_MCQ: McqTuple[] = [
     'Une périphrase',
     'La périphrase',
     'La périphrase désigne une réalité sans la nommer directement, au moyen d\'un groupe de mots qui met en valeur l\'une de ses qualités (« l\'astre du jour » = le soleil ; « la Ville Lumière » = Paris ; « l\'île de Beauté » = la Corse).',
-    'En rédaction au Brevet, la périphrase est aussi un excellent outil pour éviter les répétitions tout en enrichissant le style !',
+    'Décompose l’étymologie grecque du terme recherché : « péri- » (autour) + « phrasis » (expression) — on fait un détour descriptif pour désigner une réalité sans la nommer directement.',
   ],
   [
     'dnb_fr_105',
@@ -1201,7 +1209,7 @@ const ANNALES_FIGURES_STYLE_MCQ: McqTuple[] = [
     'Une antithèse',
     'Annales DNB — L’antithèse lyrique (Apollinaire)',
     'Les deux noms de sens contraire (« La joie » et « la peine ») sont placés à distance dans deux groupes syntaxiques distincts du vers : c’est une antithèse (et non un oxymore, où les deux mots seraient soudés dans le même groupe).',
-    'Deux mots contraires séparés dans le vers ou la phrase = ANTITHÈSE ; deux mots contraires soudés (« obscure clarté ») = OXYMORE !',
+    'Repère les deux mots de sens contraire (« joie » et « peine ») : ils sont séparés dans le vers (et non soudés dans un même groupe nominal).',
   ],
   [
     'dnb_fr_126',
@@ -1271,7 +1279,7 @@ const ANNALES_FIGURES_STYLE_MCQ: McqTuple[] = [
     'Une anaphore',
     'Annales DNB — L’anaphore dans la poésie engagée (Éluard)',
     'La reprise de la même préposition « Sur » en tête de vers successifs constitue une anaphore (tandis que l’épiphore serait la répétition d’un même mot à la fin des vers ou des phrases).',
-    'Répétition au DÉBUT des vers = ANAPHORE ; répétition à la FIN des vers ou strophes = ÉPIPHORE (comme le refrain « J’écris ton nom » à la fin de chaque strophe du poème) !',
+    'Observe la position exacte de la répétition (« Sur… / Sur… / Sur… ») : elle intervient en tête de trois vers consécutifs pour marteler l’idée.',
   ],
   [
     'dnb_fr_131',
@@ -1369,7 +1377,7 @@ const ANNALES_FIGURES_STYLE_MCQ: McqTuple[] = [
     'Une litote',
     'Annales DNB — La litote par double négation (Vercors)',
     'La tournure à double négation « n’était pas sans éloquence » feint d’atténuer le propos pour signifier au contraire que ce silence résistant était extrêmement fort et éloquent : dire moins pour suggérer davantage est une litote.',
-    'Repère la double négation (« ne… pas sans… », « il n’est pas impossible », « ce n’est pas mal ») : c’est la signature grammaticale la plus fréquente de la LITOTE !',
+    'Repère la double négation (« ne… pas sans… ») : on dit moins pour laisser entendre beaucoup plus (ici, un silence très expressif).',
   ],
   [
     'dnb_fr_138',
@@ -1402,10 +1410,10 @@ const ANNALES_FIGURES_STYLE_MCQ: McqTuple[] = [
 ];
 
 export const BREVET_FRANCAIS_QUESTIONS: Question[] = [
-  ...mapMcq(GRAMMAIRE_MCQ),
-  ...mapMcq(CONJUGAISON_MCQ),
-  ...mapMcq(ORTHOGRAPHE_MCQ),
-  ...mapMcq(LEXIQUE_STYLE_MCQ),
-  ...mapMcq(ANNALES_FIGURES_STYLE_MCQ),
-  ...mapReorders(SYNTAXE_STYLE_REORDERS),
+  ...mapMcq(GRAMMAIRE_MCQ, 'C4-3E-FR-LANG'),
+  ...mapMcq(CONJUGAISON_MCQ, 'C4-3E-FR-LANG'),
+  ...mapMcq(ORTHOGRAPHE_MCQ, 'C4-3E-FR-LANG'),
+  ...mapMcq(LEXIQUE_STYLE_MCQ, (id) => (Number(id.slice(-3)) >= 93 ? 'C4-3E-FR-STYL' : 'C4-3E-FR-LANG')),
+  ...mapMcq(ANNALES_FIGURES_STYLE_MCQ, 'C4-3E-FR-STYL'),
+  ...mapReorders(SYNTAXE_STYLE_REORDERS, (id) => (id === 'dnb_fr_109' ? 'C4-3E-FR-STYL' : 'C4-3E-FR-LANG')),
 ];

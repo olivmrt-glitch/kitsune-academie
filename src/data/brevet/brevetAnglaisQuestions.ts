@@ -68,7 +68,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'from',
     'Present Perfect avec « since » (point de départ)',
     '"September 2018" désigne la date précise du début d’une action qui dure encore aujourd’hui : avec le Present Perfect ("has taught"), on emploie "since".',
-    'Point de départ précis dans le temps + action toujours vraie aujourd’hui = "since" !',
+    'Repère « September 2018 » : c’est un point de départ précis dans le passé (et non une durée) avec un verbe au Present Perfect.',
   ],
   [
     'Complète la phrase : « In December 1955, Rosa Parks ___ to give up her seat on a segregated bus. »',
@@ -88,7 +88,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'Were',
     'Present Perfect avec « ever » (bilan d’expérience)',
     'Pour demander si quelqu’un a déjà fait une expérience au cours de sa vie ("ever"), on utilise le Present Perfect : "Have + sujet + ever + participe passé" ("eaten").',
-    'Question sur l’expérience de toute une vie avec "ever" = "Have you ever + participe passé ?" !',
+    'Repère le participe passé (« eaten ») et l’adverbe d’expérience de vie (« ever ») : quel auxiliaire construit le Present Perfect avec « you » ?',
   ],
   [
     'Complète la phrase : « I haven’t finished reading this detective novel ___. »',
@@ -98,7 +98,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'ago',
     'Present Perfect négatif avec « yet »',
     'Placé en fin de phrase négative au Present Perfect, "not... yet" signifie "pas encore" ("I haven’t finished... yet"). "Already" s’emploie surtout dans les phrases affirmatives.',
-    'En fin de phrase négative au Present Perfect pour dire "pas encore", pense à "yet" !',
+    'La phrase est négative au Present Perfect et le mot manquant se trouve tout à la fin pour exprimer « pas encore ».',
   ],
   [
     'Complète la phrase : « Hurry up! The London train has ___ arrived at Platform 4. »',
@@ -108,7 +108,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'ago',
     'Present Perfect avec « just » (passé immédiat)',
     'Placé entre l’auxiliaire "have/has" et le participe passé, "just" exprime ce qui vient tout juste de se passer ("has just arrived" = vient tout juste d’arriver).',
-    'En anglais, "venir de faire quelque chose" se construit avec "have/has + just + participe passé" !',
+    'L’action vient tout juste de se produire (« Hurry up! ») : quel adverbe se place entre l’auxiliaire « has » et le participe passé pour dire « venir de » ?',
   ],
   [
     'Complète la question : « Why didn’t she ___ to the drama club rehearsal yesterday evening? »',
@@ -138,7 +138,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'has taught',
     'Verbes irréguliers : « teach » vs « think »',
     '"Last term" (le trimestre dernier) demande le prétérit. Le verbe "to teach" (enseigner) est irrégulier et donne "taught". Ne le confonds pas avec "thought", prétérit de "to think" (penser) !',
-    '"Teach" (enseigner, avec un "a") -> "tAught" ; "think" (penser) -> "thOught" !',
+    'Attention au piège entre deux prétérit irréguliers très proches : ne confonds pas le passé de « think » (penser) avec celui de « teach » (enseigner, avec un « a »).',
   ],
   [
     'Complète la question : « Have you ___ your high school subjects for next year? »',
@@ -188,7 +188,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'did',
     'Past Perfect (« had + participe passé »)',
     'Le film avait commencé AVANT un autre moment du passé ("When we arrived") : pour marquer l’antériorité dans le passé (le « passé dans le passé »), on emploie le Past Perfect : "had + participe passé" ("had already started").',
-    'Une action achevée AVANT une autre action passée se conjugue au Past Perfect ("had + V-en") !',
+    'Le film avait déjà commencé AVANT leur arrivée au cinéma (action antérieure à un fait passé) : utilise l’auxiliaire du Past Perfect.',
   ],
   [
     'Complète la phrase : « Noah couldn’t board the plane because he ___ his passport at home. »',
@@ -238,7 +238,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'have',
     'Futur avec « will » (décision spontanée ou promesse)',
     'Pour proposer son aide sur-le-champ (décision prise au moment où l’on parle) ou faire une promesse, on emploie l’auxiliaire "will" suivi de la base verbale ("I will carry").',
-    'Décision spontanée pour aider quelqu’un ou promesse = "I will (I’ll) + base verbale" !',
+    'Il s’agit d’une décision spontanée prise sur le moment pour proposer son aide : quel auxiliaire modal du futur s’impose ?',
   ],
   [
     'Complète la phrase : « When I ___ eighteen, I will take my driving test. »',
@@ -288,7 +288,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'would',
     'Modal « should » (donner un conseil)',
     'Pour donner un conseil bienveillant ou une recommandation (« tu devrais »), on utilise le modal "should" (ou son équivalent "ought to") suivi directement de la base verbale sans "to".',
-    'Pour conseiller ("tu devrais / tu ne devrais pas"), utilise "should / shouldn’t + base verbale" !',
+    'On formule ici un conseil bienveillant (« tu devrais… »), sans exprimer une interdiction stricte ni une simple hypothèse.',
   ],
   [
     'Complète la phrase : « Take an umbrella just in case—the sky is grey, so it ___ rain later. »',
@@ -298,7 +298,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'can’t',
     'Modal « might / may » (éventualité et incertitude)',
     'L’expression "just in case" (au cas où) indique une simple possibilité incertaine : on emploie "might" (ou "may") + base verbale pour dire « il se pourrait qu’il pleuve ».',
-    '"May" et "might" expriment le "peut-être" (une éventualité dont on n’est pas sûr) !',
+    '« Just in case » (au cas où) signale une simple éventualité incertaine : choisis le modal qui exprime le « peut-être ».',
   ],
   [
     'Complète la phrase : « With regular practice, you ___ hold a conversation in English next year. »',
@@ -308,7 +308,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'are able',
     'Équivalent « be able to » au futur',
     'Deux auxiliaires modaux ne peuvent jamais se suivre en anglais (*"will can"* n’existe pas !). Pour exprimer la capacité au futur (« tu pourras »), on remplace "can" par "be able to" : "will be able to".',
-    'Jamais deux modaux côte à côte : au futur, "can" devient obligatoirement "will be able to" !',
+    'Règle d’or des modaux en anglais : on ne juxtapose jamais deux modaux (« will » + « can » est impossible) ; utilise la tournure équivalente au futur.',
   ],
   [
     'Complète la phrase : « When my grandmother was twenty, she ___ swim across this lake effortlessly. »',
@@ -318,7 +318,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'may',
     'Modal « could » (capacité générale dans le passé)',
     'Pour exprimer un savoir-faire ou une capacité générale dans le passé ("When my grandmother was twenty"), on utilise "could", forme passée de "can", suivie de la base verbale.',
-    'Savoir-faire ou capacité habituelle autrefois = "could + base verbale" !',
+    'Repère l’époque passée (« When my grandmother was twenty ») : choisis le modal de capacité au prétérit.',
   ],
   [
     'Complète la phrase : « There ___ be a coal mine in this Welsh village, but it closed in 1985. »',
@@ -328,7 +328,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'was using',
     '« Used to + base verbale » (rupture avec le passé)',
     'La structure "used to + base verbale" exprime une habitude ou un état passé qui n’existe plus aujourd’hui (« autrefois, il y avait une mine de charbon, mais elle a fermé »).',
-    '"Used to + base verbale" = "autrefois / avant" (quand quelque chose était vrai dans le passé mais plus maintenant) !',
+    'La mine existait autrefois mais n’existe plus depuis 1985 : quelle tournure au passé exprime une situation révolue (« autrefois / avant ») ?',
   ],
   [
     'Complète la phrase : « English ___ as an official language in over fifty countries around the world. »',
@@ -388,7 +388,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'have been',
     'Le prétérit modal « If I were... »',
     'Au conditionnel de type 2 (irréel du présent), le verbe "BE" prend la forme "were" à toutes les personnes dans un registre soigné et aux examens : "If I were Prime Minister, I would...".',
-    'Retiens la formule incontournable du Brevet : "If I were..., I would + base verbale" !',
+    'Conditionnel de type 2 (irréel du présent, suivi de « would + BV ») : avec « If I… », l’anglais soutenu emploie la forme invariable du prétérit modal de BE.',
   ],
   [
     'Complète la phrase : « Malala Yousafzai is a Nobel Peace Prize laureate ___ campaigns for girls’ education. »',
@@ -398,7 +398,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'where',
     'Pronom relatif « who » (antécédent humain)',
     'L’antécédent "a Nobel Peace Prize laureate" désigne une personne et le pronom est sujet du verbe "campaigns" : en anglais, on utilise obligatoirement le pronom relatif "who".',
-    'Humain -> "who" ; objet, animal ou idée -> "which" !',
+    'Identifie la nature de l’antécédent (« a Nobel Peace Prize laureate ») : il désigne un être humain, sujet du verbe suivant.',
   ],
   [
     'Complète la phrase : « The documentary ___ we watched in biology class was about coral reefs. »',
@@ -408,7 +408,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'where',
     'Pronom relatif « which » (antécédent non-humain)',
     'L’antécédent "The documentary" désigne une chose (non-humain) : on emploie le pronom relatif "which" (ou "that"), mais jamais "who" qui est réservé aux êtres humains.',
-    'Antécédent chose / objet / film / idée = "which" (jamais "who") !',
+    'Identifie la nature de l’antécédent (« The documentary ») : il s’agit d’un objet/film (non humain), ce qui exclut le pronom réservé aux personnes.',
   ],
   [
     'Complète la phrase : « Do you know the Scottish writer ___ latest novel won the Booker Prize? »',
@@ -418,7 +418,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'whom',
     'Pronom relatif « whose » (possession / « dont »)',
     'Le roman ("latest novel") appartient à l’écrivain ("the Scottish writer") : pour exprimer la possession (« l’écrivain dont le dernier roman... »), on utilise "whose" immédiatement suivi d’un nom sans article.',
-    'Dès que "dont" exprime l’appartenance (possesseur + "whose" + nom possédé), choisis "whose" !',
+    'Observe le lien entre « the Scottish writer » et « latest novel » : le pronom relatif exprime l’appartenance (« dont le dernier roman »).',
   ],
   [
     'Complète la phrase : « Ellis Island is the historic gateway ___ millions of immigrants entered the United States. »',
@@ -428,7 +428,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'whose',
     'Pronom relatif « where » (complément de lieu)',
     'L’antécédent "the historic gateway" désigne le lieu où s’est déroulée l’action ("millions of immigrants entered...") : on emploie donc le relatif de lieu "where".',
-    'Quand l’antécédent est un lieu où se passe l’action ("où"), utilise "where" !',
+    'L’antécédent « the historic gateway » désigne un lieu dans lequel se déroule l’action : choisis le pronom relatif de lieu.',
   ],
   [
     'Transforme au discours indirect : « "I will call you tomorrow," Maya said. » -> « Maya said that she ___ call me the next day. »',
@@ -458,7 +458,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'worst',
     'Comparatif irrégulier de « bad » (« worse than »)',
     'L’adjectif "bad" (mauvais) a un comparatif totalement irrégulier : "worse" (+ "than"), et un superlatif "the worst". Les formes *"badder"* et *"more bad"* n’existent pas !',
-    'Trois comparatifs irréguliers à connaître par cœur : "good -> better", "bad -> worse", "far -> further" !',
+    'L’adjectif « bad » possède un comparatif irrégulier devant « than » (à ne pas confondre avec le superlatif terminé par « -st »).',
   ],
   [
     'Complète la phrase : « That was ___ speech we have ever heard at our school assembly! »',
@@ -488,7 +488,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'many',
     'Quantifieurs : dénombrable vs indénombrable (« too much » vs « too many »)',
     'En anglais, le mot "time" (le temps qui passe) est un nom indénombrable singulier : pour dire « trop de temps », on emploie "too much" (alors que "too many" et "a few" s’utilisent devant un pluriel dénombrable).',
-    'Nom indénombrable singulier ("time", "money", "water", "traffic") -> "much / too much / a little" !',
+    'Observe le nom « time » : en anglais, c’est un indénombrable singulier (comme « money » ou « water »), incompatible avec « many » ou « a few ».',
   ],
 
   // --------------------------------------------------------------------------
@@ -512,7 +512,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'depend on',
     'Postuler à un emploi (« to apply for a job »)',
     'En anglais, « postuler à un emploi / candidater pour un poste » se dit toujours "to apply for a job" (et un candidat se dit "an applicant"). "A cover letter" est une lettre de motivation.',
-    'Vocabulaire pro : "CV / résumé" + "cover letter" (lettre de motivation) pour "apply for a job" (postuler) !',
+    'Relie les indices « CV », « cover letter » et « summer job » : cherche le verbe à particule qui signifie « postuler / déposer sa candidature ».',
   ],
   [
     'Complète la phrase : « Teamwork, problem-solving and fluency in English are valuable ___ for any career. »',
@@ -522,7 +522,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'chores',
     'Les compétences professionnelles (« skills »)',
     '"Skills" désigne les compétences et savoir-faire (savoir travailler en équipe, résoudre des problèmes, parler anglais). "Wages" désigne le salaire (souvent hebdomadaire) et "chores" les corvées ménagères.',
-    '"Skills" = compétences (on distingue souvent "hard skills", techniques, et "soft skills", qualités humaines) !',
+    'Le travail d’équipe et la maîtrise d’une langue sont des aptitudes professionnelles recherchées : élimine les mots liés au salaire, à l’emploi du temps ou aux tâches ménagères.',
   ],
   [
     'Complète la phrase : « Before attending a ___, you should prepare clear examples of your strengths and motivation. »',
@@ -552,7 +552,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'lazy',
     'Adjectifs de personnalité au travail',
     '"Reliable" (du verbe "to rely on", compter sur) signifie « fiable, sur qui l’on peut compter ». À l’inverse, "careless" veut dire négligent, "selfish" égoïste et "lazy" paresseux.',
-    '"Rely on someone" (compter sur quelqu’un) -> "reliable" (fiable) !',
+    'Élimine les trois adjectifs à connotation négative : cherche celui formé sur le verbe « rely on » (pouvoir compter sur quelqu’un).',
   ],
   [
     'Complète la phrase : « Thanks to a ___, Ethan could study engineering at university without paying tuition fees. »',
@@ -562,7 +562,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'playground',
     'Les études supérieures (« scholarship » et « tuition fees »)',
     'Dans de nombreux pays anglophones, l’université coûte cher ("tuition fees" = frais de scolarité). "A scholarship" est une bourse d’études accordée sur critères scolaires, sportifs ou sociaux.',
-    '"A scholarship" = une bourse d’études (comme "a scholar", un érudit/étudiant boursier) !',
+    'L’étudiant peut aller à l’université sans payer les frais de scolarité (« tuition fees ») : cherche le nom formé sur « scholar » (étudiant/érudit).',
   ],
   [
     'Complète la phrase : « At the airport gate, every passenger must show their passport and their ___. »',
@@ -572,7 +572,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'school report',
     'Vocabulaire du voyage aérien (« boarding pass »)',
     '"A boarding pass" est la carte d’embarquement ("to board a plane / a ship" = monter à bord, embarquer).',
-    '"To board" = embarquer -> "boarding pass" = carte d’embarquement !',
+    'À la porte d’embarquement d’un avion (« airport gate »), quel document lié au verbe « to board » (embarquer) présente-t-on avec son passeport ?',
   ],
   [
     'Complète la phrase : « During my two-week language exchange in Dublin, I stayed with a very friendly ___. »',
@@ -592,7 +592,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'bags',
     'Nom indénombrable « luggage » (les bagages)',
     'Avec "How much" (singulier indénombrable), seul un nom indénombrable convient : en anglais, "luggage" (comme "baggage", "information", "advice") est TOUJOURS singulier et ne prend jamais d’"-s" !',
-    'Piège classique : "luggage", "information", "advice" et "furniture" ne prennent JAMAIS de "-s" au pluriel !',
+    'Piège classique : le mot anglais pour « bagages » est un indénombrable singulier (comme « information » ou « advice ») qui ne prend jamais de « -s » et suit « How much ».',
   ],
   [
     'Complète la phrase : « Spending a year studying ___ is a great way to discover another culture and become fluent. »',
@@ -612,7 +612,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'a twice ticket',
     'Transports : aller simple vs aller-retour',
     'En anglais britannique, un billet aller simple se dit "a single ticket" et un billet aller-retour se dit "a return ticket" (en anglais américain : "a one-way ticket" / "a round-trip ticket").',
-    'Au guichet britannique : "single ticket" = aller simple ; "return ticket" = aller-retour !',
+    'Au Royaume-Uni, un aller simple est « a single ticket » : quel nom composé utilise-t-on pour un billet permettant de revenir au point de départ ?',
   ],
   [
     'Complète la phrase : « Young backpackers often book a bed in a ___ because it is much cheaper than a hotel. »',
@@ -632,7 +632,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'acid step',
     'Écologie : l’empreinte carbone (« carbon footprint »)',
     '"Your carbon footprint" désigne ton empreinte carbone, c’est-à-dire la quantité totale de gaz à effet de serre émise par tes activités quotidiennes (transports, alimentation, chauffage).',
-    '"Footprint" = empreinte de pas -> "carbon footprint" = empreinte carbone !',
+    'Manger local et moins prendre l’avion réduit l’impact écologique de nos émissions de CO₂ : pense au mot « empreinte » en anglais.',
   ],
   [
     'Complète la phrase : « Wind turbines and solar panels produce clean, ___ energy. »',
@@ -642,7 +642,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'polluting',
     'Développement durable : les énergies renouvelables',
     'L’énergie éolienne ("wind power") et solaire ("solar power") sont des énergies renouvelables : "renewable energy", par opposition aux énergies fossiles ("fossil fuels" : charbon, pétrole, gaz).',
-    '"To renew" (renouveler) -> "renewable energy" (énergie renouvelable) vs "fossil fuels" (énergies fossiles) !',
+    'L’éolien et le solaire se reconstituent naturellement à l’infini : cherche l’adjectif formé sur le verbe « to renew » (renouveler).',
   ],
   [
     'Complète la phrase : « Polar bears, tigers and sea turtles are ___ because their natural habitats are disappearing. »',
@@ -652,7 +652,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'household chores',
     'Biodiversité : les espèces menacées (« endangered species »)',
     '"Endangered species" désigne les espèces animales ou végétales en voie de disparition (en danger d’extinction, "at risk of extinction"). Attention : "species" garde son "-s" au singulier comme au pluriel.',
-    '"Danger" -> "endangered species" = espèces menacées d’extinction !',
+    'Les habitats naturels disparaissent et ces animaux risquent de s’éteindre : cherche l’expression contenant la racine « danger ».',
   ],
   [
     'Complète la phrase : « Carbon dioxide and methane trap heat in the Earth’s atmosphere: this is called the ___. »',
@@ -662,7 +662,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'oil spill',
     'Changement climatique : l’effet de serre (« greenhouse effect »)',
     'En anglais, une serre de jardin se dit "a greenhouse" : le phénomène par lequel certains gaz retiennent la chaleur dans l’atmosphère et provoquent le réchauffement climatique ("global warming") s’appelle donc "the greenhouse effect".',
-    '"A greenhouse" = une serre -> "the greenhouse effect" = l’effet de serre !',
+    'Les gaz piègent la chaleur autour de la Terre comme sous le verre d’une serre de jardin : repère l’expression écologique correspondante.',
   ],
   [
     'Complète la phrase : « After four months without a single drop of rain, Australian farmers faced a severe ___. »',
@@ -682,7 +682,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'part-time',
     'Réduction des déchets : le plastique à usage unique',
     '"Single-use plastic" (ou "disposable plastic") désigne le plastique à usage unique que l’on jette après une seule utilisation, par opposition aux objets réutilisables ("reusable").',
-    '"Single-use / disposable" = jetable, à usage unique ; "reusable" = réutilisable !',
+    'Les pailles et sacs en plastique interdits sont utilisés une seule fois avant d’être jetés : traduis littéralement « à usage unique ».',
   ],
   [
     'Que signifie l’expression « sustainable development » (développement durable) ?',
@@ -702,7 +702,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'biased',
     'Éducation aux médias : vérifier la fiabilité des sources',
     'Face à la désinformation ("fake news / misinformation"), un citoyen numérique vérifie que l’article provient d’une source fiable ("a reliable / trustworthy source"). "Biased" = partial ; "gullible" = crédule.',
-    '"A reliable source" = une source fiable (que ce soit pour un exposé ou sur les réseaux sociaux) !',
+    'Avant de partager une info sensationnelle, on vérifie qu’elle provient d’une source sérieuse sur laquelle on peut compter (antonyme de « fake » ou « biased »).',
   ],
   [
     'Complète la phrase : « Posting insulting rumours or humiliating photos of a classmate online is a form of ___. »',
@@ -712,7 +712,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'sightseeing',
     'Citoyenneté numérique : le cyberharcèlement (« cyberbullying »)',
     '"Bullying" désigne le harcèlement (notamment scolaire) et "cyberbullying" le cyberharcèlement sur Internet ou les réseaux sociaux. Une victime ou un témoin doit en parler et signaler les contenus ("report").',
-    '"To bully" = harceler / intimider -> "bullying" (harcèlement) et "cyberbullying" (cyberharcèlement) !',
+    'Associe le préfixe numérique « cyber- » à la racine anglaise « bully » (harceler / intimider) pour nommer ces violences en ligne.',
   ],
   [
     'Complète la phrase : « To prevent strangers from seeing your personal photos online, check your ___ regularly. »',
@@ -722,7 +722,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'shopping baskets',
     'Protection des données personnelles (« privacy settings »)',
     '"Privacy" désigne la vie privée et la confidentialité des données ; "privacy settings" sont les paramètres de confidentialité d’un compte ou d’une application.',
-    '"Private" (privé) -> "privacy" (vie privée / confidentialité) -> "privacy settings" !',
+    'Pour empêcher des inconnus de voir ses photos personnelles, on règle les paramètres de confidentialité (de la famille de « private »).',
   ],
   [
     'Complète la phrase : « Smartphones, tablets and laptops are electronic ___ that teenagers use every day. »',
@@ -732,7 +732,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'suburbs',
     'Vocabulaire du numérique (« digital devices »)',
     '"A device" (ou "a digital / electronic device") désigne un appareil numérique ou technologique (téléphone, tablette, ordinateur portable).',
-    '"Electronic / digital devices" = les appareils électroniques et numériques !',
+    'Smartphones, tablettes et ordinateurs portables forment une catégorie d’appareils électroniques : élimine les recettes, les récoltes et les banlieues.',
   ],
   [
     'Complète la phrase : « Doctors warn that excessive ___ late at night can disrupt teenagers’ sleep. »',
@@ -742,7 +742,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'free press',
     'Santé et numérique : le temps d’écran (« screen time »)',
     '"Screen time" désigne le temps passé devant les écrans. "Rush hour" = l’heure de pointe dans les transports ; "stage fright" = le trac avant de monter sur scène.',
-    '"Screen" (écran) + "time" (temps) = "screen time" (le temps d’écran) !',
+    'Les médecins mettent en garde contre l’excès d’exposition aux écrans le soir : assemble les mots anglais pour « écran » et « temps ».',
   ],
   [
     'Dans la presse anglophone, comment appelle-t-on le « gros titre » imprimé en haut de la une d’un journal ?',
@@ -752,7 +752,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'the subtitle',
     'Vocabulaire des médias et de la presse écrite',
     'En haut de la une ("the front page") d’un journal, le gros titre accrocheur s’appelle "the headline" (et les grands titres du journal télévisé s’appellent "the news headlines").',
-    '"Head" (en tête de page) + "line" (ligne) = "headline" (le gros titre d’un article) !',
+    'Décompose l’emplacement du gros titre : une ligne (« line ») placée tout en haut (« head ») de la une d’un journal.',
   ],
   [
     'Quelles sont les quatre nations constitutives du Royaume-Uni (« the United Kingdom ») ?',
@@ -782,7 +782,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'Franklin D. Roosevelt',
     'Histoire américaine : le Civil Rights Movement',
     'Pasteur et leader non-violent du mouvement des droits civiques ("Civil Rights Movement"), Martin Luther King Jr. a prononcé "I Have a Dream" le 28 août 1963 à Washington pour réclamer la fin de la ségrégation raciale ("Jim Crow laws") et l’égalité civique.',
-    'Repères Civil Rights Movement : Rosa Parks (Montgomery Bus Boycott, 1955) et Martin Luther King Jr. ("I Have a Dream", 1963) !',
+    'Repère l’année 1963 et le mouvement des droits civiques (Civil Rights Movement) : élimine les présidents américains pour identifier le pasteur militant.',
   ],
   [
     'Que célèbrent les Américains le 4 juillet (« Independence Day / the Fourth of July ») ?',
@@ -812,7 +812,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'The New Deal',
     'Monde anglophone : l’Afrique du Sud et la fin de l’Apartheid',
     'Emprisonné pendant 27 ans (notamment à Robben Island) pour sa lutte contre l’"Apartheid" (séparation raciale imposée en Afrique du Sud de 1948 à 1991), Nelson Mandela a reçu le prix Nobel de la paix et est devenu en 1994 le premier président noir de la "Rainbow Nation".',
-    'Afrique du Sud : Nelson Mandela -> fin de l’Apartheid -> élu président en 1994 ("Rainbow Nation") !',
+    'Ce terme d’origine afrikaans signifie littéralement « séparation » et désigne le régime ségrégationniste sud-africain aboli au début des années 1990.',
   ],
   [
     'Quels sont les peuples autochtones respectifs de l’Australie et de la Nouvelle-Zélande ?',
@@ -842,7 +842,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'Chicago',
     'Géographie et institutions des États-Unis',
     'Bien que New York soit la ville la plus peuplée du pays, la capitale fédérale des 50 États américains est "Washington, D.C." ("District of Columbia"), où résident le Président (White House), le Congrès (Capitol) et la Cour suprême.',
-    'Ne confonds pas les plus grandes métropoles et les capitales : USA -> Washington, D.C. ; Canada -> Ottawa ; Australie -> Canberra !',
+    'Ne confonds pas la métropole économique la plus peuplée avec la capitale fédérale politique qui porte le nom du premier président américain.',
   ],
 
   // --------------------------------------------------------------------------
@@ -866,7 +866,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'So that',
     'Préposition de concession : « Despite » + groupe nominal',
     '"The freezing wind" est un simple groupe nominal sans verbe conjugué : pour dire « malgré le vent glacial », on utilise "Despite" (ou "In spite of", jamais *"Despite of"* ni *"Although"* !).',
-    'Attention : on dit "Despite + nom" (SANS "of") ou "In spite of + nom", jamais *"despite of"* !',
+    'Observe ce qui suit immédiatement le blanc : « the freezing wind » est un groupe nominal (sans verbe), ce qui exclut les conjonctions suivies d’une proposition.',
   ],
   [
     'Complète la phrase : « In the UK people drive on the left, ___ in the USA and France they drive on the right. »',
@@ -876,7 +876,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'despite',
     'Connecteur d’opposition : « whereas / while » (« tandis que »)',
     'Pour opposer deux faits symétriques dans une même phrase (« au Royaume-Uni..., tandis qu’aux États-Unis... »), on utilise "whereas" (ou "while"). "Therefore" exprime la conséquence et "moreover" l’ajout.',
-    'Pour comparer en opposant deux réalités ("tandis que / alors que"), pense à "whereas" !',
+    'La phrase oppose deux habitudes symétriques (conduire à gauche au Royaume-Uni / à droite en France) : choisis le connecteur de contraste (« tandis que »).',
   ],
   [
     'Complète la phrase : « All trains were cancelled due to flooding; ___, commuters had to work from home. »',
@@ -886,7 +886,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'despite',
     'Connecteur de conséquence : « therefore » (« par conséquent / donc »)',
     'Le second fait découle logiquement du premier (trains annulés -> télétravail) : "therefore" signifie « par conséquent, c’est pourquoi » dans un registre argumentatif B1.',
-    'En expression écrite au Brevet, remplace parfois "so" par "therefore" ("par conséquent") pour enrichir ton style !',
+    'La seconde proposition énonce la conséquence logique de l’annulation des trains : choisis le connecteur soutenu équivalent à « par conséquent ».',
   ],
   [
     'Complète la phrase : « Electric cars produce no exhaust fumes. ___, making their batteries still requires rare metals. »',
@@ -896,7 +896,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'Unless',
     'Connecteur de contraste en début de phrase : « However, »',
     'Placé en début de seconde phrase et suivi d’une virgule, "However," (« Cependant, / Toutefois, ») introduit une nuance ou une limite à l’argument précédent.',
-    'Début de phrase + virgule pour nuancer un argument ("Cependant, ...") = "However," !',
+    'La seconde phrase nuance l’avantage écologique présenté juste avant : choisis l’adverbe d’opposition suivi d’une virgule (« Cependant, »).',
   ],
   [
     'Complète la phrase : « Speaking a foreign language exercises your memory. ___, it opens doors to international jobs. »',
@@ -906,7 +906,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'Unless',
     'Connecteur d’addition : « Moreover / Furthermore » (« De plus, »)',
     'La deuxième phrase ajoute un second avantage qui renforce le premier : on utilise "Moreover," (ou "Furthermore," / "In addition,") pour dire « De plus, / En outre, ».',
-    'Pour ajouter un deuxième argument solide à l’écrit : "Moreover," ou "Furthermore," = "De plus," !',
+    'La seconde phrase ajoute un argument supplémentaire dans le même sens : choisis le connecteur d’addition soutenu (« De plus, »).',
   ],
   [
     'Complète la phrase : « Even if speaking in public feels scary at first, never ___ trying! »',
@@ -916,7 +916,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'run out',
     'Phrasal verb « give up » (+ V-ing = abandonner / renoncer)',
     'Le phrasal verb "to give up" (suivi d’un nom ou de "V-ing") signifie « abandonner, renoncer, baisser les bras » ("Never give up!" = N’abandonne jamais !). "Give back" signifie rendre un objet.',
-    '"Never give up (+ V-ing)!" = "N’abandonne jamais !" !',
+    'Le contexte encourage à persévérer malgré la peur de parler en public : choisis le verbe à particule qui signifie « abandonner ».',
   ],
   [
     'Complète la phrase : « We are really looking forward to ___ our Irish penfriends in Cork next month! »',
@@ -936,7 +936,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'take after',
     'Phrasal verb « run out of » (être à court de / épuiser)',
     '"To run out of something" signifie « manquer de, arriver à court de, épuiser ses réserves de » (ex. : "run out of time / battery / water"). "Get rid of" = se débarrasser de ; "look up to" = admirer.',
-    '"Run out of battery / time / water" = tomber en rade de / ne plus avoir de !',
+    'Il faut changer nos habitudes avant d’épuiser nos réserves d’eau potable : choisis le verbe à particule qui signifie « manquer de / être à court de ».',
   ],
   [
     'Complète la phrase : « Read the detective’s notebook carefully to ___ who stole the painting. »',
@@ -946,7 +946,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'turn down',
     'Phrasal verb « find out » (découvrir une information / élucider)',
     '"To find out" signifie « découvrir (une vérité, un secret, une information après recherche) ». "Make up" = inventer une histoire ; "put off" = reporter à plus tard ; "turn down" = refuser ou baisser le son.',
-    '"Find" = trouver un objet ; "find out" = découvrir la vérité ou une information !',
+    'Lire le carnet du détective permet de découvrir la vérité sur le vol : choisis le verbe à particule construit sur « find » qui signifie « découvrir / apprendre ».',
   ],
   [
     'Dans la phrase « Many tourists think Sydney is Australia’s capital, but actually it is Canberra », que signifie « actually » ?',
@@ -956,7 +956,7 @@ const BREVET_EN_MC_RAW: RawBrevetEnMC[] = [
     'autrefois / jadis',
     'Faux-ami classique : « actually » vs « currently »',
     'Faux-ami redoutable ! "Actually" ne veut JAMAIS dire « actuellement » : il signifie « en fait, en réalité ». Pour dire « actuellement » en anglais, on utilise "currently" ou "nowadays".',
-    'Faux-ami n°1 : "actually" = en fait / en réalité ; "currently" = actuellement !',
+    'Piège classique de faux-ami : « currently » signifie « actuellement », tandis que « actually » introduit une rectification après « but ».',
   ],
   [
     'Dans la phrase « After a three-hour delay at Heathrow Airport, our plane eventually took off », que signifie « eventually » ?',
@@ -1051,7 +1051,7 @@ const BREVET_EN_REORDER_RAW: RawBrevetEnReorder[] = [
     ['She', 'has', 'lived', 'in', 'Dublin', 'since', '2021.'],
     'Present Perfect continu/état avec « since »',
     'Une situation commencée en 2021 et toujours vraie aujourd’hui se traduit au Present Perfect en anglais (et non au présent simple comme en français !) : « She has lived in Dublin since 2021. ».',
-    'En français on dit "Elle habite... depuis 2021", mais en anglais il faut le Present Perfect : "She has lived... since 2021" !',
+    'L’action a commencé en 2021 et dure encore : construis le Present Perfect (sujet + auxiliaire + participe passé), puis le lieu et le marqueur temporel.',
   ],
   [
     'Remets les mots dans l’ordre pour dire : « Nous étudions l’anglais depuis quatre ans. »',
@@ -1067,7 +1067,7 @@ const BREVET_EN_REORDER_RAW: RawBrevetEnReorder[] = [
     ['If', 'I', 'were', 'you,', "I'd", 'accept', 'that', 'job', 'offer.'],
     'Conditionnel de type 2 : « If I were you, I would... »',
     'Pour donner un conseil en s’imaginant à la place de quelqu’un : « If I were you, I’d (= I would) accept that job offer. ».',
-    'Structure clé de 3ème : "If I were you," + "I’d (I would)" + base verbale !',
+    'Conditionnel de type 2 : commence par la subordonnée en « If » (avec sa virgule), puis la principale avec l’auxiliaire contracté + base verbale + complément.',
   ],
   [
     'Remets les mots dans l’ordre pour dire : « Hamlet a été écrit par William Shakespeare. »',
@@ -1107,7 +1107,7 @@ const BREVET_EN_REORDER_RAW: RawBrevetEnReorder[] = [
     ['I', 'am', 'looking', 'forward', 'to', 'visiting', 'London', 'soon.'],
     'Expression « look forward to + V-ing »',
     'On écrit : « I am looking forward to visiting London soon. ». N’oublie jamais que "to" dans "look forward to" est suivi de "V-ing" ("visiting") !',
-    'Formule idéale pour conclure une lettre ou un e-mail : "I am looking forward to + V-ing..." !',
+    'Construis la formule épistolaire de présent en BE + V-ing : sujet + auxiliaire + verbe + particule + préposition « to » + gérondif + lieu + adverbe final.',
   ],
   [
     'Remets les mots dans l’ordre pour dire : « Quand elle aura dix-huit ans, Clara déménagera au Canada. »',
@@ -1131,7 +1131,7 @@ const BREVET_EN_REORDER_RAW: RawBrevetEnReorder[] = [
     ['She', 'is', 'an', 'activist', 'whose', 'speech', 'inspired', 'millions.'],
     'Proposition relative avec « whose » (« dont »)',
     'En anglais, on met un article devant le métier/statut ("an activist") et "whose" est immédiatement suivi du nom possédé sans article ("whose speech") : « She is an activist whose speech inspired millions. ».',
-    'Après "whose", colle directement le nom possédé SANS "the" ("an activist whose speech...") !',
+    'Place d’abord la proposition principale (« She is… »), puis le pronom relatif possessif immédiatement suivi du nom possédé (sans article) et du verbe au prétérit.',
   ],
   [
     'Remets les mots dans l’ordre pour dire : « Bien qu’il fût épuisé, Liam a continué à courir. »',
@@ -1171,6 +1171,7 @@ function buildBrevetAnglaisBank(): Question[] {
       id: `dnb_en_${String(counter).padStart(3, '0')}`,
       level: '3EME',
       category: 'brevet_anglais',
+      competenceCode: 'C4-3E-LV-ANG',
       type: 'multiple_choice',
       prompt,
       textToSpeak: prompt,
@@ -1188,6 +1189,7 @@ function buildBrevetAnglaisBank(): Question[] {
       id: `dnb_en_${String(counter).padStart(3, '0')}`,
       level: '3EME',
       category: 'brevet_anglais',
+      competenceCode: 'C4-3E-LV-ANG',
       type: 'reorder_sentence',
       prompt,
       textToSpeak: prompt,

@@ -34,7 +34,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({
   onClose,
 }) => {
   const [activeTab, setActiveTab] = useState<AboutTabId>('philosophy');
-  const appVersion = packageJson.version || '1.4.0';
+  const appVersion = packageJson.version || '1.5.0';
   const totalAttendus = CURRICULUM_COMPETENCES.length;
 
   // Navigation clavier accessible : Échap pour fermer, Flèches gauche/droite pour changer d'onglet

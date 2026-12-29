@@ -952,9 +952,9 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
     prompt: 'Dans une chaîne alimentaire (Herbe → Lapin → Renard), quel rôle jouent les végétaux verts comme l’herbe ?',
     options: [
       'Ce sont les producteurs primaires qui fabriquent leur matière organique à partir d’eau, de sels minéraux, de CO₂ et de lumière',
-      'Ce sont des carnivores secondaires',
-      'Ce sont des décomposeurs qui mangent les animaux morts',
-      'Ils n’ont pas besoin d’eau ni de lumière pour grandir',
+      'Ce sont des consommateurs carnivores secondaires qui chassent d’autres animaux pour se nourrir dans le milieu',
+      'Ce sont des décomposeurs qui transforment les cadavres et les feuilles mortes en matière minérale dans le sol',
+      'Ce sont des organismes hétérotrophes qui n’ont besoin ni d’eau ni de lumière solaire pour grandir',
     ],
     correctAnswer: 'Ce sont les producteurs primaires qui fabriquent leur matière organique à partir d’eau, de sels minéraux, de CO₂ et de lumière',
     explanation: 'Les végétaux chlorophylliens sont à la base des réseaux trophiques : ils produisent de la matière organique grâce à la photosynthèse.',

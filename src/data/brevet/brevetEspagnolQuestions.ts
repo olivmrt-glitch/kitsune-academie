@@ -86,7 +86,7 @@ const ESPAGNOL_MC_RAW: RawEspagnolMC[] = [
     'queréis',
     'Verbe à diphtongue (e -> ie) : QUERER',
     '« Querer » (vouloir / aimer) est un verbe à diphtongue « e -> ie ». À la 2e personne du singulier (« tú »), on écrit « quieres » (Que veux-tu faire ?).',
-    'Tú + querer au présent -> quieres (e devient ie) !',
+    'Verbe à diphtongue (e → ie) au présent de l’indicatif (comme pensar → piensas) : applique cette transformation au radical avec le sujet « tú ».',
   ],
   [
     'Complète au présent : « Los domingos, los niños ________ al fútbol en el parque. » (jugar)',
@@ -96,7 +96,7 @@ const ESPAGNOL_MC_RAW: RawEspagnolMC[] = [
     'jugamos',
     'Verbe à diphtongue unique (u -> ue) : JUGAR',
     '« Jugar » (jouer) est le seul verbe espagnol dont le « u » diphtongue en « ue » au présent : « juego, juegas, juega, jugamos, jugáis, juegan ».',
-    'Jugar : le u devient ue -> ellos juegan !',
+    'Seul verbe espagnol à diphtongue u → ue au présent : transforme la voyelle du radical et accorde à la 3e personne du pluriel (« los niños »).',
   ],
   [
     'Quelle est la forme correcte de « dormir » avec « nosotros » au présent de l’indicatif ?',
@@ -118,7 +118,7 @@ const ESPAGNOL_MC_RAW: RawEspagnolMC[] = [
     'pedimos',
     'Verbe à affaiblissement (e -> i) : PEDIR',
     '« Pedir » (demander / commander au restaurant) est un verbe à affaiblissement : le « e » du radical s’affaiblit en « i » -> « pido, pides, pide, pedimos, pedís, piden ».',
-    'Attention au piège : pedir ne diphtongue pas en ie, il s’affaiblit en i -> yo pido !',
+    'Attention au piège : ce verbe en -ir ne diphtongue pas en « ie », mais subit un affaiblissement vocalique (e → i) au présent avec « yo » (comme servir → sirvo).',
   ],
   [
     'Complète au présent : « Este camarero ________ los platos muy rápido. » (servir)',
@@ -138,7 +138,7 @@ const ESPAGNOL_MC_RAW: RawEspagnolMC[] = [
     'repetimos',
     'Verbe à affaiblissement (e -> i) : REPETIR',
     'Dans « repetir » (répéter), le deuxième « e » du radical s’affaiblit en « i » : « ellos repiten » (les élèves répètent les mots nouveaux à voix haute).',
-    'Repetir suit le modèle de pedir -> ellos repiten !',
+    'Ce verbe en -ir suit le modèle d’affaiblissement e → i au présent (comme servir → sirven) : applique-le à la 3e personne du pluriel.',
   ],
 
   // --- Présent : irréguliers à la 1re personne & verbes très fréquents ---
@@ -150,7 +150,7 @@ const ESPAGNOL_MC_RAW: RawEspagnolMC[] = [
     'hace',
     'Irrégulier à la 1re personne : HACER',
     '« Hacer » (faire) est irrégulier à la 1re personne du singulier au présent : « yo hago », puis redevient régulier (« haces, hace, hacemos, hacéis, hacen »).',
-    'Yo hago mis deberes = Je fais mes devoirs !',
+    'Ce verbe très fréquent possède une 1re personne du singulier (« yo ») irrégulière en -go au présent (sur le même modèle que poner → pongo).',
   ],
   [
     'Complète au présent : « Los viernes por la tarde, yo ________ con mis amigos. » (salir)',
@@ -160,7 +160,7 @@ const ESPAGNOL_MC_RAW: RawEspagnolMC[] = [
     'sale',
     'Irrégulier en -GO à la 1re personne : SALIR',
     '« Salir » (sortir) prend un « -g- » à la 1re personne du singulier au présent : « yo salgo » (comme « tener -> tengo », « poner -> pongo », « venir -> vengo »).',
-    'Verbes en -GO à « yo » : tengo, hago, salgo, pongo, vengo, digo !',
+    'À la 1re personne du singulier (« yo ») au présent, ce verbe appartient à la famille des irréguliers en -go (comme tener → tengo, poner → pongo).',
   ],
   [
     'Complète au présent : « Yo ________ quince años y vivo en Lyon. » (tener)',
@@ -180,7 +180,7 @@ const ESPAGNOL_MC_RAW: RawEspagnolMC[] = [
     'conoce',
     'Irrégulier en -ZCO à la 1re personne : CONOCER',
     'Les verbes terminés par voyelle + « -cer » ou « -cir » prennent « -zco » à la 1re personne du singulier du présent : « conocer -> yo conozco » (je connais), « traducir -> yo traduzco ».',
-    'Conocer à la 1re personne -> yo conozco (avec zc) !',
+    'Les verbes terminés par -cer/-cir précédés d’une voyelle (comme parecer → parezco) insèrent un « z » avant le « c » uniquement à la 1re personne du singulier au présent.',
   ],
   [
     'Complète au présent : « Yo ________ nadar muy bien, pero mi hermano pequeño no. » (saber)',
@@ -190,7 +190,7 @@ const ESPAGNOL_MC_RAW: RawEspagnolMC[] = [
     'sabe',
     'Irrégulier à la 1re personne : SABER',
     '« Saber » (savoir) a une 1re personne du singulier très courte avec un accent écrit : « yo sé » (pour le distinguer du pronom réfléchi « se »). « Saber + infinitif » exprime le savoir-faire.',
-    'Yo sé (avec accent !) = Je sais !',
+    'Attention : la 1re personne du singulier de ce verbe au présent est un monosyllabe totalement irrégulier qui porte un accent écrit obligatoire pour le distinguer du pronom réfléchi.',
   ],
   [
     'Complète au présent : « Este fin de semana, nosotros ________ a la playa en tren. » (ir)',
@@ -232,7 +232,7 @@ const ESPAGNOL_MC_RAW: RawEspagnolMC[] = [
     'os acostáis',
     'Verbe pronominal à diphtongue : ACOSTARSE',
     '« Acostarse » (se coucher) combine pronom réfléchi (« te » avec « tú ») et diphtongue « o -> ue » : « tú te acuestas ».',
-    'Acostarse = pronom réfléchi + diphtongue o -> ue (me acuesto, te acuestas...) !',
+    'Deux réflexes à combiner pour « tú » : place le pronom réfléchi correspondant devant le verbe, puis applique la diphtongue o → ue (comme volver → vuelves).',
   ],
 
   // --- Action en cours : ESTAR + GERUNDIO ---
@@ -274,7 +274,7 @@ const ESPAGNOL_MC_RAW: RawEspagnolMC[] = [
     'dormido',
     'Gérondif irrégulier : DORMIR -> DURMIENDO',
     'Au gérondif, « dormir » affaiblit son « o » en « u » -> « durmiendo » (de même que « pedir -> pidiendo »). Le gérondif reste toujours invariable.',
-    'Dormir -> durmiendo ; pedir -> pidiendo !',
+    'Au gérondif en -iendo, les verbes en -ir à alternance modifient la voyelle de leur radical (o → u, sur le modèle de morir → muriendo).',
   ],
 
   // --- Passé composé (Pretérito perfecto) & participes irréguliers ---
@@ -452,7 +452,7 @@ const ESPAGNOL_MC_RAW: RawEspagnolMC[] = [
     'guste',
     'Le conditionnel de souhait : ME GUSTARÍA',
     '« Me gustaría + infinitif » (j’aimerais / je voudrais) utilise le conditionnel en « -ía » sur l’infinitif complet « gustar ». C’est la formule incontournable à l’oral et à l’écrit du Brevet pour parler de ses projets !',
-    'Me gustaría + infinitif = J’aimerais + infinitif !',
+    'Pour former le conditionnel régulier en espagnol, conserve l’infinitif complet et ajoute la terminaison -ía (comme encantar → encantaría).',
   ],
   [
     'Quel est l’impératif affirmatif familier (tú) correct pour : « ¡________ tus deberes ahora mismo! » (hacer) ?',
@@ -462,7 +462,7 @@ const ESPAGNOL_MC_RAW: RawEspagnolMC[] = [
     'Haga',
     'Les 8 impératifs irréguliers à la 2e personne (tú)',
     'À la 2e personne du singulier (« tú »), « hacer » a un impératif affirmatif court irrégulier : « ¡Haz! » (Fais !). Les 8 irréguliers célèbres sont : « ven, di, sal, haz, ten, ve, pon, sé ».',
-    'Astuce mnémotechnique des 8 impératifs courts (tú) : Ven Di Sal Haz Ten Ve Pon Sé !',
+    'Ce verbe fait partie des 8 impératifs affirmatifs irréguliers très courts à la 2e personne du singulier (comme venir → ven, salir → sal, tener → ten).',
   ],
   [
     'Comment exprime-t-on la défense (interdiction adressée à « tú ») avec « hablar » : « ¡No ________ tan alto en clase! » ?',
@@ -654,7 +654,7 @@ const ESPAGNOL_MC_RAW: RawEspagnolMC[] = [
     'es que',
     'L’obligation impersonnelle : HAY QUE + infinitif',
     '« Hay que + infinitif » signifie « il faut + infinitif » de façon générale, sans viser une personne en particulier (sujet impersonnel).',
-    'Il faut (en général, tout le monde) = HAY QUE + infinitif !',
+    'Distingue l’obligation personnelle (« tener que » conjugué) de la tournure impersonnelle invariable (« il faut en général ») construite avec la forme impersonnelle de « haber » + « que ».',
   ],
   [
     'Que signifie la tournure « Los domingos, mi familia suele comer paella » ?',
@@ -832,7 +832,7 @@ const ESPAGNOL_MC_RAW: RawEspagnolMC[] = [
     'del',
     'Contraction obligatoire : A + EL = AL (et DE + EL = DEL)',
     'Ici, « el hermano pequeño » est un COD de personne déterminée (donc préposition « a »). En espagnol, « a + el » se contracte obligatoirement en « al » (de même que « de + el » devient « del »).',
-    'Deux contractions obligatoires en espagnol : a + el -> AL et de + el -> DEL !',
+    'Rappel : le verbe « acompañar » introduit une personne avec la préposition « a », et en espagnol « a + el » se contracte obligatoirement en un seul mot (comme « de + el » → « del »).',
   ],
 
   // =========================================================================
@@ -878,7 +878,7 @@ const ESPAGNOL_MC_RAW: RawEspagnolMC[] = [
     'mochilas',
     'Vocabulaire de l’école (el colegio / el instituto)',
     '« Las asignaturas » désigne les matières scolaires. « La mochila » est le sac à dos, « la carpeta » le classeur, et « las notas » les notes.',
-    'Las asignaturas = les matières scolaires !',
+    'Élimine les faux-amis : le mot recherché désigne précisément les disciplines enseignées à l’école (et commence par « asig- »).',
   ],
   [
     'Pour préparer un voyage en Espagne, que signifient « hacer la maleta » et « comprar un billete de ida y vuelta » ?',
@@ -1036,7 +1036,7 @@ const ESPAGNOL_MC_RAW: RawEspagnolMC[] = [
     'Rosalía',
     'Histoire des arts : Frida Kahlo (1907-1954)',
     'Née à Coyoacán (Mexico) dans « La Casa Azul », Frida Kahlo (1907-1954) a peint de nombreux autoportraits (« autorretratos », comme « Las dos Fridas ») exprimant sa résilience face à la douleur physique et sa fierté de l’identité culturelle mexicaine.',
-    'Frida Kahlo = peintre mexicaine célèbre pour ses autoportraits et « La Casa Azul » !',
+    'Figure majeure de l’art mexicain du XXe siècle, connue pour ses sourcils marqués, sa « Casa Azul » à Coyoacán et ses autoportraits empreints de symboles.',
   ],
   [
     'Dans quel pays de la cordillère des Andes se situe la citadelle sacrée du « Machu Picchu », construite au XVe siècle par quelle civilisation précolombienne ?',
@@ -1051,9 +1051,9 @@ const ESPAGNOL_MC_RAW: RawEspagnolMC[] = [
   [
     'Quelle capitale sud-américaine est le berceau du « tango », située sur l’estuaire du Río de la Plata, où l’on emploie le pronom « vos » (« el voseo ») à la place de « tú » ?',
     'Buenos Aires, capitale de l’Argentine (ainsi que Montevideo en Uruguay).',
-    'Bogotá, capitale de la Colombie.',
-    'La Havane, capitale de Cuba.',
-    'Madrid, capitale de l’Espagne.',
+    'Bogotá, capitale de la Colombie (dans les Andes au nord-ouest).',
+    'La Havane, capitale de Cuba (sur la côte nord des Caraïbes).',
+    'Madrid, capitale de l’Espagne (au centre de la péninsule Ibérique).',
     'Culture rioplatense : Argentine, Buenos Aires, le tango et le voseo',
     'À Buenos Aires (capitale de l’Argentine), le « tango » est né à la fin du XIXe siècle dans les quartiers populaires comme La Boca et San Telmo. Une particularité linguistique célèbre de l’Argentine et de l’Uruguay est « el voseo » : on dit « vos tenés, vos hablás, ¿de dónde sos? » au lieu de « tú tienes, tú hablas, ¿de dónde eres? ».',
     'Argentine = capitale Buenos Aires, le tango, et le « voseo » (vos au lieu de tú) !',
@@ -1078,7 +1078,7 @@ const ESPAGNOL_MC_RAW: RawEspagnolMC[] = [
     'entonces',
     'Exprimer le contraste : MIENTRAS QUE',
     '« Mientras que » signifie « tandis que / alors que » et permet de comparer deux goûts ou deux situations opposées dans une même phrase. « Por lo tanto » et « entonces » expriment la conséquence (« par conséquent / donc »).',
-    'Mientras que = tandis que / alors que !',
+    'Cherche la locution conjonctive espagnole qui marque un contraste simultané entre deux goûts opposés (à ne pas confondre avec la cause ou le but).',
   ],
   [
     'Choisis le connecteur exprimant la CONSÉQUENCE (« c’est pourquoi ») : « Ayer perdí mi autobús; ________ llegué diez minutos tarde a clase. »',
@@ -1088,7 +1088,7 @@ const ESPAGNOL_MC_RAW: RawEspagnolMC[] = [
     'pero',
     'Exprimer la conséquence : POR ESO',
     '« Por eso » (c’est pourquoi / pour cette raison) introduit la conséquence logique de ce qui précède (« j’ai raté mon bus ; c’est pourquoi je suis arrivé dix minutes en retard »). « Aunque » signifie « bien que / même si ».',
-    'Porque = parce que (cause) ≠ Por eso = c’est pourquoi (conséquence) !',
+    'Ne confonds pas la cause (« porque » = parce que) avec la conséquence (« c’est pour cela que ») construite avec la préposition « por » + démonstratif neutre.',
   ],
   [
     'Lis ce message et réponds : « ¡Hola, Lucas! Soy Elena. El tren de las cinco viene con veinte minutos de retraso. Espérame en la cafetería de la estación, por favor. » — Où Lucas doit-il attendre Elena ?',
@@ -1220,7 +1220,7 @@ const ESPAGNOL_REORDER_RAW: RawEspagnolReorder[] = [
     ['¿Cuántos', 'años', 'tienes', 'y', 'dónde', 'vives?'],
     'Interrogation double sur l’identité (âge et lieu de vie)',
     '« ¿Cuántos años tienes y dónde vives? » : pour demander l’âge, l’espagnol dit littéralement « Combien d’années as-tu ? » (« ¿Cuántos años tienes? »). Les deux mots interrogatifs « ¿Cuántos » et « dónde » portent un accent écrit.',
-    'Demander l’âge en espagnol : ¿Cuántos años tienes? -> Tengo quince años !',
+    'Construis deux questions coordonnées par « y » : d’abord le mot interrogatif ouvrant « ¿ » + « años » + verbe « tener », puis le second mot interrogatif + verbe terminé par « ? ».',
   ],
   [
     'Remets les mots dans l’ordre (« J’aimerais voyager à travers l’Amérique latine cet automne. ») :',
@@ -1272,6 +1272,7 @@ function buildBrevetEspagnolBank(): Question[] {
       id,
       level: '3EME',
       category: 'brevet_espagnol',
+      competenceCode: 'C4-3E-LV-ESP',
       type: 'multiple_choice',
       prompt,
       textToSpeak: prompt,
@@ -1290,6 +1291,7 @@ function buildBrevetEspagnolBank(): Question[] {
       id,
       level: '3EME',
       category: 'brevet_espagnol',
+      competenceCode: 'C4-3E-LV-ESP',
       type: 'reorder_sentence',
       prompt,
       textToSpeak: prompt,

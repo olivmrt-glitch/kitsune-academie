@@ -1,7 +1,7 @@
 {
-    "version":  "1.4.1",
-    "fileName":  "Setup_Kitsune_Academie_v1.4.1.exe",
+    "version":  "1.5.0",
+    "fileName":  "Setup_Kitsune_Academie_v1.5.0.exe",
     "githubRepo":  "olivmrt-glitch/kitsune-academie",
-    "releasedAt":  "2026-12-27T20:15:23+01:00",
-    "notes":  "Version 1.4.1 : Didacticiels interactifs Élève (adaptés par cycle avec lecture vocale) et Espace Parents, modale À propos \u0026 Méthodologie pédagogique."
+    "releasedAt":  "2026-12-29T19:07:54+01:00",
+    "notes":  "Version 1.5.0 : Didacticiels Élève \u0026 Parents, modale À propos, indices 100 % anti-spoiler, 128 Fiches Mémo mono-matières (CE1 → 3ème DNB) et enrichissement à 4 423 questions statiques."
 }

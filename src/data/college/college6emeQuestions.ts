@@ -225,7 +225,7 @@ const MATHS_6E_QCM: RawQcm6e[] = [
     '16 €',
     'Résoudre un problème de proportionnalité (6P10)',
     '1 kg coûte 10 ÷ 4 = 2,50 € (ou 2 kg coûtent 5 €). Donc 6 kg coûtent 6 × 2,50 € = 15 €.',
-    'Astuce linéarité : 4 kg → 10 €, donc 2 kg → 5 €, et 4 kg + 2 kg (6 kg) → 10 € + 5 € = 15 € !',
+    'Astuce de linéarité : calcule d’abord le prix pour 2 kg (la moitié de 4 kg), puis additionne le prix de 4 kg et celui de 2 kg.',
     'C3-6E-MA-PROP',
   ],
   [
@@ -258,7 +258,7 @@ const MATHS_6E_QCM: RawQcm6e[] = [
     '45',
     'Coefficient et propriétés de linéarité (6P10)',
     'Pour passer de 5 à 15, on multiplie par 3. Par proportionnalité, on multiplie aussi 12 par 3 : 12 × 3 = 36.',
-    'Regarde aussi horizontalement entre les colonnes : de 5 à 15 on fait × 3, donc en bas 12 × 3 = 36 !',
+    'Repère le coefficient multiplicatif horizontal entre les deux colonnes de la première ligne (de 5 à 15), puis applique exactement le même coefficient à 12.',
     'C3-6E-MA-PROP',
   ],
   [
@@ -269,7 +269,7 @@ const MATHS_6E_QCM: RawQcm6e[] = [
     '7 000 m',
     'Échelle et proportionnalité (6P12)',
     'La distance réelle est proportionnelle à la distance sur le plan : 3,5 × 200 m = 700 m.',
-    '3 × 200 = 600 m et 0,5 × 200 = 100 m → 600 + 100 = 700 m !',
+    'Décompose 3,5 en 3 + 0,5 : multiplie l’échelle (200 m) par 3, ajoute la moitié de 200 m, et additionne les deux distances.',
     'C3-6E-MA-PROP',
   ],
   [
@@ -302,7 +302,7 @@ const MATHS_6E_QCM: RawQcm6e[] = [
     '360°',
     'Diagramme circulaire et proportionnalité (6D10)',
     'Un tour complet mesure 360°. 50 % correspond à la moitié du disque, soit un angle plat de 360° ÷ 2 = 180°.',
-    '100 % = 360°, 50 % = 180° (demi-disque), 25 % = 90° (quart de disque) !',
+    'Un cercle complet (100 %) mesure 360° : quelle mesure d’angle correspond à la moitié exacte du disque (un angle plat) ?',
     'C3-6E-MA-PROP',
   ],
   [
@@ -392,7 +392,7 @@ const MATHS_6E_QCM: RawQcm6e[] = [
     '4 × R',
     'Longueur du cercle (6M20)',
     'La longueur d’un cercle vaut P = π × D = 2 × π × R (tandis que π × R × R est l’aire du disque).',
-    'Périmètre du cercle = 2 × π × R ; Aire du disque = π × R² !',
+    'Distingue bien la longueur du contour (qui fait intervenir le diamètre 2 × R et π, sans carré) de l’aire du disque (où le rayon est élevé au carré).',
     'C3-6E-MA-GEOM',
   ],
   [
@@ -403,7 +403,7 @@ const MATHS_6E_QCM: RawQcm6e[] = [
     '100 cL × 10',
     'Correspondance fondamentale volume / contenance (6M31)',
     'Un cube de 1 dm (10 cm) d’arête a un volume de 1 dm³ et contient exactement 1 litre (1 dm³ = 1 L, et 1 m³ = 1 000 L).',
-    'À retenir par cœur pour tout le collège : 1 dm³ = 1 L et 1 cm³ = 1 mL !',
+    'Imagine un cube de 10 cm de côté (1 dm de côté) : il a exactement la contenance d’une brique de lait standard !',
     'C3-6E-MA-GEOM',
   ],
   [
@@ -535,7 +535,7 @@ const MATHS_6E_FIGURES: Question[] = [
     correctAnswer: '81 cm²',
     ruleTitle: 'Passer du périmètre à l’aire d’un carré (6M10)',
     explanation: 'Le carré a 4 côtés égaux, donc un côté mesure 36 ÷ 4 = 9 cm. Son aire vaut alors côté × côté = 9 × 9 = 81 cm².',
-    foxTip: 'Étape 1 : trouve le côté (Périmètre ÷ 4 = 9 cm). Étape 2 : calcule l’aire (9 × 9 = 81 cm²) !',
+    foxTip: 'Procède en deux étapes : divise d’abord le périmètre par 4 pour trouver la longueur d’un côté, puis calcule côté × côté pour obtenir l’aire.',
   },
   {
     id: 'col6_math_046',
@@ -569,7 +569,7 @@ const MATHS_6E_FIGURES: Question[] = [
     correctAnswer: '125 cm³',
     ruleTitle: 'Volume d’un cube (6M30)',
     explanation: 'Volume du cube = c × c × c = 5 × 5 × 5 = 125 cm³ (attention : 150 cm² est l’aire totale de ses 6 faces).',
-    foxTip: '5 × 5 = 25, puis 25 × 5 = 125 cm³ !',
+    foxTip: 'Formule du volume d’un cube : arête × arête × arête (multiplie la mesure de l’arête trois fois par elle-même).',
   },
   {
     id: 'col6_math_048',
@@ -685,7 +685,7 @@ const FRANCAIS_6E_QCM: RawQcm6e[] = [
     'Aller-y !',
     'L’impératif présent et le -s euphonique devant « y » ou « en » (6ème)',
     'À l’impératif présent, les verbes en -er et « aller » ne prennent pas de -s à la 2e personne (« Va ! », « Mange ! »), SAUF devant les pronoms « y » et « en » pour la liaison : « Vas-y ! », « Manges-en ! ».',
-    'Sans « y/en » : pas de S (« Va au tableau ! »). Devant « y » ou « en » : trait d’union + S (« Vas-y ! ») !',
+    'Règle d’euphonie à l’impératif présent : devant les pronoms « y » ou « en », on ajoute exceptionnellement un « s » et un trait d’union (comme « manges-en »).',
     'C3-6E-FR-LANG',
   ],
   [
@@ -707,7 +707,7 @@ const FRANCAIS_6E_QCM: RawQcm6e[] = [
     'Le futur antérieur',
     'Valeurs du couple imparfait / passé simple dans le récit (6ème)',
     'Dans un récit au passé, l’imparfait plante le décor, les descriptions et les habitudes (arrière-plan), tandis que le passé simple exprime les actions soudaines et bornées de premier plan.',
-    'Imparfait = décor/habitude ; Passé simple = action soudaine qui fait avancer l’histoire !',
+    'Dans un récit au passé, l’imparfait plante le décor et les habitudes, tandis qu’un autre temps simple exprime les actions soudaines et délimitées de premier plan.',
     'C3-6E-FR-LANG',
   ],
   [
@@ -729,7 +729,7 @@ const FRANCAIS_6E_QCM: RawQcm6e[] = [
     'voyons',
     'Futur simple des verbes irréguliers : voir / envoyer / courir / pouvoir (6ème)',
     'Les verbes voir, envoyer, pouvoir, courir et mourir doublent la lettre « r » au futur simple : je verrai, nous verrons.',
-    'Retiens les verbes à double R au futur : nous veRRons, nous pouRRons, nous couRRons, nous enveRRons !',
+    'Attention : ce verbe fait partie de la petite famille qui prend deux « r » au futur simple (comme « nous pourrons », « nous courrons »).',
     'C3-6E-FR-LANG',
   ],
   [
@@ -839,7 +839,7 @@ const FRANCAIS_6E_QCM: RawQcm6e[] = [
     'Qu’elles que soient les',
     'Orthographe et accord devant le verbe être (6ème)',
     'Devant le verbe être au subjonctif (« soient »), on écrit « quel que » en deux mots et « quel » s’accorde avec le sujet « les épreuves » (féminin pluriel → « Quelles que soient »).',
-    'Devant « être », écris en 2 mots et accorde avec le nom qui suit : Quelles que soient les épreuves !',
+    'Devant le verbe « être » au subjonctif, écris en deux mots et accorde le premier au féminin pluriel avec le nom « épreuves ».',
     'C3-6E-FR-LANG',
   ],
   [
@@ -940,7 +940,7 @@ const FRANCAIS_6E_QCM: RawQcm6e[] = [
     'Une antiphrase',
     'Figures de style : identifier une métaphore (6ème)',
     'Le feuillage jaune d’automne est désigné directement par l’image « Un manteau d’or » sans aucun outil de comparaison (« comme », « tel ») : c’est une métaphore.',
-    'Une image poétique directe SANS outil de comparaison (« comme ») est une métaphore !',
+    'Vérifie la présence ou l’absence d’un outil de comparaison (« comme », « tel ») : ici, le feuillage est directement assimilé à un manteau d’or sans outil.',
     'C3-6E-FR-LITT',
   ],
   [
@@ -951,7 +951,7 @@ const FRANCAIS_6E_QCM: RawQcm6e[] = [
     'Une hyperbole',
     'Figures de style : la personnification (6ème)',
     'On attribue des comportements et sentiments humains (« murmure des secrets », « fatiguées ») à des éléments naturels (le vent, les branches) : c’est une personnification.',
-    'Donner une voix, une pensée ou un sentiment humain à un objet ou à la nature = personnification !',
+    'Observe les actions prêtées au vent et aux branches (« murmure des secrets », « fatiguées ») : on attribue des comportements humains à la nature.',
     'C3-6E-FR-LITT',
   ],
   [
@@ -995,7 +995,7 @@ const FRANCAIS_6E_QCM: RawQcm6e[] = [
     'Les quatrains',
     'Vocabulaire du théâtre en 6ème',
     'Au théâtre, le texte se compose des répliques (prononcées par les personnages) et des didascalies (indications scéniques en italique non prononcées sur scène).',
-    'Didascalies = indications de jeu en italique ; Tirade = longue réplique ; Strophe/Quatrain = poésie !',
+    'Élimine les termes de poésie (strophe, quatrain) et la longue réplique (tirade) : le terme recherché vient du grec ancien et guide la mise en scène.',
     'C3-6E-FR-LITT',
   ],
   [
@@ -1028,7 +1028,7 @@ const FRANCAIS_6E_QCM: RawQcm6e[] = [
     'Des vers libres sans rimes',
     'La disposition des rimes en poésie (6ème)',
     'AABB = rimes plates (ou suivies) ; ABAB = rimes croisées ; ABBA = rimes embrassées (les rimes A « embrassent » les rimes B au centre).',
-    'Visualise les lettres : A embrasse BB au milieu → ABBA = rimes embrassées !',
+    'Visualise la disposition des lettres A B B A : les deux vers extérieurs (A) entourent et enserrent les deux vers intérieurs (BB).',
     'C3-6E-FR-LITT',
   ],
   [
@@ -1116,7 +1116,7 @@ const FRANCAIS_6E_QCM: RawQcm6e[] = [
     'Une allitération',
     'Figures d’insistance : l’hyperbole (6ème)',
     'L’hyperbole amplifie et exagère la réalité (mourir de soif, verser un océan de larmes) afin de créer un effet comique, épique ou dramatique.',
-    'Pense à « hyper- » (= très grand, exagéré) → Hyperbole = exagération !',
+    'Repère le préfixe grec signifiant « au-delà / excessif » (comme dans « hypermarché ») pour nommer cette figure d’amplification démesurée.',
     'C3-6E-FR-LITT',
   ],
   [
@@ -1199,7 +1199,7 @@ const HGE_6E_QCM: RawQcm6e[] = [
     'L’Océanie',
     'Histoire 6ème — Les débuts de l’humanité et les migrations préhistoriques',
     'Les plus anciens fossiles d’homininés (Toumaï ~7 millions d’années au Tchad, Lucy ~3,2 millions d’années en Éthiopie) et d’Homo sapiens (~300 000 ans au Maroc) ont été découverts en Afrique, d’où Homo sapiens a peuplé toute la planète.',
-    'Retiens : l’Afrique est le berceau de l’humanité, d’où sont parties les grandes migrations préhistoriques !',
+    'C’est le continent d’où sont parties les premières migrations d’Homo sapiens vers l’Asie et l’Europe (site de la vallée du Rift, Tchad, Éthiopie).',
     'C3-6E-HG-ANT',
   ],
   [
@@ -1320,7 +1320,7 @@ const HGE_6E_QCM: RawQcm6e[] = [
     'Le chemin de fer transsibérien',
     'Des mondes anciens connectés : Rome et la Chine des Han (6ème)',
     'Aux Ier-IIe siècles, les deux grands empires eurasiatiques (Rome à l’ouest, la Chine de la dynastie Han à l’est) échangeaient indirectement soie, épices, verreries et métaux précieux via les routes caravanières et maritimes de la soie.',
-    'Les Romains achetaient la soie chinoise via des marchands intermédiaires le long des routes de la soie !',
+    'Ce réseau d’itinéraires caravaniers et maritimes porte le nom d’un tissu précieux fabriqué en Chine et très convoité à Rome.',
     'C3-6E-HG-ANT',
   ],
   [
@@ -1551,7 +1551,7 @@ const HGE_6E_QCM: RawQcm6e[] = [
     'La colline de Montmartre',
     'Athènes au siècle de Périclès : lieux religieux et politiques (6ème)',
     'À Athènes, on distingue trois espaces majeurs : l’Acropole (colline religieuse avec le Parthénon), l’Agora (place publique politique et commerciale) et la Pnyx (colline où vote l’Ecclésia).',
-    'Athènes : Acropole = religion (Parthénon) ; Agora = vie civique et marché ; Pnyx = vote des lois !',
+    'Distingue les lieux d’Athènes : l’Agora pour le marché, la Pnyx pour l’assemblée, et cette « ville haute » religieuse (du grec « akros », élevé).',
     'C3-6E-HG-ANT',
   ],
   [
@@ -1562,7 +1562,7 @@ const HGE_6E_QCM: RawQcm6e[] = [
     'La Boulè athénienne',
     'Les institutions de la République romaine — SPQR (6ème)',
     'La devise SPQR (Senatus Populusque Romanus : « Le Sénat et le peuple romain ») résume la République romaine : les citoyens élisent les magistrats (dont les 2 consuls) dans les comices, mais le Sénat détient une autorité considérable.',
-    'SPQR = Senatus Populusque Romanus (« Le Sénat et le peuple romain ») !',
+    'Pense à la devise latine gravée sur les monuments romains « SPQR » (le peuple romain et cette assemblée de patriciens, dont le nom vient de « senex », ancien).',
     'C3-6E-HG-ANT',
   ],
   [
@@ -1573,7 +1573,7 @@ const HGE_6E_QCM: RawQcm6e[] = [
     'L’aqueduc',
     'Défendre l’Empire romain : le limes et les légions (6ème)',
     'Le « limes » désignait la frontière fortifiée de l’Empire romain (murs, camps de légionnaires, tours de guet, fleuves Rhin/Danube) qui contrôlait les échanges et protégeait la Pax Romana.',
-    'Limes = frontière fortifiée de l’Empire romain (ex. mur d’Hadrien) !',
+    'Ce mot latin, qui a donné le mot français « limite », désignait la ligne de forts, de murs et de fossés marquant la frontière de l’Empire.',
     'C3-6E-HG-ANT',
   ],
   [
@@ -1628,7 +1628,7 @@ const HGE_6E_QCM: RawQcm6e[] = [
     '800 apr. J.-C.',
     'Repère chronologique majeur : fin de l’Antiquité (476)',
     'En 476, le dernier empereur romain d’Occident (Romulus Augustule) est déposé à Ravenne, date retenue par les historiens pour marquer la fin de l’Antiquité et le début du Moyen Âge (l’Empire romain d’Orient/byzantin perdure quant à lui jusqu’en 1453).',
-    'Antiquité : de ~3300 av. J.-C. (invention de l’écriture) à 476 apr. J.-C. (chute de Rome en Occident) !',
+    'Situe la chute du dernier empereur romain d’Occident (Romulus Augustule) à la fin du Ve siècle après J.-C.',
     'C3-6E-HG-ANT',
   ],
 ];
@@ -1674,7 +1674,8 @@ const HGE_6E_INTERACTIVE: Question[] = [
     },
     ruleTitle: 'Grands repères chronologiques de la Préhistoire à l’Antiquité (6ème)',
     explanation: 'Paléolithique (avant -10 000 : nomades, maîtrise du feu, art pariétal) ➔ Néolithique (-10 000 à -3300 : agriculture, villages) ➔ Premiers États/Écritures (-3300 : Mésopotamie, Égypte) ➔ Monde grec (VIIIe-IVe s. av. J.-C.).',
-    foxTip: 'Suis le fil de l’humanité : Chasseurs nomades ➔ Agriculteurs sédentaires ➔ Premières écritures ➔ Cités grecques !',
+    foxTip: 'Procède du plus ancien au plus récent : d’abord les chasseurs-cueilleurs nomades, puis la sédentarisation agricole, l’apparition des premiers signes gravés, et enfin l’essor des cités méditerranéennes.',
+    postAnswerMnemonic: 'Fil de l’Histoire en 6ème : Paléolithique (feu/nomades) ➔ Néolithique (agriculture) ➔ Premières écritures (~3300 av. J.-C.) ➔ Cités grecques.',
   },
   {
     id: 'col6_hge_042',
@@ -1758,7 +1759,8 @@ const HGE_6E_INTERACTIVE: Question[] = [
     },
     ruleTitle: 'Les trois régimes successifs de Rome : Royauté, République, Empire (6ème)',
     explanation: 'Rome est d’abord une royauté (753 - 509 av. J.-C.), puis une République (509 - 27 av. J.-C., conquête de la Méditerranée et de la Gaule), et enfin un Empire à partir d’Auguste (27 av. J.-C. - 476 apr. J.-C. en Occident).',
-    foxTip: 'Retiens la trilogie romaine : Royauté ➔ République (509 av. J.-C.) ➔ Empire (27 av. J.-C. à 476) !',
+    foxTip: 'Appuie-toi sur la succession des trois régimes politiques romains : la fondation monarchique, les conquêtes républicaines (dont la Gaule), l’installation de l’Empire, puis la christianisation tardive.',
+    postAnswerMnemonic: 'Trilogie romaine : Royauté (753 av. J.-C.) ➔ République (509 av. J.-C., Alésia -52) ➔ Empire (Auguste 27 av. J.-C. ➔ christianisation IVe s.).',
   },
   {
     id: 'col6_hge_044',
@@ -1796,7 +1798,7 @@ const HGE_6E_INTERACTIVE: Question[] = [
     correctAnswer: 'Les Pays-Bas',
     ruleTitle: 'Habiter un littoral industrialo-portuaire : Rotterdam aux Pays-Bas (6ème)',
     explanation: 'Situé à l’embouchure du Rhin aux Pays-Bas, Rotterdam (avec les terre-pleins d’Europoort et Maasvlakte gagnés sur la mer du Nord) est la plus vaste ZIP d’Europe.',
-    foxTip: 'Au nord de la Belgique et à l’ouest de l’Allemagne sur la mer du Nord : ce sont les Pays-Bas !',
+    foxTip: 'Observe la carte : ce pays bordé par la mer du Nord se situe immédiatement au nord de la Belgique et à l’ouest de l’Allemagne.',
   },
 ];
 
@@ -1824,7 +1826,7 @@ const SCIENCES_6E_QCM: RawQcm6e[] = [
     'La aimantation électrique',
     'Techniques de séparation des mélanges : décantation, filtration, vaporisation (6ème)',
     'La décantation laisse déposer les particules lourdes au fond par gravité ; la filtration retient les particules solides dans le filtre et laisse passer un liquide limpide appelé le filtrat.',
-    'Décantation = laisser reposer au fond ; Filtration = retenir les solides avec un filtre ; Vaporisation = récupérer le sel dissous !',
+    'Ne confonds pas laisser reposer au fond (décantation), chauffer jusqu’à évaporation (vaporisation) et retenir les particules solides à travers une paroi poreuse.',
     'C3-6E-SC-TECH',
   ],
   [
@@ -1835,7 +1837,7 @@ const SCIENCES_6E_QCM: RawQcm6e[] = [
     'Un chronomètre digital',
     'Mesurer une masse et un volume en 6ème',
     'On mesure le volume d’un liquide (en mL ou L) avec une éprouvette graduée en plaçant son œil en face du bas du ménisque, tandis que la balance mesure la masse (en g ou kg).',
-    'Éprouvette graduée = Volume (L, mL) ; Balance = Masse (kg, g) !',
+    'Élimine l’instrument qui mesure la masse (balance) ou la température (thermomètre) : cherche le récipient cylindrique muni de graduations en mL.',
     'C3-6E-SC-TECH',
   ],
   [
@@ -1868,7 +1870,7 @@ const SCIENCES_6E_QCM: RawQcm6e[] = [
     '110 m/s',
     'Initiation à la vitesse : distance parcourue par seconde (6ème)',
     'En 10 secondes il parcourt 100 m, donc en 1 seconde il parcourt 100 ÷ 10 = 10 mètres : sa vitesse est de 10 m/s (soit 36 km/h).',
-    'Vitesse = Distance ÷ Temps (100 m ÷ 10 s = 10 m/s) !',
+    'Applique la formule générale de la vitesse moyenne : v = d ÷ t (divise la distance en mètres par la durée en secondes).',
     'C3-6E-SC-TECH',
   ],
   [
@@ -2074,9 +2076,9 @@ const SCIENCES_6E_QCM: RawQcm6e[] = [
   [
     'Qu’appelle-t-on la « puberté » chez l’être humain ?',
     'La période de transition au cours de laquelle le corps acquiert la capacité de se reproduire, accompagnée de transformations physiques et psychologiques',
-    'La première année de vie du nourrisson lorsqu’il apprend à marcher',
-    'Une maladie infectieuse hivernale provoquée par une bactérie',
-    'Le vieillissement des articulations après l’âge de soixante-dix ans',
+    'La première année de vie du nourrisson, durant laquelle il apprend à marcher, à parler et à développer ses dents de lait',
+    'Une maladie infectieuse hivernale provoquée par une bactérie respiratoire qui nécessite un traitement par antibiotiques',
+    'Le vieillissement naturel des articulations et des os qui survient progressivement après l’âge de soixante-dix ans',
     'SVT 6ème — Développement de l’être humain et puberté',
     'À la puberté, les organes reproducteurs commencent à fonctionner (apparition des règles chez la fille, premières éjaculations chez le garçon) et les caractères sexuels secondaires apparaissent.',
     'Caractères sexuels primaires = présents dès la naissance ; secondaires = apparaissent à la puberté !',
@@ -2251,10 +2253,10 @@ const SCIENCES_6E_QCM: RawQcm6e[] = [
   ],
   [
     'Qu’est-ce qu’un « matériau composite » comme le béton armé ou la fibre de carbone d’une raquette de tennis ?',
-    'Un matériau assemblant au moins deux matériaux de familles différentes qui ne se mélangent pas mais combinent leurs qualités (ex. béton résistant à la compression + barres d’acier résistant à la traction)',
-    'Un métal pur extrait directement d’un minerai unique sans aucun ajout',
-    'Un liquide homogène obtenu en dissolvant du sucre dans de l’eau chaude',
-    'Un bois brut coupé dans une forêt sans colle ni résine',
+    'Un matériau assemblant au moins deux matériaux de familles différentes qui combinent leurs qualités (ex. béton + acier)',
+    'Un métal pur extrait directement d’un minerai unique sans aucun ajout ni traitement thermique particulier',
+    'Un liquide homogène obtenu en dissolvant du sucre ou du sel dans de l’eau chaude jusqu’à saturation',
+    'Un bois brut coupé directement dans une forêt et débité en planches sans aucune colle ni résine',
     'Technologie 6ème — Intérêt des matériaux composites',
     'Le béton seul résiste très bien à l’écrasement (compression) mais casse si on l’étire (traction) ; en y noyant des tiges d’acier, le béton armé combine les avantages des deux familles de matériaux.',
     'Composite = alliance intelligente de 2 matériaux différents pour cumuler leurs forces !',
@@ -2290,15 +2292,15 @@ const SCIENCES_6E_QCM: RawQcm6e[] = [
     'Une frise historique chronologique',
     'Technologie 6ème — Représentation numérique et schémas techniques',
     'Une vue éclatée (souvent accompagnée d’une nomenclature numérotée des pièces) espace virtuellement chaque composant le long de son axe d’assemblage pour comprendre comment l’objet est monté ou se répare.',
-    'Vue éclatée + Nomenclature = le plan idéal pour identifier chaque pièce et réparer un objet !',
+    'Imagine l’objet comme s’il s’était ouvert dans l’espace en écartant chaque composant le long de son axe d’assemblage pour les repérer facilement.',
     'C3-6E-SC-TECH',
   ],
   [
     'Pourquoi privilégie-t-on l’Indice de Réparabilité affiché sur les smartphones, ordinateurs ou lave-linge vendus en France ?',
     'Pour informer le consommateur (note sur 10) sur la facilité à démonter l’appareil et trouver des pièces détachées, afin de lutter contre l’obsolescence et le gaspillage',
-    'Pour indiquer la vitesse maximale du processeur dans les jeux vidéo',
-    'Pour mesurer la consommation d’eau exacte d’un écran d’ordinateur',
-    'Pour obliger les acheteurs à changer d’appareil neuf tous les six mois',
+    'Pour indiquer au consommateur la vitesse maximale du processeur et la qualité d’affichage de l’écran dans les jeux vidéo',
+    'Pour mesurer précisément la consommation d’eau quotidienne nécessaire au refroidissement interne d’un appareil électronique',
+    'Pour obliger légalement les acheteurs à remplacer leur appareil par un modèle neuf tous les six mois environ',
     'Technologie 6ème — Développement durable, éco-conception et réparabilité',
     'Allonger la durée de vie des objets techniques en les réparant plutôt qu’en les jetant est le levier le plus efficace pour économiser les ressources naturelles et limiter les déchets électroniques.',
     'Réparer plutôt que jeter = économiser les matières premières et protéger l’environnement !',
@@ -2351,7 +2353,7 @@ const ANGLAIS_6E_QCM: RawQcm6e[] = [
     'hasn’t',
     'Forme négative au présent simple : don’t vs doesn’t (6ème A1+)',
     'À la 3e personne du singulier (« She »), la négation du présent simple utilise l’auxiliaire « does not / doesn’t » suivi de la base verbale sans -s (« doesn’t like »).',
-    '« doesn’t » a déjà pris le S de la 3e personne, donc le verbe derrière reste nu (« like ») !',
+    'Au présent simple négatif avec « She » (3e personne du singulier), l’auxiliaire porte la marque « -es » afin que le verbe suivant reste à la base verbale.',
     'C3-6E-LV-ANG',
   ],
   [
@@ -2406,7 +2408,7 @@ const ANGLAIS_6E_QCM: RawQcm6e[] = [
     'The Southern Cross',
     'Repères culturels britanniques (6ème)',
     'Le drapeau du Royaume-Uni s’appelle « The Union Jack » (superposition des croix de Saint-Georges, Saint-André et Saint-Patrick). « Stars and Stripes » est le drapeau américain.',
-    'UK = Union Jack ; USA = Stars and Stripes ; Canada = Maple Leaf (feuille d’érable) !',
+    'Ne confonds pas avec le drapeau américain (« Stars and Stripes ») : ce drapeau superpose les croix d’Angleterre, d’Écosse et d’Irlande en signe d’union.',
     'C3-6E-LV-ANG',
   ],
   [
@@ -2428,7 +2430,7 @@ const ANGLAIS_6E_QCM: RawQcm6e[] = [
     'Doesn’t',
     'L’impératif affirmatif et négatif (consignes de classe 6ème)',
     'Pour exprimer une interdiction à l’impératif en anglais, on place « Don’t » devant la base verbale : « Don’t run! », « Don’t be late! ».',
-    'Ordre positif = Base verbale (« Listen! ») ; Interdiction = Don’t + Base verbale (« Don’t shout! ») !',
+    'Pour formuler une interdiction à l’impératif en anglais (« Ne cours pas ! »), place l’auxiliaire négatif contracté juste devant la base verbale.',
     'C3-6E-LV-ANG',
   ],
   [
@@ -2527,7 +2529,7 @@ const ANGLAIS_6E_QCM: RawQcm6e[] = [
     'it',
     'Les pronoms personnels compléments (me, him, her, it, us, them) (6ème A1+)',
     '« My keys » est au pluriel et occupe la fonction de complément après le verbe « find » : on utilise le pronom complément pluriel « them » (« they » est uniquement sujet !).',
-    'Sujet → complément : I → me, he → him, she → her, it → it, we → us, they → them !',
+    '« My keys » est un groupe nominal au pluriel (équivalent à « they » en sujet) : choisis le pronom personnel complément correspondant.',
     'C3-6E-LV-ANG',
   ],
   [
@@ -2571,7 +2573,7 @@ const ANGLAIS_6E_QCM: RawQcm6e[] = [
     'Dublin',
     'Capitales des nations du Royaume-Uni (6ème)',
     'Édimbourg (Edinburgh) est la capitale de l’Écosse. Londres est celle de l’Angleterre (et du Royaume-Uni), Cardiff celle du Pays de Galles et Belfast celle de l’Irlande du Nord.',
-    'Mémorise le quatuor britannique : England → London ; Scotland → Edinburgh ; Wales → Cardiff ; Northern Ireland → Belfast !',
+    'Élimine les capitales de l’Angleterre (London), du pays de Galles (Cardiff) et de l’Irlande du Nord (Belfast) pour identifier la capitale écossaise.',
     'C3-6E-LV-ANG',
   ],
   [
@@ -2593,7 +2595,7 @@ const ANGLAIS_6E_QCM: RawQcm6e[] = [
     'Sydney Opera House',
     'Monuments emblématiques de Londres (6ème)',
     'Buckingham Palace, à Londres, est la résidence officielle du souverain britannique (tandis que la Maison-Blanche est à Washington D.C. aux États-Unis).',
-    'À Londres : Buckingham Palace (le Roi), Big Ben & Houses of Parliament, Tower Bridge, The Tower of London !',
+    'Ne confonds pas avec le Parlement (Big Ben), la forteresse médiévale ou le célèbre pont basculant : cherche le nom du palais royal londonien.',
     'C3-6E-LV-ANG',
   ],
   [

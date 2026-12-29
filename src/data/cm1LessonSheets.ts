@@ -106,30 +106,29 @@ export const CM1_LESSON_SHEETS: Cm1LessonSheet[] = [
   },
   {
     id: 'cm1_fr_conj',
-    title: 'Présent, Futur, Passé composé & Passé simple (CM1)',
+    title: 'Présent et Futur simple de l’indicatif (CM1)',
     subtitle: '1er groupe (-cer/-ger), 2e groupe (-issons) et verbes fréquents du 3e groupe',
     subjectGroup: 'Français',
     icon: '✍️',
     competenceCodes: ['C3-CM1-FR-CONJ'],
     categories: ['conjugaison_present_general'],
     referentielSource: 'Éduscol — Repères annuels de progression Conjugaison CM1',
-    readingSeconds: 40,
+    readingSeconds: 35,
     keyRule:
-      'En CM1, la terminaison dépend à la fois du temps (marqueur : aujourd’hui, demain, hier, soudain) et du groupe du verbe. Au passé simple en CM1, on retient surtout les 3es personnes du récit (il/elle et ils/elles).',
+      'Au présent (« Aujourd’hui… »), les terminaisons dépendent du groupe du verbe (-er, -ir/-issons ou 3e groupe). Au futur simple (« Demain… »), tous les verbes prennent toujours -rai, -ras, -ra, -rons, -rez, -ront.',
     methodSteps: [
-      'Lis le marqueur de temps : « Aujourd’hui » = présent ; « Demain » = futur (infinitif + -ai, -as, -a, -ons, -ez, -ont) ; « Hier » = passé composé ; « Soudain » = passé simple.',
-      'Au présent : les verbes en -er font -e, -es, -e, -ons, -ez, -ent ; ceux du 2e groupe (finir, choisir, grandir) prennent -is, -is, -it, -issons, -issez, -issent.',
-      'Surveille les 2 verbes pièges avec « vous » au présent : « vous faites » et « vous dites » (jamais *faisez ni *disez !).',
+      'Repère le marqueur de temps : « Aujourd’hui / maintenant » = présent ; « Demain / bientôt » = futur simple.',
+      'Au présent : 1er groupe en -e, -es, -e, -ons, -ez, -ent ; 2e groupe (finir, choisir, grandir) en -is, -is, -it, -issons, -issez, -issent.',
+      'Surveille les pièges : « nous mangeons / nous avançons » (e après g, ç devant o) et « vous faites / vous dites » (jamais *faisez ni *disez !).',
     ],
     visualTable: {
-      caption: 'Terminaisons clés à connaître en CM1',
+      caption: 'Terminaisons clés du Présent et du Futur en CM1',
       headers: ['Temps / Cas', 'Singulier', 'Pluriel'],
       rows: [
         ['Présent 1er gr. (chanter)', '-e, -es, -e', '-ons, -ez, -ent'],
         ['Présent 2e gr. (finir)', '-is, -is, -it', '-issons, -issez, -issent'],
         ['Présent -ger / -cer (nous)', '—', 'nous mangeons / nous avançons'],
         ['Futur simple (tous groupes)', '-rai, -ras, -ra', '-rons, -rez, -ront'],
-        ['Passé simple récit (3e pers.)', 'il chanta / il finit / il prit', 'ils chantèrent / ils finirent / ils prirent'],
       ],
     },
     workedExample: {
@@ -143,6 +142,44 @@ export const CM1_LESSON_SHEETS: Cm1LessonSheet[] = [
     },
     mnemonic:
       'Test du 2e groupe : si on peut dire « en finISSANT / nous finISSONS », mets deux S au pluriel (-issons, -issez, -issent) !',
+  },
+  {
+    id: 'cm1_fr_conj_passe',
+    title: 'Imparfait, Passé composé et Passé simple (CM1)',
+    subtitle: 'Distinguer les temps du passé et accorder le participe passé avec être ou avoir',
+    subjectGroup: 'Français',
+    icon: '🕰️',
+    competenceCodes: ['C3-CM1-FR-CONJ'],
+    categories: ['conjugaison_present_general'],
+    referentielSource: 'Éduscol — Temps du passé au programme de CM1 (Cycle 3)',
+    readingSeconds: 35,
+    keyRule:
+      'Pour raconter au passé en CM1, on utilise l’imparfait (décor, habitude), le passé composé (action achevée : auxiliaire être/avoir + participe passé) et le passé simple aux 3es personnes du récit (il chanta / ils chantèrent).',
+    methodSteps: [
+      'Passé composé : conjugue l’auxiliaire « être » ou « avoir » au présent, puis ajoute le participe passé.',
+      'Vérifie l’accord du participe passé : avec ÊTRE, il s’accorde avec le sujet (« les hirondelles sont parties ») ; avec AVOIR, il ne s’accorde jamais avec le sujet (« elles ont voyagé »).',
+      'Passé simple (récit littéraire, 3es personnes) : 1er groupe → il chanta / ils chantèrent ; 2e et 3e groupes → il finit / ils finirent, il prit / ils prirent.',
+    ],
+    visualTable: {
+      caption: 'Repères des temps du passé en CM1',
+      headers: ['Temps', 'Formation / Exemple', 'Règle clé'],
+      rows: [
+        ['Passé composé (être)', 'Elles sont parties', 'Accord avec le sujet (-e, -s, -es)'],
+        ['Passé composé (avoir)', 'Elles ont mangé', 'Pas d’accord avec le sujet'],
+        ['Passé simple (3e pers.)', 'il chanta / ils chantèrent', 'Actions soudaines du récit'],
+      ],
+    },
+    workedExample: {
+      situation: '« Hier, les hirondelles ... vers les pays chauds. (partir, passé composé) »',
+      resolution:
+        '« Partir » se conjugue avec l’auxiliaire ÊTRE (« sont »). Sujet « les hirondelles » = féminin pluriel → « sont parties ».',
+    },
+    trap: {
+      wrong: 'Oublier l’accord du participe passé après l’auxiliaire être (*les hirondelles sont parti).',
+      right: 'Avec ÊTRE, le participe passé s’accorde toujours en genre et en nombre avec le sujet !',
+    },
+    mnemonic:
+      'Auxiliaire ÊTRE = accord avec le sujet ; auxiliaire AVOIR = pas d’accord avec le sujet !',
   },
   {
     id: 'cm1_fr_imp',
@@ -520,24 +557,62 @@ export const CM1_LESSON_SHEETS: Cm1LessonSheet[] = [
   },
   {
     id: 'cm1_ma_calc',
-    title: 'Grands nombres, Fractions simples, Décimaux & Proportionnalité',
-    subtitle: 'Numération jusqu’au million, prendre une fraction et additionner des décimaux',
+    title: 'Grands nombres & Calcul mental / opérations (CM1)',
+    subtitle: 'Numération jusqu’au million, compléments à 1 000, astuces ×5/×9/×11 et divisions',
     subjectGroup: 'Mathématiques',
     icon: '🧠',
     competenceCodes: ['C3-CM1-MA-CALC'],
     categories: ['maths_calcul_mental'],
     referentielSource: 'Éduscol — Attendus Nombres & Calculs fin de CM1',
-    readingSeconds: 40,
+    readingSeconds: 35,
     keyRule:
-      'En CM1, on regroupe les grands nombres par classes de 3 chiffres (millions | milliers | unités), on découvre les fractions (numérateur en haut = parts prises / dénominateur en bas = partage de l’unité) et les nombres décimaux (dixièmes et centièmes après la virgule).',
+      'En CM1, on regroupe les grands nombres par classes de 3 chiffres (millions | milliers | unités) et on s’appuie sur des stratégies rapides : compléments à 1 000, décompositions, multiplications par 5, 9, 11, 100 et divisions euclidiennes (quotient + reste).',
     methodSteps: [
-      'Prendre une fraction d’un nombre (ex. les 3/4 de 24) : 1) DIVISE par le bas (24 ÷ 4 = 6 = une part), 2) MULTIPLIE par le haut (6 × 3 = 18).',
-      'Calculer avec des décimaux (ex. 3,7 + 2,5) : additionne les dixièmes entre eux (7 + 5 = 12 dixièmes = 1,2), puis ajoute aux unités (3 + 2 + 1,2 = 6,2).',
-      'Proportionnalité : cherche par combien la quantité est multipliée (de 3 cahiers à 12 cahiers → × 4) et multiplie le prix par le même nombre !',
+      'Astuces de multiplication : × 5 = (× 10) ÷ 2 ; × 9 = (× 10) − 1 fois le nombre ; × 11 = (× 10) + 1 fois le nombre ; × 50 = moitié × 100.',
+      'Additions / soustractions proches de 100 : +99 = +100 − 1 ; −98 = −100 + 2. Dans un calcul sans parenthèses, la multiplication est prioritaire.',
+      'Division avec reste (ex. 29 ÷ 5) : cherche le plus grand multiple de 5 inférieur à 29 (5 × 5 = 25), puis le reste (29 − 25 = 4, toujours plus petit que le diviseur !).',
+    ],
+    visualTable: {
+      caption: 'Astuces express de calcul mental CM1',
+      headers: ['Calcul', 'Stratégie', 'Exemple'],
+      rows: [
+        ['× 5 / × 50', 'Moitié puis × 10 (ou × 100)', '18 × 5 = 90 • 14 × 50 = 700'],
+        ['× 9 / × 11', '(× 10) − n  |  (× 10) + n', '16 × 9 = 144 • 34 × 11 = 374'],
+        ['+ 99 / − 98', '+100 − 1  |  −100 + 2', '256 + 99 = 355 • 540 − 98 = 442'],
+      ],
+    },
+    workedExample: {
+      situation: 'Calculer 29 divisé par 5 (quotient et reste) et 50 − 6 × 5.',
+      resolution:
+        '5 × 5 = 25 et 29 − 25 = 4 → quotient 5, reste 4. Et pour 50 − 6 × 5 : multiplication d’abord (6 × 5 = 30), puis 50 − 30 = 20.',
+    },
+    trap: {
+      wrong: 'Calculer 50 − 6 × 5 de gauche à droite (*44 × 5) ou oublier que le reste doit être plus petit que le diviseur.',
+      right: 'La multiplication passe TOUJOURS avant l’addition et la soustraction ; et le reste est toujours strictement inférieur au diviseur !',
+    },
+    mnemonic:
+      'Pour × 5, prends la moitié et ajoute un 0 ; pour +99, ajoute 100 et recule de 1 !',
+  },
+  {
+    id: 'cm1_ma_frac_dec',
+    title: 'Fractions simples et nombres décimaux (CM1)',
+    subtitle: 'Prendre un tiers, un quart ou une fraction d’une quantité et lire les dixièmes',
+    subjectGroup: 'Mathématiques',
+    icon: '🍰',
+    competenceCodes: ['C3-CM1-MA-CALC'],
+    categories: ['maths_calcul_mental'],
+    referentielSource: 'Éduscol — Fractions simples et décimaux CM1 (Cycle 3)',
+    readingSeconds: 35,
+    keyRule:
+      'Dans une fraction, le dénominateur (en bas) dit en combien de parts égales on partage l’unité et le numérateur (en haut) dit combien de parts on prend. Les fractions décimales (1/10 = 0,1 ; 1/100 = 0,01) donnent les nombres à virgule.',
+    methodSteps: [
+      'Prendre le tiers (÷ 3) ou le quart (moitié de la moitié : ÷ 4) d’un nombre : pour le quart de 80, fais 80 ÷ 2 = 40, puis 40 ÷ 2 = 20.',
+      'Prendre une fraction d’une quantité (ex. 3/4 de 40) : 1) DIVISE par le bas (40 ÷ 4 = 10), 2) MULTIPLIE par le haut (10 × 3 = 30).',
+      'Comparer deux nombres décimaux (ex. 3,8 et 3,15) : compare d’abord la partie entière, puis les dixièmes (3,80 > 3,15).',
     ],
     visualTable: {
       caption: 'Correspondances fractions ↔ nombres décimaux en CM1',
-      headers: [' Écriture fractionnaire ', 'Sens', 'Écriture à virgule'],
+      headers: ['Écriture fractionnaire', 'Sens', 'Écriture à virgule'],
       rows: [
         ['1/2 (un demi)', 'La moitié de 1', '0,5 (5 dixièmes)'],
         ['1/4 (un quart)', 'La moitié de la moitié', '0,25 (25 centièmes)'],
@@ -546,16 +621,16 @@ export const CM1_LESSON_SHEETS: Cm1LessonSheet[] = [
       ],
     },
     workedExample: {
-      situation: 'Calculer mentalement les 2/3 de 18 billes.',
+      situation: 'Calculer mentalement les 3/4 de 40 billes.',
       resolution:
-        'Un tiers de 18 = 18 ÷ 3 = 6 billes. Deux tiers = 2 × 6 = 12 billes.',
+        'Un quart de 40 = 40 ÷ 4 = 10 billes. Trois quarts = 3 × 10 = 30 billes.',
     },
     trap: {
       wrong: 'Croire que 3,8 est plus petit que 3,15 parce que 8 < 15 (*faux !).',
-      right: 'Compare toujours le chiffre des DIXIÈMES juste après la virgule (ou écris 3,80 vs 3,15 : 80 centièmes > 15 centièmes) !',
+      right: 'Compare toujours le chiffre des DIXIÈMES juste après la virgule (3,80 > 3,15) !',
     },
     mnemonic:
-      'Dans une fraction : Dénominateur (en bas, commence par D comme DIVISER) ➔ je divise d’abord par le bas, puis je multiplie par le haut !',
+      'Dénominateur en bas commence par D comme DIVISER ➔ je divise d’abord par le bas, puis je multiplie par le haut !',
   },
   {
     id: 'cm1_ma_mes',
@@ -760,29 +835,58 @@ export const CM1_LESSON_SHEETS: Cm1LessonSheet[] = [
   },
   {
     id: 'cm1_cult_gen',
-    title: 'Sciences, Calendrier & Citoyenneté (CM1)',
-    subtitle: 'États de l’eau, vivant, système solaire, calendrier et valeurs républicaines',
+    title: 'Sciences & Vivant (CM1)',
+    subtitle: 'Cycle de l’eau, système solaire, corps humain et grands repères terrestres',
     subjectGroup: 'Histoire-Géo & Culture',
-    icon: '🌍',
+    icon: '🔬',
     competenceCodes: ['C3-CM1-CULT-GEN'],
     categories: ['savoirs_generaux'],
-    referentielSource: 'BO Cycle 3 — Sciences & Technologie et EMC (CM1)',
+    referentielSource: 'BO Cycle 3 — Sciences & Technologie (CM1)',
     readingSeconds: 30,
     keyRule:
-      'Cette catégorie réunit les repères essentiels de Sciences (cycle de l’eau, chaînes alimentaires, planètes), de repérage dans l’année (12 mois, années bissextiles de 366 jours) et d’Enseignement Moral et Civique (symboles de la République, secours).',
+      'En Sciences CM1, on étudie le cycle naturel de l’eau (évaporation, condensation, précipitations, ruissellement), le système solaire (Mercure, Vénus, Terre, Mars…), le fonctionnement du corps humain (circulation sanguine, respiration) et les grands repères de la Terre (continents, océans, reliefs).',
     methodSteps: [
-      'États de l’eau : solide (glace < 0 °C) ↔ fusion/solidification à 0 °C ↔ liquide ↔ ébullition/liquéfaction à 100 °C ↔ gaz (vapeur d’eau invisible).',
-      'Calendrier : compte sur les bosses et les creux de tes phalanges pour savoir quels mois ont 31 jours (bosse : janvier, mars, mai, juillet, août, octobre, décembre) ou 30 jours (creux, sauf février : 28 ou 29 jours).',
-      'Citoyenneté & Secours : devise « Liberté, Égalité, Fraternité », numéro d’urgence européen 112 (SAMU 15, Police 17, Pompiers 18).',
+      'États et cycle de l’eau : solide (glace < 0 °C) ↔ liquide ↔ gaz (vapeur d’eau invisible > 100 °C). Le Soleil évapore l’eau des océans, qui se condense en nuages puis retombe en pluie.',
+      'Système solaire : retiens les 4 planètes rocheuses proches du Soleil dans l’ordre : Mercure, Vénus, Terre, Mars.',
+      'Corps humain & Terre : le cœur agit comme une pompe pour faire circuler le sang ; la Terre compte 6 continents et le plus grand océan est l’océan Pacifique.',
     ],
     workedExample: {
-      situation: 'Combien de jours comptent ensemble les mois de juillet et d’août ?',
+      situation: 'Quelles sont les 4 planètes rocheuses du Système solaire dans l’ordre depuis le Soleil ?',
       resolution:
-        'Astuce des phalanges : juillet est la dernière bosse (31 jours) et on repart sur la 1re bosse pour août (31 jours aussi !) → 31 + 31 = 62 jours.',
+        'Mercure → Vénus → Terre → Mars.',
     },
     trap: {
-      wrong: 'Croire que le brouillard ou la buée blanche au-dessus d’une casserole est de la vapeur d’eau gazeuse.',
-      right: 'La vraie vapeur d’eau (gaz) est INVISIBLE ; le petit nuage blanc de buée est déjà fait de minuscules gouttelettes d’eau LIQUIDE !',
+      wrong: 'Croire que la buée blanche au-dessus d’une casserole est de la vapeur d’eau gazeuse.',
+      right: 'La vraie vapeur d’eau (gaz) est INVISIBLE ; le nuage blanc de buée est déjà formé de minuscules gouttelettes d’eau LIQUIDE !',
+    },
+    mnemonic:
+      'Les 4 planètes rocheuses : « Me Voici Tout Mouillé » = Mercure, Vénus, Terre, Mars !',
+  },
+  {
+    id: 'cm1_emc_temps',
+    title: 'Calendrier, EMC et repères civiques (CM1)',
+    subtitle: 'Durées calendaires (siècle, année bissextile), écologie citoyenne et valeurs républicaines',
+    subjectGroup: 'Histoire-Géo & Culture',
+    icon: '⚖️',
+    competenceCodes: ['C3-CM1-CULT-GEN'],
+    categories: ['savoirs_generaux'],
+    referentielSource: 'BO Cycle 3 — Enseignement Moral et Civique & Repères temporels (CM1)',
+    readingSeconds: 30,
+    keyRule:
+      'Le calendrier s’appuie sur le mouvement de la Terre autour du Soleil : 1 an = 365 jours (366 jours lors d’une année bissextile tous les 4 ans) et 1 siècle = 100 ans. En EMC, être citoyen, c’est connaître les valeurs de la République, les gestes de secours et le tri des déchets.',
+    methodSteps: [
+      'Calendrier : compte sur les bosses et creux de tes phalanges pour connaître les mois de 31 jours (bosse) et de 30 jours (creux, sauf février : 28 ou 29 jours).',
+      'Écologie & tri citoyen : le verre (bouteilles, pots) est recyclable à l’infini sans perdre ses qualités ; trier ses déchets protège les ressources.',
+      'Citoyenneté & Secours : devise « Liberté, Égalité, Fraternité » ; numéros d’urgence : 15 (SAMU), 17 (Police), 18 (Pompiers), 112 (Urgence européenne).',
+    ],
+    workedExample: {
+      situation: 'Combien de jours compte une année normale et une année bissextile ?',
+      resolution:
+        '365 jours pour une année normale et 366 jours (avec un 29 février) tous les 4 ans lors d’une année bissextile.',
+    },
+    trap: {
+      wrong: 'Confondre un siècle (100 ans) avec un millénaire (1 000 ans), ou oublier le 29 février des années bissextiles.',
+      right: '1 décennie = 10 ans • 1 siècle = 100 ans • 1 millénaire = 1 000 ans !',
     },
     mnemonic:
       'Numéros d’urgence : 15 (SAMU médical), 17 (Police/Gendarmerie), 18 (Pompiers), 112 (Urgence partout en Europe) !',
@@ -838,6 +942,8 @@ export const CM1_SHEET_BY_ID: Record<string, Cm1LessonSheet> = Object.fromEntrie
  * avec distinction fine des 4 sous-familles d'orthographe).
  */
 export function resolveCm1LessonSheet(question: Question): Cm1LessonSheet {
+  const text = `${question.ruleTitle || ''} ${question.prompt || ''} ${question.explanation || ''}`.toLowerCase();
+
   if (question.category === 'orthographe_accords') {
     if (question.subType === 'infinitif_participe') {
       return CM1_SHEET_BY_ID['cm1_orth_inf_part'];
@@ -853,7 +959,6 @@ export function resolveCm1LessonSheet(question: Question): Cm1LessonSheet {
     }
 
     // Détection sémantique pour les questions d'orthographe sans subType explicite
-    const text = `${question.ruleTitle || ''} ${question.prompt}`.toLowerCase();
     if (/infinitif|participe|-er|-é|vendre|vendu/.test(text)) {
       return CM1_SHEET_BY_ID['cm1_orth_inf_part'];
     }
@@ -864,6 +969,30 @@ export function resolveCm1LessonSheet(question: Question): Cm1LessonSheet {
       return CM1_SHEET_BY_ID['cm1_orth_invar_sons'];
     }
     return CM1_SHEET_BY_ID['cm1_orth_accords_gn'];
+  }
+
+  // Affinage Lot 2B : séparation Présent/Futur vs Temps du passé (Passé composé / Passé simple)
+  if (question.category === 'conjugaison_present_general') {
+    if (/passé composé|passé simple|participe passé|auxiliaire être|auxiliaire avoir/.test(text)) {
+      return CM1_SHEET_BY_ID['cm1_fr_conj_passe'];
+    }
+    return CM1_SHEET_BY_ID['cm1_fr_conj'];
+  }
+
+  // Affinage Lot 2B : séparation Calcul mental/grands nombres vs Fractions simples & Décimaux
+  if (question.category === 'maths_calcul_mental') {
+    if (/fraction|décimal|décimaux|dixième|centième|virgule|\btiers\b|\bquart\b|\bquarts\b|\b1\/|\b2\/|\b3\//.test(text)) {
+      return CM1_SHEET_BY_ID['cm1_ma_frac_dec'];
+    }
+    return CM1_SHEET_BY_ID['cm1_ma_calc'];
+  }
+
+  // Affinage Lot 2B : séparation Sciences & Vivant vs Calendrier, EMC & Repères civiques
+  if (question.category === 'savoirs_generaux') {
+    if (/siècle|bissextile|calendrier|année normale|recycl|déchets|écologie|république|citoyen|secours|urgence|laïcité|devise/.test(text)) {
+      return CM1_SHEET_BY_ID['cm1_emc_temps'];
+    }
+    return CM1_SHEET_BY_ID['cm1_cult_gen'];
   }
 
   const byCategory = CM1_LESSON_SHEETS.find((s) => s.categories.includes(question.category));

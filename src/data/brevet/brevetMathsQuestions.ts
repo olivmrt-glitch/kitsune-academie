@@ -19,6 +19,7 @@ interface RawBrevetMathGeometry {
   ruleTitle: string;
   explanation: string;
   foxTip: string;
+  postAnswerMnemonic?: string;
 }
 
 interface RawBrevetMathReorder {
@@ -526,7 +527,7 @@ const GEOMETRIE_FIGURES: RawBrevetMathGeometry[] = [
     },
     ruleTitle: 'Théorème de Pythagore (calcul de l’hypoténuse)',
     explanation: 'D’après le théorème de Pythagore, Hypoténuse² = 6² + 8² = 36 + 64 = 100. Comme une longueur est positive, Hypoténuse = √100 = 10 cm.',
-    foxTip: 'N’oublie jamais la dernière étape avec la touche racine carrée √ : 100 cm² est le carré de la longueur, la longueur vaut 10 cm !',
+    foxTip: 'Applique la relation de Pythagore (hypoténuse² = côté₁² + côté₂²), puis n’oublie surtout pas la dernière étape avec la racine carrée √ pour passer du carré à la longueur.',
   },
   {
     prompt: 'Les droites (d1) et (d2) ci-contre sont parallèles et coupées par deux droites sécantes en un point O. Quel théorème permet de calculer les longueurs des triangles formés ?',
@@ -537,7 +538,8 @@ const GEOMETRIE_FIGURES: RawBrevetMathGeometry[] = [
     },
     ruleTitle: 'Identifier une configuration de Thalès',
     explanation: 'Lorsque deux droites sécantes sont coupées par deux droites parallèles (ici (d1) // (d2)), le théorème de Thalès donne l’égalité des trois rapports de longueurs.',
-    foxTip: 'Retiens la différence : tu SAIS que c’est parallèle → théorème de Thalès (calculer une longueur). Tu VEUX PROUVER que c’est parallèle → réciproque de Thalès !',
+    foxTip: 'Vérifie ce qui est donné dans l’énoncé : ici le parallélisme est déjà connu et l’on cherche à calculer des longueurs — utilise donc le sens direct du théorème (et non la réciproque).',
+    postAnswerMnemonic: 'Parallélisme connu pour calculer une longueur → théorème de Thalès ; égalité de rapports pour prouver le parallélisme → réciproque de Thalès.',
   },
   {
     prompt: 'Ce cercle a pour rayon R = 6 cm. Quel est le volume exact d’une boule (sphère pleine) ayant ce même rayon R = 6 cm ?',
@@ -954,7 +956,7 @@ const GEOMETRIE_QCM: RawBrevetMathQcm[] = [
     'Une homothétie',
     'Reconnaître une translation',
     'La translation correspond à un glissement rectiligne défini par un vecteur (par exemple la translation qui transforme A en B). Elle conserve les longueurs, les angles et les aires.',
-    'Glisser sans tourner = translation ; demi-tour de 180° = symétrie centrale ; pliage = symétrie axiale ; agrandir/réduire = homothétie.'
+    'Compare les effets sur la figure : aucune rotation, aucun retournement par pliage, ni aucun changement de taille — la figure se déplace simplement en bloc selon un vecteur.'
   ],
   [
     'Soit ABCDEF un hexagone régulier de centre O (sommets nommés dans le sens inverse des aiguilles d’une montre). Quelle est l’image du sommet A par la rotation de centre O et d’angle 120° dans ce même sens ?',
@@ -1110,7 +1112,7 @@ const STATS_PROBAS_QCM: RawBrevetMathQcm[] = [
     '2 900 €',
     'Médiane d’une série à effectif pair',
     'Avec 6 valeurs (pair), on partage en deux groupes de 3 valeurs : la médiane se situe entre la 3e valeur (1 800) et la 4e valeur (2 000), soit (1 800 + 2 000) / 2 = 1 900 €.',
-    'Observe au passage pourquoi la médiane (1 900 €) est moins sensible aux valeurs extrêmes (4 500 €) que la moyenne (2 292 €) !'
+    'L’effectif total est pair (6 valeurs déjà rangées) : la médiane partage la série en deux groupes de 3 et se calcule en faisant la demi-somme de la 3e et de la 4e valeur.'
   ],
   [
     'On interroge 25 élèves sur le nombre de livres lus ce mois-ci : 0 livre (3 élèves), 1 livre (7 élèves), 2 livres (6 élèves), 3 livres (5 élèves), 4 livres (4 élèves). Quelle est la médiane ?',
@@ -1316,7 +1318,7 @@ const ALGO_PROGRAMMATION_QCM: RawBrevetMathQcm[] = [
     '180 degrés',
     'Tracé géométrique Scratch : angle extérieur vs angle intérieur',
     'Chaque angle intérieur d’un triangle équilatéral mesure 60°, mais le lutin tourne de l’angle EXTÉRIEUR supplémentaire : 180° − 60° = 120° (et 3 × 120° = 360°, tour complet).',
-    'Piège mythique n°1 du Brevet en Scratch : pour fermer un polygone régulier à n côtés, le lutin tourne de 360° ÷ n (donc 120° pour un triangle, PAS 60°) !'
+    'Piège classique du DNB en Scratch : pour fermer un polygone régulier à n côtés, le lutin tourne de l’angle extérieur 360° ÷ n (et non de l’angle intérieur du polygone !).'
   ],
   [
     'Dans Scratch, on exécute : [stylo en position d’écriture] ; [répéter 6 fois : avancer de 50 pas ; tourner à droite de 60 degrés]. Quelle figure obtient-on et quel est son périmètre ?',
@@ -1336,7 +1338,7 @@ const ALGO_PROGRAMMATION_QCM: RawBrevetMathQcm[] = [
     '50 pas',
     'Suivre l’évolution d’une variable de longueur dans une boucle',
     '1er carré : C = 20 (puis C devient 35). 2e carré : C = 35 (puis C = 50). 3e carré : C = 50 (puis C = 65). 4e carré : tracé avec C = 65 pas (puis C passe à 80 après le tracé).',
-    'Regarde bien L’ORDRE des briques dans la boucle : on trace AVANT d’ajouter 15, donc le 4e carré vaut 65 pas (alors que la variable vaut 80 après la fin) !'
+    'Suis attentivement l’ordre des instructions dans la boucle : le carré est tracé AVANT d’augmenter C de 15. Liste la valeur de C au moment de chaque tracé (1er, 2e, 3e, 4e).'
   ],
   [
     'Voici un programme de calcul : « Choisir un nombre x ; soustraire 3 ; élever le résultat au carré ; soustraire 9 ». Quelle expression développée et réduite obtient-on ?',
@@ -1522,7 +1524,7 @@ function buildBrevetMathsQuestions(): Question[] {
   const questions: Question[] = [];
   let counter = 1;
 
-  const pushQcmBatch = (batch: RawBrevetMathQcm[]) => {
+  const pushQcmBatch = (batch: RawBrevetMathQcm[], competenceCode: string) => {
     for (const [prompt, correct, w1, w2, w3, ruleTitle, explanation, foxTip] of batch) {
       const id = formatId(counter);
       const options = rotateOptions([correct, w1, w2, w3], counter);
@@ -1530,6 +1532,7 @@ function buildBrevetMathsQuestions(): Question[] {
         id,
         level: '3EME',
         category: 'brevet_maths',
+        competenceCode,
         type: 'multiple_choice',
         prompt,
         textToSpeak: prompt,
@@ -1544,10 +1547,10 @@ function buildBrevetMathsQuestions(): Question[] {
   };
 
   // 1. Nombres et calculs (26)
-  pushQcmBatch(NOMBRES_ET_CALCULS_QCM);
+  pushQcmBatch(NOMBRES_ET_CALCULS_QCM, 'C4-3E-MA-NUM');
 
   // 2. Fonctions (21)
-  pushQcmBatch(FONCTIONS_QCM);
+  pushQcmBatch(FONCTIONS_QCM, 'C4-3E-MA-FONC');
 
   // 3. Géométrie : figures (5) + QCM (21) = 26
   for (const item of GEOMETRIE_FIGURES) {
@@ -1560,6 +1563,7 @@ function buildBrevetMathsQuestions(): Question[] {
       id,
       level: '3EME',
       category: 'brevet_maths',
+      competenceCode: 'C4-3E-MA-GEOM',
       type: 'geometry_identification',
       prompt: item.prompt,
       textToSpeak: item.prompt,
@@ -1569,22 +1573,29 @@ function buildBrevetMathsQuestions(): Question[] {
       ruleTitle: item.ruleTitle,
       explanation: item.explanation,
       foxTip: item.foxTip,
+      ...(item.postAnswerMnemonic ? { postAnswerMnemonic: item.postAnswerMnemonic } : {}),
     });
     counter++;
   }
-  pushQcmBatch(GEOMETRIE_QCM);
+  pushQcmBatch(GEOMETRIE_QCM, 'C4-3E-MA-GEOM');
 
   // 4. Statistiques et probabilités (20)
-  pushQcmBatch(STATS_PROBAS_QCM);
+  pushQcmBatch(STATS_PROBAS_QCM, 'C4-3E-MA-FONC');
 
   // 5. Algorithmique & Programmation : QCM (14) + Reorder (5) = 19
-  pushQcmBatch(ALGO_PROGRAMMATION_QCM);
+  pushQcmBatch(ALGO_PROGRAMMATION_QCM, 'C4-3E-MA-FONC');
   for (const item of ALGO_ET_REDACTION_REORDER) {
     const id = formatId(counter);
+    const reorderCompetenceCode = /pythagore|thalès/i.test(item.ruleTitle)
+      ? 'C4-3E-MA-GEOM'
+      : /équation/i.test(item.ruleTitle)
+      ? 'C4-3E-MA-NUM'
+      : 'C4-3E-MA-FONC';
     questions.push({
       id,
       level: '3EME',
       category: 'brevet_maths',
+      competenceCode: reorderCompetenceCode,
       type: 'reorder_sentence',
       prompt: item.prompt,
       textToSpeak: item.prompt,

@@ -513,12 +513,31 @@ export function getActiveRemediationQuestions(
         itemCode,
         difficultyTier
       );
-      matched.push({
-        ...freshVariant,
-        competenceCode: itemCode || freshVariant.competenceCode,
-        srsKey: key,
-        isProcedural: true,
-      });
+      if (freshVariant) {
+        matched.push({
+          ...freshVariant,
+          competenceCode: itemCode || freshVariant.competenceCode,
+          srsKey: key,
+          isProcedural: true,
+        });
+        continue;
+      }
+
+      if (itemCode) {
+        const staticFallbackPool = ALL_QUESTIONS.filter(
+          (q) =>
+            q.level === itemLevel &&
+            (q.competenceCode || resolveQuestionCompetence(q).code) === itemCode
+        );
+        if (staticFallbackPool.length > 0) {
+          const pickedStatic = shuffleArray(staticFallbackPool)[0];
+          matched.push({
+            ...pickedStatic,
+            competenceCode: itemCode,
+            srsKey: key,
+          });
+        }
+      }
       continue;
     }
 
@@ -1107,6 +1126,9 @@ function buildCompetenceTargetedSeries(
         targetCompetenceCode,
         difficultyTier
       );
+      if (!procQ) {
+        break;
+      }
       if (usedPrompts.has(procQ.prompt) && guard < TARGET_COUNT * 2) {
         continue;
       }
@@ -1140,10 +1162,21 @@ function buildCompetenceTargetedSeries(
     }
   }
 
-  while (rawSeries.length < TARGET_COUNT && resolvedCategory) {
-    pushUnique(
-      generateProceduralForCompetence(level, resolvedCategory, targetCompetenceCode, difficultyTier)
-    );
+  let finalProcGuard = 0;
+  while (rawSeries.length < TARGET_COUNT && resolvedCategory && finalProcGuard < TARGET_COUNT * 2) {
+    finalProcGuard++;
+    const procFallback =
+      generateProceduralForCompetence(
+        level,
+        resolvedCategory,
+        targetCompetenceCode,
+        difficultyTier
+      ) ||
+      (isProceduralCategory(resolvedCategory)
+        ? generateProceduralQuestion(level, resolvedCategory, difficultyTier)
+        : null);
+    if (!procFallback) break;
+    pushUnique(procFallback);
   }
 
   return shuffleArray(rawSeries).map((q) => prepareQuestion(q));

@@ -62,6 +62,7 @@ interface Raw5emeTimelineItem {
   ruleTitle: string;
   explanation: string;
   foxTip: string;
+  postAnswerMnemonic?: string;
 }
 
 interface Raw5emeMapItem {
@@ -253,7 +254,7 @@ const MATHS_5E_NUM_AND_LITT_QCM: Raw5emeQcmWithCode[] = [
     '1/2',
     'Problème d’addition et de soustraction de fractions',
     'Part bue au total : 3/10 + 2/5 = 3/10 + 4/10 = 7/10. La carafe entière représente l’unité 1 = 10/10, donc il reste 10/10 − 7/10 = 3/10.',
-    'Lis bien la question finale : on demande ce qu’il RESTE (1 − 7/10 = 3/10), pas ce qui a été bu !'
+    'Mets d’abord les deux fractions au même dénominateur (en dixièmes) pour additionner ce qui a été bu, puis soustrais ce total à 1 (la carafe entière) pour trouver le reste !'
   ],
   [
     'C4-5E-MA-NUM',
@@ -288,7 +289,7 @@ const MATHS_5E_NUM_AND_LITT_QCM: Raw5emeQcmWithCode[] = [
     '7x³',
     'Réduire une somme de termes en x',
     'Attention : « − x » signifie « − 1x ». En factorisant par x : (6 + 2 − 1) × x = 7x.',
-    'N’oublie jamais le « 1 » caché devant une lettre seule : x = 1x, donc 8x − x = 7x (et surtout pas 8 !).'
+    'Rappel de calcul littéral : une lettre écrite seule porte toujours un coefficient 1 implicite (x = 1x). Additionne puis soustrais uniquement les coefficients devant x.'
   ],
   [
     'C4-5E-MA-LITT',
@@ -797,7 +798,7 @@ const FRANCAIS_5E_QCM: Raw5emeQcm[] = [
     'ils prisent',
     'Passé simple en -i des verbes du 3e groupe (prendre -> ils prirent)',
     'Au passé simple, « prendre » a un radical court en -i : je pris, tu pris, il prit, nous prîmes, vous prîtes, ils prirent.',
-    'Pour trouver la 3e personne du pluriel d’un verbe du 3e groupe au passé simple, pars souvent du singulier : « il prit » → « ils prirent » !'
+    'Pour les verbes du 3e groupe au passé simple, forme d’abord la 3e personne du singulier (en -it), puis remplace la finale « -t » par « -rent ».'
   ],
   [
     'Quelle est la conjugaison correcte du verbe « venir » à la 3e personne du singulier (« elle ») au passé simple ?',
@@ -899,7 +900,7 @@ const FRANCAIS_5E_QCM: Raw5emeQcm[] = [
     'revenez',
     'Accord du verbe avec le noyau d’un groupe nominal sujet complexe',
     'Ne te laisse pas piéger par les pluriels proches (« des comédiens », « les spectateurs ») : le noyau du groupe nominal sujet est « La troupe » (3e personne du singulier), donc le verbe s’accorde au singulier : « revient ».',
-    'Cherche le chef du groupe sujet (le nom noyau avant « de / des ») : c’est « la troupe » qui revient, pas seulement « les spectateurs » !'
+    'Attention à l’écran grammatical : cherche le nom noyau du sujet placé avant « des comédiens ». Ce nom collectif est au singulier !'
   ],
   [
     'Choisis l’orthographe exacte des homophones dans : « ___ aventure incroyable ! Je crois ___ ne l’oubliera jamais. »',
@@ -969,7 +970,7 @@ const FRANCAIS_5E_QCM: Raw5emeQcm[] = [
     'Une périphrase',
     'L’hyperbole (figure d’exagération)',
     'L’hyperbole consiste à exagérer fortement une réalité (« pèse dix tonnes », « je meurs de fatigue ») pour produire une vive impression ou un effet comique.',
-    'Exagération volontairement disproportionnée (« un océan de larmes », « mourir de faim ») = hyperbole !'
+    'Observe la démesure volontaire des expressions (« dix tonnes », « meurs de fatigue ») : quelle figure amplifie la réalité à l’extrême ?'
   ],
   [
     'Quelle figure de style distingue « Ses yeux brillaient comme deux émeraudes » de « Deux émeraudes brillaient sous son casque » ?',
@@ -989,7 +990,7 @@ const FRANCAIS_5E_QCM: Raw5emeQcm[] = [
     'Une anaphore',
     'La personnification',
     'Attribuer des comportements, sentiments ou actions humaines (« hurlait de colère », « griffait ») à un élément naturel inanimé (« La tempête ») est une personnification.',
-    'Objet ou phénomène naturel qui agit, parle ou ressent comme un être humain = personnification !'
+    'La tempête « hurle de colère » et « griffe » : on prête des sentiments et des gestes propres à un être animé ou humain à un phénomène naturel.'
   ],
   [
     'Lorsqu’un auteur désigne Venise par l’expression « la cité des Doges » ou le lion par « le roi des animaux », quelle figure de style utilise-t-il ?',
@@ -999,7 +1000,7 @@ const FRANCAIS_5E_QCM: Raw5emeQcm[] = [
     'Une oxymore',
     'La périphrase',
     'Une périphrase remplace un mot unique par un groupe de mots qui le définit ou met en valeur une de ses qualités marquantes (éviter une répétition ou ennoblir le style).',
-    'Remplacer un nom par une expression descriptive équivalente (« la Ville Lumière » pour Paris) = périphrase !'
+    'Au lieu de nommer directement la ville ou l’animal, l’auteur utilise un groupe nominal descriptif qui en fait le tour (« péri- » = autour).'
   ],
 
   // --- Thèmes littéraires officiels de 5ème (11 Q) ---
@@ -1011,7 +1012,7 @@ const FRANCAIS_5E_QCM: Raw5emeQcm[] = [
     'Jean de La Fontaine',
     'Voyage et aventure : « Le Livre des merveilles » de Marco Polo (1298)',
     'Parti de Venise en 1271 jusqu’en Chine, Marco Polo dicte en 1298 son récit à Rustichello de Pise : « Le Livre des merveilles » fait découvrir aux Européens les richesses et coutumes de l’Asie et inspirera Christophe Colomb.',
-    'Repère 5ème « Le voyage et l’aventure » : Marco Polo = marchand vénitien du XIIIe siècle auteur du « Livre des merveilles » !'
+    'C’est l’un des voyageurs européens les plus célèbres du Moyen Âge, parti de Venise sur la route de la soie jusqu’en Chine au XIIIe siècle.'
   ],
   [
     'Dans « Vendredi ou la Vie sauvage » de Michel Tournier (réécriture du « Robinson Crusoé » de Daniel Defoe), comment évolue la relation entre Robinson et Vendredi sur l’île de Speranza ?',
@@ -1026,9 +1027,9 @@ const FRANCAIS_5E_QCM: Raw5emeQcm[] = [
   [
     'À quel genre littéraire médiéval appartient « La Chanson de Roland » (fin du XIe siècle), qui célèbre le combat héroïque du neveu de Charlemagne à Roncevaux ?',
     'Une chanson de geste (poème épique chantant des exploits guerriers)',
-    'Une comédie-ballet en prose',
-    'Un roman policier réaliste',
-    'Un fabliau satirique bourgeois',
+    'Une comédie-ballet en prose (pièce mêlant théâtre et danse)',
+    'Un roman policier réaliste (récit d’enquête criminelle moderne)',
+    'Un fabliau satirique bourgeois (court récit comique en vers)',
     'Héros et héroïsme : la chanson de geste (« La Chanson de Roland »)',
     'En ancien français, « geste » signifie « exploit guerrier ». Composée en laisses (strophes) de décasyllabes, « La Chanson de Roland » magnifie la bravoure épique du preux Roland, de son ami sage Olivier et de son épée Durandal.',
     'Retiens : « geste » en ancien français = haut fait d’armes / exploit héroïque → « chanson de geste » !'
@@ -1051,7 +1052,7 @@ const FRANCAIS_5E_QCM: Raw5emeQcm[] = [
     'Victor Hugo',
     'Le roman courtois et les légendes de la Table ronde : Chrétien de Troyes',
     'Au XIIe siècle, Chrétien de Troyes invente le roman chevaleresque et courtois en langue romane autour de la cour du roi Arthur, des chevaliers de la Table ronde et de la quête d’aventure et d’amour.',
-    'XIIe siècle + roi Arthur + Yvain (le Chevalier au lion) / Lancelot / Perceval = Chrétien de Troyes !'
+    'Ce grand romancier médiéval du XIIe siècle, originaire de Champagne, est considéré comme le fondateur du roman arthurien en langue française.'
   ],
   [
     'Dans l’idéal médiéval du roman de chevalerie, que désigne l’expression « l’amour courtois » (ou « fin’amor ») ?',
@@ -1081,7 +1082,7 @@ const FRANCAIS_5E_QCM: Raw5emeQcm[] = [
     'Une chronique judiciaire',
     'Imaginer des univers nouveaux : la notion d’utopie',
     'Forgé par l’humaniste anglais Thomas More en 1516 (« Utopia », étymologiquement « le lieu qui n’existe nulle part »), le mot « utopie » désigne un monde imaginaire idéal qui invite à réfléchir aux défauts de notre propre société.',
-    'Utopie = société idéale imaginaire ; son contraire (société future cauchemardesque) s’appelle une dystopie !'
+    'Étymologie grecque : « ou-topos » signifie « lieu qui n’existe nulle part » — à distinguer de son contraire cauchemardesque (la dystopie).'
   ],
   [
     'Dans « Les Mille et Une Nuits », quelle ruse vitale Shéhérazade invente-t-elle chaque nuit pour échapper à la condamnation du sultan Schahriar ?',
@@ -1318,7 +1319,7 @@ const HGE_5E_QCM: Raw5emeQcm[] = [
     'Jean Colbert',
     '1517 : Martin Luther et les Réformes religieuses du XVIe siècle',
     'Indigné par la vente des indulgences par l’Église catholique, Martin Luther affirme en 1517 que seule la foi sauve le croyant et traduit la Bible en allemand pour que chacun la lise (suivi par Jean Calvin à Genève). L’Église catholique réagit par la Contre-Réforme (concile de Trente, 1545-1563), mais l’Europe se déchire dans des guerres de Religion.',
-    'Repère 1517 = 95 thèses de Martin Luther → division de l’Occident chrétien entre catholiques et protestants !'
+    'Repère l’année 1517 et la ville de Wittenberg : ce théologien allemand a donné son nom à l’une des principales branches du protestantisme.'
   ],
   [
     'En France, quel texte signé par le roi Henri IV en 1598 met fin aux guerres de Religion entre catholiques et protestants, avant d’être révoqué par Louis XIV en 1685 ?',
@@ -1328,7 +1329,7 @@ const HGE_5E_QCM: Raw5emeQcm[] = [
     'Le Code Justinien',
     '1598 : l’édit de Nantes (Henri IV) et sa révocation en 1685 (Louis XIV)',
     'Signé par Henri IV en avril 1598, l’édit de Nantes rétablit la paix civile en accordant aux protestants (huguenots) la liberté de conscience, une liberté de culte encadrée et des places fortes de sûreté. En 1685, Louis XIV le révoque par l’édit de Fontainebleau au nom de l’unité religieuse du royaume.',
-    'Couple de dates essentiel : 1598 = Édit de Nantes (Henri IV, tolérance religieuse) ; 1685 = Révocation de l’édit de Nantes (Louis XIV) !'
+    'Ce texte royal de tolérance religieuse signé par Henri IV en 1598 porte le nom d’une grande ville de l’ouest de la France, au bord de la Loire.'
   ],
   [
     'Pourquoi qualifie-t-on le règne personnel de Louis XIV (1661-1715), installé au château de Versailles à partir de 1682, de « monarchie absolue de droit divin » ?',
@@ -1405,9 +1406,9 @@ const HGE_5E_QCM: Raw5emeQcm[] = [
   [
     'Parmi ces quatre sources d’énergie, laquelle est une énergie renouvelable qui émet très peu de gaz à effet de serre lors de sa production d’électricité ?',
     'L’énergie solaire photovoltaïque (ou éolienne / hydraulique)',
-    'Le charbon',
-    'Le pétrole',
-    'Le gaz naturel',
+    'Le charbon (combustible fossile issu de roches sédimentaires)',
+    'Le pétrole (énergie fossile extraite du sous-sol et très émettrice)',
+    'Le gaz naturel (énergie fossile non renouvelable d’origine géologique)',
     'Énergies fossiles non renouvelables vs énergies renouvelables',
     'Le charbon, le pétrole et le gaz naturel sont des énergies fossiles : leurs stocks mis des millions d’années à se former sont épuisables et leur combustion rejette massivement du CO₂ (gaz à effet de serre). L’hydraulique, l’éolien, le solaire, la géothermie et la biomasse sont renouvelables.',
     'Pétrole, charbon, gaz naturel = les 3 énergies FOSSILES (épuisables + fortes émissions de CO₂) !'
@@ -1434,10 +1435,10 @@ const HGE_5E_QCM: Raw5emeQcm[] = [
   ],
   [
     'Quelle différence oppose l’agriculture productiviste (intensive) à une agriculture durable (comme l’agroécologie ou l’agriculture biologique) ?',
-    'L’agriculture intensive cherche de très hauts rendements à coups d’engrais chimiques, pesticides et mécanisation, tandis que l’agriculture durable cherche à nourrir les populations tout en protégeant les sols, l’eau, la biodiversité et les paysans',
-    'L’agriculture intensive n’utilise aucun outil mécanique, contrairement à l’agriculture vivrière manuelle',
-    'L’agriculture durable consiste à défricher les forêts tropicales pour la monoculture d’exportation',
-    'Il n’existe aucune différence entre ces deux modèles agricoles',
+    'L’agriculture intensive cherche de très hauts rendements (engrais, pesticides, mécanisation), tandis que l’agriculture durable protège les sols, l’eau, la biodiversité et les paysans',
+    'L’agriculture intensive n’utilise aucun outil mécanique, contrairement à l’agriculture vivrière qui dépend de grosses moissonneuses-batteuses',
+    'L’agriculture durable consiste à défricher les forêts tropicales pour implanter des monocultures intensives destinées à l’exportation',
+    'Il n’existe aucune différence réelle entre ces deux modèles agricoles, qui emploient exactement les mêmes quantités d’engrais chimiques',
     'Des modèles agricoles face au défi du développement durable',
     'Si l’agriculture productiviste a fortement augmenté les rendements au XXe siècle, ses excès épuisent ou polluent parfois les nappes phréatiques et les sols. Des pratiques durables (rotation des cultures, réduction des pesticides, irrigation goutte-à-goutte, circuits courts) visent à concilier production et environnement.',
     'Irrigation au goutte-à-goutte + agroécologie + circuits courts = exemples concrets d’agriculture durable à citer !'
@@ -1465,9 +1466,9 @@ const HGE_5E_QCM: Raw5emeQcm[] = [
   [
     'En quoi consiste la « prévention » d’un risque majeur (par exemple un Plan de Prévention des Risques d’Inondation — PPRI — en France) ?',
     'À réduire la vulnérabilité AVANT la catastrophe : interdire de construire en zone inondable rouge, bâtir des digues, informer/exercer les habitants et mettre en place des systèmes d’alerte',
-    'À empêcher totalement les nuages de former de la pluie au-dessus d’un bassin versant',
-    'À attendre que l’inondation ait eu lieu sans aucune carte ni consigne de sécurité',
-    'À construire en priorité les écoles et les hôpitaux dans le lit majeur du fleuve',
+    'À empêcher totalement les nuages de former de la pluie au-dessus d’un bassin versant grâce à des canons météorologiques permanents',
+    'À attendre que l’inondation ait eu lieu sans établir de carte des zones à risque ni diffuser aucune consigne de sécurité aux habitants',
+    'À construire en priorité les écoles, les casernes et les hôpitaux dans le lit majeur du fleuve pour rester au plus près de l’eau',
     'Prévenir les risques et réduire la vulnérabilité des sociétés',
     'On ne peut pas supprimer un aléa naturel (la pluie ou une tempête), mais on peut réduire la vulnérabilité grâce à la prévision météo (vigilance), l’aménagement (zones non constructibles du PPRI, normes parasismiques) et la culture du risque (exercices PPMS au collège).',
     'Un pays développé subit souvent moins de victimes face au même aléa qu’un pays très pauvre, car sa prévention réduit sa vulnérabilité !'
@@ -1502,7 +1503,7 @@ const HGE_5E_QCM: Raw5emeQcm[] = [
     'Météo-France',
     'Faire respecter l’égalité : le rôle du Défenseur des droits',
     'Inscrit dans la Constitution, le Défenseur des droits est une autorité administrative indépendante que tout citoyen (y compris un mineur pour les droits de l’enfant) peut saisir gratuitement en cas de discrimination ou d’atteinte à ses droits.',
-    'Institution clé d’EMC 5ème : victime de discrimination ou d’atteinte aux droits de l’enfant → saisir le Défenseur des droits !'
+    'En EMC, cette autorité constitutionnelle indépendante veille au respect des droits des citoyens, des enfants et à la lutte contre les discriminations.'
   ],
   [
     'Comment appelle-t-on une idée reçue simpliste et généralisante appliquée à tout un groupe de personnes (ex : « tel métier n’est que pour les garçons / que pour les filles ») ?',
@@ -1532,14 +1533,14 @@ const HGE_5E_QCM: Raw5emeQcm[] = [
     'La Bourse des valeurs mobilières',
     'La solidarité nationale : Sécurité sociale et redistribution',
     'Fondée sur le principe « chacun cotise selon ses moyens et reçoit selon ses besoins », la Sécurité sociale mutualise les ressources pour rembourser les soins médicaux, verser les retraites et les allocations familiales, réduisant ainsi les inégalités.',
-    'Principe de la Sécurité sociale (1945) : cotiser selon ses moyens, être protégé selon ses besoins !'
+    'Créée à la Libération en 1945, cette institution repose sur un principe simple : chacun cotise selon ses moyens et est protégé selon ses besoins.'
   ],
   [
     'Lorsque des citoyens bénévoles s’engagent dans des associations (Restos du Cœur, Secours populaire, Croix-Rouge) ou que des ONG interviennent lors d’un séisme à l’étranger, quelle valeur de la devise républicaine mettent-ils en pratique ?',
     'La Fraternité (solidarité citoyenne, nationale et internationale)',
-    'La censure administrative',
-    'La féodalité seigneuriale',
-    'Le protectionnisme douanier',
+    'La censure administrative (contrôle préalable de la presse)',
+    'La féodalité seigneuriale (système de vassalité du Moyen Âge)',
+    'Le protectionnisme douanier (taxation des marchandises importées)',
     'Fraternité, engagement associatif et solidarité internationale',
     'À côté de la solidarité publique organisée par l’État (Sécurité sociale, pompiers, aide publique au développement) et par l’ONU (UNICEF, PAM), la solidarité s’exprime aussi par l’engagement bénévole des citoyens dans des associations loi 1901 et des ONG humanitaires.',
     'En EMC, distingue les 2 acteurs de la solidarité : pouvoirs publics (État, collectivités, ONU) ET société civile (associations, ONG, bénévoles) !'
@@ -1608,7 +1609,8 @@ const HGE_5E_TIMELINES: Raw5emeTimelineItem[] = [
     ruleTitle: 'Repères chronologiques : Byzance, Islam, Empire carolingien et Croisades',
     explanation:
       '527-565 : règne de Justinien à Constantinople (Sainte-Sophie). 622 : l’Hégire, naissance de l’ère musulmane. 800 : sacre impérial de Charlemagne (puis partage de Verdun en 843). 1054 : schisme entre Rome et Constantinople. 1095-1099 : première croisade.',
-    foxTip: 'Retiens la suite chronologique des siècles : VIe (Justinien) ➔ VIIe (622, Hégire) ➔ IXe (800, Charlemagne) ➔ XIe (1054 Schisme, 1095 Croisade) !',
+    foxTip: 'Classe ces repères du VIe au XIe siècle : commence par l’Empire byzantin, puis la naissance de l’islam, le couronnement carolingien, et enfin les expéditions vers Jérusalem.',
+    postAnswerMnemonic: 'Repères VIe–XIe s. : VIe (Justinien) ➔ 622 (Hégire) ➔ 800 (Charlemagne) ➔ 1095 (1re Croisade).',
   },
   {
     prompt: 'L’affirmation de l’État monarchique capétien en France (Xe-XVe siècles) : place ces 4 jalons sur la frise :',
@@ -1651,7 +1653,8 @@ const HGE_5E_TIMELINES: Raw5emeTimelineItem[] = [
     ruleTitle: 'Repères chronologiques : d’Hugues Capet (987) à la fin de la guerre de Cent Ans (1453)',
     explanation:
       '987 : avènement d’Hugues Capet. 1214 : victoire de Philippe Auguste à Bouvines. XIIIe siècle : justice royale sous Saint Louis, puis administration centralisée sous Philippe IV le Bel (1285-1314). 1429-1453 : épopée de Jeanne d’Arc et victoire finale de Charles VII mettant fin à la guerre de Cent Ans.',
-    foxTip: 'Quatre dates phares de la monarchie médiévale : 987 (Hugues Capet) ➔ 1214 (Bouvines) ➔ v. 1300 (Philippe le Bel) ➔ 1453 (fin de la guerre de Cent Ans) !',
+    foxTip: 'Suis le renforcement progressif du pouvoir royal du Xe au XVe siècle : l’élection du fondateur de la dynastie, la grande victoire féodale du XIIIe siècle, la centralisation vers 1300, puis la fin du long conflit franco-anglais.',
+    postAnswerMnemonic: 'Monarchie capétienne : 987 (Hugues Capet) ➔ 1214 (Bouvines) ➔ v. 1300 (Philippe le Bel) ➔ 1453 (fin guerre de Cent Ans).',
   },
   {
     prompt: 'Transformations de l’Europe aux XVe-XVIIe siècles : place ces 4 événements majeurs de l’époque moderne sur la frise :',
@@ -1694,7 +1697,8 @@ const HGE_5E_TIMELINES: Raw5emeTimelineItem[] = [
     ruleTitle: 'Repères chronologiques : Grandes découvertes, Réformes et Absolutisme (XVe-XVIIe s.)',
     explanation:
       'Vers 1450-1453 : imprimerie de Gutenberg et chute de Constantinople. 1492 : Christophe Colomb atteint l’Amérique. 1517 : 95 thèses de Luther. 1598 : édit de Nantes d’Henri IV. 1661-1715 : règne personnel de Louis XIV (cour à Versailles en 1682, révocation de l’édit de Nantes en 1685).',
-    foxTip: 'Séquence moderne incontournable en 5ème : 1492 (Colomb) ➔ 1517 (Luther) ➔ 1598 (Édit de Nantes) ➔ 1661-1715 (Louis XIV) !',
+    foxTip: 'Ordonne les bouleversements de l’époque moderne du XVe au XVIIe siècle : les grandes découvertes maritimes, la rupture religieuse en Allemagne, la paix religieuse en France, puis la monarchie absolue à Versailles.',
+    postAnswerMnemonic: 'Époque moderne (5ème) : 1492 (Colomb) ➔ 1517 (Luther) ➔ 1598 (Édit de Nantes) ➔ 1661-1715 (Louis XIV).',
   },
 ];
 
@@ -1769,9 +1773,9 @@ const SCIENCES_5E_QCM: Raw5emeQcm[] = [
   [
     'Lorsque de la vapeur d’eau invisible (état gazeux) présente dans une salle de bain se transforme en fines gouttelettes d’eau liquide (buée) sur un miroir froid, quel changement d’état a lieu ?',
     'Une liquéfaction (parfois appelée condensation liquide)',
-    'Une vaporisation',
-    'Une solidification',
-    'Une fusion',
+    'Une vaporisation (passage de l’état liquide à l’état gazeux)',
+    'Une solidification (passage de l’état liquide à l’état solide)',
+    'Une fusion (passage de l’état solide à l’état liquide)',
     'Vaporisation (liquide → gaz) et liquéfaction (gaz → liquide)',
     'Le passage de l’état liquide à l’état gazeux est la vaporisation (par évaporation lente ou par ébullition à 100 °C). Le passage inverse de l’état gazeux (vapeur d’eau) à l’état liquide (buée, nuages, rosée) est la liquéfaction.',
     'Vapeur d’eau (gaz invisible) → gouttelettes de buée sur une vitre froide (liquide) = LIQUÉFACTION !'
@@ -1829,9 +1833,9 @@ const SCIENCES_5E_QCM: Raw5emeQcm[] = [
   [
     'Quelle technique de séparation permet de récupérer les particules solides en suspension dans une eau boueuse après décantation ?',
     'La filtration à l’aide d’un entonnoir et d’un filtre en papier (qui laisse passer un liquide limpide appelé le filtrat)',
-    'La congélation rapide à −20 °C',
-    'L’ajout de sulfate de cuivre anhydre dans le bécher',
-    'L’aimantation avec un barreau de plastique',
+    'La congélation rapide à −20 °C afin de transformer toute la boue en glace homogène',
+    'L’ajout de sulfate de cuivre anhydre dans le bécher pour absorber les particules solides',
+    'L’aimantation avec un barreau de plastique chargé d’attirer les grains de sable',
     'Séparation d’un mélange hétérogène : décantation et filtration',
     'La décantation laisse reposer le mélange hétérogène pour que les particules lourdes tombent au fond ; la filtration retient ensuite les particules solides fines dans le filtre et laisse s’écouler un liquide homogène appelé le filtrat.',
     'Attention : un filtrat est limpide (homogène), mais ce n’est pas encore de l’eau pure (il contient encore des substances dissoutes) !'
@@ -1909,9 +1913,9 @@ const SCIENCES_5E_QCM: Raw5emeQcm[] = [
   [
     'En optique, quelle est la différence entre une « source primaire de lumière » et un « objet diffusant » ?',
     'Une source primaire produit et émet elle-même sa propre lumière (Soleil, étoile, flamme), alors qu’un objet diffusant renvoie une partie de la lumière qu’il reçoit (Lune, planète, livre)',
-    'La Lune est une source primaire de lumière et le Soleil est un objet diffusant',
-    'Un objet noir mat diffuse 100 % de la lumière qu’il reçoit dans l’obscurité totale',
-    'Nos yeux émettent des rayons lumineux invisibles pour éclairer les objets',
+    'La Lune est une source primaire de lumière visible la nuit, tandis que le Soleil est un simple objet diffusant qui reflète les étoiles',
+    'Un objet noir mat diffuse 100 % de la lumière qu’il reçoit et brille de lui-même dans l’obscurité totale sans aucune source extérieure',
+    'Nos yeux émettent en permanence des rayons lumineux invisibles vers les objets pour les éclairer et permettre à notre cerveau de les voir',
     'Sources primaires de lumière et objets diffusants',
     'Pour voir un objet diffusant, deux conditions sont indispensables : il doit être éclairé par une source de lumière ET la lumière qu’il diffuse doit entrer dans l’œil de l’observateur sans être arrêtée par un obstacle opaque.',
     'Exemple classique : le Soleil (étoile) est une source PRIMAIRE ; la Lune et Mars n’émettent pas leur propre lumière, ce sont des objets DIFFUSANTS !'
@@ -1961,9 +1965,9 @@ const SCIENCES_5E_QCM: Raw5emeQcm[] = [
   [
     'Que représente la « VO₂ max » mesurée chez un sportif ?',
     'Le volume maximal de dioxygène que l’organisme peut consommer par unité de temps lors d’un effort intense (limite des capacités cardio-respiratoires)',
-    'La vitesse maximale autorisée sur une piste d’athlétisme',
-    'La quantité totale d’eau contenue dans l’estomac avant un repas',
-    'Le nombre d’os sollicités pendant une course de vitesse',
+    'La vitesse maximale autorisée sur une piste d’athlétisme officielle lors d’une compétition internationale de sprint',
+    'La quantité totale d’eau et de sucres lents contenue dans l’estomac d’un athlète juste avant le départ d’une course',
+    'Le nombre exact d’os et d’articulations sollicités simultanément pendant une course de vitesse sur cent mètres',
     'Limites de l’organisme à l’effort et effets de l’entraînement',
     'L’organisme ne peut pas accélérer son cœur et sa respiration à l’infini : au-delà d’un certain effort, la consommation de dioxygène plafonne à une valeur limite appelée VO₂ max. Un entraînement régulier et un bon sommeil permettent de l’améliorer, tandis que le dopage met gravement la santé en danger.',
     'La VO₂ max mesure ton « plafond » de consommation d’O₂ : l’entraînement régulier la fait progresser naturellement !'
@@ -1981,9 +1985,9 @@ const SCIENCES_5E_QCM: Raw5emeQcm[] = [
   [
     'Dans quel organe du système digestif a lieu l’absorption des nutriments vers le sang, et quelles structures microscopiques la rendent très efficace ?',
     'Dans l’intestin grêle, dont la paroi interne forme de nombreux replis et villosités intestinales très fines, immenses en surface et riches en capillaires sanguins',
-    'Dans l’œsophage, grâce à une paroi épaisse et imperméable',
-    'Dans le gros intestin (côlon) uniquement, dépourvu de vaisseaux sanguins',
-    'Dans la trachée respiratoire au niveau des cordes vocales',
+    'Dans l’œsophage, grâce à une paroi musculaire très épaisse et imperméable qui filtre directement le bol alimentaire',
+    'Dans le gros intestin (côlon) uniquement, un organe totalement dépourvu de vaisseaux sanguins et de replis internes',
+    'Dans la trachée respiratoire au niveau des cordes vocales, grâce à des anneaux cartilagineux rigides qui absorbent les aliments',
     'L’absorption intestinale au niveau des villosités de l’intestin grêle',
     'Une bonne surface d’échange biologique réunit toujours 3 qualités : une très grande surface (les replis, villosités et microvillosités de l’intestin grêle couvrent l’équivalent d’un terrain de tennis !), une paroi très fine et une riche vascularisation par des capillaires sanguins.',
     'Les 3 critères d’une surface d’échange efficace en SVT (villosités intestinales ET alvéoles pulmonaires) : GRANDE surface + paroi FINE + nombreux CAPILLAIRES !'
@@ -1991,9 +1995,9 @@ const SCIENCES_5E_QCM: Raw5emeQcm[] = [
   [
     'Que deviennent les aliments non digérés (comme les fibres végétales de cellulose) qui ne traversent pas la paroi de l’intestin grêle ?',
     'Ils poursuivent leur trajet dans le gros intestin (côlon), où une partie de l’eau est réabsorbée, avant d’être évacués sous forme d’excréments (selles)',
-    'Ils remontent dans l’estomac pour être stockés plusieurs mois',
-    'Ils passent directement dans les poumons pour être expirés',
-    'Ils sont filtrés par les reins pour former l’urine',
+    'Ils remontent immédiatement dans l’estomac où ils sont stockés plusieurs mois en attendant une seconde digestion acide',
+    'Ils passent directement de l’intestin vers les alvéoles pulmonaires pour être évacués lors de l’expiration sous forme de gaz',
+    'Ils circulent dans les artères jusqu’aux reins, où ils sont filtrés avec le sang pour former l’urine dans la vessie',
     'Trajet des aliments dans le tube digestif',
     'Attention à ne pas confondre : les excréments (selles) proviennent des résidus alimentaires non digérés au bout du tube digestif (gros intestin → rectum → anus), tandis que l’urine est fabriquée par les reins qui filtrent les déchets présents dans le sang (comme l’urée).',
     'Les aliments ne passent JAMAIS dans les reins ni dans le foie/pancréas : le foie et le pancréas déversent simplement leurs sucs dans l’intestin grêle !'
@@ -2051,9 +2055,9 @@ const SCIENCES_5E_QCM: Raw5emeQcm[] = [
   [
     'Quel est le rôle vital des reins dans l’organisme humain ?',
     'Épurer le sang en filtrant les déchets toxiques (comme l’urée) et l’excès d’eau pour fabriquer l’urine stockée ensuite dans la vessie',
-    'Sécréter de la bile pour digérer les graisses dans l’estomac',
-    'Oxygéner le sang à la place des alvéoles pulmonaires',
-    'Pomper le sang vers les jambes à chaque battement',
+    'Sécréter de la bile et des sucs gastriques acides pour digérer directement les graisses dans l’estomac',
+    'Oxygéner le sang pauvre en dioxygène à la place des alvéoles pulmonaires lors de chaque inspiration profonde',
+    'Pomper le sang artériel vers les muscles des jambes et du tronc à chaque battement régulier du cycle cardiaque',
     'L’excrétion urinaire : épuration du sang par les reins',
     'Tandis que les poumons éliminent le CO₂ gazeux, les deux reins filtrent en continu le sang pour en retirer les déchets azotés produits par les cellules (comme l’urée) et réguler la quantité d’eau et de sels minéraux : cela forme l’urine, conduite par les uretères vers la vessie.',
     'Deux portes de sortie pour les déchets du sang : les POUMONS (pour le gaz CO₂) et les REINS (pour l’urée dissoute dans l’urine) !'
@@ -2158,7 +2162,7 @@ const SCIENCES_5E_QCM: Raw5emeQcm[] = [
     'Le câble USB d’une souris filaire',
     'Supports de transmission des données : cuivre, ondes radio et fibre optique',
     'Dans un réseau : le câble Ethernet RJ45 transmet un signal électrique dans des fils de cuivre ; le Wi-Fi utilise des ondes électromagnétiques (radio) sans fil ; la fibre optique guide un signal lumineux dans un fil de verre très fin avec un débit très élevé et peu de pertes.',
-    'Cuivre RJ45 = signal ÉLECTRIQUE ; Wi-Fi = ONDES radio ; Fibre optique = LUMIÈRE !'
+    'Compare les supports physiques : le câble cuivre conduit un courant électrique, le Wi-Fi utilise des ondes radio, mais lequel guide des signaux lumineux dans un fil de verre très fin ?'
   ],
   [
     'En programmation par blocs (type Scratch), quelle est la différence entre la boucle « répéter 10 fois » et la structure « si <score > 50> alors ... sinon ... » ?',
@@ -2237,7 +2241,7 @@ const ANGLAIS_5E_QCM: Raw5emeQcm[] = [
     'did',
     'Prétérit de BE : « was » vs « were »',
     '« Last weekend » situe la phrase dans le passé. Le sujet « Lucas and Hugo » correspond à la 3e personne du pluriel (« they ») : le verbe BE au prétérit se conjugue donc « were » (« was » s’emploie avec I, he, she, it).',
-    'Au prétérit de BE : I / he / she / it → WAS ; you / we / they (et tous les sujets pluriels) → WERE !'
+    'Repère « Last weekend » (prétérit) et le sujet pluriel (« Lucas and Hugo » = they) : choisis la forme plurielle du prétérit de BE.'
   ],
   [
     'Complète au prétérit : « Yesterday evening, Emma ___ a documentary about Scottish castles. »',
@@ -2257,7 +2261,7 @@ const ANGLAIS_5E_QCM: Raw5emeQcm[] = [
     'studies',
     'Orthographe du prétérit : consonne + « -y » devient « -ied »',
     'Lorsqu’un verbe régulier se termine par une consonne suivie de « -y » (« study », « try », « cry »), le « y » se transforme en « i » devant « -ed » : « studied » (en revanche, après une voyelle comme « play », on garde le y : « played »).',
-    'Consonne + Y (« study ») → « studIED » ; Voyelle + Y (« play », « stay ») → « playED », « stayED » !'
+    'Règle orthographique du prétérit régulier : quand un verbe se termine par consonne + Y (comme « cry » → « cried »), le Y se transforme avant le « -ed ».'
   ],
   [
     'Complète avec le bon verbe irrégulier au prétérit : « Two years ago, my family ___ to Dublin by ferry. »',
@@ -2277,7 +2281,7 @@ const ANGLAIS_5E_QCM: Raw5emeQcm[] = [
     'see',
     'Prétérit irrégulier de « to see » -> « saw »',
     'Le verbe irrégulier « see » (voir) donne « saw » au prétérit (« seen » est le participe passé, qui ne s’emploie jamais tout seul sans auxiliaire).',
-    'Mémorise : see (présent) → SAW (prétérit : « We saw... ») !'
+    'L’action est datée dans le passé (« During our trip ») : choisis le prétérit irrégulier du verbe « to see » (à ne pas confondre avec le participe passé « seen »).'
   ],
   [
     'Complète au prétérit : « Inès ___ a warm tartan scarf in a little shop in Edinburgh. »',
@@ -2287,7 +2291,7 @@ const ANGLAIS_5E_QCM: Raw5emeQcm[] = [
     'buying',
     'Prétérit irrégulier de « to buy » -> « bought »',
     'Le verbe « buy » (acheter) est irrégulier : son prétérit est « bought ».',
-    'Attention à l’orthographe de « bought » (acheter) : O - U - G - H - T !'
+    'Verbe irrégulier « to buy » au prétérit : attention à la finale en « -ought » (comme « bring → brought »), sans confondre avec le verbe « bring ».'
   ],
   [
     'Complète au prétérit : « For Thanksgiving dinner, they ___ roast turkey and pumpkin pie. »',
@@ -2297,7 +2301,7 @@ const ANGLAIS_5E_QCM: Raw5emeQcm[] = [
     'eaten',
     'Prétérit irrégulier de « to eat » -> « ate »',
     'Le verbe « eat » (manger) est irrégulier et devient « ate » au prétérit (prononcé comme le chiffre « eight » !).',
-    'Astuce prononciation : « ate » (a mangé) comporte les mêmes lettres que « eat » dans un autre ordre et se prononce comme « 8 » !'
+    'Verbe irrégulier « to eat » au prétérit : il utilise exactement les trois mêmes lettres dans un autre ordre et se prononce comme le chiffre 8 en anglais !'
   ],
   [
     'Complète au prétérit : « Chloé ___ lots of great photos in the Scottish Highlands yesterday. »',
@@ -2307,7 +2311,7 @@ const ANGLAIS_5E_QCM: Raw5emeQcm[] = [
     'did',
     'Expression « take photos » au prétérit -> « took »',
     'En anglais, on dit « take a photo / take photos » (et non « make photos »). Au prétérit, le verbe irrégulier « take » devient « took ».',
-    'Faux-ami du français : « prendre une photo » = « TAKE a photo » → au passé « TOOK photos » !'
+    'En anglais, « prendre une photo » utilise le verbe « to take » (jamais « make ») : conjugue ce verbe irrégulier au prétérit (« yesterday »).'
   ],
   [
     'Complète au prétérit : « My grandfather ___ a delicious apple crumble last Sunday. »',
@@ -2337,7 +2341,7 @@ const ANGLAIS_5E_QCM: Raw5emeQcm[] = [
     'Were you have',
     'Question au prétérit : « Did + sujet + base verbale ? »',
     'Pour poser une question au prétérit avec l’expression « have a good time » (passer un bon moment), on utilise l’auxiliaire « Did » + sujet + base verbale « have » : « Did you have...? ».',
-    'Après « Did you... », remets toujours le verbe irrégulier à la base verbale (« Did you go? », « Did you see? », « Did you have? ») !'
+    'Dans une question au prétérit, l’auxiliaire porte déjà la marque du passé : le verbe principal derrière revient donc obligatoirement à la base verbale.'
   ],
   [
     'Complète la réponse courte : « — Did Emma visit the British Museum? — Yes, she ___. »',
@@ -2389,7 +2393,7 @@ const ANGLAIS_5E_QCM: Raw5emeQcm[] = [
     'biggest',
     'Doublement de la consonne finale (CVC) au comparatif : « bigger »',
     'Lorsqu’un adjectif court d’une syllabe se termine par Consonne-Voyelle-Consonne (« b-i-g », « h-o-t », « t-h-i-n »), on double la consonne finale avant d’ajouter « -er » : « bigger », « hotter », « thinner ».',
-    'Fin en Consonne-Voyelle-Consonne (b-i-g, h-o-t) → double la dernière lettre : biGGer, hoTTer !'
+    'Adjectif court terminé par Consonne-Voyelle-Consonne (comme « hot → hotter ») : pense à doubler la consonne finale avant d’ajouter « -er ».'
   ],
   [
     'Complète avec le comparatif de supériorité : « Travelling by plane is often ___ than travelling by coach. » (adjectif long : « expensive »)',
@@ -2409,7 +2413,7 @@ const ANGLAIS_5E_QCM: Raw5emeQcm[] = [
     'best',
     'Comparatifs irréguliers : « good -> better » et « bad -> worse »',
     'Tout comme « bon → meilleur » en français, « good » a un comparatif de supériorité irrégulier en anglais : « better than » (« bad » donne « worse than »).',
-    'Deux comparatifs irréguliers indispensables en 5ème : GOOD → BETTER than ; BAD → WORSE than !'
+    'Piège classique : « good » ne forme jamais un comparatif régulier en « -er » ni avec « more », il possède un comparatif irrégulier bien connu devant « than ».'
   ],
   [
     'Complète pour exprimer l’égalité (« aussi grand que ») : « Lucas is ___ tall ___ his older brother now. »',
@@ -2499,7 +2503,7 @@ const ANGLAIS_5E_QCM: Raw5emeQcm[] = [
     'aren’t',
     'Donner un conseil avec le modal « should »',
     'Le modal « should + base verbale » (« tu devrais... ») sert à donner un conseil bienveillant (« You should drink... » ; négation : « You shouldn’t go out »).',
-    'Pour donner un conseil en anglais : SHOULD + base verbale (« tu devrais ») / SHOULDN’T + base verbale (« tu ne devrais pas ») !'
+    'Il s’agit ici de donner un conseil amical (« tu devrais… ») : choisis le modal de conseil suivi de la base verbale.'
   ],
   [
     'Complète avec le bon pronom complément : « Those postcards from Ireland are lovely! Can you show ___ to ___, please? » (les montrer à moi)',
@@ -2531,7 +2535,7 @@ const ANGLAIS_5E_QCM: Raw5emeQcm[] = [
     'A town hall',
     'Vocabulaire de l’hébergement et du tourisme',
     '« Youth » signifie la jeunesse et « hostel » une auberge : « a youth hostel » est une auberge de jeunesse (« a skyscraper » = un gratte-ciel, « a department store » = un grand magasin, « a town hall » = une mairie).',
-    'Attention à la différence d’une seule lettre : « a hotel » (un hôtel) vs « a youth hostel » (une auberge de jeunesse) !'
+    'Attention à une lettre qui change tout : associe le mot anglais pour « jeunesse » (« youth ») à un hébergement proche du mot « hotel » mais avec un S.'
   ],
   [
     'Au restaurant au Royaume-Uni, que désignent dans l’ordre « a starter », « a main course » et « the bill » ?',
@@ -2571,7 +2575,7 @@ const ANGLAIS_5E_QCM: Raw5emeQcm[] = [
     'Chicago',
     'Repères géographiques des États-Unis : Washington, D.C. vs New York City',
     'New York City est la ville la plus peuplée des États-Unis (Statue de la Liberté, Manhattan, Central Park, Times Square), mais la capitale politique fédérale où réside le Président à la White House est Washington, D.C. (District of Columbia).',
-    'Classique de civilisation US : New York = plus grande ville ; Washington, D.C. = capitale politique (White House) !'
+    'Ne confonds pas la plus grande métropole économique (New York) avec la capitale politique fédérale qui porte le nom du premier président américain.'
   ],
   [
     'Quelle est la capitale de l’Écosse (Scotland), célèbre pour son château perché sur un rocher volcanique et ses festivals d’été ?',
@@ -2601,7 +2605,7 @@ const ANGLAIS_5E_QCM: Raw5emeQcm[] = [
     'Independence Day',
     'Culture irlandaise : l’Irlande, Dublin et Saint Patrick’s Day (17 mars)',
     'La République d’Irlande (capital : Dublin, surnommée « the Emerald Isle » pour ses paysages verdoyants) célèbre sa fête nationale le 17 mars lors de la Saint Patrick’s Day, avec pour emblèmes la couleur verte, le trèfle (shamrock) et la harpe celtique.',
-    '17 mars + Irlande (Dublin) + couleur verte + shamrock (trèfle) = Saint Patrick’s Day !'
+    'Relie les trois indices culturels : la date du 17 mars, l’Irlande (Dublin) et le trèfle vert (« shamrock »), emblème du saint patron irlandais.'
   ],
   [
     'Dans les légendes arthuriennes britanniques, comment s’appellent l’épée magique du roi Arthur, son enchanteur conseiller et le château où siègent ses chevaliers autour de la Table ronde ?',
@@ -2621,7 +2625,7 @@ const ANGLAIS_5E_QCM: Raw5emeQcm[] = [
     'Robinson Crusoe',
     'Héros légendaires britanniques : Robin Hood et Sherwood Forest',
     'Dans le folklore anglais, Robin Hood (Robin des Bois) est l’archer hors-la-loi au grand cœur qui vit dans Sherwood Forest avec ses compagnons (Merry Men, Little John, Maid Marian) et tient tête au Prince John et au Sheriff of Nottingham.',
-    'En anglais, « Robin des Bois » s’appelle « Robin Hood » (littéralement « Robin à la capuche ») !'
+    'En anglais, ce célèbre archer médiéval de la forêt de Sherwood porte un nom composé de son prénom et du mot désignant sa capuche.'
   ],
   [
     'À Londres, comment les Britanniques appellent-ils familièrement leur métro souterrain (le plus ancien du monde, ouvert en 1863) ?',
@@ -2662,7 +2666,7 @@ const ANGLAIS_5E_REORDER: Raw5emeReorder[] = [
     ['Where', 'did', 'you', 'go', 'on', 'holiday', 'last', 'summer?'],
     'Structure d’une question ouverte au prétérit (WH- + did + sujet + base verbale)',
     'Ordre immuable d’une question au prétérit : Mot interrogatif (« Where ») + auxiliaire (« did ») + sujet (« you ») + base verbale (« go ») + compléments (« on holiday last summer? »).',
-    'Formule magique des questions au passé : WH- + DID + SUJET + BASE VERBALE (« Where did you go...? ») !',
+    'Applique l’ordre canonique des questions au prétérit : mot interrogatif en WH- + auxiliaire du passé + sujet + base verbale + compléments (lieu puis temps).',
   ],
   [
     'Remets les mots dans l’ordre pour dire : « Emma n’a pas acheté de souvenirs au musée. »',
@@ -2750,9 +2754,9 @@ const ESPAGNOL_5E_QCM: Raw5emeQcm[] = [
   [
     'Quels sont les quatre articles définis (« le, la, les ») en espagnol ?',
     'el (masc. sing.), la (fém. sing.), los (masc. plur.), las (fém. plur.)',
-    'el, la, les, los',
-    'lo, la, los, les',
-    'un, una, unos, unas',
+    'el (masc. sing.), la (fém. sing.), les (masc. plur.), los (fém. plur.)',
+    'lo (masc. sing.), la (fém. sing.), los (masc. plur.), les (fém. plur.)',
+    'un (masc. sing.), una (fém. sing.), unos (masc. plur.), unas (fém. plur.)',
     'Les articles définis en espagnol : el, la, los, las',
     'Contrairement au français qui n’a qu’un seul pluriel (« les »), l’espagnol distingue le masculin pluriel « los » (ex : los libros) et le féminin pluriel « las » (ex : las mochilas). « Un, una, unos, unas » sont les articles indéfinis.',
     'Attention : le pluriel de « el » est « LOS » (jamais « els » ni « les » comme article défini) !'
@@ -2927,7 +2931,7 @@ const ESPAGNOL_5E_QCM: Raw5emeQcm[] = [
     'hace',
     'Verbes en « -go » à la 1re personne du singulier : « hacer -> hago », « salir -> salgo », « tener -> tengo »',
     'Le verbe « hacer » (faire) est régulier aux autres personnes du présent (haces, hace, hacemos, hacéis, hacen), mais sa 1re personne du singulier est irrégulière en « -go » : « (yo) hago ».',
-    'Trois « yo » irréguliers en -GO très utiles pour parler de ta journée : yo TENGO (j’ai), yo HAGO (je fais), yo SALGO (je sors) !'
+    'Au présent de l’indicatif avec « yo », ce verbe appartient à la famille des irréguliers terminés en « -go » (comme « tener → tengo », « salir → salgo »).'
   ],
   [
     'Quelle réponse indique correctement « Il est une heure et demie » puis « Il est quatre heures moins le quart » à la question « ¿Qué hora es? » ?',
@@ -2967,7 +2971,7 @@ const ESPAGNOL_5E_QCM: Raw5emeQcm[] = [
     'primavera, verano, otoño',
     'Les sept jours de la semaine en espagnol',
     'La semaine espagnole : lunes, martes, miércoles (avec accent sur le é !), jueves, viernes, sábado (accent sur le á !), domingo. « Enero, febrero, marzo » sont les trois premiers mois, et « primavera, verano, otoño, invierno » les quatre saisons.',
-    'Pour dire « le lundi » (un lundi précis) = « el lunes » ; « tous les lundis » = « los lunes » (sans changer la fin de lunes, martes, miércoles, jueves, viernes !) !'
+    'Les cinq premiers jours de la semaine en espagnol finissent tous par « -es » et dérivent des mêmes planètes qu’en français (Lune, Mars, Mercure) !'
   ],
   [
     'Dans l’arbre généalogique d’une famille espagnole, que signifient « mis abuelos », « mis tíos » et « mis primos » ?',
@@ -3014,9 +3018,9 @@ const ESPAGNOL_5E_QCM: Raw5emeQcm[] = [
   [
     'Comment le territoire de l’Espagne est-il organisé administrativement (Catalogne, Andalousie, Pays basque, Galice, Madrid...) ?',
     'En 17 communautés autonomes (plus 2 villes autonomes, Ceuta et Melilla), dont certaines possèdent une langue coofficielle avec le castillan',
-    'En 50 États fédérés identiques à ceux des États-Unis',
-    'En une seule province sans aucune région ni langue régionale',
-    'En 4 royaumes insulaires séparés par l’océan Atlantique',
+    'En 50 États fédérés dotés chacun d’un gouverneur, sur un modèle administratif identique à celui des États-Unis',
+    'En une seule province centralisée dirigée depuis Madrid, sans aucune région autonome ni langue régionale officielle',
+    'En 4 royaumes insulaires indépendants séparés par l’océan Atlantique et dotés de monnaies nationales distinctes',
     'Les 17 communautés autonomes et les langues d’Espagne',
     'La langue espagnole commune est le castillan (el castellano), langue officielle dans tout le pays. L’Espagne compte 17 Comunidades Autónomas, et certaines ont aussi une langue coofficielle régionale : le catalan (Catalogne, Baléares, Valence), le galicien (Galice) et le basque / euskera (Pays basque).',
     'En Espagne, « el español » s’appelle aussi « el castellano » (le castillan, né au Moyen Âge en Castille) !'
@@ -3044,9 +3048,9 @@ const ESPAGNOL_5E_QCM: Raw5emeQcm[] = [
   [
     'Environ combien de pays dans le monde ont l’espagnol pour langue officielle, et sur quel continent se trouve la grande majorité des locuteurs hispanophones ?',
     'Dans 21 pays environ, et la grande majorité des plus de 500 millions d’hispanophones vivent en Amérique latine (Mexique, Colombie, Argentine, Pérou...)',
-    'Uniquement en Espagne et au Portugal en Europe',
-    'Dans 3 pays situés tous en Asie du Sud-Est',
-    'Principalement en Australie et en Nouvelle-Zélande',
+    'Uniquement dans deux pays d’Europe occidentale, l’Espagne et le Portugal, où se concentre la totalité des locuteurs',
+    'Dans 3 petits pays situés tous en Asie du Sud-Est, où l’espagnol est la seule langue parlée au quotidien',
+    'Dans une dizaine de pays insulaires, principalement répartis en Océanie entre l’Australie et la Nouvelle-Zélande',
     'Le monde hispanophone (el mundo hispanohablante)',
     'Depuis les grandes découvertes de 1492 (vues en Histoire 5ème !), l’espagnol s’est diffusé en Amérique : il est langue officielle en Espagne, dans 19 pays d’Amérique latine (le Mexique étant le pays hispanophone le plus peuplé au monde avec ~130 millions d’habitants) et en Guinée équatoriale en Afrique.',
     'L’espagnol est parlé sur 3 continents (Europe, Amérique, Afrique) par ~500 millions de locuteurs natifs (2e langue maternelle au monde) !'
@@ -3064,9 +3068,9 @@ const ESPAGNOL_5E_QCM: Raw5emeQcm[] = [
   [
     'En Espagne, quelle particularité concerne les horaires des repas quotidiens (« la comida » le midi et « la cena » le soir) par rapport à la France ?',
     'Les Espagnols déjeunent et dînent généralement plus tard qu’en France : le déjeuner (« la comida ») a souvent lieu vers 14 h - 15 h et le dîner (« la cena ») vers 21 h - 22 h',
-    'Les Espagnols déjeunent à 10 h 30 du matin et dînent à 17 h 00',
-    'Il n’existe aucun repas du soir en Espagne',
-    'Le mot « el desayuno » désigne le repas de minuit',
+    'Les Espagnols déjeunent beaucoup plus tôt qu’en France, dès 10 h 30 du matin, et prennent leur dîner léger vers 17 h 00',
+    'Il n’existe traditionnellement aucun repas du soir en Espagne : on s’arrête de manger après le goûter de l’après-midi',
+    'Le mot « el desayuno » désigne un grand repas chaud pris obligatoirement à minuit dans toutes les familles espagnoles',
     'Vie quotidienne et rythmes horaires en Espagne',
     'Les quatre repas en espagnol sont : el desayuno (petit-déjeuner), la comida / el almuerzo (déjeuner, principal repas vers 14 h - 15 h), la merienda (le goûter vers 17 h 30 - 18 h) et la cena (dîner plus léger, vers 21 h - 22 h).',
     'Vocabulaire des repas : el desayuno (matin) → la comida (14 h) → la merienda (goûter) → la cena (21 h) !'
@@ -3074,9 +3078,9 @@ const ESPAGNOL_5E_QCM: Raw5emeQcm[] = [
   [
     'Quelles spécialités culinaires sont typiquement originaires d’Espagne ?',
     'La paella (originaire de Valence, à base de riz et safran), la tortilla de patatas (omelette aux pommes de terre), le gazpacho et les tapas',
-    'Le fish and chips, le haggis écossais et la pumpkin pie',
-    'Les sushis, les nems et le couscous royal',
-    'La choucroute alsacienne et le sirop d’érable canadien',
+    'Le fish and chips britannique, le haggis écossais aux abats, le roast beef et la pumpkin pie américaine',
+    'Les sushis japonais au poisson cru, les nems vietnamiens frits, le pad thaï et le couscous royal maghrébin',
+    'La choucroute garnie alsacienne, la fondue savoyarde au fromage, la poutine et le sirop d’érable canadien',
     'Gastronomie espagnole : paella, tortilla, gazpacho, tapas et churros',
     'La tortilla española est une omelette épaisse aux pommes de terre (et souvent oignons) ; la paella vient de la région de Valence ; le gazpacho est une soupe froide andalouse de tomates et légumes ; les tapas sont de petites portions conviviales, et on déguste volontiers un « chocolate con churros ».',
     'Attention : en Espagne, « una tortilla » est une omelette aux pommes de terre, tandis qu’au Mexique c’est une galette de maïs !'
@@ -3084,19 +3088,19 @@ const ESPAGNOL_5E_QCM: Raw5emeQcm[] = [
   [
     'En Espagne, quelle fête traditionnelle très attendue par les enfants a lieu dans la soirée du 5 janvier (défilé de chars « la Cabalgata ») et le matin du 6 janvier pour recevoir les cadeaux ?',
     'El Día de los Reyes Magos (la fête des Rois mages : Melchor, Gaspar y Baltasar)',
-    'El Día de la Independencia',
-    'La Tomatina du mois d’août',
-    'San Fermín à Pampelune',
+    'El Día de la Independencia (fête nationale commémorant l’indépendance)',
+    'La Tomatina de Buñol (grande bataille de tomates organisée en août)',
+    'Las fiestas de San Fermín à Pampelune (fête estivale du mois de juillet)',
     'Traditions espagnoles : Los Reyes Magos (5 et 6 janvier)',
     'Si Noël (Navidad, 25 décembre) est fêté en famille, ce sont traditionnellement les trois Rois mages (los Reyes Magos) qui défilent le 5 janvier au soir lors de la Cabalgata en lançant des bonbons et déposent les cadeaux des enfants le matin du 6 janvier, où l’on partage la couronne briochée « el Roscón de Reyes ».',
     'En Espagne, le grand jour traditionnel des cadeaux pour les enfants est le 6 JANVIER : « el Día de los Reyes Magos » !'
   ],
   [
     'Au Mexique, les 1er et 2 novembre, comment célèbre-t-on « el Día de Muertos » (inscrit au patrimoine culturel de l’UNESCO) ?',
-    'Comme une fête familiale joyeuse et colorée où l’on honore la mémoire des proches disparus avec des autels (« altares / ofrendas »), des fleurs orange de cempasúchil, des bougies et des têtes de mort en sucre (« calaveras »)',
-    'Comme une fête d’épouvante identique à Halloween où l’on regarde uniquement des films d’horreur',
-    'Par une bataille géante de tomates dans les rues de Mexico',
-    'En faisant du ski dans la cordillère des Andes',
+    'Comme une fête familiale joyeuse et colorée où l’on honore la mémoire des proches disparus avec des autels (« ofrendas »), des fleurs orange et des « calaveras »',
+    'Comme une fête d’épouvante strictement identique à Halloween, où l’on regarde uniquement des films d’horreur dans le noir sans aucun autel familial',
+    'Par une bataille géante de tomates mûres dans les rues historiques du centre de Mexico, suivie d’un feu d’artifice nocturne',
+    'En partant faire du ski alpin en famille dans les stations enneigées de la cordillère des Andes pendant tout le mois de novembre',
     'Culture mexicaine : El Día de Muertos (1er et 2 novembre)',
     'Issu du mélange entre traditions précolombiennes (aztèques) et calendrier catholique, el Día de Muertos au Mexique n’est pas triste : les familles décorent des autels avec les photos des ancêtres, leurs plats préférés, du « pan de muerto », du papier découpé coloré (« papel picado ») et des « calaveras ».',
     'El Día de Muertos (Mexique, 1-2 novembre) = fête joyeuse de la mémoire familiale (ofrendas, fleurs orange cempasúchil, calaveras) !'
@@ -3146,7 +3150,7 @@ const ESPAGNOL_5E_REORDER: Raw5emeReorder[] = [
     ['La', 'ciudad', 'de', 'Sevilla', 'está', 'en', 'el', 'sur', 'de', 'España.'],
     'Localiser un lieu géographique avec « estar + en »',
     'Sujet (« La ciudad de Sevilla ») + verbe de localisation ESTAR avec accent (« está ») + préposition de lieu « en » + « el sur de España. ».',
-    'Pour situer une ville ou un bâtiment sur une carte : « ESTÁ + EN... » (« Sevilla está en el sur de España ») !',
+    'Commence par le groupe sujet (« La ville de… »), puis le verbe de localisation géographique (estar), suivi de la préposition et du point cardinal.',
   ],
   [
     'Remets les mots dans l’ordre pour dire : « Le mercredi après-midi, je joue au football. »',
@@ -3154,7 +3158,7 @@ const ESPAGNOL_5E_REORDER: Raw5emeReorder[] = [
     ['Los', 'miércoles', 'por', 'la', 'tarde', 'juego', 'al', 'fútbol.'],
     'Habitude hebdomadaire + verbe à diphtongue « jugar » + contraction « al »',
     'En espagnol, « le mercredi (tous les mercredis) après-midi » se dit « Los miércoles por la tarde », suivi de « juego » (diphtongue u → ue de jugar, sans besoin de « yo ») et de la contraction « al fútbol. » (a + el).',
-    'Retiens l’expression de moment de la journée : « por la mañana / por la tarde / por la noche » + « jugar AL fútbol » !',
+    'Place d’abord le complément de temps (le jour avec majuscule + le moment de la journée), puis le verbe conjugué, la contraction « al » et le sport.',
   ],
 ];
 
@@ -3295,6 +3299,7 @@ function buildCollege5emeQuestions(): Question[] {
       ruleTitle: tl.ruleTitle,
       explanation: tl.explanation,
       foxTip: tl.foxTip,
+      ...(tl.postAnswerMnemonic ? { postAnswerMnemonic: tl.postAnswerMnemonic } : {}),
     });
     hgeCounter++;
   }

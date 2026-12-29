@@ -628,17 +628,21 @@ export function isProceduralCategory(category: QuestionCategory): boolean {
 }
 
 /**
- * Génère une variante procédurale neuve correspondant à `(level, category, competenceCode)`.
- * Tente jusqu'à 20 tirages pour cibler exactement `competenceCode` (ex. Pythagore vs Calcul littéral en 4ème),
- * puis retombe proprement sur le générateur de la catégorie si aucun générateur dédié n'existe pour ce code exact.
+ * Génère une variante procédurale neuve correspondant exactement à `(level, category, competenceCode)`.
+ * Tente jusqu'à 20 tirages pour cibler `competenceCode` (ex. Pythagore vs Calcul littéral en 4ème).
+ * Si aucun tirage naturel ne produit le `competenceCode` demandé (ex. `C3-6E-FR-LITT` ou `C4-3E-FR-STYL`),
+ * retourne `null` sans jamais écraser `competenceCode` sur une question d'un autre chapitre.
  */
 export function generateProceduralForCompetence(
   level: Level,
   category: QuestionCategory,
   competenceCode?: string,
   difficultyTier: DifficultyTier = 'standard'
-): Question {
-  let lastCandidate: Question | null = null;
+): Question | null {
+  if (!isProceduralCategory(category)) {
+    return null;
+  }
+
   const maxAttempts = competenceCode ? 20 : 1;
 
   for (let i = 0; i < maxAttempts; i++) {
@@ -652,13 +656,7 @@ export function generateProceduralForCompetence(
     if (!competenceCode || resolvedCode === competenceCode) {
       return enriched;
     }
-    lastCandidate = enriched;
   }
 
-  const fallback = lastCandidate || generateProceduralQuestion(level, category, difficultyTier);
-  return {
-    ...fallback,
-    competenceCode: competenceCode || fallback.competenceCode || resolveQuestionCompetence(fallback).code,
-    isProcedural: true,
-  };
+  return null;
 }
