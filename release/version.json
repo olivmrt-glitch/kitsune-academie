@@ -1,7 +1,7 @@
 {
-    "version":  "1.5.1",
-    "fileName":  "Setup_Kitsune_Academie_v1.5.1.exe",
+    "version":  "1.5.2",
+    "fileName":  "Setup_Kitsune_Academie_v1.5.2.exe",
     "githubRepo":  "olivmrt-glitch/kitsune-academie",
-    "releasedAt":  "2026-12-30T11:22:18+01:00",
-    "notes":  "Correctif synchronisation multi-appareils temps réel PC ↔ Tablette : fusion granulaire par clé côté serveur (révision monotone), profils actifs indépendants par appareil (2 enfants simultanés PC/tablette), rafraîchissement automatique des mots de dictée et des statistiques."
+    "releasedAt":  "2026-12-30T11:37:00+01:00",
+    "notes":  "Correctif serveur local double pile IPv4 + IPv6 (DualMode) : évite tout conflit silencieux sur localhost:5173 avec un autre serveur IPv6 et garantit que PC et tablette communiquent toujours avec le même serveur Kitsune Académie."
 }

@@ -613,9 +613,22 @@ namespace KitsuneLauncher
             {
                 try
                 {
-                    // Écoute sur toutes les interfaces locales (PC + Wi-Fi/LAN pour Tablette)
-                    // filtrée dans HandleClient aux seules IP privées du réseau local (RFC 1918 / Loopback)
-                    TcpListener l = new TcpListener(IPAddress.Any, p);
+                    // Écoute double pile IPv6 + IPv4 (DualMode) sur toutes les interfaces locales :
+                    // - répond à localhost en IPv6 (::1) ET IPv4 (127.0.0.1) ainsi qu'aux tablettes Wi-Fi (192.168.x.x)
+                    // - détecte tout conflit de port même si un autre serveur n'occupe que ::1 (ex: Vite dev)
+                    // Filtrage strict dans HandleClient aux seules IP privées du réseau local (RFC 1918 / Loopback).
+                    TcpListener l;
+                    try
+                    {
+                        l = new TcpListener(IPAddress.IPv6Any, p);
+                        l.Server.DualMode = true;
+                        l.Server.ExclusiveAddressUse = true;
+                    }
+                    catch
+                    {
+                        l = new TcpListener(IPAddress.Any, p);
+                        l.Server.ExclusiveAddressUse = true;
+                    }
                     l.Start();
                     _listener = l;
                     Port = ((IPEndPoint)l.LocalEndpoint).Port;
