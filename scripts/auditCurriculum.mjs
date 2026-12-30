@@ -116,7 +116,7 @@ const {
   resolveQuestionCompetence,
 } = refMod;
 const { ALL_QUESTIONS } = bankMod;
-const { generateProceduralQuestion, generateProceduralForCompetence } = procMod;
+const { generateProceduralQuestion, generateProceduralForCompetence, generateProceduralForNotion } = procMod;
 const { buildQuestionSeries, buildBrevetBlancSeries } = srMod;
 const {
   CM1_LESSON_SHEETS,
@@ -128,6 +128,8 @@ const {
   findLessonSheetForQuestion,
   getLessonSheetsForLevel,
   buildFlashQuizForLessonSheet,
+  SHEET_BY_NOTION_ID,
+  getMiniCheckVariant,
 } = lessonSheetResolverMod;
 const { detectFoxTipSpoiler } = hintSanitizerMod;
 const { buildWeeklyWordsSeries } = weeklyWordsMod;
@@ -179,6 +181,7 @@ function validateSingleQuestion(q, sourceLabel, seenIds) {
     p: q.prompt,
     e: q.explanation,
     f: q.foxTip,
+    m: q.postAnswerMnemonic,
     o: q.options,
     t: q.textToSpeak,
   });
@@ -319,10 +322,74 @@ console.log('===================================================================
 console.log('  AUDIT PÉDAGOGIQUE & STRUCTUREL — KITSUNE ACADÉMIE (CE1 → 3ème • DNB)');
 console.log('=============================================================================\n');
 
-// 1. Audit de toutes les questions statiques + verrou de routage des Fiches Mémo + verrous éditoriaux Lot 3A
+// 1. Audit de toutes les questions statiques + verrou de routage des Fiches Mémo + verrous éditoriaux Lot 3A + verrous remédiation Lot 4E-2
+const REMEDIATION_DOUBLE_PREFIX_RE =
+  /^(Astuce(\s+(du renard|de Kitsune|magique))?|Indice(\s+cl[eé])?|Point m[eé]thode(\s+Brevet)?|Moyen mn[eé]motechnique)\s*:/i;
+const REMEDIATION_META_QCM_RE =
+  /une seule proposition|l['’]option|parmi les choix|les propositions/i;
+const normalizeForDupCheck = (str) =>
+  String(str || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
 const seenStaticIds = new Set();
+let postAnswerMnemonicCount = 0;
 for (const q of ALL_QUESTIONS) {
   validateSingleQuestion(q, 'BANQUE_STATIQUE', seenStaticIds);
+
+  // Verrous Lot 4E-2 : qualité de remédiation "Règle rapide" sur 100 % des questions statiques hors-dictée (8 niveaux)
+  if (q.type !== 'dictation_input') {
+    const trimmedFox = typeof q.foxTip === 'string' ? q.foxTip.trim() : '';
+    const trimmedMnemonic =
+      typeof q.postAnswerMnemonic === 'string' ? q.postAnswerMnemonic.trim() : '';
+
+    // 1. 0 double préfixe éditorial dans foxTip et postAnswerMnemonic
+    if (trimmedFox && REMEDIATION_DOUBLE_PREFIX_RE.test(trimmedFox)) {
+      errors.push(
+        `[REMEDIATION_DOUBLE_PREFIX • id=${q.id} • lvl=${q.level}] Double préfixe éditorial dans foxTip : « ${trimmedFox} »`
+      );
+    }
+    if (trimmedMnemonic && REMEDIATION_DOUBLE_PREFIX_RE.test(trimmedMnemonic)) {
+      errors.push(
+        `[REMEDIATION_DOUBLE_PREFIX • id=${q.id} • lvl=${q.level}] Double préfixe éditorial dans postAnswerMnemonic : « ${trimmedMnemonic} »`
+      );
+    }
+
+    // 2. 0 devinette en remédiation (texte effectivement affiché)
+    const displayedRemediation = trimmedMnemonic || trimmedFox;
+    if (displayedRemediation.endsWith('?')) {
+      errors.push(
+        `[REMEDIATION_RIDDLE • id=${q.id} • lvl=${q.level}] Le texte affiché en remédiation se termine par '?' : « ${displayedRemediation} »`
+      );
+    }
+
+    // 3. 0 méta-consigne QCM en remédiation
+    if (REMEDIATION_META_QCM_RE.test(displayedRemediation)) {
+      errors.push(
+        `[REMEDIATION_META_QCM • id=${q.id} • lvl=${q.level}] Méta-consigne QCM détectée en remédiation : « ${displayedRemediation} »`
+      );
+    }
+
+    // 4. Qualité postAnswerMnemonic (20..220 car., non copier-coller de explanation)
+    if (q.postAnswerMnemonic !== undefined) {
+      postAnswerMnemonicCount++;
+      if (trimmedMnemonic.length < 20 || trimmedMnemonic.length > 220) {
+        errors.push(
+          `[REMEDIATION_MNEMONIC_LENGTH • id=${q.id} • lvl=${q.level}] postAnswerMnemonic hors bornes [20..220] (${trimmedMnemonic.length} car.) : « ${trimmedMnemonic} »`
+        );
+      }
+      const normMnem = normalizeForDupCheck(trimmedMnemonic);
+      const normExpl = normalizeForDupCheck(q.explanation);
+      if (normMnem && normExpl && (normMnem === normExpl || normExpl.includes(normMnem))) {
+        errors.push(
+          `[REMEDIATION_MNEMONIC_COPY • id=${q.id} • lvl=${q.level}] postAnswerMnemonic est un copier-coller de explanation.`
+        );
+      }
+    }
+  }
 
   // Verrou Lot 3A (1) : ruleTitle obligatoire (>= 4 caractères) sur 100 % de la banque statique
   if (!q.ruleTitle || typeof q.ruleTitle !== 'string' || q.ruleTitle.trim().length < 4) {
@@ -496,14 +563,14 @@ if (brevetBlanc.length !== 40) {
 // 3 bis. Audit complet des 128 Fiches Mémo verrouillées (CE1/CE2: 19, CM1: 23, CM2: 18, 6EME: 16, 5EME: 16, 4EME: 16, 3EME: 20) & 0 % auto-synthétisé sur les 8 niveaux
 const LOCKED_ZERO_AUTO_LEVELS = ['CE1', 'CE2', 'CM1', 'CM2', '6EME', '5EME', '4EME', '3EME'];
 const EXPECTED_LOCKED_SHEET_COUNTS = {
-  CE1: 19,
-  CE2: 19,
-  CM1: 23,
-  CM2: 18,
-  '6EME': 16,
-  '5EME': 16,
-  '4EME': 16,
-  '3EME': 20,
+  CE1: 32,
+  CE2: 34,
+  CM1: 36,
+  CM2: 34,
+  '6EME': 34,
+  '5EME': 28,
+  '4EME': 28,
+  '3EME': 38,
 };
 
 const globalLockedSheetIds = new Set();
@@ -600,9 +667,14 @@ for (const lvl of LOCKED_ZERO_AUTO_LEVELS) {
       );
     }
     if (lvl === '6EME' && (pq.competenceCode === 'C3-6E-FR-LITT' || resolveQuestionCompetence(pq).code === 'C3-6E-FR-LITT')) {
-      if (resolvedSheet?.id !== 'c3_6e_fr_litterature') {
+      const valid6eLittSheets = [
+        'c3_6e_fr_recits_fondateurs',
+        'c3_6e_fr_contes_fables_monstres',
+        'c3_6e_fr_figures_versification',
+      ];
+      if (!valid6eLittSheets.includes(resolvedSheet?.id)) {
         errors.push(
-          `[FICHES_MEMO_6EME] Question littéraire '${pq.id}' (C3-6E-FR-LITT) mal routée vers '${resolvedSheet?.id}' (attendu 'c3_6e_fr_litterature').`
+          `[FICHES_MEMO_6EME] Question littéraire '${pq.id}' (C3-6E-FR-LITT) mal routée vers '${resolvedSheet?.id}' (attendu l'une des 3 fiches littérature 6ème).`
         );
       }
     }
@@ -612,9 +684,228 @@ for (const lvl of LOCKED_ZERO_AUTO_LEVELS) {
           `[COMPETENCE_CODE_3EME] Question '${pq.id}' sans 'competenceCode' explicite valide (reçu: '${pq.competenceCode || ''}').`
         );
       }
-      if (pq.competenceCode === 'C4-3E-FR-STYL' && resolvedSheet?.id !== 'c4_3e_fr_styles_versification') {
+      const valid3eStylSheets = ['c4_3e_fr_figures_style', 'c4_3e_fr_versification_annales'];
+      if (pq.competenceCode === 'C4-3E-FR-STYL' && !valid3eStylSheets.includes(resolvedSheet?.id)) {
         errors.push(
-          `[FICHES_MEMO_3EME] Question stylistique '${pq.id}' (C4-3E-FR-STYL) mal routée vers '${resolvedSheet?.id}' (attendu 'c4_3e_fr_styles_versification').`
+          `[FICHES_MEMO_3EME] Question stylistique '${pq.id}' (C4-3E-FR-STYL) mal routée vers '${resolvedSheet?.id}' (attendu 'c4_3e_fr_figures_style' ou 'c4_3e_fr_versification_annales').`
+        );
+      }
+    }
+  }
+}
+
+// 3 ter. Verrous bloquants Cycle 2 (CE1 & CE2 — Lots 4B-1 / 4B-2)
+function countSheetWords(text) {
+  return String(text || '')
+    .trim()
+    .split(/\s+/)
+    .filter((w) => /[a-zA-ZÀ-ÿ0-9]/.test(w)).length;
+}
+
+function measureCycle2SheetReadability(sheet) {
+  const parts = [
+    sheet.keyRule || '',
+    ...(Array.isArray(sheet.methodSteps) ? sheet.methodSteps : []),
+    sheet.workedExample?.situation || '',
+    sheet.workedExample?.resolution || '',
+    sheet.trap?.wrong || '',
+    sheet.trap?.right || '',
+    sheet.mnemonic || '',
+  ].filter(Boolean);
+  const wordCount = parts.reduce((acc, p) => acc + countSheetWords(p), 0);
+  const sentences = parts.flatMap((p) =>
+    p.split(/[.!?]+/).filter((seg) => countSheetWords(seg) > 0)
+  );
+  const avgSentenceWords = sentences.length > 0 ? wordCount / sentences.length : wordCount;
+  return { wordCount, avgSentenceWords };
+}
+
+for (const c2Lvl of ['CE1', 'CE2']) {
+  const c2Sheets = getLessonSheetsForLevel(c2Lvl);
+  for (const sheet of c2Sheets) {
+    // 1. Plafond de lisibilité Cycle 2 : wordCount <= 85 et moyenne de phrases <= 12 mots
+    const { wordCount, avgSentenceWords } = measureCycle2SheetReadability(sheet);
+    if (wordCount > 85) {
+      errors.push(
+        `[LISIBILITE_CYCLE2 • ${c2Lvl}/${sheet.id}] Corps élève trop long : ${wordCount} mots (plafond strict : 85).`
+      );
+    }
+    if (avgSentenceWords > 12) {
+      errors.push(
+        `[LISIBILITE_CYCLE2 • ${c2Lvl}/${sheet.id}] Phrases trop longues : ${avgSentenceWords.toFixed(1)} mots/phrase en moyenne (plafond : 12).`
+      );
+    }
+    // 2. Séparation stricte CE1 / CE2 dans `levels`
+    const lvls = Array.isArray(sheet.levels) ? sheet.levels : [];
+    if ((lvls.includes('CE1') && lvls.includes('CE2')) || !lvls.includes(c2Lvl)) {
+      errors.push(
+        `[SEPARATION_CYCLE2 • ${c2Lvl}/${sheet.id}] Séparation CE1/CE2 violée (levels=${JSON.stringify(lvls)}).`
+      );
+    }
+    // Vérification anti-spoiler des patrons procéduraux dédiés par notionId (si enregistrés)
+    for (const nid of sheet.notionIds || []) {
+      for (let s = 0; s < 5; s++) {
+        const pq = generateProceduralForNotion(c2Lvl, nid, 'standard');
+        if (!pq) break;
+        const procIds = new Set();
+        validateSingleQuestion(pq, `PROC_NOTION_${c2Lvl}(${nid})`, procIds);
+        if (pq.notionId !== nid) {
+          errors.push(`[PROC_NOTION_${c2Lvl} • ${nid}] notionId incohérent retourné : '${pq.notionId}'.`);
+        }
+      }
+    }
+  }
+
+  const c2Questions = ALL_QUESTIONS.filter((q) => q.level === c2Lvl);
+  for (const q of c2Questions) {
+    // 3. Couverture notionId 100 % Cycle 2 -> résolution directe via SHEET_BY_NOTION_ID sur le même niveau
+    if (!q.notionId) {
+      errors.push(
+        `[NOTION_ID_CYCLE2 • ${c2Lvl}] Question '${q.id}' sans 'notionId' explicite.`
+      );
+      continue;
+    }
+    const directSheet = SHEET_BY_NOTION_ID[q.notionId];
+    if (!directSheet) {
+      errors.push(
+        `[NOTION_ID_CYCLE2 • ${c2Lvl}] Question '${q.id}' référence un notionId inconnu '${q.notionId}'.`
+      );
+    } else if (!Array.isArray(directSheet.levels) || !directSheet.levels.includes(c2Lvl)) {
+      errors.push(
+        `[NOTION_ID_CYCLE2 • ${c2Lvl}] Question '${q.id}' (${q.notionId}) résout une fiche hors niveau '${directSheet.id}'.`
+      );
+    }
+
+    // 4. Invariant Exemple proche Cycle 2 : 0 % hors-notion
+    const variant = getMiniCheckVariant(q);
+    if (variant !== null) {
+      if (variant.notionId !== q.notionId) {
+        errors.push(
+          `[EXEMPLE_PROCHE_CYCLE2 • ${c2Lvl}] Question '${q.id}' (${q.notionId}) a reçu une variante hors-notion '${variant.id}' (${variant.notionId}).`
+        );
+      }
+    }
+  }
+}
+
+// 3 quater. Verrous bloquants Cycle 3 (CM1, CM2 & 6EME — Lots 4C-1 / 4C-2 / 4C-3)
+for (const c3Lvl of ['CM1', 'CM2', '6EME']) {
+  const c3Sheets = getLessonSheetsForLevel(c3Lvl);
+  for (const sheet of c3Sheets) {
+    // 1. Plafond de lisibilité Cycle 3 : wordCount <= 130 et moyenne de phrases <= 16 mots
+    const { wordCount, avgSentenceWords } = measureCycle2SheetReadability(sheet);
+    if (wordCount > 130) {
+      errors.push(
+        `[LISIBILITE_CYCLE3 • ${c3Lvl}/${sheet.id}] Corps élève trop long : ${wordCount} mots (plafond strict : 130).`
+      );
+    }
+    if (avgSentenceWords > 16) {
+      errors.push(
+        `[LISIBILITE_CYCLE3 • ${c3Lvl}/${sheet.id}] Phrases trop longues : ${avgSentenceWords.toFixed(1)} mots/phrase en moyenne (plafond : 16).`
+      );
+    }
+    // Vérification anti-spoiler des patrons procéduraux dédiés par notionId (si enregistrés)
+    for (const nid of sheet.notionIds || []) {
+      for (let s = 0; s < 5; s++) {
+        const pq = generateProceduralForNotion(c3Lvl, nid, 'standard');
+        if (!pq) break;
+        const procIds = new Set();
+        validateSingleQuestion(pq, `PROC_NOTION_${c3Lvl}(${nid})`, procIds);
+        if (pq.notionId !== nid) {
+          errors.push(`[PROC_NOTION_${c3Lvl} • ${nid}] notionId incohérent retourné : '${pq.notionId}'.`);
+        }
+      }
+    }
+  }
+
+  const c3Questions = ALL_QUESTIONS.filter((q) => q.level === c3Lvl);
+  for (const q of c3Questions) {
+    // 2. Couverture notionId 100 % Cycle 3 -> résolution directe via SHEET_BY_NOTION_ID sur le même niveau
+    if (!q.notionId) {
+      errors.push(
+        `[NOTION_ID_CYCLE3 • ${c3Lvl}] Question '${q.id}' sans 'notionId' explicite.`
+      );
+      continue;
+    }
+    const directSheet = SHEET_BY_NOTION_ID[q.notionId];
+    if (!directSheet) {
+      errors.push(
+        `[NOTION_ID_CYCLE3 • ${c3Lvl}] Question '${q.id}' référence un notionId inconnu '${q.notionId}'.`
+      );
+    } else if (!Array.isArray(directSheet.levels) || !directSheet.levels.includes(c3Lvl)) {
+      errors.push(
+        `[NOTION_ID_CYCLE3 • ${c3Lvl}] Question '${q.id}' (${q.notionId}) résout une fiche hors niveau '${directSheet.id}'.`
+      );
+    }
+
+    // 3. Invariant Exemple proche Cycle 3 : 0 % hors-notion
+    const variant = getMiniCheckVariant(q);
+    if (variant !== null) {
+      if (variant.notionId !== q.notionId) {
+        errors.push(
+          `[EXEMPLE_PROCHE_CYCLE3 • ${c3Lvl}] Question '${q.id}' (${q.notionId}) a reçu une variante hors-notion '${variant.id}' (${variant.notionId}).`
+        );
+      }
+    }
+  }
+}
+
+// 3 quinquies. Verrous bloquants Cycle 4 (5EME, 4EME & 3EME — Lots 4D-1 / 4D-2 / 4D-3 — 100 % des 8 niveaux verrouillés)
+for (const c4Lvl of ['5EME', '4EME', '3EME']) {
+  const c4Sheets = getLessonSheetsForLevel(c4Lvl);
+  for (const sheet of c4Sheets) {
+    // 1. Plafond de lisibilité Cycle 4 : wordCount <= 175 et moyenne de phrases <= 20 mots
+    const { wordCount, avgSentenceWords } = measureCycle2SheetReadability(sheet);
+    if (wordCount > 175) {
+      errors.push(
+        `[LISIBILITE_CYCLE4 • ${c4Lvl}/${sheet.id}] Corps élève trop long : ${wordCount} mots (plafond strict : 175).`
+      );
+    }
+    if (avgSentenceWords > 20) {
+      errors.push(
+        `[LISIBILITE_CYCLE4 • ${c4Lvl}/${sheet.id}] Phrases trop longues : ${avgSentenceWords.toFixed(1)} mots/phrase en moyenne (plafond : 20).`
+      );
+    }
+    // Vérification anti-spoiler des patrons procéduraux dédiés par notionId (si enregistrés)
+    for (const nid of sheet.notionIds || []) {
+      for (let s = 0; s < 5; s++) {
+        const pq = generateProceduralForNotion(c4Lvl, nid, 'standard');
+        if (!pq) break;
+        const procIds = new Set();
+        validateSingleQuestion(pq, `PROC_NOTION_${c4Lvl}(${nid})`, procIds);
+        if (pq.notionId !== nid) {
+          errors.push(`[PROC_NOTION_${c4Lvl} • ${nid}] notionId incohérent retourné : '${pq.notionId}'.`);
+        }
+      }
+    }
+  }
+
+  const c4Questions = ALL_QUESTIONS.filter((q) => q.level === c4Lvl);
+  for (const q of c4Questions) {
+    // 2. Couverture notionId 100 % Cycle 4 -> résolution directe via SHEET_BY_NOTION_ID sur le même niveau
+    if (!q.notionId) {
+      errors.push(
+        `[NOTION_ID_CYCLE4 • ${c4Lvl}] Question '${q.id}' sans 'notionId' explicite.`
+      );
+      continue;
+    }
+    const directSheet = SHEET_BY_NOTION_ID[q.notionId];
+    if (!directSheet) {
+      errors.push(
+        `[NOTION_ID_CYCLE4 • ${c4Lvl}] Question '${q.id}' référence un notionId inconnu '${q.notionId}'.`
+      );
+    } else if (!Array.isArray(directSheet.levels) || !directSheet.levels.includes(c4Lvl)) {
+      errors.push(
+        `[NOTION_ID_CYCLE4 • ${c4Lvl}] Question '${q.id}' (${q.notionId}) résout une fiche hors niveau '${directSheet.id}'.`
+      );
+    }
+
+    // 3. Invariant Exemple proche Cycle 4 : 0 % hors-notion
+    const variant = getMiniCheckVariant(q);
+    if (variant !== null) {
+      if (variant.notionId !== q.notionId) {
+        errors.push(
+          `[EXEMPLE_PROCHE_CYCLE4 • ${c4Lvl}] Question '${q.id}' (${q.notionId}) a reçu une variante hors-notion '${variant.id}' (${variant.notionId}).`
         );
       }
     }
@@ -636,10 +927,11 @@ for (const legacyId of LEGACY_CM1_IDS) {
 
 // 4. Tableau de couverture par niveau et par compétence officielle
 console.log(`Total questions statiques auditées : ${ALL_QUESTIONS.length} (anti-spoiler strict : tolérance 0)`);
+console.log(`postAnswerMnemonic verrouillés     : ${postAnswerMnemonicCount} (4 verrous remédiation Règle rapide : tolérance 0)`);
 console.log(`Dictées vérifiées anti-spoiler     : ${dictationCheckedCount} (tolérance 0)`);
 console.log(`Échantillons procéduraux testés    : ${proceduralSamplesTested} (anti-spoiler vérifié : ${proceduralSpoilerCheckedCount}, tolérance 0)`);
 console.log(`Compétences officielles référencées: ${CURRICULUM_COMPETENCES.length}`);
-console.log(`Fiches Mémo verrouillées auditées  : ${globalLockedSheetIds.size} (CE1/CE2: 19 • CM1: 23 • CM2: 18 • 6ème: 16 • 5ème: 16 • 4ème: 16 • 3ème: 20 • 0 % auto-synthétisé)\n`);
+console.log(`Fiches Mémo verrouillées auditées  : ${globalLockedSheetIds.size} (CE1: 32 • CE2: 34 • CM1: 36 • CM2: 34 • 6ème: 34 • 5ème: 28 • 4ème: 28 • 3ème: 38 • 0 % auto-synthétisé)\n`);
 
 console.log('--- RÉPARTITION PAR NIVEAU SCOLAIRE (CE1 → 3ÈME) ---');
 for (const lvl of ALL_LEVELS) {

@@ -7,7 +7,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Désinstallation Kitsune Académie")]
 [assembly: AssemblyProduct("Kitsune Académie")]
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.6.0.0")]
 
 namespace KitsuneUninstaller
 {

@@ -6,6 +6,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
   // ==========================================
   {
     id: 'geom_ce1_square_1',
+    notionId: 'ce1_ma_geometrie',
     level: 'CE1',
     category: 'maths_geometrie',
     type: 'geometry_identification',
@@ -20,9 +21,11 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Propriétés du carré',
     explanation: 'Le carré a 4 côtés de même longueur et 4 angles droits.',
     foxTip: 'Vérifie les deux indices : 4 côtés tous de même longueur ET 4 angles droits (comme les coins d\'une feuille).',
+    postAnswerMnemonic: 'Carré = champion de l\'égalité : 4 bords identiques et 4 coins en forme d\'équerre !',
   },
   {
     id: 'geom_ce1_triangle_1',
+    notionId: 'ce1_ma_geometrie',
     level: 'CE1',
     category: 'maths_geometrie',
     type: 'geometry_identification',
@@ -39,6 +42,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
   },
   {
     id: 'geom_ce1_circle_1',
+    notionId: 'ce1_ma_geometrie',
     level: 'CE1',
     category: 'maths_geometrie',
     type: 'geometry_identification',
@@ -52,9 +56,11 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Reconnaître le cercle',
     explanation: 'Le cercle est une ligne courbe fermée, sans aucun angle ni côté droit.',
     foxTip: 'Pense à la forme d\'une roue de vélo ou d\'une pièce de monnaie : une ligne courbe fermée sans aucun coin !',
+    postAnswerMnemonic: 'Rond comme une roue ou une pièce de monnaie : le cercle n\'a ni coin ni trait droit !',
   },
   {
     id: 'geom_ce1_cube_1',
+    notionId: 'ce1_ma_geometrie',
     level: 'CE1',
     category: 'maths_geometrie',
     type: 'geometry_identification',
@@ -68,6 +74,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Les faces du cube',
     explanation: 'Le cube est un solide composé de 6 faces carrées identiques (comme un dé à jouer).',
     foxTip: 'Pense à un dé à jouer ou à un bloc de construction dont toutes les faces sont des carrés identiques.',
+    postAnswerMnemonic: 'Comme un dé de jeu de société, le cube assemble 6 carrés tout pareils en 3D !',
   },
 
   // ==========================================
@@ -76,6 +83,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
   {
     id: 'geom_ce2_rectangle_1',
     level: 'CE2',
+    notionId: 'ce2_ma_figures_losange',
     category: 'maths_geometrie',
     type: 'geometry_identification',
     prompt: 'Cette figure a 4 angles droits et ses côtés opposés sont de même longueur. C\'est :',
@@ -90,10 +98,12 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Propriétés du rectangle',
     explanation: 'Le rectangle a 2 longueurs égales, 2 largeurs égales et 4 angles droits.',
     foxTip: 'Observe bien : il a 4 angles droits, mais il est plus long que large (ses côtés ne sont pas tous égaux).',
+    postAnswerMnemonic: 'Comme une feuille ou une porte : 4 coins à l\'équerre et des côtés face à face identiques !',
   },
   {
     id: 'geom_ce2_right_triangle_1',
     level: 'CE2',
+    notionId: 'ce2_ma_figures_losange',
     category: 'maths_geometrie',
     type: 'geometry_identification',
     prompt: 'Regarde le petit carré rouge dans le coin. Comment appelle-t-on ce triangle ?',
@@ -107,10 +117,12 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Reconnaître le triangle rectangle',
     explanation: 'Un triangle qui a un angle droit (comme le coin d\'une équerre) s\'appelle un triangle rectangle.',
     foxTip: 'Un petit carré dans un coin indique un angle droit : comment appelle-t-on un triangle qui a la forme d\'une équerre ?',
+    postAnswerMnemonic: 'Le petit symbole carré marque 90° : c\'est la signature d\'un triangle rectangle !',
   },
   {
     id: 'geom_ce2_right_angle_count_1',
     level: 'CE2',
+    notionId: 'ce2_ma_figures_losange',
     category: 'maths_geometrie',
     type: 'multiple_choice',
     prompt: 'Combien d\'angles droits possède un rectangle ?',
@@ -128,6 +140,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
   {
     id: 'geom_cm1_perpendicular_1',
     level: 'CM1',
+    notionId: 'cm1_ma_geom',
     category: 'maths_geometrie',
     type: 'geometry_identification',
     prompt: 'Ces deux droites se coupent en formant un angle droit (90°). Elles sont :',
@@ -141,10 +154,12 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Les droites perpendiculaires',
     explanation: 'Deux droites qui se coupent en formant un angle droit sont des droites perpendiculaires.',
     foxTip: 'Ne confonds pas deux droites qui ne se coupent jamais avec deux droites qui se croisent en formant un + à angle droit.',
+    postAnswerMnemonic: 'Croisement en + vérifié à l\'équerre (90°) : voilà le signe des droites perpendiculaires !',
   },
   {
     id: 'geom_cm1_parallel_1',
     level: 'CM1',
+    notionId: 'cm1_ma_geom',
     category: 'maths_geometrie',
     type: 'geometry_identification',
     prompt: 'Ces deux droites gardent toujours le même écartement et ne se croiseront jamais. Elles sont :',
@@ -161,6 +176,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
   {
     id: 'geom_cm1_perimeter_square_1',
     level: 'CM1',
+    notionId: 'cm1_ma_perimetre_aire',
     category: 'maths_geometrie',
     type: 'multiple_choice',
     prompt: 'Un carré a un côté de 6 cm. Quel est son périmètre (le tour complet) ?',
@@ -182,6 +198,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
   {
     id: 'geom_cm2_perimeter_rect_1',
     level: 'CM2',
+    notionId: 'cm2_ma_perimetres_aires',
     category: 'maths_geometrie',
     type: 'multiple_choice',
     prompt: 'Un rectangle mesure 8 cm de longueur et 5 cm de largeur. Quel est son périmètre ?',
@@ -196,10 +213,12 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Calculer le périmètre du rectangle',
     explanation: 'Périmètre = 2 × (Longueur + largeur) = 2 × (8 + 5) = 2 × 13 = 26 cm.',
     foxTip: 'Formule du périmètre d\'un rectangle : fais (Longueur + largeur) × 2 pour compter les 4 côtés !',
+    postAnswerMnemonic: 'Fais le demi-tour (8 + 5 = 13 cm), puis double pour boucler les 4 côtés : 26 cm !',
   },
   {
     id: 'geom_cm2_area_square_1',
     level: 'CM2',
+    notionId: 'cm2_ma_perimetres_aires',
     category: 'maths_geometrie',
     type: 'multiple_choice',
     prompt: 'Quelle est l\'aire (la surface intérieure) d\'un carré de 7 cm de côté ?',
@@ -213,6 +232,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Calculer l\'aire du carré',
     explanation: 'Aire du carré = côté × côté = 7 × 7 = 49 cm².',
     foxTip: 'Attention à ne pas confondre avec le périmètre : l\'aire d\'un carré se calcule avec la formule côté × côté !',
+    postAnswerMnemonic: 'Surface intérieure d\'un carré = un bord multiplié par lui-même : 7 × 7 = 49 cm² !',
   },
 
   // ==========================================
@@ -220,6 +240,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
   // ==========================================
   {
     id: 'geom_ce1_sommets_rect',
+    notionId: 'ce1_ma_geometrie',
     level: 'CE1',
     category: 'maths_geometrie',
     type: 'geometry_identification',
@@ -231,9 +252,11 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Sommets et côtés du rectangle',
     explanation: 'Un rectangle possède 4 côtés et 4 sommets (les 4 coins de la figure).',
     foxTip: 'Compte les coins du rectangle : il y en a 4 !',
+    postAnswerMnemonic: 'Autant de pointes que de bords : on compte 4 pointes bien nettes sur cette forme !',
   },
   {
     id: 'geom_ce1_regle_1',
+    notionId: 'ce1_ma_geometrie',
     level: 'CE1',
     category: 'maths_geometrie',
     type: 'multiple_choice',
@@ -247,6 +270,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
   },
   {
     id: 'geom_ce1_cube_sommets',
+    notionId: 'ce1_ma_geometrie',
     level: 'CE1',
     category: 'maths_geometrie',
     type: 'geometry_identification',
@@ -261,6 +285,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
   },
   {
     id: 'geom_ce1_boule_1',
+    notionId: 'ce1_ma_geometrie',
     level: 'CE1',
     category: 'maths_geometrie',
     type: 'multiple_choice',
@@ -271,9 +296,11 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Reconnaître les solides dans la vie courante',
     explanation: 'Un ballon ou une bille ont la forme d\'une boule (aussi appelée sphère) : ce solide roule dans toutes les directions.',
     foxTip: 'Attention : un cercle est plat sur une feuille (2D), alors qu\'un ballon a du volume (3D) !',
+    postAnswerMnemonic: 'Cercle = plat sur la feuille (2D) ; boule = volume rond qu\'on attrape à deux mains (3D) !',
   },
   {
     id: 'geom_ce1_alignes_1',
+    notionId: 'ce1_ma_geometrie',
     level: 'CE1',
     category: 'maths_geometrie',
     type: 'multiple_choice',
@@ -287,6 +314,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
   },
   {
     id: 'geom_ce1_pave_1',
+    notionId: 'ce1_ma_geometrie',
     level: 'CE1',
     category: 'maths_geometrie',
     type: 'multiple_choice',
@@ -305,6 +333,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
   {
     id: 'geom_ce2_equerre_1',
     level: 'CE2',
+    notionId: 'ce2_ma_perimetre_symetrie',
     category: 'maths_geometrie',
     type: 'multiple_choice',
     prompt: 'Quel instrument de géométrie sert à vérifier si un angle est un angle droit ?',
@@ -314,10 +343,12 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Vérifier un angle droit',
     explanation: 'L\'équerre possède un angle droit parfait qui permet de vérifier et de tracer des angles droits.',
     foxTip: 'Cherche l\'instrument en forme de triangle qui possède lui-même un coin parfait à 90° !',
+    postAnswerMnemonic: 'Outil roi des coins à 90° : on plaque le grand coin de l\'équerre pour tester l\'angle !',
   },
   {
     id: 'geom_ce2_compas_1',
     level: 'CE2',
+    notionId: 'ce2_ma_figures_losange',
     category: 'maths_geometrie',
     type: 'geometry_identification',
     prompt: 'Quel instrument utilise-t-on pour tracer cette figure parfaitement ronde ?',
@@ -328,10 +359,12 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Tracer un cercle au compas',
     explanation: 'On plante la pointe sèche du compas sur le centre et on fait tourner la mine pour tracer un cercle.',
     foxTip: 'Cherche l\'instrument à deux branches : une pointe qui pique le centre et un crayon qui tourne autour !',
+    postAnswerMnemonic: 'Deux branches pour un rond parfait : une aiguille piquée au milieu, un crayon qui pivote !',
   },
   {
     id: 'geom_ce2_cube_aretes',
     level: 'CE2',
+    notionId: 'ce2_ma_solides',
     category: 'maths_geometrie',
     type: 'geometry_identification',
     prompt: 'Un cube a 6 faces et 8 sommets. Combien possède-t-il d\'arêtes (les traits qui relient les sommets) ?',
@@ -347,6 +380,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
   {
     id: 'geom_ce2_losange_1',
     level: 'CE2',
+    notionId: 'ce2_ma_figures_losange',
     category: 'maths_geometrie',
     type: 'multiple_choice',
     prompt: 'Je suis une figure à 4 côtés de même longueur, mais je n\'ai PAS d\'angle droit. Qui suis-je ?',
@@ -356,10 +390,12 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Distinguer le carré et le losange',
     explanation: 'Le losange a 4 côtés égaux comme le carré, mais ses angles ne sont pas droits (comme un cerf-volant régulier).',
     foxTip: 'Imagine un carré que l\'on penche sur le côté, ou la forme d\'un cerf-volant à 4 côtés égaux sans angle droit.',
+    postAnswerMnemonic: 'Un losange, c\'est un carré qu\'on a penché : 4 bords de même taille, mais sans équerre !',
   },
   {
     id: 'geom_ce2_symetrie_1',
     level: 'CE2',
+    notionId: 'ce2_ma_perimetre_symetrie',
     category: 'maths_geometrie',
     type: 'geometry_identification',
     prompt: 'Combien d\'axes de symétrie possède un carré (si on le plie en deux parties superposables) ?',
@@ -370,11 +406,12 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Les axes de symétrie du carré',
     explanation: 'On peut plier un carré exactement en deux selon la verticale, l\'horizontale et ses 2 diagonales : 4 axes de symétrie !',
     foxTip: 'Imagine plier le carré en deux : compte le pli vertical, le pli horizontal, sans oublier les deux diagonales !',
-    postAnswerMnemonic: 'Un carré a 4 axes de symétrie : 1 vertical + 1 horizontal + 2 diagonales !',
+    postAnswerMnemonic: '4 plis miroirs pour le carré : debout, couché, et les 2 traits d\'un coin à l\'autre !',
   },
   {
     id: 'geom_ce2_perimetre_1',
     level: 'CE2',
+    notionId: 'ce2_ma_perimetre_symetrie',
     category: 'maths_geometrie',
     type: 'multiple_choice',
     prompt: 'Ce carré mesure 5 cm de côté. Quelle est la longueur totale de son contour (son périmètre) ?',
@@ -385,10 +422,12 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Calculer le périmètre d\'un carré',
     explanation: 'Le carré a 4 côtés égaux de 5 cm : 5 + 5 + 5 + 5 = 4 × 5 = 20 cm.',
     foxTip: 'Pour le périmètre d\'un carré, additionne ses 4 côtés identiques (formule : 4 × côté).',
+    postAnswerMnemonic: 'Tour complet = 4 fois la mesure d\'un bord : 4 × 5 = 20 cm !',
   },
   {
     id: 'geom_ce2_milieu_1',
     level: 'CE2',
+    notionId: 'ce2_ma_figures_losange',
     category: 'maths_geometrie',
     type: 'multiple_choice',
     prompt: 'Un segment [AB] mesure 10 cm. À quelle distance du point A se trouve son milieu I ?',
@@ -398,6 +437,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Le milieu d\'un segment',
     explanation: 'Le milieu partage le segment en deux parties égales. La moitié de 10 cm est 5 cm.',
     foxTip: 'Le milieu partage un segment en deux parts exactement égales : calcule la moitié de la longueur totale !',
+    postAnswerMnemonic: 'Point pile au centre = longueur coupée en deux : 10 ÷ 2 = 5 cm de chaque côté !',
   },
 
   // ==========================================
@@ -406,6 +446,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
   {
     id: 'geom_cm1_polygones_1',
     level: 'CM1',
+    notionId: 'cm1_ma_geom',
     category: 'maths_geometrie',
     type: 'multiple_choice',
     prompt: 'Comment s\'appelle un polygone qui possède 6 côtés (comme la silhouette de la France) ?',
@@ -415,10 +456,12 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Le nom des polygones selon le nombre de côtés',
     explanation: '3 côtés = triangle, 4 = quadrilatère, 5 = pentagone, 6 = hexagone, 8 = octogone.',
     foxTip: 'Pense au surnom célèbre donné à la France en géographie à cause de sa forme à 6 côtés !',
+    postAnswerMnemonic: '« Hexa » signifie 6 en grec : la France s\'appelle l\'Hexagone grâce à ses 6 grands bords !',
   },
   {
     id: 'geom_cm1_pentagone_1',
     level: 'CM1',
+    notionId: 'cm1_ma_geom',
     category: 'maths_geometrie',
     type: 'multiple_choice',
     prompt: 'Combien de côtés possède un pentagone ?',
@@ -432,6 +475,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
   {
     id: 'geom_cm1_triangles_eq',
     level: 'CM1',
+    notionId: 'cm1_ma_geom',
     category: 'maths_geometrie',
     type: 'geometry_identification',
     prompt: 'Comment appelle-t-on un triangle dont les 3 côtés ont exactement la même longueur ?',
@@ -446,6 +490,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
   {
     id: 'geom_cm1_triangle_isocele',
     level: 'CM1',
+    notionId: 'cm1_ma_geom',
     category: 'maths_geometrie',
     type: 'multiple_choice',
     prompt: 'Quelle est la particularité d\'un triangle isocèle ?',
@@ -455,10 +500,12 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Le triangle isocèle',
     explanation: 'Un triangle isocèle possède au moins 2 côtés de même longueur et 2 angles égaux.',
     foxTip: 'Isocèle = 2 jambes de la même longueur !',
+    postAnswerMnemonic: '« Iso » = égal : un triangle isocèle tient debout sur 2 jambes de taille identique !',
   },
   {
     id: 'geom_cm1_cercle_diametre',
     level: 'CM1',
+    notionId: 'cm1_ma_cercle_sym_solides',
     category: 'maths_geometrie',
     type: 'geometry_identification',
     prompt: 'Un cercle a un rayon de 4 cm (écartement du compas). Combien mesure son diamètre ?',
@@ -469,10 +516,12 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Rayon et diamètre du cercle',
     explanation: 'Le diamètre traverse tout le cercle en passant par le centre : Diamètre = 2 × Rayon = 2 × 4 = 8 cm.',
     foxTip: 'Le diamètre traverse tout le cercle en passant par le centre : il vaut toujours le double du rayon !',
+    postAnswerMnemonic: 'Mot plus long = mesure double : le diamètre vaut toujours deux fois le rayon (2 × 4 = 8 cm) !',
   },
   {
     id: 'geom_cm1_perim_rect',
     level: 'CM1',
+    notionId: 'cm1_ma_perimetre_aire',
     category: 'maths_geometrie',
     type: 'multiple_choice',
     prompt: 'Calcule le périmètre de ce rectangle de longueur 7 cm et de largeur 3 cm :',
@@ -483,10 +532,12 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Périmètre du rectangle',
     explanation: 'Périmètre = (Longueur + largeur) × 2 = (7 + 3) × 2 = 10 × 2 = 20 cm.',
     foxTip: 'Formule du périmètre d\'un rectangle : additionne une longueur et une largeur, puis multiplie le total par 2 !',
+    postAnswerMnemonic: 'Demi-contour × 2 : on additionne 7 + 3 = 10, puis on double pour tout le tour → 20 cm !',
   },
   {
     id: 'geom_cm1_symetrie_rect',
     level: 'CM1',
+    notionId: 'cm1_ma_cercle_sym_solides',
     category: 'maths_geometrie',
     type: 'geometry_identification',
     prompt: 'Attention au piège : combien d\'axes de symétrie possède un rectangle (qui n\'est pas un carré) ?',
@@ -505,6 +556,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
   {
     id: 'geom_cm2_angles_1',
     level: 'CM2',
+    notionId: 'cm2_ma_angles_droites',
     category: 'maths_geometrie',
     type: 'multiple_choice',
     prompt: 'Comment appelle-t-on un angle plus petit qu\'un angle droit (inférieur à 90°) ?',
@@ -514,11 +566,12 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Angles aigus, droits et obtus',
     explanation: 'Plus petit que 90° = angle aigu (pointu). Égal à 90° = angle droit. Plus grand que 90° = angle obtus.',
     foxTip: 'Pense à un mot de la même famille que « aiguille » : un angle pointu et plus serré que l\'angle droit !',
-    postAnswerMnemonic: 'Angle pointu comme une aiguille = angle AIGU (< 90°) !',
+    postAnswerMnemonic: 'Aigu rime avec aiguille : un coin plus serré que l\'équerre (< 90°) !',
   },
   {
     id: 'geom_cm2_angles_2',
     level: 'CM2',
+    notionId: 'cm2_ma_angles_droites',
     category: 'maths_geometrie',
     type: 'multiple_choice',
     prompt: 'Comment appelle-t-on un angle plus ouvert qu\'un angle droit (entre 90° et 180°) ?',
@@ -532,6 +585,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
   {
     id: 'geom_cm2_aire_rect_1',
     level: 'CM2',
+    notionId: 'cm2_ma_perimetres_aires',
     category: 'maths_geometrie',
     type: 'multiple_choice',
     prompt: 'Quelle est l\'aire de ce rectangle de longueur 9 cm et de largeur 4 cm ?',
@@ -546,6 +600,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
   {
     id: 'geom_cm2_cercle_rayon_1',
     level: 'CM2',
+    notionId: 'cm2_ma_symetrie_solides',
     category: 'maths_geometrie',
     type: 'geometry_identification',
     prompt: 'Pour tracer un cercle de 14 cm de diamètre, de combien dois-tu écarter les branches de ton compas (le rayon) ?',
@@ -556,10 +611,12 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Écartement du compas = Rayon',
     explanation: 'L\'écartement du compas correspond au rayon, qui est la moitié du diamètre : 14 ÷ 2 = 7 cm.',
     foxTip: 'Attention : le compas se règle sur le RAYON (la moitié du diamètre) !',
+    postAnswerMnemonic: 'Pointe au centre, mine sur le bord : on règle l\'ouverture sur la demi-largeur (14 ÷ 2 = 7 cm) !',
   },
   {
     id: 'geom_cm2_droites_prop_1',
     level: 'CM2',
+    notionId: 'cm2_ma_angles_droites',
     category: 'maths_geometrie',
     type: 'geometry_identification',
     prompt: 'Propriété géométrique : si deux droites sont toutes les deux perpendiculaires à une même troisième droite, alors elles sont :',
@@ -570,10 +627,12 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Théorème des perpendiculaires à une même droite',
     explanation: 'Si deux droites forment chacune un angle droit avec la même droite (comme les barreaux d\'une échelle), elles sont parallèles entre elles !',
     foxTip: 'Imagine les barreaux d\'une échelle : perpendiculaires au montant, donc parallèles entre eux !',
+    postAnswerMnemonic: 'Règle de l\'échelle : deux perpendiculaires à un même montant ne se croisent jamais, elles sont parallèles !',
   },
   {
     id: 'geom_cm2_pyramide_1',
     level: 'CM2',
+    notionId: 'cm2_ma_symetrie_solides',
     category: 'maths_geometrie',
     type: 'multiple_choice',
     prompt: 'Combien de faces possède au total une pyramide à base carrée (comme en Égypte) ?',
@@ -587,6 +646,7 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
   {
     id: 'geom_cm2_triangle_aire_1',
     level: 'CM2',
+    notionId: 'cm2_ma_perimetres_aires',
     category: 'maths_geometrie',
     type: 'geometry_identification',
     prompt: 'Un triangle rectangle est la moitié d\'un rectangle de 6 cm sur 4 cm. Quelle est l\'aire de ce triangle rectangle ?',
@@ -597,5 +657,6 @@ export const MATH_GEOMETRY_QUESTIONS: Question[] = [
     ruleTitle: 'Aire du triangle rectangle',
     explanation: 'L\'aire du rectangle entier serait 6 × 4 = 24 cm². Le triangle rectangle en est la moitié : 24 ÷ 2 = 12 cm².',
     foxTip: 'Calcule d\'abord l\'aire du rectangle entier (Longueur × largeur), puis divise par 2 pour avoir la moitié !',
+    postAnswerMnemonic: 'Formule clé : (base × hauteur) ÷ 2 — on multiplie les 2 côtés de l\'angle droit puis on coupe en deux !',
   },
 ];

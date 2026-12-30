@@ -62,6 +62,20 @@ function formatAnswerDisplay(answer: any, question: Question, isCorrectSide: boo
   return String(answer);
 }
 
+function cleanTipPrefix(raw?: string): string {
+  if (!raw) return '';
+  let text = raw.trim();
+  let prev = '';
+  while (text !== prev) {
+    prev = text;
+    text = text
+      .replace(/^Astuce(\s+(du renard|de Kitsune|magique))?\s*:\s*/i, '')
+      .replace(/^Indice(\s+clé)?\s*:\s*/i, '')
+      .trim();
+  }
+  return text;
+}
+
 function getCompactMcqOptions(question: Question, reducedDistractors: boolean): string[] {
   if (!question.options || question.options.length === 0) return [];
   if (!reducedDistractors || question.options.length !== 4) {
@@ -158,555 +172,575 @@ export const RemediationView: React.FC<RemediationViewProps> = ({
       ? computeCharDiff(String(userAnswer ?? ''), String(question.correctAnswer ?? ''))
       : null;
 
+  const hasRichVisual = Boolean(question.geometryPayload || question.europeMapPayload);
+
+  // Découplage propre postAnswerMnemonic / foxTip dans l'onglet Règle rapide
+  const postMnemonic = question.postAnswerMnemonic?.trim() || '';
+  const cleanedFoxTip = useMemo(() => {
+    if (postMnemonic) return '';
+    if (question.type === 'dictation_input') return '';
+    const raw = question.foxTip?.trim() || '';
+    if (!raw || raw.endsWith('?')) return '';
+    return cleanTipPrefix(raw);
+  }, [postMnemonic, question.type, question.foxTip]);
+
+  const verdictBlock = dictationDiff ? (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      {/* Ta saisie (diff lettre-par-lettre) */}
+      <div className="px-3 py-2 rounded-xl bg-rose-50/75 border border-rose-200 flex flex-col gap-1">
+        <span className="text-[11px] font-extrabold text-rose-700 flex items-center gap-1.5">
+          <XCircle className="w-3.5 h-3.5 flex-shrink-0" />
+          Ta saisie
+        </span>
+        <div className="flex flex-wrap items-center gap-0.5 font-mono text-sm sm:text-base font-black leading-snug">
+          {dictationDiff.userSegments.map((seg, idx) => {
+            if (seg.char === ' ') {
+              return (
+                <span key={`u_${idx}`} className="inline-block w-2" aria-hidden="true">
+                  &nbsp;
+                </span>
+              );
+            }
+            const cls =
+              seg.status === 'equal'
+                ? 'bg-emerald-100 text-emerald-900 px-1 rounded'
+                : seg.status === 'accent'
+                ? 'bg-amber-200 text-amber-950 px-1 rounded underline decoration-amber-600'
+                : 'bg-rose-200 text-rose-950 px-1 rounded line-through';
+            return (
+              <span key={`u_${idx}`} className={cls}>
+                {seg.char}
+              </span>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Bonne réponse (repères des lettres manquantes / accents) */}
+      <div className="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 flex flex-col gap-1">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <span className="text-[11px] font-extrabold text-emerald-700 flex items-center gap-1.5">
+            <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
+            Bonne orthographe
+          </span>
+          <div className="flex items-center gap-2 text-[10px] font-bold text-slate-600">
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2 h-2 rounded bg-emerald-200 border border-emerald-500 inline-block" />
+              Oubli
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2 h-2 rounded bg-amber-200 border border-amber-500 inline-block" />
+              Accent
+            </span>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-0.5 font-mono text-sm sm:text-base font-black leading-snug">
+          {dictationDiff.expectedSegments.map((seg, idx) => {
+            if (seg.char === ' ') {
+              return (
+                <span key={`e_${idx}`} className="inline-block w-2" aria-hidden="true">
+                  &nbsp;
+                </span>
+              );
+            }
+            const cls =
+              seg.status === 'equal'
+                ? 'text-emerald-900 px-0.5'
+                : seg.status === 'accent'
+                ? 'bg-amber-200 text-amber-950 px-1 rounded ring-1 ring-amber-400'
+                : 'bg-emerald-200 text-emerald-950 px-1 rounded ring-1 ring-emerald-500 underline';
+            return (
+              <span key={`e_${idx}`} className={cls}>
+                {seg.char}
+              </span>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  ) : (
+    <div
+      className={`grid gap-2 ${
+        hasRichVisual ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'
+      }`}
+    >
+      {/* Ta réponse */}
+      <div className="px-3 py-2 rounded-xl bg-rose-50/90 border border-rose-200 flex items-center justify-between gap-2 min-h-[44px]">
+        <span className="text-[11px] font-extrabold text-rose-700 flex items-center gap-1.5 shrink-0">
+          <XCircle className="w-3.5 h-3.5 flex-shrink-0" />
+          Ta réponse
+        </span>
+        <span className="text-sm sm:text-base font-bold text-rose-950 line-through break-words text-right">
+          {formatAnswerDisplay(userAnswer, question, false)}
+        </span>
+      </div>
+
+      {/* Bonne réponse */}
+      <div className="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 flex items-center justify-between gap-2 min-h-[44px]">
+        <span className="text-[11px] font-extrabold text-emerald-700 flex items-center gap-1.5 shrink-0">
+          <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
+          Bonne réponse
+        </span>
+        <span className="text-sm sm:text-base font-black text-emerald-950 break-words text-right">
+          {formatAnswerDisplay(question.correctAnswer, question, true)}
+        </span>
+      </div>
+    </div>
+  );
+
+  const remediationTabsPanel = (
+    <div className="flex flex-col gap-2.5">
+      {/* Commutateur d'onglets disponible pour TOUS les niveaux */}
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div
+          className="inline-flex flex-wrap p-1 rounded-xl bg-slate-100 border border-slate-200 gap-1"
+          role="tablist"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'rule'}
+            onClick={() => setActiveTab('rule')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all flex items-center gap-1.5 ${
+              activeTab === 'rule'
+                ? 'bg-white text-slate-900 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <GraduationCap className="w-3.5 h-3.5 text-amber-600" />
+            <span>Règle rapide</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'memo'}
+            onClick={() => setActiveTab('memo')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all flex items-center gap-1.5 ${
+              activeTab === 'memo'
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'text-indigo-700 hover:bg-indigo-50'
+            }`}
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>{isCollege ? 'Fiche Méthode' : 'Fiche Mémo'}</span>
+            {wasRepeatedCm1Lacune && (
+              <span className="text-[10px] bg-amber-300 text-slate-950 px-1.5 py-0.5 rounded-full font-black">
+                Prioritaire
+              </span>
+            )}
+          </button>
+
+          {miniCheckQuestion && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'minicheck'}
+              onClick={() => setActiveTab('minicheck')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all flex items-center gap-1.5 ${
+                activeTab === 'minicheck'
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : wasRepeatedCm1Lacune
+                  ? 'bg-amber-100 text-amber-950 border border-amber-300 hover:bg-amber-200'
+                  : 'text-emerald-800 hover:bg-emerald-50'
+              }`}
+            >
+              <Zap className="w-3.5 h-3.5" />
+              <span>Tester sur un exemple proche</span>
+              {miniResult === 'correct' && (
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-200" />
+              )}
+            </button>
+          )}
+        </div>
+
+        {activeTab === 'memo' && (
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => speakText(buildLessonSheetSpeechText(lessonSheet))}
+              className="text-xs font-extrabold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition-colors"
+            >
+              <Volume2 className="w-3.5 h-3.5" />
+              <span>Écouter</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                stopSpeech();
+                onOpenCm1SheetModal(lessonSheet);
+              }}
+              className="text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition-colors"
+              title="Ouvrir la fiche en grand"
+            >
+              <Maximize2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* CONTENU ONGLET 1 : RÈGLE RAPIDE */}
+      {activeTab === 'rule' && (
+        <div
+          className={`p-3.5 sm:p-4 rounded-2xl border flex flex-col gap-2.5 ${
+            isCollege
+              ? 'bg-indigo-50/40 border-indigo-200'
+              : 'bg-amber-50/75 border-amber-200'
+          }`}
+          title={`${comp.sourceRef} (${comp.code})`}
+        >
+          <div className="flex items-center gap-2">
+            <GraduationCap
+              className={`w-4 h-4 flex-shrink-0 ${
+                isCollege ? 'text-indigo-700' : 'text-amber-700'
+              }`}
+            />
+            <span
+              className={`text-xs font-black uppercase tracking-wider ${
+                isCollege ? 'text-indigo-900' : 'text-amber-900'
+              }`}
+            >
+              {question.ruleTitle || 'Règle à retenir'}
+            </span>
+          </div>
+
+          <p className="text-sm sm:text-base text-slate-900 font-semibold leading-relaxed">
+            {question.explanation}
+          </p>
+
+          {(postMnemonic || cleanedFoxTip) && (
+            <div
+              className={`pt-2 border-t text-xs sm:text-sm font-extrabold flex flex-col gap-1.5 ${
+                isCollege
+                  ? 'border-indigo-200/80 text-indigo-900'
+                  : 'border-amber-200 text-orange-800'
+              }`}
+            >
+              {postMnemonic ? (
+                <div className="flex items-start gap-2">
+                  <Sparkles className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <span className="mr-1">Moyen mnémotechnique :</span>
+                    <span className="font-bold">{postMnemonic}</span>
+                  </div>
+                </div>
+              ) : (
+                cleanedFoxTip && (
+                  <div className="flex items-start gap-2">
+                    <Sparkles className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <span className="mr-1">
+                        {level === '3EME'
+                          ? 'Point méthode Brevet :'
+                          : isCollege
+                          ? 'Point méthode :'
+                          : 'Astuce de Kitsune :'}
+                      </span>
+                      <span className="font-bold">{cleanedFoxTip}</span>
+                    </div>
+                  </div>
+                )
+              )}
+            </div>
+          )}
+
+          <div
+            className={`pt-2 border-t flex items-center justify-between gap-2 flex-wrap ${
+              isCollege ? 'border-indigo-200/70' : 'border-amber-200/70'
+            }`}
+          >
+            <span className="text-xs font-bold text-slate-600 truncate">
+              {lessonSheet.icon} Fiche liée : <strong>{lessonSheet.title}</strong>
+            </span>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setActiveTab('memo')}
+                className="text-xs font-extrabold text-indigo-700 hover:text-indigo-900 whitespace-nowrap underline"
+              >
+                Voir la fiche →
+              </button>
+              {miniCheckQuestion && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('minicheck')}
+                  className="text-xs font-extrabold text-emerald-700 hover:text-emerald-900 whitespace-nowrap flex items-center gap-1"
+                >
+                  <Zap className="w-3.5 h-3.5" />
+                  <span>Tester (optionnel)</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CONTENU ONGLET 2 : FICHE MÉMO EMBARQUÉE EN GRILLE 2 COLONNES (TOUS NIVEAUX) */}
+      {activeTab === 'memo' && (
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2 px-0.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-base flex-shrink-0">{lessonSheet.icon}</span>
+              <h4 className="text-sm sm:text-base font-black text-indigo-950 truncate">
+                {lessonSheet.title}
+              </h4>
+            </div>
+            {lessonSheet.isAutoSynthesized && (
+              <span className="text-[10px] font-bold bg-sky-50 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-full flex-shrink-0">
+                Synthèse rapide
+              </span>
+            )}
+          </div>
+          <Cm1LessonSheetBody sheet={lessonSheet} compact={true} layout="two-col" />
+        </div>
+      )}
+
+      {/* CONTENU ONGLET 3 : MINI-VÉRIFICATION ACTIVE IMMÉDIATE (ZÉRO SCROLL, ZÉRO MALUS) */}
+      {activeTab === 'minicheck' && miniCheckQuestion && (
+        <div className="p-3.5 rounded-2xl border-2 border-emerald-200 bg-emerald-50/40 flex flex-col gap-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-full">
+                <Zap className="w-3 h-3" />
+                Exemple proche • Sans malus
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                speakText(miniCheckQuestion.textToSpeak || miniCheckQuestion.prompt)
+              }
+              className="text-xs font-extrabold bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-lg flex items-center gap-1 transition-colors flex-shrink-0"
+              title="Écouter l'exemple proche"
+            >
+              <Volume2 className="w-3.5 h-3.5" />
+              <span>Écouter</span>
+            </button>
+          </div>
+
+          <p className="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
+            {miniCheckQuestion.prompt}
+          </p>
+
+          {/* FORMAT COMPACT 1 : QCM EN GRILLE 2 COLONNES */}
+          {miniCheckQuestion.type === 'multiple_choice' && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {miniCheckMcqOptions.map((opt) => {
+                const isCorrectOpt = opt === String(miniCheckQuestion.correctAnswer);
+                const isPicked = miniSelectedAnswer === opt;
+                let btnClass =
+                  'bg-white hover:bg-emerald-50 border-slate-200 hover:border-emerald-400 text-slate-900';
+
+                if (miniResult !== 'idle') {
+                  if (isCorrectOpt) {
+                    btnClass =
+                      'bg-emerald-100 border-emerald-500 text-emerald-950 ring-1 ring-emerald-400';
+                  } else if (isPicked) {
+                    btnClass = 'bg-rose-100 border-rose-400 text-rose-950 line-through';
+                  } else {
+                    btnClass = 'bg-slate-50 border-slate-200 text-slate-400';
+                  }
+                }
+
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    disabled={miniResult !== 'idle'}
+                    onClick={() => handleMiniCheckSubmit(opt)}
+                    className={`min-h-[44px] px-3 py-2 rounded-xl border-2 text-left text-xs sm:text-sm font-bold transition-all active:scale-[0.98] ${btnClass}`}
+                  >
+                    {opt}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* FORMAT COMPACT 2 : SAISIE NUMÉRIQUE SUR UNE LIGNE */}
+          {miniCheckQuestion.type === 'numeric_input' && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleMiniCheckSubmit(miniNumericInput);
+              }}
+              className="flex items-center gap-2"
+            >
+              <input
+                type="text"
+                inputMode={miniCheckQuestion.allowDecimal === false ? 'numeric' : 'decimal'}
+                value={miniNumericInput}
+                disabled={miniResult !== 'idle'}
+                onChange={(e) => setMiniNumericInput(e.target.value)}
+                placeholder="Ta réponse..."
+                className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl border-2 border-slate-300 focus:border-emerald-500 bg-white text-base font-black text-slate-900 outline-none disabled:bg-slate-100"
+              />
+              {miniCheckQuestion.numericUnit && (
+                <span className="text-sm font-black text-slate-700 px-1">
+                  {miniCheckQuestion.numericUnit}
+                </span>
+              )}
+              <button
+                type="submit"
+                disabled={miniResult !== 'idle' || !miniNumericInput.trim()}
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white font-black text-sm transition-colors whitespace-nowrap"
+              >
+                Vérifier
+              </button>
+            </form>
+          )}
+
+          {/* RETOUR IMMÉDIAT BIENVEILLANT */}
+          {miniResult === 'correct' && (
+            <div className="p-2.5 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-950 flex items-start gap-2.5">
+              <CheckCircle2 className="w-5 h-5 text-emerald-700 flex-shrink-0 mt-0.5" />
+              <div className="flex flex-col gap-0.5 text-xs sm:text-sm">
+                <div className="font-black flex items-center gap-1.5 flex-wrap">
+                  <span>Bravo, tu viens d&apos;appliquer la règle !</span>
+                  <span className="inline-flex items-center gap-1 text-[11px] bg-amber-300 text-slate-950 px-2 py-0.5 rounded-full font-black">
+                    <Star className="w-3 h-3 fill-slate-950" />
+                    +1 étoile d&apos;effort
+                  </span>
+                </div>
+                <span className="text-emerald-900/90 font-medium">
+                  On la reverra tranquillement demain pour valider la mémorisation.
+                </span>
+              </div>
+            </div>
+          )}
+
+          {miniResult === 'wrong' && (
+            <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-slate-900 flex items-start gap-2.5">
+              <Sparkles className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+              <div className="flex flex-col gap-0.5 text-xs sm:text-sm">
+                <span className="font-black text-amber-950">
+                  Pas de souci (zéro malus) ! Bonne réponse :{' '}
+                  <span className="text-emerald-800">
+                    {String(miniCheckQuestion.correctAnswer)}
+                    {miniCheckQuestion.numericUnit ? ` ${miniCheckQuestion.numericUnit}` : ''}
+                  </span>
+                </span>
+                <span className="text-slate-700 font-medium line-clamp-2">
+                  {miniCheckQuestion.explanation}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
   const card = (
     <div
       className={`w-full bg-white shadow-xl flex flex-col overflow-hidden ${
         zenAnimations ? '' : 'animate-scale-up'
       } ${
         isCollege
-          ? 'max-h-[calc(100dvh-96px)] rounded-xl border border-slate-300'
-          : 'max-h-[calc(100dvh-164px)] rounded-3xl border-2 border-rose-200'
+          ? 'max-h-[calc(100dvh-84px)] rounded-xl border border-slate-300'
+          : 'max-h-[calc(100dvh-112px)] rounded-3xl border-2 border-rose-200'
       }`}
     >
       {/* ================================================================
-          ZONE 1 : EN-TÊTE COMPACT (~56 px) + RAPPEL CONCIS DE L'ÉNONCÉ
+          ZONE 1 : EN-TÊTE COMPACT (~48 px MAX) + RAPPEL 1 LIGNE DE L'ÉNONCÉ
          ================================================================ */}
       <div
-        className={`shrink-0 px-4 sm:px-6 py-3 border-b flex flex-col gap-2 ${
+        className={`shrink-0 px-4 sm:px-5 py-2 border-b flex items-center justify-between gap-2.5 flex-wrap sm:flex-nowrap ${
           isCollege
             ? 'bg-slate-50 border-slate-200'
             : 'bg-rose-50/70 border-rose-100'
         }`}
       >
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div
-              className={`p-2 rounded-xl flex-shrink-0 ${
-                isCollege
-                  ? 'bg-indigo-100 text-indigo-700'
-                  : 'bg-rose-100 text-rose-600'
-              }`}
-            >
-              <ShieldAlert className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <h3
-                className={`text-base sm:text-lg font-black leading-tight truncate ${
-                  isCollege ? 'text-slate-900' : 'text-rose-700'
-                }`}
-              >
-                {isCollege ? 'Point méthode' : 'Oups, petit piège !'}
-              </h3>
-              <p className="text-xs text-slate-500 truncate">
-                {isCollege
-                  ? 'Analyse la correction et la règle ci-dessous avant de poursuivre.'
-                  : 'Regarde bien la correction pour ne plus tomber dans le panneau.'}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onSpeakRemediation(question)}
-            className={`shrink-0 flex items-center gap-1.5 text-xs font-extrabold px-3 py-2 rounded-xl transition-all active:scale-95 shadow-sm ${
+        <div className="flex items-center gap-2 shrink-0">
+          <div
+            className={`p-1.5 rounded-lg flex-shrink-0 ${
               isCollege
-                ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
-                : 'bg-white hover:bg-rose-50 text-slate-800 border border-slate-200'
+                ? 'bg-indigo-100 text-indigo-700'
+                : 'bg-rose-100 text-rose-600'
             }`}
           >
-            <Volume2 className="w-4 h-4" />
-            <span className="hidden sm:inline">Tout réécouter</span>
-          </button>
+            <ShieldAlert className="w-4 h-4" />
+          </div>
+          <h3
+            className={`text-sm sm:text-base font-black leading-tight whitespace-nowrap ${
+              isCollege ? 'text-slate-900' : 'text-rose-700'
+            }`}
+          >
+            {isCollege ? 'Point méthode' : 'Oups, petit piège !'}
+          </h3>
         </div>
 
-        {/* Rappel compact de l'énoncé (1 à 2 lignes max) */}
+        {/* Rappel de l'énoncé sur 1 ligne avec title complet au survol */}
         <div
-          className="bg-white/90 px-3 py-1.5 rounded-xl border border-slate-200/80 text-xs sm:text-sm font-bold text-slate-800 line-clamp-2"
+          className="order-3 sm:order-2 w-full sm:w-auto sm:flex-1 min-w-0 bg-white/90 px-2.5 py-1 rounded-lg border border-slate-200/80 text-xs sm:text-sm font-bold text-slate-800 line-clamp-1"
           title={question.prompt}
         >
-          <span className="text-[10px] font-black uppercase text-slate-400 mr-2">Énoncé</span>
+          <span className="text-[10px] font-black uppercase text-slate-400 mr-1.5">Énoncé</span>
           {question.prompt}
         </div>
+
+        <button
+          type="button"
+          onClick={() => onSpeakRemediation(question)}
+          className={`order-2 sm:order-3 shrink-0 flex items-center gap-1.5 text-xs font-extrabold px-2.5 py-1.5 rounded-lg transition-all active:scale-95 shadow-sm ${
+            isCollege
+              ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+              : 'bg-white hover:bg-rose-50 text-slate-800 border border-slate-200'
+          }`}
+        >
+          <Volume2 className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">Tout réécouter</span>
+        </button>
       </div>
 
       {/* ================================================================
-          ZONE 2 : CORPS EN 2 COLONNES SUR LG+ (DÉFILABLE SI CONTENU RICHE)
+          ZONE 2 : BANDEAU VERDICT + REMÉDIATION 100 % LARGEUR
+          (ou rail latéral compact 4/12 + 8/12 pour géométrie / carte)
          ================================================================ */}
-      <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          {/* COLONNE GAUCHE (5/12) : COMPARAISON + FIGURE / CARTE BORNÉE */}
-          <div className="lg:col-span-5 flex flex-col gap-3">
-            {dictationDiff ? (
-              <div className="flex flex-col gap-2.5">
-                {/* Ta saisie (diff lettre-par-lettre) */}
-                <div className="p-3 rounded-xl bg-rose-50/70 border border-rose-200 flex flex-col gap-1.5">
-                  <span className="text-[11px] font-extrabold text-rose-700 flex items-center gap-1.5">
-                    <XCircle className="w-3.5 h-3.5 flex-shrink-0" />
-                    Ta saisie (comparaison lettre par lettre)
-                  </span>
-                  <div className="flex flex-wrap items-center gap-0.5 font-mono text-base sm:text-lg font-black leading-snug">
-                    {dictationDiff.userSegments.map((seg, idx) => {
-                      if (seg.char === ' ') {
-                        return (
-                          <span key={`u_${idx}`} className="inline-block w-2.5" aria-hidden="true">
-                            &nbsp;
-                          </span>
-                        );
-                      }
-                      const cls =
-                        seg.status === 'equal'
-                          ? 'bg-emerald-100 text-emerald-900 px-1 rounded'
-                          : seg.status === 'accent'
-                          ? 'bg-amber-200 text-amber-950 px-1 rounded underline decoration-amber-600'
-                          : 'bg-rose-200 text-rose-950 px-1 rounded line-through';
-                      return (
-                        <span key={`u_${idx}`} className={cls}>
-                          {seg.char}
-                        </span>
-                      );
-                    })}
-                  </div>
+      <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-3">
+        {hasRichVisual ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+            {/* RAIL LATÉRAL COMPACT (4/12) : VERDICT + VISUEL BORNÉ À 210 px */}
+            <div className="lg:col-span-4 flex flex-col gap-2.5">
+              {verdictBlock}
+              {question.geometryPayload && (
+                <div className="w-full max-h-[210px] overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 p-1 flex items-center justify-center">
+                  <GeometryFigure payload={question.geometryPayload} compact={true} />
                 </div>
-
-                {/* Bonne réponse (repères des lettres manquantes / accents) */}
-                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 flex flex-col gap-1.5">
-                  <span className="text-[11px] font-extrabold text-emerald-700 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
-                    Bonne orthographe
-                  </span>
-                  <div className="flex flex-wrap items-center gap-0.5 font-mono text-base sm:text-lg font-black leading-snug">
-                    {dictationDiff.expectedSegments.map((seg, idx) => {
-                      if (seg.char === ' ') {
-                        return (
-                          <span key={`e_${idx}`} className="inline-block w-2.5" aria-hidden="true">
-                            &nbsp;
-                          </span>
-                        );
-                      }
-                      const cls =
-                        seg.status === 'equal'
-                          ? 'text-emerald-900 px-0.5'
-                          : seg.status === 'accent'
-                          ? 'bg-amber-200 text-amber-950 px-1 rounded ring-1 ring-amber-400'
-                          : 'bg-emerald-200 text-emerald-950 px-1 rounded ring-1 ring-emerald-500 underline';
-                      return (
-                        <span key={`e_${idx}`} className={cls}>
-                          {seg.char}
-                        </span>
-                      );
-                    })}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 pt-1 text-[10px] font-bold text-slate-600">
-                    <span className="inline-flex items-center gap-1">
-                      <span className="w-2.5 h-2.5 rounded bg-emerald-200 border border-emerald-500 inline-block" />
-                      Lettre oubliée / à corriger
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <span className="w-2.5 h-2.5 rounded bg-amber-200 border border-amber-500 inline-block" />
-                      Accent
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
-                {/* Ta réponse */}
-                <div className="p-3 rounded-xl bg-rose-50/90 border border-rose-200 flex flex-col gap-0.5">
-                  <span className="text-[11px] font-extrabold text-rose-700 flex items-center gap-1.5">
-                    <XCircle className="w-3.5 h-3.5 flex-shrink-0" />
-                    Ta réponse
-                  </span>
-                  <span className="text-sm sm:text-base font-bold text-rose-950 line-through break-words">
-                    {formatAnswerDisplay(userAnswer, question, false)}
-                  </span>
-                </div>
-
-                {/* Bonne réponse */}
-                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 flex flex-col gap-0.5">
-                  <span className="text-[11px] font-extrabold text-emerald-700 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
-                    Bonne réponse
-                  </span>
-                  <span className="text-base sm:text-lg font-black text-emerald-950 break-words">
-                    {formatAnswerDisplay(question.correctAnswer, question, true)}
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* Figure géométrique compacte si présente */}
-            {question.geometryPayload && (
-              <div className="w-full">
-                <GeometryFigure payload={question.geometryPayload} compact={true} />
-              </div>
-            )}
-
-            {/* Carte d'Europe corrigée bornée en hauteur si présente */}
-            {question.europeMapPayload && (
-              <div className="w-full max-h-[240px] overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-1">
-                <EuropeMap
-                  payload={question.europeMapPayload}
-                  disabled={true}
-                  showSolution={true}
-                />
-              </div>
-            )}
-          </div>
-
-          {/* COLONNE DROITE (7/12) : RÈGLE RAPIDE / FICHE MÉMO / MINI-TEST ACTIF */}
-          <div className="lg:col-span-7 flex flex-col gap-3">
-            {/* Commutateur d'onglets disponible pour TOUS les niveaux */}
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div
-                className="inline-flex flex-wrap p-1 rounded-xl bg-slate-100 border border-slate-200 gap-1"
-                role="tablist"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'rule'}
-                  onClick={() => setActiveTab('rule')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all flex items-center gap-1.5 ${
-                    activeTab === 'rule'
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <GraduationCap className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Règle rapide</span>
-                </button>
-
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'memo'}
-                  onClick={() => setActiveTab('memo')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all flex items-center gap-1.5 ${
-                    activeTab === 'memo'
-                      ? 'bg-indigo-600 text-white shadow-sm'
-                      : 'text-indigo-700 hover:bg-indigo-50'
-                  }`}
-                >
-                  <BookOpen className="w-3.5 h-3.5" />
-                  <span>{isCollege ? 'Fiche Méthode' : 'Fiche Mémo'}</span>
-                  {wasRepeatedCm1Lacune && (
-                    <span className="text-[10px] bg-amber-300 text-slate-950 px-1.5 py-0.5 rounded-full font-black">
-                      Prioritaire
-                    </span>
-                  )}
-                </button>
-
-                {miniCheckQuestion && (
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === 'minicheck'}
-                    onClick={() => setActiveTab('minicheck')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all flex items-center gap-1.5 ${
-                      activeTab === 'minicheck'
-                        ? 'bg-emerald-600 text-white shadow-sm'
-                        : wasRepeatedCm1Lacune
-                        ? 'bg-amber-100 text-amber-950 border border-amber-300 hover:bg-amber-200'
-                        : 'text-emerald-800 hover:bg-emerald-50'
-                    }`}
-                  >
-                    <Zap className="w-3.5 h-3.5" />
-                    <span>Tester sur un exemple proche</span>
-                    {miniResult === 'correct' && (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-200" />
-                    )}
-                  </button>
-                )}
-              </div>
-
-              {activeTab === 'memo' && (
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => speakText(buildLessonSheetSpeechText(lessonSheet))}
-                    className="text-xs font-extrabold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition-colors"
-                  >
-                    <Volume2 className="w-3.5 h-3.5" />
-                    <span>Écouter</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      stopSpeech();
-                      onOpenCm1SheetModal(lessonSheet);
-                    }}
-                    className="text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition-colors"
-                    title="Ouvrir la fiche en grand"
-                  >
-                    <Maximize2 className="w-3.5 h-3.5" />
-                  </button>
+              )}
+              {question.europeMapPayload && (
+                <div className="w-full max-h-[210px] overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-1">
+                  <EuropeMap
+                    payload={question.europeMapPayload}
+                    disabled={true}
+                    showSolution={true}
+                  />
                 </div>
               )}
             </div>
 
-            {/* CONTENU ONGLET 1 : RÈGLE RAPIDE */}
-            {activeTab === 'rule' && (
-              <div
-                className={`p-4 sm:p-5 rounded-2xl border flex flex-col gap-3 ${
-                  isCollege
-                    ? 'bg-indigo-50/40 border-indigo-200'
-                    : 'bg-amber-50/75 border-amber-200'
-                }`}
-                title={`${comp.sourceRef} (${comp.code})`}
-              >
-                <div className="flex items-center gap-2">
-                  <GraduationCap
-                    className={`w-4 h-4 flex-shrink-0 ${
-                      isCollege ? 'text-indigo-700' : 'text-amber-700'
-                    }`}
-                  />
-                  <span
-                    className={`text-xs font-black uppercase tracking-wider ${
-                      isCollege ? 'text-indigo-900' : 'text-amber-900'
-                    }`}
-                  >
-                    {question.ruleTitle || 'Règle à retenir'}
-                  </span>
-                </div>
-
-                <p className="text-sm sm:text-base text-slate-900 font-semibold leading-relaxed">
-                  {question.explanation}
-                </p>
-
-                {(question.postAnswerMnemonic || question.foxTip) && (
-                  <div
-                    className={`pt-2.5 border-t text-xs sm:text-sm font-extrabold flex flex-col gap-2 ${
-                      isCollege
-                        ? 'border-indigo-200/80 text-indigo-900'
-                        : 'border-amber-200 text-orange-800'
-                    }`}
-                  >
-                    {question.postAnswerMnemonic && (
-                      <div className="flex items-start gap-2">
-                        <Sparkles className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                        <div>
-                          <span className="mr-1">Moyen mnémotechnique :</span>
-                          <span className="font-bold">{question.postAnswerMnemonic}</span>
-                        </div>
-                      </div>
-                    )}
-                    {question.foxTip && (
-                      <div className="flex items-start gap-2">
-                        <Sparkles className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                        <div>
-                          <span className="mr-1">
-                            {level === '3EME'
-                              ? 'Point méthode Brevet :'
-                              : isCollege
-                              ? 'Point méthode :'
-                              : 'Astuce de Kitsune :'}
-                          </span>
-                          <span className="font-bold">{question.foxTip}</span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                <div
-                  className={`pt-2 border-t flex items-center justify-between gap-2 flex-wrap ${
-                    isCollege ? 'border-indigo-200/70' : 'border-amber-200/70'
-                  }`}
-                >
-                  <span className="text-xs font-bold text-slate-600 truncate">
-                    {lessonSheet.icon} Fiche liée : <strong>{lessonSheet.title}</strong>
-                  </span>
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('memo')}
-                      className="text-xs font-extrabold text-indigo-700 hover:text-indigo-900 whitespace-nowrap underline"
-                    >
-                      Voir la fiche →
-                    </button>
-                    {miniCheckQuestion && (
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab('minicheck')}
-                        className="text-xs font-extrabold text-emerald-700 hover:text-emerald-900 whitespace-nowrap flex items-center gap-1"
-                      >
-                        <Zap className="w-3.5 h-3.5" />
-                        <span>Tester (optionnel)</span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* CONTENU ONGLET 2 : FICHE MÉMO EMBARQUÉE (TOUS NIVEAUX) */}
-            {activeTab === 'memo' && (
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-2 px-1">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-lg flex-shrink-0">{lessonSheet.icon}</span>
-                    <h4 className="text-sm sm:text-base font-black text-indigo-950 truncate">
-                      {lessonSheet.title}
-                    </h4>
-                  </div>
-                  {lessonSheet.isAutoSynthesized && (
-                    <span className="text-[10px] font-bold bg-sky-50 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-full flex-shrink-0">
-                      Synthèse rapide
-                    </span>
-                  )}
-                </div>
-                <Cm1LessonSheetBody sheet={lessonSheet} compact={true} />
-              </div>
-            )}
-
-            {/* CONTENU ONGLET 3 : MINI-VÉRIFICATION ACTIVE IMMÉDIATE (ZÉRO SCROLL, ZÉRO MALUS) */}
-            {activeTab === 'minicheck' && miniCheckQuestion && (
-              <div className="p-3.5 sm:p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/40 flex flex-col gap-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-full">
-                      <Zap className="w-3 h-3" />
-                      Exemple proche • Sans malus
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      speakText(miniCheckQuestion.textToSpeak || miniCheckQuestion.prompt)
-                    }
-                    className="text-xs font-extrabold bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-lg flex items-center gap-1 transition-colors flex-shrink-0"
-                    title="Écouter l'exemple proche"
-                  >
-                    <Volume2 className="w-3.5 h-3.5" />
-                    <span>Écouter</span>
-                  </button>
-                </div>
-
-                <p className="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
-                  {miniCheckQuestion.prompt}
-                </p>
-
-                {/* FORMAT COMPACT 1 : QCM EN GRILLE 2 COLONNES */}
-                {miniCheckQuestion.type === 'multiple_choice' && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {miniCheckMcqOptions.map((opt) => {
-                      const isCorrectOpt = opt === String(miniCheckQuestion.correctAnswer);
-                      const isPicked = miniSelectedAnswer === opt;
-                      let btnClass =
-                        'bg-white hover:bg-emerald-50 border-slate-200 hover:border-emerald-400 text-slate-900';
-
-                      if (miniResult !== 'idle') {
-                        if (isCorrectOpt) {
-                          btnClass =
-                            'bg-emerald-100 border-emerald-500 text-emerald-950 ring-1 ring-emerald-400';
-                        } else if (isPicked) {
-                          btnClass = 'bg-rose-100 border-rose-400 text-rose-950 line-through';
-                        } else {
-                          btnClass = 'bg-slate-50 border-slate-200 text-slate-400';
-                        }
-                      }
-
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          disabled={miniResult !== 'idle'}
-                          onClick={() => handleMiniCheckSubmit(opt)}
-                          className={`min-h-[44px] px-3 py-2 rounded-xl border-2 text-left text-xs sm:text-sm font-bold transition-all active:scale-[0.98] ${btnClass}`}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {/* FORMAT COMPACT 2 : SAISIE NUMÉRIQUE SUR UNE LIGNE */}
-                {miniCheckQuestion.type === 'numeric_input' && (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      handleMiniCheckSubmit(miniNumericInput);
-                    }}
-                    className="flex items-center gap-2"
-                  >
-                    <input
-                      type="text"
-                      inputMode={miniCheckQuestion.allowDecimal === false ? 'numeric' : 'decimal'}
-                      value={miniNumericInput}
-                      disabled={miniResult !== 'idle'}
-                      onChange={(e) => setMiniNumericInput(e.target.value)}
-                      placeholder="Ta réponse..."
-                      className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl border-2 border-slate-300 focus:border-emerald-500 bg-white text-base font-black text-slate-900 outline-none disabled:bg-slate-100"
-                    />
-                    {miniCheckQuestion.numericUnit && (
-                      <span className="text-sm font-black text-slate-700 px-1">
-                        {miniCheckQuestion.numericUnit}
-                      </span>
-                    )}
-                    <button
-                      type="submit"
-                      disabled={miniResult !== 'idle' || !miniNumericInput.trim()}
-                      className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white font-black text-sm transition-colors whitespace-nowrap"
-                    >
-                      Vérifier
-                    </button>
-                  </form>
-                )}
-
-                {/* RETOUR IMMÉDIAT BIENVEILLANT */}
-                {miniResult === 'correct' && (
-                  <div className="p-3 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-950 flex items-start gap-2.5">
-                    <CheckCircle2 className="w-5 h-5 text-emerald-700 flex-shrink-0 mt-0.5" />
-                    <div className="flex flex-col gap-0.5 text-xs sm:text-sm">
-                      <div className="font-black flex items-center gap-1.5 flex-wrap">
-                        <span>Bravo, tu viens d&apos;appliquer la règle !</span>
-                        <span className="inline-flex items-center gap-1 text-[11px] bg-amber-300 text-slate-950 px-2 py-0.5 rounded-full font-black">
-                          <Star className="w-3 h-3 fill-slate-950" />
-                          +1 étoile d&apos;effort
-                        </span>
-                      </div>
-                      <span className="text-emerald-900/90 font-medium">
-                        On la reverra tranquillement demain pour valider la mémorisation.
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                {miniResult === 'wrong' && (
-                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-slate-900 flex items-start gap-2.5">
-                    <Sparkles className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
-                    <div className="flex flex-col gap-0.5 text-xs sm:text-sm">
-                      <span className="font-black text-amber-950">
-                        Pas de souci (zéro malus) ! Bonne réponse :{' '}
-                        <span className="text-emerald-800">
-                          {String(miniCheckQuestion.correctAnswer)}
-                          {miniCheckQuestion.numericUnit ? ` ${miniCheckQuestion.numericUnit}` : ''}
-                        </span>
-                      </span>
-                      <span className="text-slate-700 font-medium line-clamp-2">
-                        {miniCheckQuestion.explanation}
-                      </span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
+            {/* PANNEAU REMÉDIATION (8/12) */}
+            <div className="lg:col-span-8">{remediationTabsPanel}</div>
           </div>
-        </div>
+        ) : (
+          <div className="flex flex-col gap-2.5">
+            {verdictBlock}
+            {remediationTabsPanel}
+          </div>
+        )}
       </div>
 
       {/* ================================================================
           ZONE 3 : PIED DE CARTE TOUJOURS VISIBLE (ZÉRO SCROLL OBLIGATOIRE)
          ================================================================ */}
-      <div className="shrink-0 sticky bottom-0 bg-white/95 backdrop-blur-sm border-t border-slate-200 px-4 sm:px-6 py-3">
+      <div className="shrink-0 sticky bottom-0 bg-white/95 backdrop-blur-sm border-t border-slate-200 px-4 sm:px-5 py-2.5">
         <button
           type="button"
           onClick={() => {
             stopSpeech();
             onContinue();
           }}
-          className={`w-full min-h-[52px] active:scale-[0.99] text-white font-black text-base sm:text-lg py-3 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 ${
+          className={`w-full min-h-[46px] sm:min-h-[48px] active:scale-[0.99] text-white font-black text-base py-2.5 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 ${
             isCollege
               ? 'bg-indigo-700 hover:bg-indigo-800 rounded-xl'
               : 'bg-emerald-600 hover:bg-emerald-700'
@@ -721,7 +755,7 @@ export const RemediationView: React.FC<RemediationViewProps> = ({
 
   if (!isCollege) {
     return (
-      <div className="max-w-5xl mx-auto w-full">
+      <div className="max-w-6xl mx-auto w-full">
         <KitsunePeekStage
           mode="remediation"
           dailyState={kitsuneDaily}
@@ -734,5 +768,5 @@ export const RemediationView: React.FC<RemediationViewProps> = ({
     );
   }
 
-  return <div className="max-w-5xl mx-auto w-full">{card}</div>;
+  return <div className="max-w-6xl mx-auto w-full">{card}</div>;
 };

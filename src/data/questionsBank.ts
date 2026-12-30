@@ -11,13 +11,21 @@ import { MENTAL_MATH_QUESTIONS } from './mentalMathQuestions';
 import { ENGLISH_QUESTIONS } from './englishQuestions';
 import { PRIMARY_REFERENTIEL_QUESTIONS } from './primaryReferentielQuestions';
 import { PRIMARY_FRENCH_EXTENSION_QUESTIONS } from './primaryFrenchExtension';
+import { CE1_MIRROR_EXTENSION_QUESTIONS } from './ce1MirrorExtension';
+import { CE2_MIRROR_EXTENSION_QUESTIONS } from './ce2MirrorExtension';
+import { CM1_MIRROR_EXTENSION_QUESTIONS } from './cm1MirrorExtension';
+import { CM2_MIRROR_EXTENSION_QUESTIONS } from './cm2MirrorExtension';
 import { COLLEGE_6EME_QUESTIONS } from './college/college6emeQuestions';
 import { COLLEGE_5EME_QUESTIONS } from './college/college5emeQuestions';
 import { COLLEGE_4EME_QUESTIONS } from './college/college4emeQuestions';
 import { COLLEGE_6E_EXTENSION_QUESTIONS } from './college6eExtension';
+import { COLLEGE_6E_MIRROR_EXTENSION_QUESTIONS } from './college6eMirrorExtension';
 import { COLLEGE_5E_EXTENSION_QUESTIONS } from './college5eExtension';
+import { COLLEGE_5E_MIRROR_EXTENSION_QUESTIONS } from './college5eMirrorExtension';
 import { COLLEGE_4E_EXTENSION_QUESTIONS } from './college4eExtension';
+import { COLLEGE_4E_MIRROR_EXTENSION_QUESTIONS } from './college4eMirrorExtension';
 import { BREVET_3E_EXTENSION_QUESTIONS } from './brevet3eExtension';
+import { BREVET_3E_MIRROR_EXTENSION_QUESTIONS } from './brevet3eMirrorExtension';
 import { BREVET_MATHS_QUESTIONS } from './brevet/brevetMathsQuestions';
 import { BREVET_FRANCAIS_QUESTIONS } from './brevet/brevetFrancaisQuestions';
 import { BREVET_HISTOIRE_GEO_EMC_QUESTIONS } from './brevet/brevetHistoireGeoEmcQuestions';
@@ -39,12 +47,19 @@ export const ALL_QUESTIONS: Question[] = [
   ...ENGLISH_QUESTIONS,
   ...PRIMARY_REFERENTIEL_QUESTIONS,
   ...PRIMARY_FRENCH_EXTENSION_QUESTIONS,
+  ...CE1_MIRROR_EXTENSION_QUESTIONS,
+  ...CE2_MIRROR_EXTENSION_QUESTIONS,
+  ...CM1_MIRROR_EXTENSION_QUESTIONS,
+  ...CM2_MIRROR_EXTENSION_QUESTIONS,
   ...COLLEGE_6EME_QUESTIONS,
   ...COLLEGE_6E_EXTENSION_QUESTIONS,
+  ...COLLEGE_6E_MIRROR_EXTENSION_QUESTIONS,
   ...COLLEGE_5EME_QUESTIONS,
   ...COLLEGE_5E_EXTENSION_QUESTIONS,
+  ...COLLEGE_5E_MIRROR_EXTENSION_QUESTIONS,
   ...COLLEGE_4EME_QUESTIONS,
   ...COLLEGE_4E_EXTENSION_QUESTIONS,
+  ...COLLEGE_4E_MIRROR_EXTENSION_QUESTIONS,
   ...BREVET_MATHS_QUESTIONS,
   ...BREVET_FRANCAIS_QUESTIONS,
   ...BREVET_HISTOIRE_GEO_EMC_QUESTIONS,
@@ -52,6 +67,7 @@ export const ALL_QUESTIONS: Question[] = [
   ...BREVET_ANGLAIS_QUESTIONS,
   ...BREVET_ESPAGNOL_QUESTIONS,
   ...BREVET_3E_EXTENSION_QUESTIONS,
+  ...BREVET_3E_MIRROR_EXTENSION_QUESTIONS,
 ];
 
 export const CATEGORY_LABELS: Record<QuestionCategory, { label: string; subject: string; icon: string }> = {

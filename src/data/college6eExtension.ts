@@ -12,6 +12,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_001',
     level: '6EME',
+    notionId: 'c3_6e_hist_prehistoire_orient',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-HG-ANT',
@@ -26,10 +27,12 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'La naissance de l’agriculture, de l’élevage et de la sédentarisation',
     explanation: 'Au Néolithique (« âge de la pierre polie »), les humains domestiquent les plantes et les animaux et s’installent durablement dans des villages.',
     foxTip: 'Pense à la façon dont les humains se procurent leur nourriture : ils ne se contentent plus de chasser et cueillir.',
+    postAnswerMnemonic: 'Bascule -10 000 : Paléolithique (nomades chasseurs-cueilleurs) ⟶ Néolithique (sédentaires agriculteurs-éleveurs).',
   },
   {
     id: 'ext_6e_002',
     level: '6EME',
+    notionId: 'c3_6e_hist_prehistoire_orient',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-HG-ANT',
@@ -43,6 +46,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_003',
     level: '6EME',
+    notionId: 'c3_6e_hist_prehistoire_orient',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-HG-ANT',
@@ -56,6 +60,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_004',
     level: '6EME',
+    notionId: 'c3_6e_hist_grece',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-HG-ANT',
@@ -69,6 +74,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_005',
     level: '6EME',
+    notionId: 'c3_6e_hist_grece',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-HG-ANT',
@@ -87,6 +93,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_006',
     level: '6EME',
+    notionId: 'c3_6e_hist_grece',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-HG-ANT',
@@ -100,6 +107,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_007',
     level: '6EME',
+    notionId: 'c3_6e_hist_rome',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-HG-ANT',
@@ -113,6 +121,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_008',
     level: '6EME',
+    notionId: 'c3_6e_hist_rome',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-HG-ANT',
@@ -127,10 +136,12 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'L’adoption progressive du mode de vie romain, de la langue latine et des monuments romains',
     explanation: 'Les peuples intégrés à l’Empire adoptent le latin, les thermes, les théâtres, les aqueducs et accèdent progressivement à la citoyenneté romaine.',
     foxTip: 'Pense aux arènes de Nîmes ou au pont du Gard construits en Gaule.',
+    postAnswerMnemonic: 'Romanisation = diffusion culturelle (langue, urbanisme, droit) sans effacer les traditions locales.',
   },
   {
     id: 'ext_6e_009',
     level: '6EME',
+    notionId: 'c3_6e_hist_rome',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-HG-ANT',
@@ -149,6 +160,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_010',
     level: '6EME',
+    notionId: 'c3_6e_geo_metropoles_agricole',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-HG-ANT',
@@ -167,6 +179,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_011',
     level: '6EME',
+    notionId: 'c3_6e_geo_metropoles_agricole',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-HG-ANT',
@@ -180,6 +193,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_012',
     level: '6EME',
+    notionId: 'c3_6e_geo_littoraux_monde',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-HG-ANT',
@@ -198,6 +212,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_013',
     level: '6EME',
+    notionId: 'c3_6e_geo_metropoles_agricole',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-HG-ANT',
@@ -216,6 +231,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_014',
     level: '6EME',
+    notionId: 'c3_6e_geo_littoraux_monde',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-HG-ANT',
@@ -229,6 +245,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_015',
     level: '6EME',
+    notionId: 'c3_6e_geo_littoraux_monde',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-HG-ANT',
@@ -243,10 +260,12 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'L’Asie de l’Est, l’Asie du Sud et l’Europe',
     explanation: 'La Chine/Japon (Asie de l’Est), l’Inde et ses voisins (Asie du Sud) et le continent européen regroupent plus de la moitié de l’humanité.',
     foxTip: 'Pense aux deux pays les plus peuplés du monde (Inde et Chine) et à notre continent.',
+    postAnswerMnemonic: 'Trio majeur de densité mondiale : Asie orientale • Asie méridionale • Europe.',
   },
   {
     id: 'ext_6e_016',
     level: '6EME',
+    notionId: 'c3_6e_emc_citoyennete',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-HG-ANT',
@@ -265,6 +284,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_017',
     level: '6EME',
+    notionId: 'c3_6e_emc_citoyennete',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-HG-ANT',
@@ -283,6 +303,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_018',
     level: '6EME',
+    notionId: 'c3_6e_hist_prehistoire_orient',
     category: 'brevet_histoire_geo_emc',
     type: 'interactive_timeline',
     competenceCode: 'C3-6E-HG-ANT',
@@ -317,6 +338,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_019',
     level: '6EME',
+    notionId: 'c3_6e_hist_grece',
     category: 'brevet_histoire_geo_emc',
     type: 'interactive_timeline',
     competenceCode: 'C3-6E-HG-ANT',
@@ -351,6 +373,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_020',
     level: '6EME',
+    notionId: 'c3_6e_hist_rome',
     category: 'brevet_histoire_geo_emc',
     type: 'europe_map',
     competenceCode: 'C3-6E-HG-ANT',
@@ -371,6 +394,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
     },
     explanation: 'La Grèce se situe au sud-est de l’Europe (péninsule balkanique), l’Italie forme une botte au centre de la Méditerranée et la France s’étend entre Atlantique et Méditerranée.',
     foxTip: 'Repère la forme de botte au centre de la Méditerranée pour situer l’Italie, puis place les deux autres pays à l’ouest et au sud-est.',
+    postAnswerMnemonic: 'Repères carte antique : Gaule à l’ouest • botte italienne au centre • Grèce au sud-est.',
   },
 
   // =========================================================================
@@ -379,6 +403,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_021',
     level: '6EME',
+    notionId: 'c3_6e_fr_classes_fonctions',
     category: 'brevet_francais',
     type: 'clic_mots_grammaire',
     competenceCode: 'C3-6E-FR-LANG',
@@ -401,6 +426,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_022',
     level: '6EME',
+    notionId: 'c3_6e_fr_classes_fonctions',
     category: 'brevet_francais',
     type: 'clic_mots_grammaire',
     competenceCode: 'C3-6E-FR-LANG',
@@ -424,6 +450,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_023',
     level: '6EME',
+    notionId: 'c3_6e_fr_classes_fonctions',
     category: 'brevet_francais',
     type: 'clic_mots_grammaire',
     competenceCode: 'C3-6E-FR-LANG',
@@ -443,10 +470,12 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
     },
     explanation: '« Les marins » est le sujet, « naviguent » est le verbe conjugué, et « vers Ithaque » est le complément circonstanciel de lieu (où ?).',
     foxTip: 'Le complément circonstanciel de lieu répond à la question « où ? » ou « vers où ? ».',
+    postAnswerMnemonic: 'Identifier un CC de lieu : groupe déplaçable et supprimable répondant à la question de localisation.',
   },
   {
     id: 'ext_6e_024',
     level: '6EME',
+    notionId: 'c3_6e_fr_classes_fonctions',
     category: 'brevet_francais',
     type: 'clic_mots_grammaire',
     competenceCode: 'C3-6E-FR-LANG',
@@ -465,10 +494,12 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
     },
     explanation: 'Après le verbe d’état « semble », l’adjectif « terrifiant » qualifie le sujet « Ce cyclope » : c’est un attribut du sujet.',
     foxTip: 'Repère le verbe d’état (être, paraître, sembler…) puis le mot qui donne une caractéristique au sujet.',
+    postAnswerMnemonic: 'Structure attributive : Sujet + verbe d’état (être, sembler, devenir…) + qualité attribuée au sujet.',
   },
   {
     id: 'ext_6e_025',
     level: '6EME',
+    notionId: 'c3_6e_fr_classes_fonctions',
     category: 'brevet_francais',
     type: 'clic_mots_grammaire',
     competenceCode: 'C3-6E-FR-LANG',
@@ -492,6 +523,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_026',
     level: '6EME',
+    notionId: 'c3_6e_fr_classes_fonctions',
     category: 'brevet_francais',
     type: 'clic_mots_grammaire',
     competenceCode: 'C3-6E-FR-LANG',
@@ -515,6 +547,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_027',
     level: '6EME',
+    notionId: 'c3_6e_fr_classes_fonctions',
     category: 'brevet_francais',
     type: 'clic_mots_grammaire',
     competenceCode: 'C3-6E-FR-LANG',
@@ -538,6 +571,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_028',
     level: '6EME',
+    notionId: 'c3_6e_fr_phrase_complexe',
     category: 'brevet_francais',
     type: 'reorder_sentence',
     competenceCode: 'C3-6E-FR-LANG',
@@ -547,10 +581,12 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: ['À la tombée de la nuit,', 'les explorateurs', 'traversèrent', 'la forêt sombre.'],
     explanation: 'La phrase commence par le complément circonstanciel de temps majusculé (« À la tombée de la nuit, »), suivi du sujet, du verbe au passé simple et du COD ponctué d’un point.',
     foxTip: 'Observe la majuscule au début d’une étiquette et le point final à la fin d’une autre.',
+    postAnswerMnemonic: 'Indices de construction : majuscule initiale + virgule après CC en tête + ordre Sujet-Verbe-COD + point.',
   },
   {
     id: 'ext_6e_029',
     level: '6EME',
+    notionId: 'c3_6e_fr_conj_passe_accords',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-FR-LANG',
@@ -569,6 +605,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_030',
     level: '6EME',
+    notionId: 'c3_6e_fr_conj_passe_accords',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-FR-LANG',
@@ -582,6 +619,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_031',
     level: '6EME',
+    notionId: 'c3_6e_fr_conj_passe_accords',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-FR-LANG',
@@ -595,6 +633,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_032',
     level: '6EME',
+    notionId: 'c3_6e_fr_conj_passe_accords',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-FR-LANG',
@@ -609,10 +648,12 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Les deux aventurières sont arrivées au sommet avant la nuit.',
     explanation: 'Avec l’auxiliaire « être », le participe passé s’accorde en genre et en nombre avec le sujet : « Les deux aventurières » (féminin pluriel) → « arrivées ».',
     foxTip: 'Repère l’auxiliaire employé, puis le genre et le nombre du sujet.',
+    postAnswerMnemonic: 'Règle d’accord : « être » + participe passé → accorder exactement comme un adjectif avec le sujet.',
   },
   {
     id: 'ext_6e_033',
     level: '6EME',
+    notionId: 'c3_6e_fr_conj_passe_accords',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-FR-LANG',
@@ -622,10 +663,12 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'emprunte',
     explanation: 'Le noyau du groupe sujet est « Le troupeau » (singulier), et non le complément du nom « de chèvres sauvages » : le verbe s’accorde au singulier (« emprunte »).',
     foxTip: 'Cherche le nom noyau du sujet : qui est-ce qui fait l’action ? Le troupeau ou les chèvres ?',
+    postAnswerMnemonic: 'Piège du sujet étendu : accorder avec le mot-chef (« troupeau »), jamais avec le nom après « de ».',
   },
   {
     id: 'ext_6e_034',
     level: '6EME',
+    notionId: 'c3_6e_fr_classes_fonctions',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-FR-LANG',
@@ -639,6 +682,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_035',
     level: '6EME',
+    notionId: 'c3_6e_fr_contes_fables_monstres',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-FR-LITT',
@@ -653,10 +697,12 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Des éléments surnaturels acceptés comme naturels et un cadre spatio-temporel indéterminé (« Il était une fois »)',
     explanation: 'Le conte merveilleux plonge le lecteur dans un monde hors du temps où fées, ogres et objets magiques ne surprennent pas les personnages.',
     foxTip: 'Pense à la formule d’ouverture célèbre des contes et à la présence de la magie.',
+    postAnswerMnemonic: 'Signature du merveilleux : cadre imprécis (« Il était une fois ») + surnaturel admis sans étonnement.',
   },
   {
     id: 'ext_6e_036',
     level: '6EME',
+    notionId: 'c3_6e_fr_recits_fondateurs',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-FR-LITT',
@@ -675,6 +721,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_037',
     level: '6EME',
+    notionId: 'c3_6e_fr_figures_versification',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-FR-LITT',
@@ -688,6 +735,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_038',
     level: '6EME',
+    notionId: 'c3_6e_fr_figures_versification',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-FR-LITT',
@@ -705,6 +753,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_039',
     level: '6EME',
+    notionId: 'c3_6e_en_be_have_present',
     category: 'brevet_anglais',
     type: 'reorder_sentence',
     competenceCode: 'C3-6E-LV-ANG',
@@ -718,6 +767,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_040',
     level: '6EME',
+    notionId: 'c3_6e_en_be_have_present',
     category: 'brevet_anglais',
     type: 'reorder_sentence',
     competenceCode: 'C3-6E-LV-ANG',
@@ -727,10 +777,12 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: ['We', 'have got', 'two', 'black dogs.'],
     explanation: 'La structure de possession suit l’ordre Sujet + have got + complément, avec l’adjectif de couleur devant le nom (« black dogs »).',
     foxTip: 'Commence par le pronom sujet avec une majuscule, puis place le verbe de possession.',
+    postAnswerMnemonic: 'Syntaxe anglaise de possession : pronom initial + auxiliaire « have got » + quantité + épithète invariable + substantif.',
   },
   {
     id: 'ext_6e_041',
     level: '6EME',
+    notionId: 'c3_6e_en_present_ing_can',
     category: 'brevet_anglais',
     type: 'reorder_sentence',
     competenceCode: 'C3-6E-LV-ANG',
@@ -744,6 +796,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_042',
     level: '6EME',
+    notionId: 'c3_6e_en_present_ing_can',
     category: 'brevet_anglais',
     type: 'reorder_sentence',
     competenceCode: 'C3-6E-LV-ANG',
@@ -757,6 +810,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_043',
     level: '6EME',
+    notionId: 'c3_6e_en_be_have_present',
     category: 'brevet_anglais',
     type: 'reorder_sentence',
     competenceCode: 'C3-6E-LV-ANG',
@@ -770,6 +824,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_044',
     level: '6EME',
+    notionId: 'c3_6e_en_comparatifs_pronoms',
     category: 'brevet_anglais',
     type: 'reorder_sentence',
     competenceCode: 'C3-6E-LV-ANG',
@@ -783,6 +838,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_045',
     level: '6EME',
+    notionId: 'c3_6e_en_be_have_present',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-LV-ANG',
@@ -796,6 +852,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_046',
     level: '6EME',
+    notionId: 'c3_6e_en_present_ing_can',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-LV-ANG',
@@ -809,6 +866,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_047',
     level: '6EME',
+    notionId: 'c3_6e_en_be_have_present',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-LV-ANG',
@@ -822,6 +880,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_048',
     level: '6EME',
+    notionId: 'c3_6e_en_be_have_present',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-LV-ANG',
@@ -835,6 +894,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_049',
     level: '6EME',
+    notionId: 'c3_6e_en_present_ing_can',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-LV-ANG',
@@ -853,6 +913,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_050',
     level: '6EME',
+    notionId: 'c3_6e_en_present_ing_can',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-LV-ANG',
@@ -862,10 +923,12 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'What',
     explanation: 'Pour demander l’heure d’un événement en anglais, on utilise toujours l’expression « What time…? ».',
     foxTip: 'Comment dit-on « Quelle heure est-il ? » en anglais ?',
+    postAnswerMnemonic: 'Formule horaire figée : « What time… » (jamais « Which time » ni « When time »).',
   },
   {
     id: 'ext_6e_051',
     level: '6EME',
+    notionId: 'c3_6e_en_comparatifs_pronoms',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-LV-ANG',
@@ -875,10 +938,12 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'bigger',
     explanation: 'L’adjectif court « big » (consonne-voyelle-consonne) double sa consonne finale avant -er : « bigger ».',
     foxTip: 'Attention à l’orthographe des adjectifs courts qui se terminent par consonne-voyelle-consonne.',
+    postAnswerMnemonic: 'Règle CVC des comparatifs courts : 1 syllabe finissant par Consonne-Voyelle-Consonne → doublement (big → bigger, hot → hotter).',
   },
   {
     id: 'ext_6e_052',
     level: '6EME',
+    notionId: 'c3_6e_en_vie_culture',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-LV-ANG',
@@ -896,6 +961,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_053',
     level: '6EME',
+    notionId: 'c3_6e_sc_pc_matiere',
     category: 'brevet_sciences',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-SC-TECH',
@@ -914,6 +980,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_054',
     level: '6EME',
+    notionId: 'c3_6e_sc_pc_matiere',
     category: 'brevet_sciences',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-SC-TECH',
@@ -923,10 +990,12 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'La filtration',
     explanation: 'La filtration retient les particules solides (le sable) sur le filtre et laisse passer le liquide limpide (le filtrat).',
     foxTip: 'Pense à l’objet en papier utilisé pour préparer du café ou retenir des grains solides.',
+    postAnswerMnemonic: 'Mélange hétérogène solide/liquide : décantation (repos) puis filtration (résidu bloqué, liquide recueilli).',
   },
   {
     id: 'ext_6e_055',
     level: '6EME',
+    notionId: 'c3_6e_sc_svt_vivant_cellule',
     category: 'brevet_sciences',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-SC-TECH',
@@ -945,6 +1014,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_056',
     level: '6EME',
+    notionId: 'c3_6e_sc_svt_nutrition_dev',
     category: 'brevet_sciences',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-SC-TECH',
@@ -963,6 +1033,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_057',
     level: '6EME',
+    notionId: 'c3_6e_sc_svt_vivant_cellule',
     category: 'brevet_sciences',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-SC-TECH',
@@ -981,6 +1052,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_058',
     level: '6EME',
+    notionId: 'c3_6e_sc_svt_terre_espace',
     category: 'brevet_sciences',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-SC-TECH',
@@ -999,6 +1071,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_059',
     level: '6EME',
+    notionId: 'c3_6e_sc_svt_terre_espace',
     category: 'brevet_sciences',
     type: 'multiple_choice',
     competenceCode: 'C3-6E-SC-TECH',
@@ -1017,6 +1090,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_060',
     level: '6EME',
+    notionId: 'c3_6e_ma_angles_triangles',
     category: 'brevet_maths',
     type: 'numeric_input',
     competenceCode: 'C3-6E-MA-GEOM',
@@ -1032,6 +1106,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_061',
     level: '6EME',
+    notionId: 'c3_6e_ma_perimetres_aires',
     category: 'brevet_maths',
     type: 'numeric_input',
     competenceCode: 'C3-6E-MA-GEOM',
@@ -1047,6 +1122,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_062',
     level: '6EME',
+    notionId: 'c3_6e_ma_perimetres_aires',
     category: 'brevet_maths',
     type: 'numeric_input',
     competenceCode: 'C3-6E-MA-GEOM',
@@ -1062,6 +1138,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_063',
     level: '6EME',
+    notionId: 'c3_6e_ma_proportionnalite',
     category: 'brevet_maths',
     type: 'numeric_input',
     competenceCode: 'C3-6E-MA-PROP',
@@ -1073,10 +1150,12 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
     allowNegative: false,
     explanation: '1 cahier coûte 10 ÷ 4 = 2,50 €. Donc 6 cahiers coûtent 6 × 2,50 = 15 €.',
     foxTip: 'Commence par calculer le prix d’un seul cahier (ou de 2 cahiers).',
+    postAnswerMnemonic: 'Passage à l’unité : diviser pour trouver le prix unitaire, puis multiplier par la quantité voulue.',
   },
   {
     id: 'ext_6e_064',
     level: '6EME',
+    notionId: 'c3_6e_ma_proportionnalite',
     category: 'brevet_maths',
     type: 'numeric_input',
     competenceCode: 'C3-6E-MA-PROP',
@@ -1092,6 +1171,7 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_6e_065',
     level: '6EME',
+    notionId: 'c3_6e_sc_pc_matiere',
     category: 'brevet_sciences',
     type: 'numeric_input',
     competenceCode: 'C3-6E-SC-TECH',
@@ -1103,5 +1183,6 @@ export const COLLEGE_6E_EXTENSION_QUESTIONS: Question[] = [
     allowNegative: false,
     explanation: 'Lors d’une dissolution, la masse totale se conserve : 200 g + 15 g = 215 g (le sel ne disparaît pas, il se disperse).',
     foxTip: 'Même si le sel n’est plus visible à l’œil nu, sa masse ne disparaît pas.',
+    postAnswerMnemonic: 'Loi de conservation : masse solution = masse solvant + masse soluté (rien ne s’évapore).',
   },
 ];

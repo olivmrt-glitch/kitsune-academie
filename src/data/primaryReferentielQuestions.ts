@@ -24,6 +24,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   // --- CE1 • GÉOGRAPHIE EUROPE (8 questions : prim_ref_ce1_001 à 008) ---
   {
     id: 'prim_ref_ce1_001',
+    notionId: 'ce1_qlm_espace_france',
     level: 'CE1',
     category: 'geographie_europe',
     competenceCode: 'C2-CE1-HG-GEO',
@@ -41,9 +42,11 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Repérer la France et le Royaume-Uni',
     explanation: 'La France est au bord de l’océan Atlantique et le Royaume-Uni est la grande île située juste au nord de la France, de l’autre côté de la Manche.',
     foxTip: 'Cherche la grande île au-dessus de la France pour placer le Royaume-Uni !',
+    postAnswerMnemonic: 'Hexagone français dessous, couronne britannique au-dessus : le Royaume-Uni forme un chapeau sur la France !',
   },
   {
     id: 'prim_ref_ce1_002',
+    notionId: 'ce1_qlm_espace_france',
     level: 'CE1',
     category: 'geographie_europe',
     competenceCode: 'C2-CE1-HG-GEO',
@@ -64,6 +67,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   },
   {
     id: 'prim_ref_ce1_003',
+    notionId: 'ce1_qlm_espace_france',
     level: 'CE1',
     category: 'geographie_europe',
     competenceCode: 'C2-CE1-HG-GEO',
@@ -80,9 +84,11 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Identifier l’Espagne',
     explanation: 'L’Espagne est le grand pays situé au sud-ouest de la France, de l’autre côté des montagnes des Pyrénées.',
     foxTip: 'Observe la carte : ce grand pays voisin se trouve juste au sud-ouest de la France, de l\'autre côté des Pyrénées !',
+    postAnswerMnemonic: 'Espagne rime avec soleil et montagne : cap en bas à gauche de notre carte !',
   },
   {
     id: 'prim_ref_ce1_004',
+    notionId: 'ce1_qlm_espace_france',
     level: 'CE1',
     category: 'geographie_europe',
     competenceCode: 'C2-CE1-HG-GEO',
@@ -102,6 +108,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   },
   {
     id: 'prim_ref_ce1_005',
+    notionId: 'ce1_qlm_espace_france',
     level: 'CE1',
     category: 'geographie_europe',
     competenceCode: 'C2-CE1-HG-GEO',
@@ -118,9 +125,11 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'L’océan à l’ouest de la France',
     explanation: 'À l’ouest de la France (de la Bretagne au Pays basque), les plages donnent sur l’océan Atlantique.',
     foxTip: 'Repère le côté gauche (ouest) de la France sur la carte : c\'est le grand océan qui sépare l\'Europe de l\'Amérique !',
+    postAnswerMnemonic: 'À gauche de l\'Hexagone, les vagues géantes portent un A majuscule : l\'Atlantique !',
   },
   {
     id: 'prim_ref_ce1_006',
+    notionId: 'ce1_qlm_espace_france',
     level: 'CE1',
     category: 'geographie_europe',
     competenceCode: 'C2-CE1-HG-GEO',
@@ -137,9 +146,11 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'La mer au sud de la France',
     explanation: 'Au sud-est de la France, près de Marseille et Nice, et tout autour de la Corse, se trouve la mer Méditerranée.',
     foxTip: 'Repère le sud-est de la France et l\'île de la Corse : cette mer chaude presque fermée est bordée par l\'Italie et l\'Espagne.',
+    postAnswerMnemonic: 'Méditerranée = mer du Midi : soleil brûlant, cigales et eaux bleues baignant l\'île de Beauté !',
   },
   {
     id: 'prim_ref_ce1_007',
+    notionId: 'ce1_qlm_espace_france',
     level: 'CE1',
     category: 'geographie_europe',
     competenceCode: 'C2-CE1-HG-GEO',
@@ -150,11 +161,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'La Manche',
     ruleTitle: 'La Manche entre la France et le Royaume-Uni',
     explanation: 'Le bras de mer étroit qui sépare la France du Royaume-Uni s’appelle la Manche (un tunnel passe même dessous !).',
-    foxTip: 'Indice amusant : cette mer porte exactement le même nom que la partie d\'un pull dans laquelle tu glisses ton bras !',
+    foxTip: 'Cette mer porte exactement le même nom que la partie d\'un pull dans laquelle tu glisses ton bras !',
     postAnswerMnemonic: 'La Manche a le même nom que la manche d\'un pull !',
   },
   {
     id: 'prim_ref_ce1_008',
+    notionId: 'ce1_qlm_espace_france',
     level: 'CE1',
     category: 'geographie_europe',
     competenceCode: 'C2-CE1-HG-GEO',
@@ -166,11 +178,13 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Le fleuve de Paris',
     explanation: 'La Seine est le grand fleuve français qui traverse Paris au pied de la Tour Eiffel avant de se jeter dans la Manche.',
     foxTip: 'Pense au célèbre fleuve parisien sur lequel naviguent les bateaux-mouches, avant de se jeter dans la Manche.',
+    postAnswerMnemonic: 'À Paris, les bateaux-mouches glissent sur la Seine, reine des ponts de la capitale !',
   },
 
   // --- CE1 • MATHS GRANDEURS & MESURES (9 questions : prim_ref_ce1_009 à 017, nombres <= 1 000) ---
   {
     id: 'prim_ref_ce1_009',
+    notionId: 'ce1_ma_masses_monnaie',
     level: 'CE1',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C2-CE1-MA-MES',
@@ -185,6 +199,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   },
   {
     id: 'prim_ref_ce1_010',
+    notionId: 'ce1_ma_masses_monnaie',
     level: 'CE1',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C2-CE1-MA-MES',
@@ -199,6 +214,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   },
   {
     id: 'prim_ref_ce1_011',
+    notionId: 'ce1_ma_masses_monnaie',
     level: 'CE1',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C2-CE1-MA-MES',
@@ -213,6 +229,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   },
   {
     id: 'prim_ref_ce1_012',
+    notionId: 'ce1_ma_masses_monnaie',
     level: 'CE1',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C2-CE1-MA-MES',
@@ -227,6 +244,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   },
   {
     id: 'prim_ref_ce1_013',
+    notionId: 'ce1_ma_masses_monnaie',
     level: 'CE1',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C2-CE1-MA-MES',
@@ -241,6 +259,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   },
   {
     id: 'prim_ref_ce1_014',
+    notionId: 'ce1_ma_masses_monnaie',
     level: 'CE1',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C2-CE1-MA-MES',
@@ -255,6 +274,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   },
   {
     id: 'prim_ref_ce1_015',
+    notionId: 'ce1_ma_heure',
     level: 'CE1',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C2-CE1-MA-MES',
@@ -269,6 +289,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   },
   {
     id: 'prim_ref_ce1_016',
+    notionId: 'ce1_ma_heure',
     level: 'CE1',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C2-CE1-MA-MES',
@@ -283,6 +304,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   },
   {
     id: 'prim_ref_ce1_017',
+    notionId: 'ce1_ma_longueurs',
     level: 'CE1',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C2-CE1-MA-MES',
@@ -293,12 +315,13 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '15 cm',
     ruleTitle: 'Mesurer le contour d’une figure',
     explanation: 'Pour trouver le périmètre (le tour complet), on additionne les 3 côtés : 5 + 6 + 4 = 15 cm.',
-    foxTip: 'Astuce calcul : regroupe d’abord 6 + 4 = 10, puis ajoute 5, cela fait 15 cm !',
+    foxTip: 'Regroupe d’abord 6 + 4 = 10, puis ajoute 5, cela fait 15 cm !',
   },
 
   // --- CE1 • HISTOIRE & TEMPS (7 questions : prim_ref_ce1_018 à 024, aucun nombre > 1 000) ---
   {
     id: 'prim_ref_ce1_018',
+    notionId: 'ce1_qlm_temps_calendrier',
     level: 'CE1',
     category: 'histoire_frise',
     competenceCode: 'C2-CE1-HG-HIST',
@@ -332,6 +355,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   },
   {
     id: 'prim_ref_ce1_019',
+    notionId: 'ce1_qlm_temps_calendrier',
     level: 'CE1',
     category: 'histoire_frise',
     competenceCode: 'C2-CE1-HG-HIST',
@@ -343,9 +367,11 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Les générations de la famille',
     explanation: 'Une génération sépare les enfants de leurs parents. Les parents de tes parents forment la génération de tes grands-parents.',
     foxTip: 'Remonte d\'un étage au-dessus de tes parents sur l\'arbre généalogique : comment appelle-t-on tes mamies et papis ensemble ?',
+    postAnswerMnemonic: 'Au-dessus de papa et maman, les branches hautes abritent mamie et papi : tes grands-parents !',
   },
   {
     id: 'prim_ref_ce1_020',
+    notionId: 'ce1_qlm_temps_calendrier',
     level: 'CE1',
     category: 'histoire_frise',
     competenceCode: 'C2-CE1-HG-HIST',
@@ -362,9 +388,11 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'L’école d’autrefois',
     explanation: 'Autrefois, chaque pupitre en bois avait un petit trou pour l’encrier : les écoliers trempaient leur porte-plume dans l’encre violette.',
     foxTip: 'Attention aux taches d’encre sur les doigts : autrefois, on utilisait un porte-plume et un buvard !',
+    postAnswerMnemonic: 'Zéro stylo-bille jadis : plume en métal, taches violettes sur les doigts et feuille de buvard !',
   },
   {
     id: 'prim_ref_ce1_021',
+    notionId: 'ce1_qlm_temps_calendrier',
     level: 'CE1',
     category: 'histoire_frise',
     competenceCode: 'C2-CE1-HG-HIST',
@@ -376,9 +404,11 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'La première période : la Préhistoire',
     explanation: 'La Préhistoire est la plus ancienne et la plus longue période : elle commence avec les premiers humains et se termine avec l’invention de l’écriture.',
     foxTip: 'Regarde le début du mot : le préfixe « pré- » signifie « avant » ! Quelle période vient tout au début, avant l\'écriture ?',
+    postAnswerMnemonic: '« Pré- » veut dire « tout au début » : la Préhistoire ouvre le grand livre du passé !',
   },
   {
     id: 'prim_ref_ce1_022',
+    notionId: 'ce1_qlm_temps_calendrier',
     level: 'CE1',
     category: 'histoire_frise',
     competenceCode: 'C2-CE1-HG-HIST',
@@ -393,6 +423,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   },
   {
     id: 'prim_ref_ce1_023',
+    notionId: 'ce1_qlm_temps_calendrier',
     level: 'CE1',
     category: 'histoire_frise',
     competenceCode: 'C2-CE1-HG-HIST',
@@ -412,6 +443,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   },
   {
     id: 'prim_ref_ce1_024',
+    notionId: 'ce1_qlm_temps_calendrier',
     level: 'CE1',
     category: 'histoire_frise',
     competenceCode: 'C2-CE1-HG-HIST',
@@ -423,11 +455,13 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Une grande invention : l’imprimerie',
     explanation: 'Avant l’imprimerie de Gutenberg, les moines recopiaient chaque livre à la main. L’imprimerie a permis de diffuser les livres partout en Europe.',
     foxTip: 'Pense au verbe que l\'on utilise encore aujourd\'hui quand on sort une feuille sur une machine pour reproduire un texte !',
+    postAnswerMnemonic: 'Imprimerie = imprimer vite : des centaines de pages sortent d\'une presse en un clin d\'œil !',
   },
 
   // --- CE1 • MATHS GÉOMÉTRIE (7 questions : prim_ref_ce1_025 à 031, dont 5 avec geometryPayload) ---
   {
     id: 'prim_ref_ce1_025',
+    notionId: 'ce1_ma_geometrie',
     level: 'CE1',
     category: 'maths_geometrie',
     competenceCode: 'C2-CE1-MA-GEOM',
@@ -446,6 +480,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   },
   {
     id: 'prim_ref_ce1_026',
+    notionId: 'ce1_ma_geometrie',
     level: 'CE1',
     category: 'maths_geometrie',
     competenceCode: 'C2-CE1-MA-GEOM',
@@ -461,9 +496,11 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Reconnaître un rectangle',
     explanation: 'Le rectangle est un polygone à 4 côtés avec 4 angles droits, 2 grands côtés égaux (longueurs) et 2 petits côtés égaux (largeurs).',
     foxTip: 'Pense à la forme d\'une feuille de cahier ou d\'une porte : 4 angles droits, mais plus longue que large !',
+    postAnswerMnemonic: 'Comme une porte ou une feuille de cahier : quatre coins bien carrés, c\'est un rectangle !',
   },
   {
     id: 'prim_ref_ce1_027',
+    notionId: 'ce1_ma_geometrie',
     level: 'CE1',
     category: 'maths_geometrie',
     competenceCode: 'C2-CE1-MA-GEOM',
@@ -479,9 +516,11 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Vérifier un angle droit avec l’équerre',
     explanation: 'L’équerre a elle-même la forme d’un triangle rectangle : son coin droit sert à vérifier et tracer les angles droits.',
     foxTip: 'Observe la forme triangulaire avec un coin bien droit : cherche l\'outil de ta trousse qui a exactement cette forme !',
+    postAnswerMnemonic: 'Équerre rime avec coin carré : son bec bien droit mesure les coins parfaits de ta trousse !',
   },
   {
     id: 'prim_ref_ce1_028',
+    notionId: 'ce1_ma_geometrie',
     level: 'CE1',
     category: 'maths_geometrie',
     competenceCode: 'C2-CE1-MA-GEOM',
@@ -501,6 +540,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   },
   {
     id: 'prim_ref_ce1_029',
+    notionId: 'ce1_ma_geometrie',
     level: 'CE1',
     category: 'maths_geometrie',
     competenceCode: 'C2-CE1-MA-GEOM',
@@ -516,9 +556,11 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Tracer un cercle au compas',
     explanation: 'On pique la pointe du compas sur le centre et on fait tourner la mine sans changer l’écartement pour tracer un cercle.',
     foxTip: 'Cherche l\'outil à deux branches : une pointe pique le centre de la feuille pendant que le crayon tourne autour !',
+    postAnswerMnemonic: 'Le compas danse sur un pied : son aiguille reste fixe pendant que son crayon dessine un rond parfait !',
   },
   {
     id: 'prim_ref_ce1_030',
+    notionId: 'ce1_ma_geometrie',
     level: 'CE1',
     category: 'maths_geometrie',
     competenceCode: 'C2-CE1-MA-GEOM',
@@ -538,6 +580,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   },
   {
     id: 'prim_ref_ce1_031',
+    notionId: 'ce1_ma_geometrie',
     level: 'CE1',
     category: 'maths_geometrie',
     competenceCode: 'C2-CE1-MA-GEOM',
@@ -554,11 +597,13 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Reconnaître un axe de symétrie',
     explanation: 'L’axe de symétrie partage une figure en deux parties identiques en miroir : quand on plie dessus, elles tombent pile l’une sur l’autre.',
     foxTip: 'Pense aux deux ailes d’un papillon qui se replient exactement l’une contre l’autre !',
+    postAnswerMnemonic: 'Symétrie = ailes de papillon : au pliage, les moitiés se collent exactement bord à bord !',
   },
 
   // --- CE1 • FRANÇAIS (14 questions : prim_ref_ce1_032 à 045) ---
   {
     id: 'prim_ref_ce1_032',
+    notionId: 'ce1_fr_sujet_verbe',
     level: 'CE1',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C2-CE1-FR-SVC',
@@ -579,9 +624,11 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Sujet, verbe et complément dans une phrase simple',
     explanation: '« Inès » fait l’action (Sujet en Bleu), « mange » est l’action (Verbe en Rouge), et « une fraise » précise ce qu’elle mange (Complément en Vert).',
     foxTip: 'Qui est-ce qui mange ? Inès (Bleu) ! Que fait-elle ? Elle mange (Rouge) !',
+    postAnswerMnemonic: 'Héros qui agit = Inès, geste du repas = mange, gourmandise ajoutée = une fraise !',
   },
   {
     id: 'prim_ref_ce1_033',
+    notionId: 'ce1_fr_sujet_verbe',
     level: 'CE1',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C2-CE1-FR-SVC',
@@ -608,6 +655,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   },
   {
     id: 'prim_ref_ce1_034',
+    notionId: 'ce1_fr_sujet_verbe',
     level: 'CE1',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C2-CE1-FR-SVC',
@@ -629,9 +677,11 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Identifier un sujet au pluriel et son verbe',
     explanation: '« Mes amis » est le sujet au pluriel (Bleu), « écoutent » est le verbe conjugué avec -ent (Rouge) et « une chanson » est le complément (Vert).',
     foxTip: 'Qui est-ce qui écoute ? Mes amis !',
+    postAnswerMnemonic: 'Plusieurs héros (« Mes amis ») font chanter le final muet -ent sur l\'action « écoutent » !',
   },
   {
     id: 'prim_ref_ce1_035',
+    notionId: 'ce1_fr_phrase_ponctuation',
     level: 'CE1',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C2-CE1-FR-SYNT',
@@ -643,9 +693,11 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Construire une phrase avec majuscule et point',
     explanation: 'Une phrase commence par une majuscule (« Léo ») et se termine par un point (« vélo. ») : « Léo répare son vélo. »',
     foxTip: 'Cherche la majuscule pour le premier mot et le point pour le dernier mot !',
+    postAnswerMnemonic: 'Grande lettre en tête (« Léo »), point final en queue (« vélo. ») : l\'ordre tient tout seul !',
   },
   {
     id: 'prim_ref_ce1_036',
+    notionId: 'ce1_fr_phrase_ponctuation',
     level: 'CE1',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C2-CE1-FR-SYNT',
@@ -660,6 +712,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   },
   {
     id: 'prim_ref_ce1_037',
+    notionId: 'ce1_fr_synonymes_contraires',
     level: 'CE1',
     category: 'lexique_synonymes',
     competenceCode: 'C2-CE1-FR-LEX',
@@ -674,6 +727,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   },
   {
     id: 'prim_ref_ce1_038',
+    notionId: 'ce1_fr_synonymes_contraires',
     level: 'CE1',
     category: 'lexique_synonymes',
     competenceCode: 'C2-CE1-FR-LEX',
@@ -685,9 +739,11 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Les mots contraires (antonymes)',
     explanation: 'Le contraire de « monter » un escalier est « descendre » l’escalier. (« Grimper » est au contraire un synonyme !)',
     foxTip: 'Attention à la consigne : on cherche l\'action inverse (aller vers le bas) et non un synonyme !',
+    postAnswerMnemonic: 'Ascenseur en marche arrière : l\'opposé de « monter » vers le ciel, c\'est « descendre » vers le sol !',
   },
   {
     id: 'prim_ref_ce1_039',
+    notionId: 'ce1_fr_present_er',
     level: 'CE1',
     category: 'conjugaison_present_general',
     competenceCode: 'C2-CE1-FR-CONJ',
@@ -702,6 +758,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   },
   {
     id: 'prim_ref_ce1_040',
+    notionId: 'ce1_fr_futur_imparfait_init',
     level: 'CE1',
     category: 'conjugaison_present_general',
     competenceCode: 'C2-CE1-FR-CONJ',
@@ -713,9 +770,11 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Découvrir le futur des verbes en -er',
     explanation: 'Avec « Demain », la phrase est au futur ! On garde l’infinitif entier « jouer » et on ajoute « -ons » pour nous : nous jouerons.',
     foxTip: 'L\'indice de temps « Demain » annonce le futur : garde l\'infinitif complet « jouer » et ajoute la terminaison « -ons » !',
+    postAnswerMnemonic: 'Recette du futur en -er : verbe complet + chapeau -ons = « nous jouerons » !',
   },
   {
     id: 'prim_ref_ce1_041',
+    notionId: 'ce1_fr_futur_imparfait_init',
     level: 'CE1',
     category: 'conjugaison_imparfait',
     competenceCode: 'C2-CE1-FR-IMP',
@@ -727,9 +786,11 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'L’imparfait avec il ou elle (-ait)',
     explanation: 'À l’imparfait, avec un sujet singulier à la 3e personne (« mon grand-père » = il), la terminaison est toujours « -ait ».',
     foxTip: 'À l’imparfait : il ou elle finit toujours par -AIT !',
+    postAnswerMnemonic: 'Autrefois avec il ou elle, la fin en -ait porte un T : « il habitait » !',
   },
   {
     id: 'prim_ref_ce1_042',
+    notionId: 'ce1_fr_futur_imparfait_init',
     level: 'CE1',
     category: 'conjugaison_imparfait',
     competenceCode: 'C2-CE1-FR-IMP',
@@ -741,9 +802,11 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'L’imparfait avec je et tu (-ais)',
     explanation: 'À l’imparfait, avec « tu », la terminaison s’écrit toujours « -ais » : tu aimais.',
     foxTip: 'À l\'imparfait, le pronom « tu » garde toujours son fidèle S final : choisis la terminaison « -ais » !',
+    postAnswerMnemonic: 'Le pronom « tu » ne lâche jamais son fidèle S en fin de verbe : « tu aimais » !',
   },
   {
     id: 'prim_ref_ce1_043',
+    notionId: 'ce1_orth_genre',
     level: 'CE1',
     category: 'orthographe_accords',
     competenceCode: 'C2-CE1-FR-ORTH',
@@ -756,9 +819,11 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'L’accord au féminin singulier dans le groupe nominal',
     explanation: '« Une cabane » est féminin singulier. L’adjectif « grand » prend donc un « e » muet : « une grande cabane ».',
     foxTip: 'Repère le déterminant « Une » : le nom est féminin singulier, donc l\'adjectif prend un E final, sans S !',
+    postAnswerMnemonic: 'Une seule fille, un seul E à la queue : « une grande cabane », sans S !',
   },
   {
     id: 'prim_ref_ce1_044',
+    notionId: 'ce1_orth_pluriel_al',
     level: 'CE1',
     category: 'orthographe_accords',
     competenceCode: 'C2-CE1-FR-ORTH',
@@ -774,6 +839,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   },
   {
     id: 'prim_ref_ce1_045',
+    notionId: 'ce1_orth_homo_a_et',
     level: 'CE1',
     category: 'orthographe_accords',
     competenceCode: 'C2-CE1-FR-ORTH',
@@ -786,6 +852,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Choisir entre « a » et « à »',
     explanation: 'On ne peut pas dire « Manon va avait la boulangerie ». Ce n’est pas le verbe avoir, on écrit donc « à » avec un accent grave.',
     foxTip: 'Essaie de remplacer par « avait » : si ça ne marche pas, mets l’accent sur « à » !',
+    postAnswerMnemonic: 'Test magique d\'« avait » : si la phrase sonne faux, l\'accent coiffe le « à » !',
   },
 
   // =========================================================================
@@ -796,6 +863,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_001',
     level: 'CE2',
+    notionId: 'ce2_qlm_espace_europe',
     category: 'geographie_europe',
     competenceCode: 'C2-CE2-HG-GEO',
     type: 'europe_map',
@@ -817,6 +885,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_002',
     level: 'CE2',
+    notionId: 'ce2_qlm_espace_europe',
     category: 'geographie_europe',
     competenceCode: 'C2-CE2-HG-GEO',
     type: 'europe_map',
@@ -833,10 +902,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Les îles Britanniques et l’Irlande',
     explanation: 'Au nord-ouest de la France, la plus grande île est occupée par le Royaume-Uni, et l’île située juste à sa gauche dans l’Atlantique est l’Irlande.',
     foxTip: 'L’Irlande est l’île la plus à l’ouest, juste à gauche du Royaume-Uni !',
+    postAnswerMnemonic: 'Deux îles voisines face aux vagues : l\'Irlande verte à gauche, le Royaume-Uni massif à droite !',
   },
   {
     id: 'prim_ref_ce2_003',
     level: 'CE2',
+    notionId: 'ce2_qlm_espace_europe',
     category: 'geographie_europe',
     competenceCode: 'C2-CE2-HG-GEO',
     type: 'multiple_choice',
@@ -852,10 +923,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'L’Allemagne et sa capitale Berlin',
     explanation: 'Berlin est la capitale et la plus grande ville d’Allemagne, notre grand voisin de l’est.',
     foxTip: 'Élimine les capitales de la Belgique, de la Suisse et de l\'Autriche : cherche celle de notre grand voisin à l\'est !',
+    postAnswerMnemonic: 'B comme l\'ours symbole de Berlin, cœur de l\'Allemagne à droite de l\'Hexagone !',
   },
   {
     id: 'prim_ref_ce2_004',
     level: 'CE2',
+    notionId: 'ce2_qlm_espace_europe',
     category: 'geographie_europe',
     competenceCode: 'C2-CE2-HG-GEO',
     type: 'multiple_choice',
@@ -875,6 +948,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_005',
     level: 'CE2',
+    notionId: 'ce2_qlm_espace_europe',
     category: 'geographie_europe',
     competenceCode: 'C2-CE2-HG-GEO',
     type: 'multiple_choice',
@@ -889,12 +963,13 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Bruxelles',
     ruleTitle: 'La Belgique et sa capitale Bruxelles',
     explanation: 'Bruxelles est la capitale de la Belgique (et accueille aussi de grandes institutions de l’Union européenne).',
-    foxTip: 'Astuce de la première lettre : ce pays voisin au nord de la France et sa capitale commencent tous les deux par la lettre B !',
-    postAnswerMnemonic: 'B comme Belgique, B comme Bruxelles !',
+    foxTip: 'Ce pays voisin au nord de la France et sa capitale commencent tous les deux par la lettre B !',
+    postAnswerMnemonic: 'Double B gagnant chez nos voisins du nord : Belgique rime avec Bruxelles !',
   },
   {
     id: 'prim_ref_ce2_006',
     level: 'CE2',
+    notionId: 'ce2_qlm_espace_europe',
     category: 'geographie_europe',
     competenceCode: 'C2-CE2-HG-GEO',
     type: 'multiple_choice',
@@ -914,6 +989,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_007',
     level: 'CE2',
+    notionId: 'ce2_qlm_espace_europe',
     category: 'geographie_europe',
     competenceCode: 'C2-CE2-HG-GEO',
     type: 'multiple_choice',
@@ -933,6 +1009,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_008',
     level: 'CE2',
+    notionId: 'ce2_qlm_espace_europe',
     category: 'geographie_europe',
     competenceCode: 'C2-CE2-HG-GEO',
     type: 'multiple_choice',
@@ -943,12 +1020,14 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Les grands fleuves français : la Loire',
     explanation: 'Avec environ 1 000 kilomètres, la Loire est le plus long fleuve entièrement situé en France, célèbre pour ses châteaux.',
     foxTip: 'Pense au fleuve célèbre pour ses nombreux châteaux de la Renaissance (comme Chambord ou Chenonceau) !',
+    postAnswerMnemonic: 'L comme Longue, L comme Loire : la reine des châteaux déroule son ruban jusqu\'à l\'océan !',
   },
 
   // --- CE2 • MATHS GRANDEURS & MESURES (9 questions : prim_ref_ce2_009 à 017, nombres <= 10 000) ---
   {
     id: 'prim_ref_ce2_009',
     level: 'CE2',
+    notionId: 'ce2_ma_masses_contenances_monnaie',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C2-CE2-MA-MES',
     type: 'multiple_choice',
@@ -963,6 +1042,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_010',
     level: 'CE2',
+    notionId: 'ce2_ma_masses_contenances_monnaie',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C2-CE2-MA-MES',
     type: 'multiple_choice',
@@ -973,10 +1053,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Convertir des kilogrammes et grammes',
     explanation: 'Comme 1 kg = 1 000 g, on a 3 kg = 3 000 g. On ajoute 250 g : 3 000 + 250 = 3 250 g.',
     foxTip: 'Convertis d\'abord les kilogrammes en grammes (1 kg = 1 000 g), puis ajoute les grammes restants !',
+    postAnswerMnemonic: 'Kilo veut dire mille : 3 paquets de mille plus 250, ça fait 3 250 g !',
   },
   {
     id: 'prim_ref_ce2_011',
     level: 'CE2',
+    notionId: 'ce2_ma_masses_contenances_monnaie',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C2-CE2-MA-MES',
     type: 'multiple_choice',
@@ -991,6 +1073,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_012',
     level: 'CE2',
+    notionId: 'ce2_ma_masses_contenances_monnaie',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C2-CE2-MA-MES',
     type: 'multiple_choice',
@@ -1001,10 +1084,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Contenances : litre et demi-litre (50 cL)',
     explanation: '2 L = 200 cL. Chaque bouteille contient 50 cL (un demi-litre). Comme 4 × 50 cL = 200 cL, on remplit 4 bouteilles.',
     foxTip: '50 cL, c’est un demi-litre : il en faut 2 pour 1 litre, donc 4 pour 2 litres !',
+    postAnswerMnemonic: 'Deux gourdes de 50 cL remplissent 1 L : pour le double, on aligne 4 bouteilles !',
   },
   {
     id: 'prim_ref_ce2_013',
     level: 'CE2',
+    notionId: 'ce2_ma_masses_contenances_monnaie',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C2-CE2-MA-MES',
     type: 'multiple_choice',
@@ -1019,6 +1104,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_014',
     level: 'CE2',
+    notionId: 'ce2_ma_heure_durees',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C2-CE2-MA-MES',
     type: 'multiple_choice',
@@ -1029,10 +1115,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Convertir heures et minutes en minutes',
     explanation: 'Attention, 1 heure vaut 60 minutes (et non 100 !). On calcule donc 60 + 25 = 85 minutes.',
     foxTip: 'Attention au piège : 1 heure vaut 60 minutes (et non 100 !). Ajoute ensuite les 25 minutes restantes.',
+    postAnswerMnemonic: 'Sur le cadran, 1 h cache 60 min (pas 100) : 60 plus 25 donnent 85 !',
   },
   {
     id: 'prim_ref_ce2_015',
     level: 'CE2',
+    notionId: 'ce2_ma_longueurs',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C2-CE2-MA-MES',
     type: 'multiple_choice',
@@ -1049,10 +1137,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Convertir des kilomètres en mètres',
     explanation: '1 kilomètre = 1 000 mètres, donc 4 km = 4 000 m. Dans le tableau, on complète par trois zéros jusqu’à la colonne m.',
     foxTip: 'Dans le tableau de conversion, place le chiffre dans la colonne km, puis complète avec des zéros jusqu\'à la colonne m !',
+    postAnswerMnemonic: 'Le préfixe « kilo- » colle 3 zéros derrière le chiffre : 4 km devient 4 000 m !',
   },
   {
     id: 'prim_ref_ce2_016',
     level: 'CE2',
+    notionId: 'ce2_ma_perimetre_symetrie',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C2-CE2-MA-MES',
     type: 'multiple_choice',
@@ -1067,6 +1157,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_017',
     level: 'CE2',
+    notionId: 'ce2_ma_heure_durees',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C2-CE2-MA-MES',
     type: 'multiple_choice',
@@ -1077,12 +1168,14 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Calculer l’heure de fin d’un événement',
     explanation: '15 minutes + 45 minutes = 60 minutes, ce qui forme exactement 1 heure supplémentaire : 14 h + 1 h = 15 h 00.',
     foxTip: 'Additionne d\'abord les minutes entre elles : quand tu atteins 60 minutes, tu passes exactement à l\'heure suivante !',
+    postAnswerMnemonic: 'Un quart d\'heure (15) plus trois quarts (45) bouclent un tour complet de cadran : 15 h pile !',
   },
 
   // --- CE2 • HISTOIRE & TEMPS (7 questions : prim_ref_ce2_018 à 024) ---
   {
     id: 'prim_ref_ce2_018',
     level: 'CE2',
+    notionId: 'ce2_qlm_temps_periodes',
     category: 'histoire_frise',
     competenceCode: 'C2-CE2-HG-HIST',
     type: 'interactive_timeline',
@@ -1119,10 +1212,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Placer des inventions clés sur les 5 périodes',
     explanation: 'L’écriture ouvre l’Antiquité (-3000), l’imprimerie de Gutenberg naît à la fin du Moyen Âge (vers 1450, avant 1492) et le voyage sur la Lune (1969) appartient à l’Époque contemporaine.',
     foxTip: 'Regarde les dates bornes en haut de chaque colonne de la frise pour vérifier !',
+    postAnswerMnemonic: 'Argile gravée en Antiquité, presse de plomb au Moyen Âge, fusée Apollo à notre époque !',
   },
   {
     id: 'prim_ref_ce2_019',
     level: 'CE2',
+    notionId: 'ce2_qlm_temps_periodes',
     category: 'histoire_frise',
     competenceCode: 'C2-CE2-HG-HIST',
     type: 'multiple_choice',
@@ -1133,10 +1228,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Vocabulaire du temps : décennie, siècle, millénaire',
     explanation: 'Une décennie dure 10 ans, un siècle dure 100 ans et un millénaire dure 1 000 ans.',
     foxTip: '10 ans = décennie, 100 ans = siècle, 1 000 ans = millénaire !',
+    postAnswerMnemonic: 'Un siècle souffle cent bougies : exactement dix fois dix années !',
   },
   {
     id: 'prim_ref_ce2_020',
     level: 'CE2',
+    notionId: 'ce2_qlm_temps_periodes',
     category: 'histoire_frise',
     competenceCode: 'C2-CE2-HG-HIST',
     type: 'multiple_choice',
@@ -1156,6 +1253,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_021',
     level: 'CE2',
+    notionId: 'ce2_qlm_temps_periodes',
     category: 'histoire_frise',
     competenceCode: 'C2-CE2-HG-HIST',
     type: 'multiple_choice',
@@ -1170,6 +1268,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_022',
     level: 'CE2',
+    notionId: 'ce2_qlm_temps_periodes',
     category: 'histoire_frise',
     competenceCode: 'C2-CE2-HG-HIST',
     type: 'multiple_choice',
@@ -1180,10 +1279,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Gutenberg et l’invention de l’imprimerie',
     explanation: 'Vers 1450 à Mayence (en Allemagne), Johannes Gutenberg invente l’imprimerie à caractères mobiles en plomb, révolutionnant la diffusion du savoir.',
     foxTip: 'Imprimerie = Gutenberg !',
+    postAnswerMnemonic: 'Gutenberg = le papa des livres imprimés grâce à ses lettres en métal !',
   },
   {
     id: 'prim_ref_ce2_023',
     level: 'CE2',
+    notionId: 'ce2_qlm_temps_periodes',
     category: 'histoire_frise',
     competenceCode: 'C2-CE2-HG-HIST',
     type: 'multiple_choice',
@@ -1203,6 +1304,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_024',
     level: 'CE2',
+    notionId: 'ce2_qlm_temps_periodes',
     category: 'histoire_frise',
     competenceCode: 'C2-CE2-HG-HIST',
     type: 'multiple_choice',
@@ -1213,12 +1315,14 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'L’arrivée de l’électricité à l’Époque contemporaine',
     explanation: 'En 1879, l’inventeur américain Thomas Edison met au point une ampoule électrique durable qui va transformer l’éclairage des villes et des maisons.',
     foxTip: 'Élimine les personnages du Moyen Âge et de la Renaissance : cherche le grand inventeur américain de la fin du XIXe siècle !',
+    postAnswerMnemonic: 'Clic, la lumière jaillit : Thomas Edison rime avec ampoule et étincelle !',
   },
 
   // --- CE2 • MATHS GÉOMÉTRIE (7 questions : prim_ref_ce2_025 à 031, dont 5 avec geometryPayload) ---
   {
     id: 'prim_ref_ce2_025',
     level: 'CE2',
+    notionId: 'ce2_ma_solides',
     category: 'maths_geometrie',
     competenceCode: 'C2-CE2-MA-GEOM',
     type: 'geometry_identification',
@@ -1237,6 +1341,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_026',
     level: 'CE2',
+    notionId: 'ce2_ma_perimetre_symetrie',
     category: 'maths_geometrie',
     competenceCode: 'C2-CE2-MA-GEOM',
     type: 'geometry_identification',
@@ -1256,6 +1361,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_027',
     level: 'CE2',
+    notionId: 'ce2_ma_figures_losange',
     category: 'maths_geometrie',
     competenceCode: 'C2-CE2-MA-GEOM',
     type: 'geometry_identification',
@@ -1270,10 +1376,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Vocabulaire du cercle : centre et rayon',
     explanation: 'Le segment qui part du centre du cercle jusqu’à un point du cercle s’appelle le rayon (comme les rayons d’une roue de vélo !).',
     foxTip: 'Pense à une roue de vélo : les tiges qui partent du centre vers le pneu sont les rayons !',
+    postAnswerMnemonic: 'Du moyeu au pneu, une tige de bicyclette trace toujours un rayon !',
   },
   {
     id: 'prim_ref_ce2_028',
     level: 'CE2',
+    notionId: 'ce2_ma_figures_losange',
     category: 'maths_geometrie',
     competenceCode: 'C2-CE2-MA-GEOM',
     type: 'geometry_identification',
@@ -1288,10 +1396,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Propriété du triangle rectangle',
     explanation: 'Un triangle ne peut jamais avoir plus d’un angle droit : un triangle rectangle possède exactement 1 angle droit (et 2 angles plus petits).',
     foxTip: 'Imagine tracer deux angles droits dans un triangle : les côtés seraient parallèles et ne pourraient plus se refermer !',
+    postAnswerMnemonic: 'Triangle rectangle = 1 seul coin carré, sinon les côtés ne se referment plus !',
   },
   {
     id: 'prim_ref_ce2_029',
     level: 'CE2',
+    notionId: 'ce2_ma_perimetre_symetrie',
     category: 'maths_geometrie',
     competenceCode: 'C2-CE2-MA-GEOM',
     type: 'geometry_identification',
@@ -1306,10 +1416,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Droites perpendiculaires',
     explanation: 'Deux droites qui se croisent en formant un angle droit (vérifiable avec l’équerre) s’appellent des droites perpendiculaires.',
     foxTip: 'Repère le petit carré rouge au croisement : il indique un angle droit, contrairement à deux droites qui ne se coupent jamais.',
+    postAnswerMnemonic: 'Perpendiculaires = un carrefour en croix parfaite, signé par un petit carré rouge !',
   },
   {
     id: 'prim_ref_ce2_030',
     level: 'CE2',
+    notionId: 'ce2_ma_figures_losange',
     category: 'maths_geometrie',
     competenceCode: 'C2-CE2-MA-GEOM',
     type: 'multiple_choice',
@@ -1324,6 +1436,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_031',
     level: 'CE2',
+    notionId: 'ce2_ma_solides',
     category: 'maths_geometrie',
     competenceCode: 'C2-CE2-MA-GEOM',
     type: 'multiple_choice',
@@ -1345,6 +1458,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_032',
     level: 'CE2',
+    notionId: 'ce2_fr_sujet_verbe_comp',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C2-CE2-FR-SVC',
     type: 'clic_mots_grammaire',
@@ -1367,10 +1481,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Repérer les groupes dans la phrase étendue',
     explanation: '« La jeune boulangère » est le groupe nominal sujet (Bleu), « prépare » est le verbe conjugué (Rouge) et « des croissants chauds » est le complément (Vert).',
     foxTip: 'On peut encadrer le sujet par « C’est ... qui » : C’est la jeune boulangère qui prépare !',
+    postAnswerMnemonic: 'Formule « C\'est ... qui » : c\'est l\'artisane entière (« La jeune boulangère ») qui mène l\'action !',
   },
   {
     id: 'prim_ref_ce2_033',
     level: 'CE2',
+    notionId: 'ce2_fr_sujet_verbe_comp',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C2-CE2-FR-SVC',
     type: 'clic_mots_grammaire',
@@ -1392,10 +1508,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Complément de temps en tête de phrase',
     explanation: '« Ce matin » est un complément déplaçable qui indique le moment (Vert). Le vrai sujet qui fait l’action est « Camille » (Bleu), le verbe est « traverse » (Rouge) et « le parc » est aussi un complément (Vert).',
     foxTip: 'Attention : le sujet n\'est pas toujours au début ! Pour le sujet (Bleu), demande-toi « Qui fait l\'action ? » ; pour le verbe (Rouge), cherche l\'action.',
+    postAnswerMnemonic: 'Le décor mobile (« Ce matin ») ouvre la scène, mais la vraie héroïne qui marche reste « Camille » !',
   },
   {
     id: 'prim_ref_ce2_034',
     level: 'CE2',
+    notionId: 'ce2_fr_sujet_verbe_comp',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C2-CE2-FR-SVC',
     type: 'clic_mots_grammaire',
@@ -1418,10 +1536,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Un sujet composé de plusieurs noms',
     explanation: '« Arthur et Zoé » forment ensemble le groupe sujet au pluriel (Bleu), « observent » est le verbe (Rouge) et « les étoiles brillantes » est le complément (Vert).',
     foxTip: 'Qui est-ce qui observe ? Arthur et Zoé tous les deux ! Colorie les 3 mots du groupe sujet en bleu.',
+    postAnswerMnemonic: 'Duo inséparable : « Arthur et Zoé » comptent tous les deux comme héros de l\'action !',
   },
   {
     id: 'prim_ref_ce2_035',
     level: 'CE2',
+    notionId: 'ce2_fr_types_phrases',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C2-CE2-FR-SYNT',
     type: 'reorder_sentence',
@@ -1432,10 +1552,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Organiser une phrase avec un indicateur de temps',
     explanation: 'La virgule après « Demain, » indique qu’il est placé en début de phrase, et « spectacle. » porte le point final.',
     foxTip: 'Repère la virgule de « Demain, » pour démarrer et le point de « spectacle. » pour finir !',
+    postAnswerMnemonic: '« Demain, » ouvre le bal avec sa pause, puis le point verrouille « spectacle. » tout au bout !',
   },
   {
     id: 'prim_ref_ce2_036',
     level: 'CE2',
+    notionId: 'ce2_fr_negation',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C2-CE2-FR-SYNT',
     type: 'reorder_sentence',
@@ -1450,6 +1572,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_037',
     level: 'CE2',
+    notionId: 'ce2_fr_synonymes_familles',
     category: 'lexique_synonymes',
     competenceCode: 'C2-CE2-FR-LEX',
     type: 'multiple_choice',
@@ -1464,6 +1587,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_038',
     level: 'CE2',
+    notionId: 'ce2_fr_synonymes_familles',
     category: 'lexique_synonymes',
     competenceCode: 'C2-CE2-FR-LEX',
     type: 'multiple_choice',
@@ -1474,10 +1598,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Le préfixe contraire in- / im- devant m, b, p',
     explanation: 'Le préfixe contraire « in- » devient « im- » avec un M devant les lettres M, B et P : impossible !',
     foxTip: 'Règle M-B-P : devant un P, le N se transforme toujours en M -> iMpossible !',
+    postAnswerMnemonic: 'Loi M-B-P : devant le P de « possible », le N enfile son costume de M -> iMpossible !',
   },
   {
     id: 'prim_ref_ce2_039',
     level: 'CE2',
+    notionId: 'ce2_fr_present',
     category: 'conjugaison_present_general',
     competenceCode: 'C2-CE2-FR-CONJ',
     type: 'multiple_choice',
@@ -1488,11 +1614,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Les formes irrégulières fréquentes au présent : vous dites / vous faites',
     explanation: 'Attention à cette exception très importante : au présent avec « vous », le verbe dire fait « vous dites » (comme « vous faites ») et jamais « disez » !',
     foxTip: 'Attention à cette exception célèbre avec « Vous » au présent : ce verbe se termine en « -tes », exactement comme « vous faites » !',
-    postAnswerMnemonic: 'Deux exceptions stars avec VOUS au présent : vous FAITES et vous DITES !',
+    postAnswerMnemonic: 'Duo rebelle en -tes : on retient ensemble « vous faites » et « vous dites », zéro -sez !',
   },
   {
     id: 'prim_ref_ce2_040',
     level: 'CE2',
+    notionId: 'ce2_fr_futur',
     category: 'conjugaison_present_general',
     competenceCode: 'C2-CE2-FR-CONJ',
     type: 'multiple_choice',
@@ -1507,6 +1634,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_041',
     level: 'CE2',
+    notionId: 'ce2_fr_imparfait',
     category: 'conjugaison_imparfait',
     competenceCode: 'C2-CE2-FR-IMP',
     type: 'multiple_choice',
@@ -1517,10 +1645,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'L’imparfait avec nous (-ions)',
     explanation: 'À l’imparfait, la terminaison avec « nous » est toujours « -ions » (n’oublie pas le i qui distingue l’imparfait du présent « nous prenons » !).',
     foxTip: 'À l\'imparfait avec « Nous », n\'oublie pas le « i » dans la terminaison « -ions » pour bien le distinguer du présent !',
+    postAnswerMnemonic: 'Le I de « prenions » signe le passé : sans ce petit point, on retombe au présent !',
   },
   {
     id: 'prim_ref_ce2_042',
     level: 'CE2',
+    notionId: 'ce2_fr_imparfait',
     category: 'conjugaison_imparfait',
     competenceCode: 'C2-CE2-FR-IMP',
     type: 'multiple_choice',
@@ -1535,6 +1665,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_043',
     level: 'CE2',
+    notionId: 'ce2_orth_accords_gn',
     category: 'orthographe_accords',
     competenceCode: 'C2-CE2-FR-ORTH',
     subType: 'accords_gn',
@@ -1555,6 +1686,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_044',
     level: 'CE2',
+    notionId: 'ce2_orth_homo_avance',
     category: 'orthographe_accords',
     competenceCode: 'C2-CE2-FR-ORTH',
     subType: 'homophones',
@@ -1570,6 +1702,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_ce2_045',
     level: 'CE2',
+    notionId: 'ce2_orth_invariables_inf',
     category: 'orthographe_accords',
     competenceCode: 'C2-CE2-FR-ORTH',
     subType: 'mots_invariables',
@@ -1591,6 +1724,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_001',
     level: 'CM1',
+    notionId: 'cm1_hg_geo',
     category: 'geographie_europe',
     competenceCode: 'C3-CM1-HG-GEO',
     type: 'europe_map',
@@ -1612,6 +1746,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_002',
     level: 'CM1',
+    notionId: 'cm1_hg_geo',
     category: 'geographie_europe',
     competenceCode: 'C3-CM1-HG-GEO',
     type: 'europe_map',
@@ -1633,6 +1768,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_003',
     level: 'CM1',
+    notionId: 'cm1_hg_geo',
     category: 'geographie_europe',
     competenceCode: 'C3-CM1-HG-GEO',
     type: 'multiple_choice',
@@ -1648,10 +1784,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Les Pays-Bas et leur capitale Amsterdam',
     explanation: 'Amsterdam, célèbre pour ses canaux et ses vélos, est la capitale des Pays-Bas.',
     foxTip: 'Pense à la capitale célèbre pour ses canaux, ses champs de tulipes et ses très nombreux vélos !',
+    postAnswerMnemonic: 'Pays-Bas = Amsterdam : cité des tulipes, des moulins et des ponts au fil de l\'eau !',
   },
   {
     id: 'prim_ref_cm1_004',
     level: 'CM1',
+    notionId: 'cm1_hg_geo',
     category: 'geographie_europe',
     competenceCode: 'C3-CM1-HG-GEO',
     type: 'multiple_choice',
@@ -1667,10 +1805,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'La Grèce et sa capitale Athènes',
     explanation: 'Athènes, dominée par l’Acropole et le Parthénon depuis l’Antiquité, est la capitale de la Grèce.',
     foxTip: 'Pense à la déesse grecque de la sagesse, Athéna : elle a donné son nom à cette grande cité antique !',
+    postAnswerMnemonic: 'La déesse Athéna offre son prénom à Athènes, berceau olympique de la Grèce !',
   },
   {
     id: 'prim_ref_cm1_005',
     level: 'CM1',
+    notionId: 'cm1_hg_geo',
     category: 'geographie_europe',
     competenceCode: 'C3-CM1-HG-GEO',
     type: 'multiple_choice',
@@ -1690,6 +1830,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_006',
     level: 'CM1',
+    notionId: 'cm1_hg_geo',
     category: 'geographie_europe',
     competenceCode: 'C3-CM1-HG-GEO',
     type: 'multiple_choice',
@@ -1705,10 +1846,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Identifier la Pologne sur la carte d’Europe',
     explanation: 'La Pologne est le grand pays bordé par la mer Baltique au nord et situé entre l’Allemagne à l’ouest et l’Ukraine à l’est. Sa capitale est Varsovie.',
     foxTip: 'Observe la carte : ce grand pays d\'Europe centrale touche l\'est de l\'Allemagne et borde la mer Baltique au nord.',
+    postAnswerMnemonic: 'Pologne = grande voisine orientale des Allemands, posée au bord des eaux froides du Nord !',
   },
   {
     id: 'prim_ref_cm1_007',
     level: 'CM1',
+    notionId: 'cm1_hg_geo_france',
     category: 'geographie_europe',
     competenceCode: 'C3-CM1-HG-GEO',
     type: 'multiple_choice',
@@ -1719,10 +1862,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Le Rhin, grand fleuve européen',
     explanation: 'Prenant sa source en Suisse dans les Alpes, le Rhin borde Strasbourg à la frontière franco-allemande, traverse l’Allemagne et se jette en mer du Nord aux Pays-Bas.',
     foxTip: 'Pense aux départements alsaciens (le Bas-… et le Haut-…) : ils portent directement le nom de ce grand fleuve européen !',
+    postAnswerMnemonic: 'Bas-Rhin et Haut-Rhin en Alsace portent le nom du fleuve : le Rhin !',
   },
   {
     id: 'prim_ref_cm1_008',
     level: 'CM1',
+    notionId: 'cm1_hg_geo_france',
     category: 'geographie_europe',
     competenceCode: 'C3-CM1-HG-GEO',
     type: 'multiple_choice',
@@ -1739,6 +1884,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_009',
     level: 'CM1',
+    notionId: 'cm1_ma_mes',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C3-CM1-MA-MES',
     type: 'multiple_choice',
@@ -1759,6 +1905,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_010',
     level: 'CM1',
+    notionId: 'cm1_ma_mes',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C3-CM1-MA-MES',
     type: 'multiple_choice',
@@ -1779,6 +1926,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_011',
     level: 'CM1',
+    notionId: 'cm1_ma_perimetre_aire',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C3-CM1-MA-MES',
     type: 'multiple_choice',
@@ -1793,6 +1941,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_012',
     level: 'CM1',
+    notionId: 'cm1_ma_perimetre_aire',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C3-CM1-MA-MES',
     type: 'multiple_choice',
@@ -1803,10 +1952,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Retrouver le côté d’un carré à partir de son périmètre',
     explanation: 'Puisque le périmètre du carré vaut 4 × côté, on divise le périmètre par 4 : 36 ÷ 4 = 9 cm.',
     foxTip: 'Cherche dans la table de 4 : 4 × ? = 36 ➔ c’est 9 cm !',
+    postAnswerMnemonic: 'Tour complet partagé en quatre parts égales : 36 coupé en 4 donne 9 cm !',
   },
   {
     id: 'prim_ref_cm1_013',
     level: 'CM1',
+    notionId: 'cm1_ma_perimetre_aire',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C3-CM1-MA-MES',
     type: 'multiple_choice',
@@ -1821,6 +1972,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_014',
     level: 'CM1',
+    notionId: 'cm1_ma_mes',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C3-CM1-MA-MES',
     type: 'multiple_choice',
@@ -1835,6 +1987,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_015',
     level: 'CM1',
+    notionId: 'cm1_ma_mes',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C3-CM1-MA-MES',
     type: 'multiple_choice',
@@ -1849,6 +2002,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_016',
     level: 'CM1',
+    notionId: 'cm1_ma_division_ops',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C3-CM1-MA-MES',
     type: 'multiple_choice',
@@ -1859,10 +2013,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Proportionnalité dans une recette',
     explanation: '12 personnes, c’est 3 fois plus que 4 personnes (4 × 3 = 12). Il faut donc 3 fois plus de farine : 200 g × 3 = 600 g.',
     foxTip: 'Compare le nombre de personnes : 12 personnes, c\'est combien de fois 4 personnes ? Multiplie la masse de farine par ce même nombre !',
+    postAnswerMnemonic: 'Tripler les invités triple les ingrédients : 4 ➔ 12 (×3), donc 200 g ➔ 600 g !',
   },
   {
     id: 'prim_ref_cm1_017',
     level: 'CM1',
+    notionId: 'cm1_ma_perimetre_aire',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C3-CM1-MA-MES',
     type: 'multiple_choice',
@@ -1879,6 +2035,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_018',
     level: 'CM1',
+    notionId: 'cm1_hg_hist',
     category: 'histoire_frise',
     competenceCode: 'C3-CM1-HG-HIST',
     type: 'interactive_timeline',
@@ -1919,6 +2076,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_019',
     level: 'CM1',
+    notionId: 'cm1_hg_hist',
     category: 'histoire_frise',
     competenceCode: 'C3-CM1-HG-HIST',
     type: 'multiple_choice',
@@ -1938,6 +2096,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_020',
     level: 'CM1',
+    notionId: 'cm1_hg_hist',
     category: 'histoire_frise',
     competenceCode: 'C3-CM1-HG-HIST',
     type: 'multiple_choice',
@@ -1947,11 +2106,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Vercingétorix',
     ruleTitle: 'Celtes, Gaulois et conquête romaine : Alésia (-52)',
     explanation: 'Après sa victoire à Gergovie, le chef arverne Vercingétorix est assiégé à Alésia en 52 av. J.-C. par les légions romaines de Jules César. La Gaule devient ensuite gallo-romaine.',
-    foxTip: 'Indice historique : beaucoup de noms de chefs gaulois se terminent en « -rix » (qui signifiait « roi » en gaulois) !',
+    foxTip: 'Beaucoup de noms de chefs gaulois se terminent en « -rix » (qui signifiait « roi » en gaulois) !',
   },
   {
     id: 'prim_ref_cm1_021',
     level: 'CM1',
+    notionId: 'cm1_hg_hist',
     category: 'histoire_frise',
     competenceCode: 'C3-CM1-HG-HIST',
     type: 'multiple_choice',
@@ -1966,6 +2126,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_022',
     level: 'CM1',
+    notionId: 'cm1_hg_hist',
     category: 'histoire_frise',
     competenceCode: 'C3-CM1-HG-HIST',
     type: 'multiple_choice',
@@ -1976,10 +2137,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'La guerre de Cent Ans et Jeanne d’Arc (1429)',
     explanation: 'Pendant la guerre de Cent Ans opposant les royaumes de France et d’Angleterre, Jeanne d’Arc libère Orléans en 1429 et fait sacrer le roi Charles VII à Reims.',
     foxTip: 'Cherche la célèbre héroïne de la guerre de Cent Ans, originaire de Domrémy, surnommée la Pucelle d\'Orléans.',
+    postAnswerMnemonic: 'Jeanne d\'Arc, bergère de Domrémy en armure, entre dans l\'histoire comme la Pucelle d\'Orléans !',
   },
   {
     id: 'prim_ref_cm1_023',
     level: 'CM1',
+    notionId: 'cm1_hg_hist_moderne',
     category: 'histoire_frise',
     competenceCode: 'C3-CM1-HG-HIST',
     type: 'multiple_choice',
@@ -1990,11 +2153,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'François Ier et la Renaissance au XVIe siècle',
     explanation: 'Vainqueur à Marignan en 1515, François Ier est un grand mécène de la Renaissance (Léonard de Vinci au Clos Lucé, château de Chambord) et renforce l’usage officiel de la langue française (1539).',
     foxTip: 'Relie trois grands repères de la Renaissance : le château de Chambord, Léonard de Vinci et la langue française imposée en 1539 !',
-    postAnswerMnemonic: '1515, Marignan, Chambord et Léonard de Vinci = François Ier !',
+    postAnswerMnemonic: 'Le roi-chevalier à la salamandre : 1515, la Joconde accueillie en France et l\'édit de 1539 = François Ier !',
   },
   {
     id: 'prim_ref_cm1_024',
     level: 'CM1',
+    notionId: 'cm1_hg_hist_moderne',
     category: 'histoire_frise',
     competenceCode: 'C3-CM1-HG-HIST',
     type: 'multiple_choice',
@@ -2011,6 +2175,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_025',
     level: 'CM1',
+    notionId: 'cm1_ma_cercle_sym_solides',
     category: 'maths_geometrie',
     competenceCode: 'C3-CM1-MA-GEOM',
     type: 'geometry_identification',
@@ -2026,10 +2191,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Relation entre le rayon et le diamètre d’un cercle',
     explanation: 'Le diamètre passe par le centre et traverse tout le cercle : il mesure toujours le double du rayon (2 × 6 cm = 12 cm).',
     foxTip: 'Rappelle-toi la règle du cercle : le diamètre traverse tout le cercle et vaut toujours le double du rayon !',
+    postAnswerMnemonic: 'D comme Diamètre, D comme Double : d\'un bord à l\'autre, on compte 2 rayons (12 cm) !',
   },
   {
     id: 'prim_ref_cm1_026',
     level: 'CM1',
+    notionId: 'cm1_ma_geom',
     category: 'maths_geometrie',
     competenceCode: 'C3-CM1-MA-GEOM',
     type: 'geometry_identification',
@@ -2053,6 +2220,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_027',
     level: 'CM1',
+    notionId: 'cm1_ma_geom',
     category: 'maths_geometrie',
     competenceCode: 'C3-CM1-MA-GEOM',
     type: 'geometry_identification',
@@ -2071,6 +2239,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_028',
     level: 'CM1',
+    notionId: 'cm1_ma_geom',
     category: 'maths_geometrie',
     competenceCode: 'C3-CM1-MA-GEOM',
     type: 'geometry_identification',
@@ -2084,10 +2253,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Notation mathématique des droites parallèles (//)',
     explanation: 'Le symbole « // » représente deux petits traits parallèles et se lit « est parallèle à » : (d1) // (d2).',
     foxTip: 'Regarde les deux « l » au milieu du mot « paraLLèles » : ils forment le symbole // !',
+    postAnswerMnemonic: 'Les deux L jumeaux au cœur du mot « paraLLèles » dessinent exactement le signe // !',
   },
   {
     id: 'prim_ref_cm1_029',
     level: 'CM1',
+    notionId: 'cm1_ma_cercle_sym_solides',
     category: 'maths_geometrie',
     competenceCode: 'C3-CM1-MA-GEOM',
     type: 'geometry_identification',
@@ -2108,6 +2279,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_030',
     level: 'CM1',
+    notionId: 'cm1_ma_geom',
     category: 'maths_geometrie',
     competenceCode: 'C3-CM1-MA-GEOM',
     type: 'multiple_choice',
@@ -2123,10 +2295,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Reconnaître un triangle isocèle',
     explanation: 'Un triangle qui a deux côtés de même longueur (ici AB = AC = 7 cm, partant du sommet principal A) est un triangle isocèle en A.',
     foxTip: '2 côtés égaux = triangle isocèle ! (3 côtés égaux = équilatéral.)',
+    postAnswerMnemonic: 'Isocèle = 2 jambes égales (AB = AC) réunies au chapeau A !',
   },
   {
     id: 'prim_ref_cm1_031',
     level: 'CM1',
+    notionId: 'cm1_ma_geom',
     category: 'maths_geometrie',
     competenceCode: 'C3-CM1-MA-GEOM',
     type: 'multiple_choice',
@@ -2143,6 +2317,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_032',
     level: 'CM1',
+    notionId: 'cm1_fr_svc',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C3-CM1-FR-SVC',
     type: 'clic_mots_grammaire',
@@ -2166,10 +2341,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Identifier un verbe conjugué à un temps composé',
     explanation: 'Au passé composé, le verbe est formé de deux mots indissociables : l’auxiliaire « ont » + le participe passé « découvert » (Rouge). « Les jeunes explorateurs » est le sujet (Bleu) et « une grotte secrète » est le COD (Vert).',
     foxTip: 'Au passé composé, colorie l’auxiliaire ET le participe passé en rouge : « ont découvert » !',
+    postAnswerMnemonic: 'Temps composé = tandem soudé : on surligne ensemble les deux maillons du bloc « ont découvert » !',
   },
   {
     id: 'prim_ref_cm1_033',
     level: 'CM1',
+    notionId: 'cm1_fr_svc',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C3-CM1-FR-SVC',
     type: 'clic_mots_grammaire',
@@ -2193,10 +2370,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Distinguer complément circonstanciel, sujet et complément d’objet',
     explanation: '« Chaque soir » est un complément circonstanciel de temps (Vert), « ma grand-mère » est le sujet (Bleu), « raconte » est le verbe (Rouge) et « une légende ancienne » est le COD (Vert).',
     foxTip: '« Chaque soir » peut être déplacé à la fin de la phrase : c’est donc un complément (Vert) !',
+    postAnswerMnemonic: 'Valise mobile (« Chaque soir ») au début : on peut la glisser à la fin sans briser le sens !',
   },
   {
     id: 'prim_ref_cm1_034',
     level: 'CM1',
+    notionId: 'cm1_fr_svc',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C3-CM1-FR-SVC',
     type: 'clic_mots_grammaire',
@@ -2220,10 +2399,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Groupe nominal sujet enrichi d’un complément du nom',
     explanation: 'C’est tout le groupe « Le chien du voisin » (remplaçable par « Il ») qui est le sujet du verbe « aboie ». « devant le portail » est un complément de lieu (Vert).',
     foxTip: 'Remplace le sujet par « Il » : « Il aboie devant le portail » ➔ tout « Le chien du voisin » est le sujet !',
+    postAnswerMnemonic: 'Un seul pronom (« Il ») avale tout le bloc inséparable : « Le chien du voisin » !',
   },
   {
     id: 'prim_ref_cm1_035',
     level: 'CM1',
+    notionId: 'cm1_fr_synt',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C3-CM1-FR-SYNT',
     type: 'reorder_sentence',
@@ -2238,6 +2419,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_036',
     level: 'CM1',
+    notionId: 'cm1_fr_interrogation_dialogue',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C3-CM1-FR-SYNT',
     type: 'reorder_sentence',
@@ -2252,6 +2434,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_037',
     level: 'CM1',
+    notionId: 'cm1_fr_lex_formation_sens',
     category: 'lexique_synonymes',
     competenceCode: 'C3-CM1-FR-LEX',
     type: 'multiple_choice',
@@ -2267,10 +2450,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Distinguer sens propre et sens figuré',
     explanation: 'Le sens propre de « dévorer » est manger gloutonnement (un lion dévore sa proie). Ici, Léo ne mange pas le papier : c’est une image (sens figuré) signifiant lire avec passion !',
     foxTip: 'Sens propre = sens réel de base ; sens figuré = sens imagé !',
+    postAnswerMnemonic: 'Personne ne croque un livre pour de vrai : « dévorer un roman » crée une métaphore, c\'est du figuré !',
   },
   {
     id: 'prim_ref_cm1_038',
     level: 'CM1',
+    notionId: 'cm1_fr_lex',
     category: 'lexique_synonymes',
     competenceCode: 'C3-CM1-FR-LEX',
     type: 'multiple_choice',
@@ -2281,10 +2466,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Précision du vocabulaire : les synonymes en contexte',
     explanation: '« Paisible » (où règne la paix, tranquille) est un synonyme précis de « calme », tandis qu’« agitée » et « furieuse » sont des antonymes.',
     foxTip: 'Cherche un adjectif positif de la même famille que le mot « paix », et élimine ceux qui évoquent la tempête !',
+    postAnswerMnemonic: '« Paisible » cache le radical « paix » : une mer d\'huile, douce et sereine !',
   },
   {
     id: 'prim_ref_cm1_039',
     level: 'CM1',
+    notionId: 'cm1_fr_conj',
     category: 'conjugaison_present_general',
     competenceCode: 'C3-CM1-FR-CONJ',
     type: 'multiple_choice',
@@ -2295,10 +2482,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Les verbes en -ger au présent avec « nous »',
     explanation: 'Au présent avec « nous », les verbes en -ger conservent un « e » avant « -ons » pour garder le son [j] : nous mélangeons (sans « i », car « mélangions » serait l’imparfait).',
     foxTip: 'Présent = nous mélangEONS (pas de I). Imparfait = nous mélangIONS !',
+    postAnswerMnemonic: 'Le E bouclier adoucit le G devant O : « nous mélangeons » (et jamais « mélangons ») !',
   },
   {
     id: 'prim_ref_cm1_040',
     level: 'CM1',
+    notionId: 'cm1_fr_conj_passe',
     category: 'conjugaison_present_general',
     competenceCode: 'C3-CM1-FR-CONJ',
     type: 'multiple_choice',
@@ -2309,10 +2498,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Passé composé avec l’auxiliaire être : accord avec le sujet',
     explanation: 'Le verbe « partir » se conjugue avec l’auxiliaire être. Le participe passé s’accorde donc avec le sujet « les hirondelles » (féminin pluriel) : elles sont parties (-ies).',
     foxTip: 'Avec l\'auxiliaire être, le participe passé s\'accorde avec le sujet : vérifie que « les hirondelles » est féminin pluriel !',
+    postAnswerMnemonic: '« Être » joue les miroirs fidèles : plusieurs oiseaux femelles imposent -es dans « sont parties » !',
   },
   {
     id: 'prim_ref_cm1_041',
     level: 'CM1',
+    notionId: 'cm1_fr_imp',
     category: 'conjugaison_imparfait',
     competenceCode: 'C3-CM1-FR-IMP',
     type: 'multiple_choice',
@@ -2327,6 +2518,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_042',
     level: 'CM1',
+    notionId: 'cm1_fr_imp',
     category: 'conjugaison_imparfait',
     competenceCode: 'C3-CM1-FR-IMP',
     type: 'multiple_choice',
@@ -2337,11 +2529,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Les verbes en -ier à l’imparfait avec nous et vous (-iions / -iiez)',
     explanation: 'Le radical du verbe étudier se termine déjà par un « i » (étudi-). En ajoutant la terminaison « -ions » de l’imparfait, on écrit deux « i » : nous étudiions ! (« nous étudions » est au présent.)',
     foxTip: 'Colle le radical du verbe (« étudi- ») avec la terminaison de l\'imparfait pour « nous » (« -ions ») : attention au doublé de voyelles !',
-    postAnswerMnemonic: 'Radical « étudi- » + terminaison « -ions » = deux I côte à côte : nous étudiions !',
+    postAnswerMnemonic: 'Doublé gagnant à l\'imparfait : 1er I de la racine + 2e I du passé = « nous étudiions » !',
   },
   {
     id: 'prim_ref_cm1_043',
     level: 'CM1',
+    notionId: 'cm1_orth_inf_part',
     category: 'orthographe_accords',
     competenceCode: 'C3-CM1-FR-ORTH',
     subType: 'infinitif_participe',
@@ -2352,11 +2545,13 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'oublié / fermer',
     ruleTitle: 'Participe passé en -é ou infinitif en -er',
     explanation: 'On remplace par un verbe du 3e groupe comme « prendre » : « Hugo a pris (participe passé ➔ oublié) de prendre (infinitif après la préposition « de » ➔ fermer) ».',
-    foxTip: 'Astuce du verbe « mordre / mordu » : Hugo a MORDu (oublié) de MORDRE (fermer) !',
+    foxTip: 'Hugo a MORDu (oublié) de MORDRE (fermer) !',
+    postAnswerMnemonic: 'Test express « mordu / mordre » : il a MORDu (-é : oublié) de MORDRE (-er : fermer) !',
   },
   {
     id: 'prim_ref_cm1_044',
     level: 'CM1',
+    notionId: 'cm1_orth_homo_det',
     category: 'orthographe_accords',
     competenceCode: 'C3-CM1-FR-ORTH',
     subType: 'homophones',
@@ -2372,6 +2567,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm1_045',
     level: 'CM1',
+    notionId: 'cm1_orth_accords_gn',
     category: 'orthographe_accords',
     competenceCode: 'C3-CM1-FR-ORTH',
     subType: 'accords_gn',
@@ -2393,6 +2589,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_001',
     level: 'CM2',
+    notionId: 'cm2_geo_europe',
     category: 'geographie_europe',
     competenceCode: 'C3-CM2-HG-GEO',
     type: 'europe_map',
@@ -2415,6 +2612,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_002',
     level: 'CM2',
+    notionId: 'cm2_geo_europe_est_fleuves',
     category: 'geographie_europe',
     competenceCode: 'C3-CM2-HG-GEO',
     type: 'europe_map',
@@ -2437,6 +2635,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_003',
     level: 'CM2',
+    notionId: 'cm2_geo_europe',
     category: 'geographie_europe',
     competenceCode: 'C3-CM2-HG-GEO',
     type: 'multiple_choice',
@@ -2451,12 +2650,13 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Stockholm',
     ruleTitle: 'Capitales d’Europe du Nord : Suède',
     explanation: 'Stockholm est la capitale de la Suède (construite sur un archipel de la mer Baltique). Oslo est en Norvège, Helsinki en Finlande et Copenhague au Danemark.',
-    foxTip: 'Astuce de la première lettre : ce grand pays scandinave et sa capitale commencent tous les deux par la lettre S !',
-    postAnswerMnemonic: 'S comme Suède, S comme Stockholm !',
+    foxTip: 'Ce grand pays scandinave et sa capitale commencent tous les deux par la lettre S !',
+    postAnswerMnemonic: 'Double S scandinave pour ne plus hésiter : Suède s\'accorde avec Stockholm !',
   },
   {
     id: 'prim_ref_cm2_004',
     level: 'CM2',
+    notionId: 'cm2_geo_europe_est_fleuves',
     category: 'geographie_europe',
     competenceCode: 'C3-CM2-HG-GEO',
     type: 'multiple_choice',
@@ -2472,10 +2672,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Capitales d’Europe centrale : Autriche',
     explanation: 'Vienne, grande cité musicale traversée par le Danube, est la capitale de l’Autriche.',
     foxTip: 'Pense à la capitale impériale au bord du Danube, célèbre dans le monde entier pour Mozart et ses valses !',
+    postAnswerMnemonic: 'Mozart, valses impériales et violons : Vienne rayonne au cœur de l\'Autriche !',
   },
   {
     id: 'prim_ref_cm2_005',
     level: 'CM2',
+    notionId: 'cm2_geo_europe_est_fleuves',
     category: 'geographie_europe',
     competenceCode: 'C3-CM2-HG-GEO',
     type: 'multiple_choice',
@@ -2491,10 +2693,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'La Pologne et sa capitale Varsovie',
     explanation: 'Varsovie, traversée par la Vistule, est la capitale et la plus grande métropole de Pologne.',
     foxTip: 'Élimine les capitales de l\'Ukraine, de l\'Autriche et du Danemark : cherche la ville polonaise qui commence par V !',
+    postAnswerMnemonic: 'Sirène à l\'épée et lettre V : Varsovie veille sur la Pologne !',
   },
   {
     id: 'prim_ref_cm2_006',
     level: 'CM2',
+    notionId: 'cm2_geo_europe_est_fleuves',
     category: 'geographie_europe',
     competenceCode: 'C3-CM2-HG-GEO',
     type: 'multiple_choice',
@@ -2514,6 +2718,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_007',
     level: 'CM2',
+    notionId: 'cm2_geo_europe_est_fleuves',
     category: 'geographie_europe',
     competenceCode: 'C3-CM2-HG-GEO',
     type: 'multiple_choice',
@@ -2524,10 +2729,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Les grands fleuves européens : le Danube',
     explanation: 'Long de près de 2 850 km, le Danube traverse l’Europe centrale d’ouest en est (Vienne, Bratislava, Budapest, Belgrade) jusqu’à la mer Noire.',
     foxTip: 'Pense à la célèbre valse autrichienne qui évoque ce fleuve « bleu » traversant Vienne et Budapest !',
+    postAnswerMnemonic: 'La célèbre valse « Le Beau Danube bleu » relie dix pays d\'un bout à l\'autre !',
   },
   {
     id: 'prim_ref_cm2_008',
     level: 'CM2',
+    notionId: 'cm2_geo_europe',
     category: 'geographie_europe',
     competenceCode: 'C3-CM2-HG-GEO',
     type: 'multiple_choice',
@@ -2542,13 +2749,15 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: 'Norvège ➔ Oslo • Finlande ➔ Helsinki • Danemark ➔ Copenhague',
     ruleTitle: 'Maîtriser les capitales des pays d’Europe du Nord',
     explanation: 'Les quatre capitales nordiques à connaître en fin de Cycle 3 sont : Copenhague (Danemark), Oslo (Norvège), Stockholm (Suède) et Helsinki (Finlande).',
-    foxTip: 'Astuce mémo : NO = Norvège/Oslo, FI-H = Finlande/Helsinki, DK-C = Danemark/Copenhague !',
+    foxTip: 'NO = Norvège/Oslo, FI-H = Finlande/Helsinki, DK-C = Danemark/Copenhague !',
+    postAnswerMnemonic: 'Code du Grand Nord gelé : N-O signe Oslo, F-H signe Helsinki, D-C signe Copenhague !',
   },
 
   // --- CM2 • MATHS GRANDEURS & MESURES (9 questions : prim_ref_cm2_009 à 017) ---
   {
     id: 'prim_ref_cm2_009',
     level: 'CM2',
+    notionId: 'cm2_ma_conversions_durees',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C3-CM2-MA-MES',
     type: 'multiple_choice',
@@ -2569,6 +2778,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_010',
     level: 'CM2',
+    notionId: 'cm2_ma_conversions_durees',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C3-CM2-MA-MES',
     type: 'multiple_choice',
@@ -2589,6 +2799,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_011',
     level: 'CM2',
+    notionId: 'cm2_ma_perimetres_aires',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C3-CM2-MA-MES',
     type: 'multiple_choice',
@@ -2604,10 +2815,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Ne pas confondre périmètre (en m) et aire (en m²)',
     explanation: 'Périmètre = 2 × (9 + 7) = 2 × 16 = 32 m (longueur du contour). Aire = 9 × 7 = 63 m² (mesure de la surface intérieure).',
     foxTip: 'Périmètre = contour en mètres (2 × (L + l)) ; Aire = surface en mètres carrés (L × l) !',
+    postAnswerMnemonic: 'Clôture du jardin = périmètre en m (32) ; gazon dedans = aire en m² (63) !',
   },
   {
     id: 'prim_ref_cm2_012',
     level: 'CM2',
+    notionId: 'cm2_ma_perimetres_aires',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C3-CM2-MA-MES',
     type: 'multiple_choice',
@@ -2623,10 +2836,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Lien entre aire et périmètre d’un carré',
     explanation: 'L’aire du carré vaut côté × côté. Or 8 × 8 = 64, donc le côté mesure 8 cm. Son périmètre vaut ensuite 4 × 8 cm = 32 cm.',
     foxTip: 'Cherche quel nombre multiplié par lui-même donne 64 : 8 × 8 = 64 ! Puis 4 × 8 = 32 cm.',
+    postAnswerMnemonic: 'Table des doubles jumeaux : 8 × 8 = 64 donne le bord (8), puis quatre bords = 32 cm !',
   },
   {
     id: 'prim_ref_cm2_013',
     level: 'CM2',
+    notionId: 'cm2_ma_conversions_durees',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C3-CM2-MA-MES',
     type: 'multiple_choice',
@@ -2641,6 +2856,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_014',
     level: 'CM2',
+    notionId: 'cm2_ma_proportionnalite',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C3-CM2-MA-MES',
     type: 'multiple_choice',
@@ -2655,6 +2871,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_015',
     level: 'CM2',
+    notionId: 'cm2_ma_proportionnalite',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C3-CM2-MA-MES',
     type: 'multiple_choice',
@@ -2664,11 +2881,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     correctAnswer: '360 g',
     ruleTitle: 'Proportionnalité additive et multiplicative dans une recette',
     explanation: 'Pour 3 personnes (la moitié de 6), il faut la moitié de 240 g, soit 120 g. Pour 9 personnes (6 + 3 personnes), il faut 240 g + 120 g = 360 g !',
-    foxTip: 'Astuce de proportionnalité : 9 personnes, c\'est 6 personnes + 3 personnes (la moitié de 6). Additionne les deux quantités !',
+    foxTip: '9 personnes, c\'est 6 personnes + 3 personnes (la moitié de 6). Additionne les deux quantités !',
   },
   {
     id: 'prim_ref_cm2_016',
     level: 'CM2',
+    notionId: 'cm2_ma_operations_decimaux',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C3-CM2-MA-MES',
     type: 'multiple_choice',
@@ -2683,6 +2901,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_017',
     level: 'CM2',
+    notionId: 'cm2_ma_conversions_durees',
     category: 'maths_grandeurs_mesures',
     competenceCode: 'C3-CM2-MA-MES',
     type: 'multiple_choice',
@@ -2699,6 +2918,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_018',
     level: 'CM2',
+    notionId: 'cm2_hist_xixe_republique',
     category: 'histoire_frise',
     competenceCode: 'C3-CM2-HG-HIST',
     type: 'interactive_timeline',
@@ -2735,10 +2955,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Des Lumières (fin des Temps modernes) à l’Époque contemporaine',
     explanation: 'Les philosophes des Lumières (Voltaire, Rousseau, Montesquieu, Diderot) écrivent au XVIIIe siècle avant 1789 (fin des Temps modernes). Les lois Jules Ferry (1881-1882) et le traité de Rome (1957) appartiennent à l’Époque contemporaine.',
     foxTip: 'Attention : 1751 est AVANT la coupure de 1789 (Temps modernes), alors que 1882 et 1957 sont APRÈS 1789 (Époque contemporaine) !',
+    postAnswerMnemonic: 'La bascule révolutionnaire sépare la frise : Lumières côté Temps modernes, école publique et Europe côté Époque contemporaine !',
   },
   {
     id: 'prim_ref_cm2_019',
     level: 'CM2',
+    notionId: 'cm2_hist_xixe_republique',
     category: 'histoire_frise',
     competenceCode: 'C3-CM2-HG-HIST',
     type: 'multiple_choice',
@@ -2758,6 +2980,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_020',
     level: 'CM2',
+    notionId: 'cm2_hist_xixe_republique',
     category: 'histoire_frise',
     competenceCode: 'C3-CM2-HG-HIST',
     type: 'multiple_choice',
@@ -2777,6 +3000,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_021',
     level: 'CM2',
+    notionId: 'cm2_hist_xixe_republique',
     category: 'histoire_frise',
     competenceCode: 'C3-CM2-HG-HIST',
     type: 'multiple_choice',
@@ -2791,6 +3015,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_022',
     level: 'CM2',
+    notionId: 'cm2_hist_xixe_republique',
     category: 'histoire_frise',
     competenceCode: 'C3-CM2-HG-HIST',
     type: 'multiple_choice',
@@ -2806,10 +3031,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'La IIIe République et l’école de Jules Ferry (1881-1882)',
     explanation: 'Pour enraciner la République, le ministre Jules Ferry fait voter la gratuité de l’école primaire publique (1881), puis l’instruction obligatoire pour les filles et les garçons et la laïcité (1882).',
     foxTip: 'Les 3 mots d’or de Jules Ferry (1881-1882) : école Gratuite, Laïque et Obligatoire !',
+    postAnswerMnemonic: 'Sigle d\'or G-L-O sur les cahiers : zéro frais (Gratuite), neutre (Laïque), pour tous (Obligatoire) !',
   },
   {
     id: 'prim_ref_cm2_023',
     level: 'CM2',
+    notionId: 'cm2_hist_guerres_xxe',
     category: 'histoire_frise',
     competenceCode: 'C3-CM2-HG-HIST',
     type: 'multiple_choice',
@@ -2824,6 +3051,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_024',
     level: 'CM2',
+    notionId: 'cm2_hist_guerres_xxe',
     category: 'histoire_frise',
     competenceCode: 'C3-CM2-HG-HIST',
     type: 'multiple_choice',
@@ -2846,6 +3074,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_025',
     level: 'CM2',
+    notionId: 'cm2_ma_symetrie_solides',
     category: 'maths_geometrie',
     competenceCode: 'C3-CM2-MA-GEOM',
     type: 'geometry_identification',
@@ -2861,10 +3090,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Calcul décimal du diamètre et du rayon',
     explanation: 'Le diamètre est égal au double du rayon : 2 × 4,5 cm = 9 cm.',
     foxTip: 'Le diamètre vaut le double du rayon : double d\'abord la partie entière (4), puis double la partie décimale (0,5) et additionne !',
+    postAnswerMnemonic: 'Deux fois 4 (8) plus deux demis (1) : le diamètre atteint 9 cm pile !',
   },
   {
     id: 'prim_ref_cm2_026',
     level: 'CM2',
+    notionId: 'cm2_ma_angles_droites',
     category: 'maths_geometrie',
     competenceCode: 'C3-CM2-MA-GEOM',
     type: 'geometry_identification',
@@ -2884,10 +3115,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Propriété de deux droites perpendiculaires à une même droite',
     explanation: 'Propriété fondamentale de Cycle 3 (préparation à la 6ème) : si deux droites sont perpendiculaires à une même troisième droite, alors elles sont parallèles entre elles.',
     foxTip: 'Imagine les barreaux d’une échelle : chaque barreau est perpendiculaire au montant, donc tous les barreaux sont parallèles entre eux !',
+    postAnswerMnemonic: 'Comme les barreaux d\'une échelle sur un montant : deux équerres alignées produisent deux rails parallèles !',
   },
   {
     id: 'prim_ref_cm2_027',
     level: 'CM2',
+    notionId: 'cm2_ma_angles_droites',
     category: 'maths_geometrie',
     competenceCode: 'C3-CM2-MA-GEOM',
     type: 'geometry_identification',
@@ -2912,6 +3145,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_028',
     level: 'CM2',
+    notionId: 'cm2_ma_angles_droites',
     category: 'maths_geometrie',
     competenceCode: 'C3-CM2-MA-GEOM',
     type: 'geometry_identification',
@@ -2936,6 +3170,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_029',
     level: 'CM2',
+    notionId: 'cm2_ma_symetrie_solides',
     category: 'maths_geometrie',
     competenceCode: 'C3-CM2-MA-GEOM',
     type: 'geometry_identification',
@@ -2954,6 +3189,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_030',
     level: 'CM2',
+    notionId: 'cm2_ma_angles_droites',
     category: 'maths_geometrie',
     competenceCode: 'C3-CM2-MA-GEOM',
     type: 'multiple_choice',
@@ -2964,10 +3200,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Propriétés caractéristiques du losange',
     explanation: 'Le losange possède 4 côtés de même longueur et des diagonales perpendiculaires qui se coupent en leur milieu (s’il avait en plus un angle droit, ce serait un carré).',
     foxTip: 'Imagine un carré que l\'on incline sur le côté : 4 côtés égaux, diagonales perpendiculaires, mais aucun angle droit !',
+    postAnswerMnemonic: 'Un carré qui penche tel un cerf-volant équilibré devient un losange !',
   },
   {
     id: 'prim_ref_cm2_031',
     level: 'CM2',
+    notionId: 'cm2_ma_symetrie_solides',
     category: 'maths_geometrie',
     competenceCode: 'C3-CM2-MA-GEOM',
     type: 'multiple_choice',
@@ -2989,6 +3227,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_032',
     level: 'CM2',
+    notionId: 'cm2_fr_fonctions',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C3-CM2-FR-SVC',
     type: 'clic_mots_grammaire',
@@ -3015,6 +3254,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_033',
     level: 'CM2',
+    notionId: 'cm2_fr_fonctions',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C3-CM2-FR-SVC',
     type: 'clic_mots_grammaire',
@@ -3037,10 +3277,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Le pronom personnel COD (« les ») devant un verbe',
     explanation: 'Le premier « les » devant le nom « astronomes » est un déterminant (dans le sujet Bleu). En revanche, le second « les » devant le verbe « observent » est un pronom COD (les astronomes observent qui/quoi ? « les », en Vert) ! « Depuis l’observatoire » et « attentivement » sont des compléments circonstanciels (Vert).',
     foxTip: 'Devant un nom (« les astronomes »), « les » est déterminant. Devant un verbe (« les observent »), « les » est un pronom complément !',
+    postAnswerMnemonic: 'Test du voisin de droite : collé à un nom, « les » accompagne ; collé à une action, « les » remplace !',
   },
   {
     id: 'prim_ref_cm2_034',
     level: 'CM2',
+    notionId: 'cm2_fr_fonctions',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C3-CM2-FR-SVC',
     type: 'clic_mots_grammaire',
@@ -3067,10 +3309,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Analyse grammaticale complète d’une phrase enrichie',
     explanation: '« Au musée du Louvre » est le complément de lieu (Vert), « notre classe » est le groupe nominal sujet singulier (Bleu), « a admiré » est le verbe au passé composé (Rouge) et « des sculptures antiques » est le COD (Vert).',
     foxTip: 'N’oublie pas les deux parties du verbe au passé composé : « a » + « admiré » en rouge !',
+    postAnswerMnemonic: 'Deux pièces soudées forment l\'action du passé : l\'auxiliaire « a » et « admiré » ne se quittent jamais !',
   },
   {
     id: 'prim_ref_cm2_035',
     level: 'CM2',
+    notionId: 'cm2_fr_classes_gn',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C3-CM2-FR-SYNT',
     type: 'reorder_sentence',
@@ -3095,10 +3339,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Articuler deux propositions dans une phrase complexe',
     explanation: 'La subordonnée de temps « Lorsque Louis Pasteur a mis au point le vaccin contre la rage, » précède la proposition principale « la médecine a franchi une étape majeure. »',
     foxTip: 'Repère la virgule après « contre la rage, » qui sépare la première proposition de la seconde !',
+    postAnswerMnemonic: '« Lorsque » ouvre le premier wagon, la virgule après « rage, » accroche le second wagon principal !',
   },
   {
     id: 'prim_ref_cm2_036',
     level: 'CM2',
+    notionId: 'cm2_fr_classes_gn',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C3-CM2-FR-SYNT',
     type: 'reorder_sentence',
@@ -3125,6 +3371,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_037',
     level: 'CM2',
+    notionId: 'cm2_fr_lexique',
     category: 'lexique_synonymes',
     competenceCode: 'C3-CM2-FR-LEX',
     type: 'multiple_choice',
@@ -3135,10 +3382,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Les trois registres de langue (familier, courant, soutenu)',
     explanation: 'Une même idée peut s’exprimer selon trois niveaux de langue : « crêcher » (familier), « habiter » (courant) et « résider » ou « demeurer » (soutenu).',
     foxTip: 'Cherche un verbe de la même famille que le nom « une résidence » pour désigner le fait d\'habiter quelque part !',
+    postAnswerMnemonic: 'De la même famille que « résidence » : « résider » habille le verbe habiter en tenue de gala !',
   },
   {
     id: 'prim_ref_cm2_038',
     level: 'CM2',
+    notionId: 'cm2_fr_etymologie',
     category: 'lexique_synonymes',
     competenceCode: 'C3-CM2-FR-LEX',
     type: 'multiple_choice',
@@ -3158,6 +3407,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_039',
     level: 'CM2',
+    notionId: 'cm2_fr_passe_compose_simple',
     category: 'conjugaison_present_general',
     competenceCode: 'C3-CM2-FR-CONJ',
     type: 'multiple_choice',
@@ -3172,6 +3422,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_040',
     level: 'CM2',
+    notionId: 'cm2_fr_present_futur',
     category: 'conjugaison_present_general',
     competenceCode: 'C3-CM2-FR-CONJ',
     type: 'multiple_choice',
@@ -3191,6 +3442,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_041',
     level: 'CM2',
+    notionId: 'cm2_fr_imparfait',
     category: 'conjugaison_imparfait',
     competenceCode: 'C3-CM2-FR-IMP',
     type: 'multiple_choice',
@@ -3201,11 +3453,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Les verbes en -ier et -yer à l’imparfait avec nous et vous',
     explanation: 'Le radical de vérifier est « vérifi- ». À l’imparfait avec « vous », on ajoute la terminaison « -iez », ce qui donne deux « i » successifs : « vous vérifiiez » (« vous vérifiez » avec un seul i est au présent !).',
     foxTip: 'Additionne le radical du verbe (« vérifi- ») et la terminaison de l\'imparfait avec « Vous » (« -iez ») : n\'oublie aucun « i » !',
-    postAnswerMnemonic: 'Vérifi- (radical) + -iez (imparfait) = deux I obligatoires : vous vérifiiez !',
+    postAnswerMnemonic: 'Deux I jumeaux à l\'imparfait : la fin de « vérifi- » + la marque du passé = « vous vérifiiez » !',
   },
   {
     id: 'prim_ref_cm2_042',
     level: 'CM2',
+    notionId: 'cm2_fr_imparfait',
     category: 'conjugaison_imparfait',
     competenceCode: 'C3-CM2-FR-IMP',
     type: 'multiple_choice',
@@ -3221,6 +3474,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_043',
     level: 'CM2',
+    notionId: 'cm2_orth_homophones',
     category: 'orthographe_accords',
     competenceCode: 'C3-CM2-FR-ORTH',
     subType: 'homophones',
@@ -3237,10 +3491,12 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Distinguer « leur(s) » déterminant et « leur » pronom invariable',
     explanation: 'Devant un nom pluriel (« affaires »), « leurs » est un déterminant possessif et prend un S. En revanche, placé devant un verbe (« distribue »), « leur » est un pronom personnel (pluriel de « lui ») : il ne prend JAMAIS de S !',
     foxTip: 'Règle en or : devant un VERBE, « leur » (= à eux, pluriel de « lui ») est INVARIABLE, jamais de S ! Devant un nom pluriel, il prend un S.',
+    postAnswerMnemonic: 'Devant une action, « leur » (= à eux) reste nu sans S ; devant plusieurs objets, « leurs » s\'accorde !',
   },
   {
     id: 'prim_ref_cm2_044',
     level: 'CM2',
+    notionId: 'cm2_orth_homophones',
     category: 'orthographe_accords',
     competenceCode: 'C3-CM2-FR-ORTH',
     subType: 'homophones',
@@ -3261,6 +3517,7 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
   {
     id: 'prim_ref_cm2_045',
     level: 'CM2',
+    notionId: 'cm2_orth_accords_gn_attr',
     category: 'orthographe_accords',
     competenceCode: 'C3-CM2-FR-ORTH',
     subType: 'accords_gn',
@@ -3277,5 +3534,6 @@ export const PRIMARY_REFERENTIEL_QUESTIONS: Question[] = [
     ruleTitle: 'Accorder les adjectifs et le participe passé employé avec « être »',
     explanation: 'Le sujet « Léa et sa sœur » est féminin pluriel (elles) : l’adjectif détaché « Fatiguées », le participe passé employé avec l’auxiliaire être « sont rentrées » et l’adjectif attribut « heureuses » prennent tous la marque du féminin pluriel !',
     foxTip: 'Suis le sujet « Léa et sa sœur » (= elles) du début à la fin de la phrase : FatiguéES... sont rentréES... heureusES !',
+    postAnswerMnemonic: 'Chaîne magique en -es du début à la fin : « elles » commande Fatiguées, rentrées et heureuses !',
   },
 ];

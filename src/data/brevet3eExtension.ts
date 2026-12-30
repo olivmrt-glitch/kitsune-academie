@@ -11,6 +11,7 @@ export const BREVET_3E_EXTENSION_QUESTIONS: Question[] = [
   // =========================================================================
   {
     id: 'ext_3e_elec_01',
+    notionId: 'c4_3e_sc_pc_electricite',
     level: '3EME',
     category: 'brevet_sciences',
     competenceCode: 'C4-3E-SC-DNB',
@@ -26,6 +27,7 @@ export const BREVET_3E_EXTENSION_QUESTIONS: Question[] = [
   },
   {
     id: 'ext_3e_elec_02',
+    notionId: 'c4_3e_sc_pc_electricite',
     level: '3EME',
     category: 'brevet_sciences',
     competenceCode: 'C4-3E-SC-DNB',
@@ -41,6 +43,7 @@ export const BREVET_3E_EXTENSION_QUESTIONS: Question[] = [
   },
   {
     id: 'ext_3e_elec_03',
+    notionId: 'c4_3e_sc_pc_electricite',
     level: '3EME',
     category: 'brevet_sciences',
     competenceCode: 'C4-3E-SC-DNB',
@@ -53,9 +56,11 @@ export const BREVET_3E_EXTENSION_QUESTIONS: Question[] = [
     allowNegative: false,
     explanation: 'D’après la loi d’Ohm U = R × I (avec R en Ω et I en A), on obtient U = 40 × 0,3 = 12 V.',
     foxTip: 'Applique la loi d’Ohm en multipliant la résistance (en ohms) par l’intensité (en ampères).',
+    postAnswerMnemonic: 'Triangle magique U / (R · I) : tension en volts = résistance en ohms × intensité en ampères.',
   },
   {
     id: 'ext_3e_elec_04',
+    notionId: 'c4_3e_sc_pc_electricite',
     level: '3EME',
     category: 'brevet_sciences',
     competenceCode: 'C4-3E-SC-DNB',
@@ -71,6 +76,7 @@ export const BREVET_3E_EXTENSION_QUESTIONS: Question[] = [
   },
   {
     id: 'ext_3e_elec_05',
+    notionId: 'c4_3e_sc_pc_electricite',
     level: '3EME',
     category: 'brevet_sciences',
     competenceCode: 'C4-3E-SC-DNB',
@@ -83,9 +89,11 @@ export const BREVET_3E_EXTENSION_QUESTIONS: Question[] = [
     allowNegative: false,
     explanation: 'D’après la loi d’Ohm U = R × I, on a R = U / I = 9 / 0,15 = 60 Ω.',
     foxTip: 'Isole la résistance dans la loi d’Ohm : divise la tension en volts par l’intensité en ampères.',
+    postAnswerMnemonic: 'Inverser la formule U = R·I : cacher R dans le triangle → quotient tension (V) sur intensité (A).',
   },
   {
     id: 'ext_3e_elec_06',
+    notionId: 'c4_3e_sc_pc_electricite',
     level: '3EME',
     category: 'brevet_sciences',
     competenceCode: 'C4-3E-SC-DNB',
@@ -99,6 +107,7 @@ export const BREVET_3E_EXTENSION_QUESTIONS: Question[] = [
   },
   {
     id: 'ext_3e_elec_07',
+    notionId: 'c4_3e_sc_pc_electricite',
     level: '3EME',
     category: 'brevet_sciences',
     competenceCode: 'C4-3E-SC-DNB',
@@ -117,6 +126,7 @@ export const BREVET_3E_EXTENSION_QUESTIONS: Question[] = [
   },
   {
     id: 'ext_3e_elec_08',
+    notionId: 'c4_3e_sc_pc_electricite',
     level: '3EME',
     category: 'brevet_sciences',
     competenceCode: 'C4-3E-SC-DNB',
@@ -132,9 +142,11 @@ export const BREVET_3E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Les intensités s’additionnent en dérivation et provoquent une surintensité',
     explanation: 'Sur une multiprise, les appareils sont branchés en dérivation sous 230 V : d’après la loi d’additivité des intensités, le courant total dans le câble principal devient trop élevé, ce qui cause un échauffement dangereux.',
     foxTip: 'Rappelle-toi comment sont branchées les prises d’une multiprise et quelle grandeur physique s’additionne dans la branche principale.',
+    postAnswerMnemonic: 'Circuit en parallèle : I_total = I₁ + I₂ + … ; cumul de fortes puissances → surintensité et risque d’incendie.',
   },
   {
     id: 'ext_3e_elec_09',
+    notionId: 'c4_3e_sc_pc_electricite',
     level: '3EME',
     category: 'brevet_sciences',
     competenceCode: 'C4-3E-SC-DNB',
@@ -153,6 +165,7 @@ export const BREVET_3E_EXTENSION_QUESTIONS: Question[] = [
   },
   {
     id: 'ext_3e_elec_10',
+    notionId: 'c4_3e_sc_pc_electricite',
     level: '3EME',
     category: 'brevet_sciences',
     competenceCode: 'C4-3E-SC-DNB',
@@ -163,6 +176,7 @@ export const BREVET_3E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: '3 600 000 J',
     explanation: 'Comme 1 kW = 1 000 W et 1 h = 3 600 s, on obtient : 1 kWh = 1 000 W × 3 600 s = 3 600 000 J (soit 3,6 MJ).',
     foxTip: 'Convertis 1 kW en watts et 1 heure en secondes, puis multiplie ces deux valeurs.',
+    postAnswerMnemonic: 'Formule E = P × t : kilo = 10³ et heure = 3 600 s → facteur exact 3,6 × 10⁶ J.',
   },
 
   // =========================================================================
@@ -170,6 +184,7 @@ export const BREVET_3E_EXTENSION_QUESTIONS: Question[] = [
   // =========================================================================
   {
     id: 'ext_3e_math_01',
+    notionId: 'c4_3e_ma_arithmetique',
     level: '3EME',
     category: 'brevet_maths',
     competenceCode: 'C4-3E-MA-NUM',
@@ -184,6 +199,7 @@ export const BREVET_3E_EXTENSION_QUESTIONS: Question[] = [
   },
   {
     id: 'ext_3e_math_02',
+    notionId: 'c4_3e_ma_arithmetique',
     level: '3EME',
     category: 'brevet_maths',
     competenceCode: 'C4-3E-MA-NUM',
@@ -196,9 +212,11 @@ export const BREVET_3E_EXTENSION_QUESTIONS: Question[] = [
     allowNegative: false,
     explanation: 'On cherche le plus petit multiple commun non nul de 12 et 18. Multiples de 12 : 12, 24, 36… Multiples de 18 : 18, 36… Ils repartent ensemble au bout de 36 minutes.',
     foxTip: 'Liste les premiers multiples de chaque durée et repère le premier nombre qui apparaît dans les deux listes.',
+    postAnswerMnemonic: 'Problème de coïncidence périodique = PPCM ; décomposer (12 = 2²×3, 18 = 2×3²) → 2²×3² = 36.',
   },
   {
     id: 'ext_3e_math_03',
+    notionId: 'c4_3e_ma_arithmetique',
     level: '3EME',
     category: 'brevet_maths',
     competenceCode: 'C4-3E-MA-NUM',
@@ -213,6 +231,7 @@ export const BREVET_3E_EXTENSION_QUESTIONS: Question[] = [
   },
   {
     id: 'ext_3e_math_04',
+    notionId: 'c4_3e_ma_equations',
     level: '3EME',
     category: 'brevet_maths',
     competenceCode: 'C4-3E-MA-NUM',
@@ -227,6 +246,7 @@ export const BREVET_3E_EXTENSION_QUESTIONS: Question[] = [
   },
   {
     id: 'ext_3e_math_05',
+    notionId: 'c4_3e_ma_arithmetique',
     level: '3EME',
     category: 'brevet_maths',
     competenceCode: 'C4-3E-MA-NUM',
@@ -240,6 +260,7 @@ export const BREVET_3E_EXTENSION_QUESTIONS: Question[] = [
   },
   {
     id: 'ext_3e_math_06',
+    notionId: 'c4_3e_ma_arithmetique',
     level: '3EME',
     category: 'brevet_maths',
     competenceCode: 'C4-3E-MA-NUM',
@@ -250,9 +271,11 @@ export const BREVET_3E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: '2 / 3',
     explanation: 'On simplifie les facteurs premiers communs (2 × 3 × 7 = 42) au numérateur et au dénominateur : il reste 2 au numérateur et 3 au dénominateur, soit 2 / 3.',
     foxTip: 'Barre tous les facteurs premiers communs au numérateur et au dénominateur pour obtenir une fraction qu’on ne peut plus simplifier.',
+    postAnswerMnemonic: 'Rendre irréductible : diviser haut et bas par le PGCD (ici 42) en barrant chaque facteur premier partagé.',
   },
   {
     id: 'ext_3e_math_07',
+    notionId: 'c4_3e_ma_calcul_litteral',
     level: '3EME',
     category: 'brevet_maths',
     competenceCode: 'C4-3E-MA-NUM',
@@ -266,6 +289,7 @@ export const BREVET_3E_EXTENSION_QUESTIONS: Question[] = [
   },
   {
     id: 'ext_3e_math_08',
+    notionId: 'c4_3e_ma_calcul_litteral',
     level: '3EME',
     category: 'brevet_maths',
     competenceCode: 'C4-3E-MA-NUM',
@@ -281,9 +305,11 @@ export const BREVET_3E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: '(3x − 5)(3x + 5)',
     explanation: 'On reconnaît une différence de deux carrés a² − b² avec a = 3x (car (3x)² = 9x²) et b = 5 (car 5² = 25), donc B = (3x − 5)(3x + 5).',
     foxTip: 'Repère la différence de deux carrés : cherche quel terme élevé au carré donne 9x² et quel nombre élevé au carré donne 25.',
+    postAnswerMnemonic: 'Identité remarquable : A² − B² = (A − B)(A + B) ; extraire la racine de chaque terme avant de factoriser.',
   },
   {
     id: 'ext_3e_math_09',
+    notionId: 'c4_3e_ma_calcul_litteral',
     level: '3EME',
     category: 'brevet_maths',
     competenceCode: 'C4-3E-MA-NUM',
@@ -299,9 +325,11 @@ export const BREVET_3E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: '(x + 2)(4x + 4)',
     explanation: 'Le facteur commun est (x + 2). On obtient C = (x + 2)[(3x − 1) + (x + 5)] = (x + 2)(4x + 4).',
     foxTip: 'Repère la parenthèse identique dans les deux termes, mets-la en facteur, puis additionne le contenu des deux autres parenthèses.',
+    postAnswerMnemonic: 'Schéma k·A + k·B = k(A + B) : placer la parenthèse répétée devant, puis réduire la somme restante.',
   },
   {
     id: 'ext_3e_math_10',
+    notionId: 'c4_3e_ma_equations',
     level: '3EME',
     category: 'brevet_maths',
     competenceCode: 'C4-3E-MA-NUM',

@@ -14,6 +14,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   // ==========================================
   {
     id: 'hist_ce1_timeline_periods_1',
+    notionId: 'ce1_qlm_temps_calendrier',
     level: 'CE1',
     category: 'histoire_frise',
     type: 'interactive_timeline',
@@ -37,6 +38,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   },
   {
     id: 'hist_ce1_chevaliers_1',
+    notionId: 'ce1_qlm_temps_calendrier',
     level: 'CE1',
     category: 'histoire_frise',
     type: 'interactive_timeline',
@@ -61,6 +63,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   {
     id: 'hist_ce2_antiquite_romains_1',
     level: 'CE2',
+    notionId: 'ce2_qlm_temps_periodes',
     category: 'histoire_frise',
     type: 'interactive_timeline',
     prompt: 'Place Jules César et les Romains sur la bonne période de la frise :',
@@ -84,6 +87,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   {
     id: 'hist_ce2_ecriture_1',
     level: 'CE2',
+    notionId: 'ce2_qlm_temps_periodes',
     category: 'histoire_frise',
     type: 'multiple_choice',
     prompt: 'Quel événement marque la fin de la Préhistoire et le début de l\'Antiquité (vers -3000 av. J.-C.) ?',
@@ -101,6 +105,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   {
     id: 'hist_cm1_louis_xiv_1',
     level: 'CM1',
+    notionId: 'cm1_hg_hist_moderne',
     category: 'histoire_frise',
     type: 'interactive_timeline',
     prompt: 'Place Louis XIV (Le Roi Soleil à Versailles) sur la bonne période :',
@@ -124,6 +129,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   {
     id: 'hist_cm1_amerique_1',
     level: 'CM1',
+    notionId: 'cm1_hg_hist_moderne',
     category: 'histoire_frise',
     type: 'multiple_choice',
     prompt: 'En quelle année Christophe Colomb arrive-t-il en Amérique, marquant le début des Temps modernes ?',
@@ -137,6 +143,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   {
     id: 'hist_cm1_charlemagne_1',
     level: 'CM1',
+    notionId: 'cm1_hg_hist',
     category: 'histoire_frise',
     type: 'interactive_timeline',
     prompt: 'Place le couronnement de l\'empereur Charlemagne (en l\'an 800) sur la frise :',
@@ -156,6 +163,7 @@ export const HISTORY_QUESTIONS: Question[] = [
     ruleTitle: 'Charlemagne et l\'an 800 au Moyen Âge',
     explanation: 'L\'an 800 se situe en plein cœur du Moyen Âge (476 - 1492).',
     foxTip: 'L\'an 800 se trouve entre 476 et 1492, c\'est le Moyen Âge !',
+    postAnswerMnemonic: 'An 800 = couronnement de Charlemagne au Moyen Âge, entre chute de Rome et Christophe Colomb !',
   },
 
   // ==========================================
@@ -164,6 +172,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   {
     id: 'hist_cm2_revolution_1',
     level: 'CM2',
+    notionId: 'cm2_hist_xixe_republique',
     category: 'histoire_frise',
     type: 'interactive_timeline',
     prompt: 'Place la Révolution française (1789) sur la bonne période de la frise :',
@@ -183,10 +192,12 @@ export const HISTORY_QUESTIONS: Question[] = [
     ruleTitle: '1789 : Révolution française et Époque contemporaine',
     explanation: 'L\'année 1789 marque la fin des Temps modernes et le début de l\'Époque contemporaine, qui se poursuit jusqu\'à nos jours !',
     foxTip: 'De 1789 jusqu\'à aujourd\'hui, c\'est l\'Époque contemporaine !',
+    postAnswerMnemonic: '1789 ouvre l’Époque contemporaine : prise de la Bastille, droits de l’homme et monde actuel !',
   },
   {
     id: 'hist_cm2_lune_1',
     level: 'CM2',
+    notionId: 'cm2_hist_guerres_xxe',
     category: 'histoire_frise',
     type: 'interactive_timeline',
     prompt: 'Place le premier pas de l\'Homme sur la Lune (1969) sur la frise :',
@@ -210,6 +221,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   {
     id: 'hist_cm2_cinq_periodes_order_1',
     level: 'CM2',
+    notionId: 'cm2_hist_xixe_republique',
     category: 'histoire_frise',
     type: 'reorder_sentence',
     prompt: 'Remets les 5 grandes périodes historiques dans l\'ordre chronologique (de la plus ancienne à la plus récente) :',
@@ -219,6 +231,7 @@ export const HISTORY_QUESTIONS: Question[] = [
     ruleTitle: 'L\'ordre des 5 grandes périodes historiques',
     explanation: 'L\'ordre chronologique est : 1. Préhistoire, 2. Antiquité, 3. Moyen Âge, 4. Temps modernes, 5. Époque contemporaine.',
     foxTip: 'P-A-M-T-E : Préhistoire, Antiquité, Moyen Âge, Temps modernes, Époque contemporaine !',
+    postAnswerMnemonic: 'P-A-M-T-E déroule le film humain : grottes, pyramides, châteaux forts, caravelles, usines modernes !',
   },
 
   // ==========================================
@@ -226,6 +239,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   // ==========================================
   {
     id: 'hist_ce1_feu_1',
+    notionId: 'ce1_qlm_temps_calendrier',
     level: 'CE1',
     category: 'histoire_frise',
     type: 'interactive_timeline',
@@ -249,6 +263,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   },
   {
     id: 'hist_ce1_pyramides_1',
+    notionId: 'ce1_qlm_temps_calendrier',
     level: 'CE1',
     category: 'histoire_frise',
     type: 'interactive_timeline',
@@ -272,6 +287,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   },
   {
     id: 'hist_ce1_mammouth_1',
+    notionId: 'ce1_qlm_temps_calendrier',
     level: 'CE1',
     category: 'histoire_frise',
     type: 'multiple_choice',
@@ -282,9 +298,11 @@ export const HISTORY_QUESTIONS: Question[] = [
     ruleTitle: 'La vie à la Préhistoire',
     explanation: 'Attention : les dinosaures avaient disparu bien avant l\'apparition des humains ! Les hommes préhistoriques chassaient le mammouth et le renne.',
     foxTip: 'Attention au piège : aucun humain n\'a jamais croisé de dinosaure ! Cherche un cousin poilu de l\'éléphant.',
+    postAnswerMnemonic: 'Le mammouth, cousin géant et laineux de l’éléphant, vivait au temps des cavernes !',
   },
   {
     id: 'hist_ce1_ecole_autrefois',
+    notionId: 'ce1_qlm_temps_calendrier',
     level: 'CE1',
     category: 'histoire_frise',
     type: 'multiple_choice',
@@ -298,6 +316,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   },
   {
     id: 'hist_ce1_voitures_periode',
+    notionId: 'ce1_qlm_temps_calendrier',
     level: 'CE1',
     category: 'histoire_frise',
     type: 'interactive_timeline',
@@ -326,6 +345,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   {
     id: 'hist_ce2_neolithique_1',
     level: 'CE2',
+    notionId: 'ce2_qlm_temps_periodes',
     category: 'histoire_frise',
     type: 'multiple_choice',
     prompt: 'À la fin de la Préhistoire (au Néolithique), quel grand changement transforme la vie des humains ?',
@@ -344,6 +364,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   {
     id: 'hist_ce2_vercingetorix_1',
     level: 'CE2',
+    notionId: 'ce2_qlm_temps_periodes',
     category: 'histoire_frise',
     type: 'multiple_choice',
     prompt: 'Quel chef gaulois a combattu Jules César avant d\'être vaincu à Alésia en -52 av. J.-C. ?',
@@ -353,10 +374,12 @@ export const HISTORY_QUESTIONS: Question[] = [
     ruleTitle: 'Les Gaulois et les Romains',
     explanation: 'Vercingétorix a uni les tribus gauloises face aux légions romaines de Jules César, mais a dû déposer les armes à Alésia en 52 av. J.-C.',
     foxTip: 'Attention au piège de la bande dessinée : cherche le vrai chef historique des Gaulois, pas un héros de fiction !',
+    postAnswerMnemonic: 'Vercingétorix, le vrai chef d’Alésia, termine en « -ix » mais n’est pas un héros de BD !',
   },
   {
     id: 'hist_ce2_gallo_romains_1',
     level: 'CE2',
+    notionId: 'ce2_qlm_temps_periodes',
     category: 'histoire_frise',
     type: 'multiple_choice',
     prompt: 'À quoi servaient les grands ponts appelés « aqueducs » construits par les Romains (comme le Pont du Gard) ?',
@@ -375,6 +398,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   {
     id: 'hist_ce2_chute_rome_1',
     level: 'CE2',
+    notionId: 'ce2_qlm_temps_periodes',
     category: 'histoire_frise',
     type: 'multiple_choice',
     prompt: 'Quelle date marque la fin de l\'Antiquité et le début du Moyen Âge (chute de l\'Empire romain d\'Occident) ?',
@@ -388,6 +412,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   {
     id: 'hist_ce2_double_frise_1',
     level: 'CE2',
+    notionId: 'ce2_qlm_temps_periodes',
     category: 'histoire_frise',
     type: 'interactive_timeline',
     prompt: 'Place ces 2 éléments historiques chacun dans sa bonne période :',
@@ -413,7 +438,7 @@ export const HISTORY_QUESTIONS: Question[] = [
     ruleTitle: 'Monuments de la Préhistoire et du Moyen Âge',
     explanation: 'Les menhirs et dolmens datent de la fin de la Préhistoire, tandis que les grandes cathédrales gothiques ont été bâties au Moyen Âge.',
     foxTip: 'Demande-toi lequel a été dressé bien avant l\'écriture, et lequel date de l\'époque des chevaliers !',
-    postAnswerMnemonic: 'Menhirs = Préhistoire ; cathédrales et châteaux forts = Moyen Âge !',
+    postAnswerMnemonic: 'Pierres levées avant l’écriture, vitraux élancés au temps des chevaliers : menhirs anciens, cathédrales médiévales !',
   },
 
   // ==========================================
@@ -422,6 +447,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   {
     id: 'hist_cm1_clovis_1',
     level: 'CM1',
+    notionId: 'cm1_hg_hist',
     category: 'histoire_frise',
     type: 'multiple_choice',
     prompt: 'Qui est le roi des Francs baptisé à Reims vers 496, au tout début du Moyen Âge ?',
@@ -431,10 +457,12 @@ export const HISTORY_QUESTIONS: Question[] = [
     ruleTitle: 'Clovis et le royaume des Francs',
     explanation: 'Clovis (dynastie des Mérovingiens) a unifié le royaume des Francs et s\'est fait baptiser à Reims à la fin du Ve siècle.',
     foxTip: 'Cherche le premier grand roi des Francs, célèbre aussi pour l\'histoire du vase de Soissons.',
+    postAnswerMnemonic: 'Clovis, le premier souverain franc baptisé à la cathédrale, célèbre pour le vase de Soissons !',
   },
   {
     id: 'hist_cm1_jeanne_darc',
     level: 'CM1',
+    notionId: 'cm1_hg_hist',
     category: 'histoire_frise',
     type: 'interactive_timeline',
     prompt: 'Place Jeanne d\'Arc et la guerre de Cent Ans sur la bonne période historique :',
@@ -454,10 +482,12 @@ export const HISTORY_QUESTIONS: Question[] = [
     ruleTitle: 'La guerre de Cent Ans et Jeanne d\'Arc',
     explanation: 'En 1429 (XVe siècle, fin du Moyen Âge), Jeanne d\'Arc aide le roi de France Charles VII pendant la guerre de Cent Ans contre l\'Angleterre.',
     foxTip: '1429 est avant 1492 : c\'est la fin du Moyen Âge !',
+    postAnswerMnemonic: '1429 précède 1492 : l’héroïne d’Orléans appartient bien aux dernières décennies médiévales !',
   },
   {
     id: 'hist_cm1_gutenberg_1',
     level: 'CM1',
+    notionId: 'cm1_hg_hist_moderne',
     category: 'histoire_frise',
     type: 'multiple_choice',
     prompt: 'Quelle invention majeure de Gutenberg vers 1450 a permis de fabriquer des livres beaucoup plus rapidement ?',
@@ -467,10 +497,12 @@ export const HISTORY_QUESTIONS: Question[] = [
     ruleTitle: 'Gutenberg et l\'invention de l\'imprimerie',
     explanation: 'Avant Gutenberg, les moines recopiaient chaque livre à la main ! Grâce aux caractères mobiles en métal, l\'imprimerie a diffusé le savoir dans toute l\'Europe.',
     foxTip: 'Avant Gutenberg, les moines recopiaient chaque livre à la main : quelle machine a permis de reproduire les pages en série ?',
+    postAnswerMnemonic: 'Gutenberg invente l’imprimerie vers 1450 : ses tampons métalliques remplacent les plumes des copistes !',
   },
   {
     id: 'hist_cm1_francois_1er',
     level: 'CM1',
+    notionId: 'cm1_hg_hist_moderne',
     category: 'histoire_frise',
     type: 'multiple_choice',
     prompt: 'Quel roi de la Renaissance (victoire de Marignan en 1515) a invité Léonard de Vinci en France et fait construire Chambord ?',
@@ -480,11 +512,12 @@ export const HISTORY_QUESTIONS: Question[] = [
     ruleTitle: 'La Renaissance et François Ier',
     explanation: 'François Ier (1515 - Marignan) est le grand roi de la Renaissance française. Léonard de Vinci a apporté La Joconde avec lui en France !',
     foxTip: 'Relie ces trois indices célèbres de la Renaissance : la date 1515, la bataille de Marignan et le château de Chambord.',
-    postAnswerMnemonic: '1515 = Marignan = François Ier et Léonard de Vinci !',
+    postAnswerMnemonic: '1515 = François Ier : année facile, château de Chambord et génie italien à la cour !',
   },
   {
     id: 'hist_cm1_henri_iv',
     level: 'CM1',
+    notionId: 'cm1_hg_hist_moderne',
     category: 'histoire_frise',
     type: 'multiple_choice',
     prompt: 'En 1598, quel texte signé par le roi Henri IV ramène la paix entre catholiques et protestants en France ?',
@@ -498,6 +531,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   {
     id: 'hist_cm1_double_frise_2',
     level: 'CM1',
+    notionId: 'cm1_hg_hist',
     category: 'histoire_frise',
     type: 'interactive_timeline',
     prompt: 'Place ces deux événements à leur bonne place sur la frise chronologique :',
@@ -521,7 +555,7 @@ export const HISTORY_QUESTIONS: Question[] = [
     ruleTitle: 'Se repérer entre Antiquité et Temps modernes',
     explanation: 'Alésia (-52 av. J.-C.) appartient à l\'Antiquité, tandis que la Renaissance et les châteaux de la Loire (XVIe siècle) appartiennent aux Temps modernes.',
     foxTip: 'Attention : les Gaulois et les Romains vivent avant le Moyen Âge, et la Renaissance arrive juste après le Moyen Âge !',
-    postAnswerMnemonic: 'Alésia = Antiquité ; châteaux de la Renaissance (Chambord) = Temps modernes !',
+    postAnswerMnemonic: 'Gaulois et légions romaines ouvrent l’Antiquité ; rois bâtisseurs comme Chambord lancent les Temps modernes !',
   },
 
   // ==========================================
@@ -530,6 +564,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   {
     id: 'hist_cm2_ddhc_1',
     level: 'CM2',
+    notionId: 'cm2_hist_xixe_republique',
     category: 'histoire_frise',
     type: 'multiple_choice',
     prompt: 'Quel texte fondamental affirmant que « les hommes naissent et demeurent libres et égaux en droits » est voté en août 1789 ?',
@@ -548,6 +583,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   {
     id: 'hist_cm2_napoleon_1',
     level: 'CM2',
+    notionId: 'cm2_hist_xixe_republique',
     category: 'histoire_frise',
     type: 'interactive_timeline',
     prompt: 'Sur quelle période de la frise se situe le sacre de Napoléon Ier (en 1804) ?',
@@ -567,10 +603,12 @@ export const HISTORY_QUESTIONS: Question[] = [
     ruleTitle: 'Le Premier Empire (1804)',
     explanation: '1804 est après 1789 : Napoléon Bonaparte appartient donc au début de l\'Époque contemporaine (XIXe siècle).On lui doit notamment le Code civil et les lycées.',
     foxTip: 'Tout événement après 1789 se place dans l\'Époque contemporaine !',
+    postAnswerMnemonic: '1804 suit la Révolution : le sacre impérial ouvre le XIXe siècle contemporain !',
   },
   {
     id: 'hist_cm2_jules_ferry',
     level: 'CM2',
+    notionId: 'cm2_hist_xixe_republique',
     category: 'histoire_frise',
     type: 'multiple_choice',
     prompt: 'Sous la IIIe République (1881-1882), qui a rendu l\'école primaire gratuite, laïque et obligatoire en France ?',
@@ -584,6 +622,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   {
     id: 'hist_cm2_pasteur_1',
     level: 'CM2',
+    notionId: 'cm2_hist_xixe_republique',
     category: 'histoire_frise',
     type: 'multiple_choice',
     prompt: 'Quel grand savant français du XIXe siècle a découvert le vaccin contre la rage en 1885 ?',
@@ -597,6 +636,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   {
     id: 'hist_cm2_11_novembre',
     level: 'CM2',
+    notionId: 'cm2_hist_guerres_xxe',
     category: 'histoire_frise',
     type: 'multiple_choice',
     prompt: 'Que commémore-t-on chaque année en France le 11 novembre ?',
@@ -615,6 +655,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   {
     id: 'hist_cm2_droit_vote_femmes',
     level: 'CM2',
+    notionId: 'cm2_hist_guerres_xxe',
     category: 'histoire_frise',
     type: 'multiple_choice',
     prompt: 'En quelle année les femmes ont-elles obtenu le droit de vote en France ?',
@@ -628,6 +669,7 @@ export const HISTORY_QUESTIONS: Question[] = [
   {
     id: 'hist_cm2_multi_frise_3',
     level: 'CM2',
+    notionId: 'cm2_hist_xixe_republique',
     category: 'histoire_frise',
     type: 'interactive_timeline',
     prompt: 'Place ces 3 grandes inventions chacune dans sa période historique :',
@@ -660,5 +702,6 @@ export const HISTORY_QUESTIONS: Question[] = [
     ruleTitle: 'Les grandes révolutions techniques dans l\'Histoire',
     explanation: 'L\'écriture ouvre l\'Antiquité (-3000), l\'imprimerie apparaît à la toute fin du Moyen Âge (1450), et le chemin de fer se développe au XIXe siècle (Époque contemporaine).',
     foxTip: 'Regarde bien les dates entre parenthèses : -3000, 1450 (avant 1492 !) et XIXe siècle (après 1789) !',
+    postAnswerMnemonic: 'Trois dates repères : -3000 (tablettes d’argile), 1450 (presse de Gutenberg), XIXe siècle (locomotive à vapeur) !',
   },
 ];

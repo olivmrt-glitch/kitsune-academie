@@ -16,6 +16,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   // --- CE1 (+4) ---
   {
     id: 'ext_prim_fr_etrav_ce1_1',
+    notionId: 'ce1_fr_etre_avoir_present',
     level: 'CE1',
     category: 'conjugaison_present_etre_avoir',
     competenceCode: 'C2-CE1-FR-ETRAV',
@@ -29,6 +30,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   },
   {
     id: 'ext_prim_fr_etrav_ce1_2',
+    notionId: 'ce1_fr_etre_avoir_present',
     level: 'CE1',
     category: 'conjugaison_present_etre_avoir',
     competenceCode: 'C2-CE1-FR-ETRAV',
@@ -42,6 +44,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   },
   {
     id: 'ext_prim_fr_etrav_ce1_3',
+    notionId: 'ce1_fr_etre_avoir_present',
     level: 'CE1',
     category: 'conjugaison_present_etre_avoir',
     competenceCode: 'C2-CE1-FR-ETRAV',
@@ -52,9 +55,11 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'êtes',
     explanation: 'Avec le pronom « vous », le verbe « être » au présent s’écrit « êtes » avec un accent circonflexe sur le premier « e ».',
     foxTip: 'Repère le pronom personnel de la 2e personne du pluriel et vérifie qu’il s’agit bien du verbe être.',
+    postAnswerMnemonic: 'Vous êtes : le « ê » porte un petit chapeau pointu, comme une couronne sur « vous » !',
   },
   {
     id: 'ext_prim_fr_etrav_ce1_4',
+    notionId: 'ce1_fr_etre_avoir_present',
     level: 'CE1',
     category: 'conjugaison_present_etre_avoir',
     competenceCode: 'C2-CE1-FR-ETRAV',
@@ -71,6 +76,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_etrav_ce2_1',
     level: 'CE2',
+    notionId: 'ce2_fr_etre_avoir_futur_imp',
     category: 'conjugaison_present_etre_avoir',
     competenceCode: 'C2-CE2-FR-ETRAV',
     type: 'multiple_choice',
@@ -84,6 +90,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_etrav_ce2_2',
     level: 'CE2',
+    notionId: 'ce2_fr_etre_avoir_futur_imp',
     category: 'conjugaison_present_etre_avoir',
     competenceCode: 'C2-CE2-FR-ETRAV',
     type: 'multiple_choice',
@@ -97,6 +104,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_etrav_ce2_3',
     level: 'CE2',
+    notionId: 'ce2_fr_etre_avoir_futur_imp',
     category: 'conjugaison_present_etre_avoir',
     competenceCode: 'C2-CE2-FR-ETRAV',
     type: 'multiple_choice',
@@ -110,6 +118,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_etrav_ce2_4',
     level: 'CE2',
+    notionId: 'ce2_fr_etre_avoir_futur_imp',
     category: 'conjugaison_present_etre_avoir',
     competenceCode: 'C2-CE2-FR-ETRAV',
     type: 'multiple_choice',
@@ -125,6 +134,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_etrav_cm1_1',
     level: 'CM1',
+    notionId: 'cm1_fr_etrav_temps',
     category: 'conjugaison_present_etre_avoir',
     competenceCode: 'C3-CM1-FR-ETRAV',
     type: 'multiple_choice',
@@ -134,10 +144,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'aurez',
     explanation: 'Au futur simple, le verbe « avoir » prend le radical « aur- » et la terminaison « -ez » avec « vous » : « vous aurez ».',
     foxTip: 'Repère le temps demandé grâce à l’expression en début de phrase et pense au radical irrégulier du verbe avoir au futur.',
+    postAnswerMnemonic: 'Demain, coffre en or ouvert : début « aur- » collé à « -ez » → vous aurez !',
   },
   {
     id: 'ext_prim_fr_etrav_cm1_2',
     level: 'CM1',
+    notionId: 'cm1_fr_etrav_temps',
     category: 'conjugaison_present_etre_avoir',
     competenceCode: 'C3-CM1-FR-ETRAV',
     type: 'multiple_choice',
@@ -151,6 +163,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_etrav_cm1_3',
     level: 'CM1',
+    notionId: 'cm1_fr_etrav_temps',
     category: 'conjugaison_present_etre_avoir',
     competenceCode: 'C3-CM1-FR-ETRAV',
     type: 'multiple_choice',
@@ -160,10 +173,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'ai été',
     explanation: 'Au passé composé, le verbe « être » se conjugue avec l’auxiliaire « avoir » au présent suivi du participe passé « été » : « j’ai été ».',
     foxTip: 'Attention au piège fréquent : pour conjuguer être au passé composé, on utilise toujours l’auxiliaire avoir.',
+    postAnswerMnemonic: 'Pour conjuguer « être » au passé, on appelle son ami « avoir » : j\'ai été !',
   },
   {
     id: 'ext_prim_fr_etrav_cm1_4',
     level: 'CM1',
+    notionId: 'cm1_fr_etrav_temps',
     category: 'conjugaison_present_etre_avoir',
     competenceCode: 'C3-CM1-FR-ETRAV',
     type: 'multiple_choice',
@@ -173,10 +188,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'avons eu',
     explanation: 'Au passé composé, le verbe « avoir » se construit avec l’auxiliaire « avoir » au présent (« nous avons ») et le participe passé « eu ».',
     foxTip: 'Associe l’auxiliaire avoir conjugué au présent avec le participe passé court du verbe avoir.',
+    postAnswerMnemonic: 'Double cadeau d\'avoir hier : « avons » suivi du minuscule « eu » (deux voyelles) !',
   },
   {
     id: 'ext_prim_fr_etrav_cm1_5',
     level: 'CM1',
+    notionId: 'cm1_fr_etrav_temps',
     category: 'conjugaison_present_etre_avoir',
     competenceCode: 'C3-CM1-FR-ETRAV',
     type: 'multiple_choice',
@@ -190,6 +207,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_etrav_cm1_6',
     level: 'CM1',
+    notionId: 'cm1_fr_etrav_temps',
     category: 'conjugaison_present_etre_avoir',
     competenceCode: 'C3-CM1-FR-ETRAV',
     type: 'multiple_choice',
@@ -199,12 +217,14 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'auront',
     explanation: 'Le sujet « Les élèves de la chorale » est à la 3e personne du pluriel. Au futur, « avoir » donne « auront ».',
     foxTip: 'Attention à ne pas confondre le présent et le futur : repère le radical spécifique du futur avant la terminaison « -ont ».',
+    postAnswerMnemonic: 'Demain, ils auront de l\'or : radical « aur- » + « -ont » pour la 3e personne plurielle.',
   },
 
   // --- CM2 (+7) ---
   {
     id: 'ext_prim_fr_etrav_cm2_1',
     level: 'CM2',
+    notionId: 'cm2_fr_passe_compose_simple',
     category: 'conjugaison_present_etre_avoir',
     competenceCode: 'C3-CM2-FR-ETRAV',
     type: 'multiple_choice',
@@ -218,6 +238,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_etrav_cm2_2',
     level: 'CM2',
+    notionId: 'cm2_fr_passe_compose_simple',
     category: 'conjugaison_present_etre_avoir',
     competenceCode: 'C3-CM2-FR-ETRAV',
     type: 'multiple_choice',
@@ -231,6 +252,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_etrav_cm2_3',
     level: 'CM2',
+    notionId: 'cm2_fr_passe_compose_simple',
     category: 'conjugaison_present_etre_avoir',
     competenceCode: 'C3-CM2-FR-ETRAV',
     type: 'multiple_choice',
@@ -244,6 +266,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_etrav_cm2_4',
     level: 'CM2',
+    notionId: 'cm2_fr_passe_compose_simple',
     category: 'conjugaison_present_etre_avoir',
     competenceCode: 'C3-CM2-FR-ETRAV',
     type: 'multiple_choice',
@@ -257,6 +280,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_etrav_cm2_5',
     level: 'CM2',
+    notionId: 'cm2_fr_passe_compose_simple',
     category: 'conjugaison_present_etre_avoir',
     competenceCode: 'C3-CM2-FR-ETRAV',
     type: 'multiple_choice',
@@ -266,10 +290,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'furent',
     explanation: 'À la 3e personne du pluriel du passé simple, le verbe « être » se conjugue « ils/elles furent ».',
     foxTip: 'Repère la terminaison caractéristique du passé simple à la 3e personne du pluriel pour le verbe être.',
+    postAnswerMnemonic: 'Dans les contes d\'autrefois, « ils furent » rime avec « ils vécurent » et « ils eurent » !',
   },
   {
     id: 'ext_prim_fr_etrav_cm2_6',
     level: 'CM2',
+    notionId: 'cm2_fr_passe_compose_simple',
     category: 'conjugaison_present_etre_avoir',
     competenceCode: 'C3-CM2-FR-ETRAV',
     type: 'multiple_choice',
@@ -283,6 +309,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_etrav_cm2_7',
     level: 'CM2',
+    notionId: 'cm2_fr_present_futur',
     category: 'conjugaison_present_etre_avoir',
     competenceCode: 'C3-CM2-FR-ETRAV',
     type: 'multiple_choice',
@@ -306,6 +333,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   // --- CE1 (+6 : 3 reorder + 3 QCM) ---
   {
     id: 'ext_prim_fr_synt_ce1_1',
+    notionId: 'ce1_fr_phrase_ponctuation',
     level: 'CE1',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C2-CE1-FR-SYNT',
@@ -319,6 +347,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   },
   {
     id: 'ext_prim_fr_synt_ce1_2',
+    notionId: 'ce1_fr_negation',
     level: 'CE1',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C2-CE1-FR-SYNT',
@@ -332,6 +361,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   },
   {
     id: 'ext_prim_fr_synt_ce1_3',
+    notionId: 'ce1_fr_phrase_ponctuation',
     level: 'CE1',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C2-CE1-FR-SYNT',
@@ -342,9 +372,11 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: ['Où', 'est', 'ta', 'trousse', 'bleue ?'],
     explanation: 'Une phrase interrogative commence souvent par un mot interrogatif avec majuscule (« Où ») et finit par un point d’interrogation (« ? »).',
     foxTip: 'Repère le mot qui commence par une majuscule pour débuter la question et celui qui porte le point d’interrogation pour finir.',
+    postAnswerMnemonic: 'Question bien rangée : majuscule devant (« Où »), crochet « ? » derrière pour attraper la réponse !',
   },
   {
     id: 'ext_prim_fr_synt_ce1_4',
+    notionId: 'ce1_fr_phrase_ponctuation',
     level: 'CE1',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C2-CE1-FR-SYNT',
@@ -360,9 +392,11 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Un point d’exclamation (!)',
     explanation: 'Cette phrase exprime l’admiration et une émotion forte : elle se termine donc par un point d’exclamation (!).',
     foxTip: 'Demande-toi si la phrase pose une question, raconte calmement ou exprime une forte émotion.',
+    postAnswerMnemonic: 'Waouh, quel choc ! Une grande surprise se termine par un bâton tout droit : « ! ».',
   },
   {
     id: 'ext_prim_fr_synt_ce1_5',
+    notionId: 'ce1_fr_phrase_ponctuation',
     level: 'CE1',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C2-CE1-FR-SYNT',
@@ -381,6 +415,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   },
   {
     id: 'ext_prim_fr_synt_ce1_6',
+    notionId: 'ce1_fr_negation',
     level: 'CE1',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C2-CE1-FR-SYNT',
@@ -396,12 +431,14 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Le soleil ne brille pas ce matin.',
     explanation: 'Une phrase négative sert à dire « non » en encadrant le verbe avec des mots comme « ne … pas ».',
     foxTip: 'Cherche la phrase qui contient deux petits mots de négation placés de chaque côté du verbe.',
+    postAnswerMnemonic: '« Ne … pas » fait les lunettes du non : le verbe « brille » se glisse pile entre les deux verres !',
   },
 
   // --- CE2 (+6 : 3 reorder + 3 QCM) ---
   {
     id: 'ext_prim_fr_synt_ce2_1',
     level: 'CE2',
+    notionId: 'ce2_fr_negation',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C2-CE2-FR-SYNT',
     type: 'reorder_sentence',
@@ -415,6 +452,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_synt_ce2_2',
     level: 'CE2',
+    notionId: 'ce2_fr_types_phrases',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C2-CE2-FR-SYNT',
     type: 'reorder_sentence',
@@ -428,6 +466,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_synt_ce2_3',
     level: 'CE2',
+    notionId: 'ce2_fr_types_phrases',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C2-CE2-FR-SYNT',
     type: 'reorder_sentence',
@@ -437,10 +476,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: ['Comme', 'ce', 'cheval', 'galope', 'vite', 'dans', 'le', 'pré !'],
     explanation: 'Le mot exclamatif « Comme » ouvre la phrase, suivi du sujet « ce cheval », du verbe « galope », de l’adverbe « vite » et du lieu « dans le pré ! ».',
     foxTip: 'Repère le mot exclamatif qui porte la majuscule, puis assemble sujet, verbe et compléments jusqu’au point d’exclamation.',
+    postAnswerMnemonic: '« Comme » lance l\'élan, le cheval galope au milieu, et le point « ! » claque à la fin !',
   },
   {
     id: 'ext_prim_fr_synt_ce2_4',
     level: 'CE2',
+    notionId: 'ce2_fr_types_phrases',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C2-CE2-FR-SYNT',
     type: 'multiple_choice',
@@ -455,10 +496,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Range tes affaires avant de sortir.',
     explanation: 'Une phrase injonctive donne un ordre ou un conseil ; son verbe est souvent à l’impératif, sans pronom sujet exprimé.',
     foxTip: 'Observe le début de chaque phrase : l’une d’elles commence directement par un verbe à l’impératif, sans sujet.',
+    postAnswerMnemonic: 'Phrase-chef = verbe qui commande direct en premier (« Range… »), sans pronom devant !',
   },
   {
     id: 'ext_prim_fr_synt_ce2_5',
     level: 'CE2',
+    notionId: 'ce2_fr_negation',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C2-CE2-FR-SYNT',
     type: 'multiple_choice',
@@ -477,6 +520,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_synt_ce2_6',
     level: 'CE2',
+    notionId: 'ce2_fr_types_phrases',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C2-CE2-FR-SYNT',
     type: 'multiple_choice',
@@ -491,12 +535,14 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Une phrase déclarative',
     explanation: 'Une phrase déclarative donne une information ou raconte un fait ; elle se termine par un point simple (.).',
     foxTip: 'Observe le signe de ponctuation final et demande-toi si la phrase informe, questionne ou donne un ordre.',
+    postAnswerMnemonic: 'Ton calme qui affirme un fait sans crier ni questionner : un petit « . » = déclarative !',
   },
 
   // --- CM1 (+6 : 2 reorder + 4 QCM) ---
   {
     id: 'ext_prim_fr_synt_cm1_1',
     level: 'CM1',
+    notionId: 'cm1_fr_interrogation_dialogue',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C3-CM1-FR-SYNT',
     type: 'reorder_sentence',
@@ -510,6 +556,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_synt_cm1_2',
     level: 'CM1',
+    notionId: 'cm1_fr_synt',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C3-CM1-FR-SYNT',
     type: 'reorder_sentence',
@@ -519,10 +566,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: ['L’équipe', 'n’a', 'plus', 'perdu', 'un', 'seul', 'match', 'cette', 'saison.'],
     explanation: 'Au passé composé, les deux mots de négation (« n’ … plus ») encadrent uniquement l’auxiliaire (« a »), avant le participe passé (« perdu »).',
     foxTip: 'Dans un temps composé, la négation encadre l’auxiliaire, jamais le participe passé.',
+    postAnswerMnemonic: 'Les lunettes « n\' … plus » pincent le petit verbe « a » : « n\'a plus perdu » !',
   },
   {
     id: 'ext_prim_fr_synt_cm1_3',
     level: 'CM1',
+    notionId: 'cm1_fr_synt',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C3-CM1-FR-SYNT',
     type: 'multiple_choice',
@@ -541,6 +590,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_synt_cm1_4',
     level: 'CM1',
+    notionId: 'cm1_fr_interrogation_dialogue',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C3-CM1-FR-SYNT',
     type: 'multiple_choice',
@@ -555,10 +605,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'À indiquer un changement de personnage qui parle',
     explanation: 'Dans un dialogue, les guillemets ouvrent et ferment la conversation, et chaque tiret signale qu’un nouveau personnage prend la parole.',
     foxTip: 'Pense à ce qui se passe dans un roman quand deux personnages se répondent tour à tour.',
+    postAnswerMnemonic: 'Dans un récit, chaque tiret « — » passe le micro à une nouvelle voix qui répond !',
   },
   {
     id: 'ext_prim_fr_synt_cm1_5',
     level: 'CM1',
+    notionId: 'cm1_fr_interrogation_dialogue',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C3-CM1-FR-SYNT',
     type: 'multiple_choice',
@@ -573,10 +625,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Départ immédiat pour la montagne !',
     explanation: '« Départ immédiat pour la montagne ! » est organisée autour du nom « Départ » et ne contient aucun verbe conjugué : c’est une phrase non verbale.',
     foxTip: 'Cherche dans chaque proposition s’il existe un verbe conjugué ; une seule n’en possède aucun.',
+    postAnswerMnemonic: 'Zéro action conjuguée, juste un titre-choc autour d\'un nom : « Départ immédiat ! » = phrase nominale façon panneau.',
   },
   {
     id: 'ext_prim_fr_synt_cm1_6',
     level: 'CM1',
+    notionId: 'cm1_fr_synt',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C3-CM1-FR-SYNT',
     type: 'multiple_choice',
@@ -597,6 +651,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_synt_cm2_1',
     level: 'CM2',
+    notionId: 'cm2_fr_classes_gn',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C3-CM2-FR-SYNT',
     type: 'reorder_sentence',
@@ -610,6 +665,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_synt_cm2_2',
     level: 'CM2',
+    notionId: 'cm2_fr_classes_gn',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C3-CM2-FR-SYNT',
     type: 'reorder_sentence',
@@ -623,6 +679,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_synt_cm2_3',
     level: 'CM2',
+    notionId: 'cm2_fr_classes_gn',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C3-CM2-FR-SYNT',
     type: 'multiple_choice',
@@ -641,6 +698,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_synt_cm2_4',
     level: 'CM2',
+    notionId: 'cm2_fr_classes_gn',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C3-CM2-FR-SYNT',
     type: 'multiple_choice',
@@ -655,10 +713,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Elles sont juxtaposées par une virgule.',
     explanation: 'Deux propositions séparées uniquement par un signe de ponctuation (virgule, point-virgule ou deux-points) sont dites juxtaposées.',
     foxTip: 'Regarde ce qui sépare les deux propositions : est-ce un mot de liaison ou simplement un signe de ponctuation ?',
+    postAnswerMnemonic: 'Juxtaposées = posées côte à côte, juste séparées par une barrière de ponctuation (, ; :) sans mot-colle.',
   },
   {
     id: 'ext_prim_fr_synt_cm2_5',
     level: 'CM2',
+    notionId: 'cm2_fr_classes_gn',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C3-CM2-FR-SYNT',
     type: 'multiple_choice',
@@ -668,10 +728,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'mais',
     explanation: '« Mais » fait partie des sept conjonctions de coordination (mais, ou, et, donc, or, ni, car) ; il exprime ici une opposition.',
     foxTip: 'Pense à la liste célèbre des sept petits mots de liaison qui relient deux propositions de même niveau.',
+    postAnswerMnemonic: 'Phrase magique des 7 conjonctions : « Mais où est donc Ornicar ? » (mais, ou, et, donc, or, ni, car).',
   },
   {
     id: 'ext_prim_fr_synt_cm2_6',
     level: 'CM2',
+    notionId: 'cm2_fr_classes_gn',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C3-CM2-FR-SYNT',
     type: 'multiple_choice',
@@ -681,10 +743,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'quand',
     explanation: 'La conjonction de subordination « quand » relie la proposition subordonnée de temps (« quand le train arrivera ») à la proposition principale.',
     foxTip: 'Repère les deux verbes conjugués puis cherche le mot de temps qui rattache la seconde proposition à la première.',
+    postAnswerMnemonic: '« Quand » joue le chef de wagon : il accroche l\'action dépendante derrière la locomotive principale.',
   },
   {
     id: 'ext_prim_fr_synt_cm2_7',
     level: 'CM2',
+    notionId: 'cm2_fr_classes_gn',
     category: 'grammaire_ordre_phrase',
     competenceCode: 'C3-CM2-FR-SYNT',
     type: 'multiple_choice',
@@ -708,6 +772,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   // --- CE1 (+4 : 3 clic_mots + 1 QCM) ---
   {
     id: 'ext_prim_fr_svc_ce1_1',
+    notionId: 'ce1_fr_sujet_verbe',
     level: 'CE1',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C2-CE1-FR-SVC',
@@ -730,9 +795,11 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     },
     explanation: '« La boulangerie » est le sujet (Bleu), « vend » est le verbe conjugué (Rouge) et « du pain chaud. » est le complément (Vert).',
     foxTip: 'Repère d’abord le mot d’action, puis pose la question « Qui est-ce qui… ? » pour trouver tout le groupe sujet.',
+    postAnswerMnemonic: 'Code couleur : qui agit = ciel (Bleu), le geste = feu (Rouge), le détail = herbe (Vert) !',
   },
   {
     id: 'ext_prim_fr_svc_ce1_2',
+    notionId: 'ce1_fr_sujet_verbe',
     level: 'CE1',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C2-CE1-FR-SVC',
@@ -755,9 +822,11 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     },
     explanation: '« Les poissons » est le sujet (Bleu), « nagent » est le verbe d’action (Rouge) et « dans la rivière. » précise le lieu (Vert).',
     foxTip: 'Trouve d’abord l’action accomplie, puis cherche qui fait cette action et enfin le groupe qui indique où elle se passe.',
+    postAnswerMnemonic: 'Qui bouge = ciel (Bleu), le mouvement = flamme (Rouge), l\'endroit de l\'histoire = prairie (Vert) !',
   },
   {
     id: 'ext_prim_fr_svc_ce1_3',
+    notionId: 'ce1_fr_sujet_verbe',
     level: 'CE1',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C2-CE1-FR-SVC',
@@ -782,6 +851,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   },
   {
     id: 'ext_prim_fr_svc_ce1_4',
+    notionId: 'ce1_fr_sujet_verbe',
     level: 'CE1',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C2-CE1-FR-SVC',
@@ -798,6 +868,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_svc_ce2_1',
     level: 'CE2',
+    notionId: 'ce2_fr_sujet_verbe_comp',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C2-CE2-FR-SVC',
     type: 'clic_mots_grammaire',
@@ -823,6 +894,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_svc_ce2_2',
     level: 'CE2',
+    notionId: 'ce2_fr_sujet_verbe_comp',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C2-CE2-FR-SVC',
     type: 'clic_mots_grammaire',
@@ -848,6 +920,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_svc_ce2_3',
     level: 'CE2',
+    notionId: 'ce2_fr_sujet_verbe_comp',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C2-CE2-FR-SVC',
     type: 'clic_mots_grammaire',
@@ -869,10 +942,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     },
     explanation: '« Demain, » est un complément de temps déplacé en tête (Vert), « la classe » est le sujet (Bleu), « visite » est le verbe (Rouge) et « le château. » est le complément (Vert).',
     foxTip: 'Attention : le premier mot de la phrase n’est pas toujours le sujet ! Cherche d’abord le verbe pour ne pas te tromper.',
+    postAnswerMnemonic: 'Attention au décor en tête (« Demain, ») : le vrai pilote bleu reste « la classe » devant « visite » !',
   },
   {
     id: 'ext_prim_fr_svc_ce2_4',
     level: 'CE2',
+    notionId: 'ce2_fr_sujet_verbe_comp',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C2-CE2-FR-SVC',
     type: 'multiple_choice',
@@ -886,6 +961,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_svc_ce2_5',
     level: 'CE2',
+    notionId: 'ce2_fr_sujet_verbe_comp',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C2-CE2-FR-SVC',
     type: 'multiple_choice',
@@ -906,6 +982,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_svc_cm1_1',
     level: 'CM1',
+    notionId: 'cm1_fr_svc',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C3-CM1-FR-SVC',
     type: 'clic_mots_grammaire',
@@ -933,6 +1010,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_svc_cm1_2',
     level: 'CM1',
+    notionId: 'cm1_fr_svc',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C3-CM1-FR-SVC',
     type: 'clic_mots_grammaire',
@@ -960,6 +1038,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_svc_cm1_3',
     level: 'CM1',
+    notionId: 'cm1_fr_svc',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C3-CM1-FR-SVC',
     type: 'clic_mots_grammaire',
@@ -981,10 +1060,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     },
     explanation: 'Au passé composé, le verbe est formé de deux mots : l’auxiliaire « a » et le participe passé « observé » (Rouge). « L’astronome » est le sujet (Bleu) et « une comète brillante. » est le COD (Vert).',
     foxTip: 'Attention au temps composé : le verbe comporte deux étiquettes à colorier ensemble (auxiliaire + participe passé).',
+    postAnswerMnemonic: 'Temps à deux pièces : le petit moteur « a » + l\'action « observé » forment un seul bloc Rouge !',
   },
   {
     id: 'ext_prim_fr_svc_cm1_4',
     level: 'CM1',
+    notionId: 'cm1_fr_svc',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C3-CM1-FR-SVC',
     type: 'multiple_choice',
@@ -994,10 +1075,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'la consigne',
     explanation: 'On pose la question « Les élèves écoutent quoi ? » → « la consigne ». Ce groupe complète directement le verbe sans préposition : c’est un COD.',
     foxTip: 'Le COD répond directement à la question « qui ? » ou « quoi ? » posée juste après le verbe.',
+    postAnswerMnemonic: 'COD = colle directe après l\'action, zéro petit mot entre « écoutent » et « la consigne » !',
   },
   {
     id: 'ext_prim_fr_svc_cm1_5',
     level: 'CM1',
+    notionId: 'cm1_fr_svc',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C3-CM1-FR-SVC',
     type: 'multiple_choice',
@@ -1012,12 +1095,14 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'On peut généralement le déplacer ou le supprimer.',
     explanation: 'Contrairement au COD ou au COI, le complément circonstanciel complète la phrase et peut le plus souvent être déplacé ou supprimé sans la rendre incorrecte.',
     foxTip: 'Pense aux deux manipulations grammaticales que l’on teste pour repérer un complément de phrase.',
+    postAnswerMnemonic: 'Complément circonstanciel = sac à dos amovible : tu le bouges ou tu l\'enlèves, tout tient debout !',
   },
 
   // --- CM2 (+6 : 3 clic_mots + 3 QCM) ---
   {
     id: 'ext_prim_fr_svc_cm2_1',
     level: 'CM2',
+    notionId: 'cm2_fr_fonctions',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C3-CM2-FR-SVC',
     type: 'clic_mots_grammaire',
@@ -1046,6 +1131,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_svc_cm2_2',
     level: 'CM2',
+    notionId: 'cm2_fr_fonctions',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C3-CM2-FR-SVC',
     type: 'clic_mots_grammaire',
@@ -1068,10 +1154,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     },
     explanation: '« Les élèves » est le sujet (Bleu), « répondent » est le verbe (Rouge), « avec calme » (CC de manière) et « au jury. » (COI) sont des compléments (Vert).',
     foxTip: 'Repère d’abord le verbe conjugué, puis son sujet ; tous les groupes qui précisent la manière ou le destinataire sont des compléments.',
+    postAnswerMnemonic: 'Pilote en tête (Bleu), moteur conjugué au centre (Rouge), manière et destinataire en queue (Vert) !',
   },
   {
     id: 'ext_prim_fr_svc_cm2_3',
     level: 'CM2',
+    notionId: 'cm2_fr_fonctions',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C3-CM2-FR-SVC',
     type: 'clic_mots_grammaire',
@@ -1094,10 +1182,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     },
     explanation: '« Les hirondelles, » est le sujet (Bleu), séparé du verbe « quittent » (Rouge) par le complément de temps « chaque automne, » (Vert) ; « nos régions. » est le COD (Vert).',
     foxTip: 'Repère la ponctuation interne : un groupe mobile peut s’insérer entre le sujet et le verbe.',
+    postAnswerMnemonic: 'Un intrus entre deux virgules (« , chaque automne, ») peut couper le pont entre Bleu et Rouge !',
   },
   {
     id: 'ext_prim_fr_svc_cm2_4',
     level: 'CM2',
+    notionId: 'cm2_fr_fonctions',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C3-CM2-FR-SVC',
     type: 'multiple_choice',
@@ -1116,6 +1206,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_svc_cm2_5',
     level: 'CM2',
+    notionId: 'cm2_fr_fonctions',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C3-CM2-FR-SVC',
     type: 'multiple_choice',
@@ -1130,10 +1221,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Attribut du sujet',
     explanation: 'Le verbe « semble » est un verbe d’état : l’adjectif « abandonnée » donne une qualité au sujet « Cette vieille maison », c’est donc un attribut du sujet.',
     foxTip: 'Observe la nature du verbe (action ou état) : après « être, paraître, sembler, devenir », le groupe qualifie le sujet.',
+    postAnswerMnemonic: 'Après un verbe-miroir (être, paraître, devenir, sembler), le mot collé reflète le héros = attribut !',
   },
   {
     id: 'ext_prim_fr_svc_cm2_6',
     level: 'CM2',
+    notionId: 'cm2_fr_fonctions',
     category: 'grammaire_sujet_verbe_complement',
     competenceCode: 'C3-CM2-FR-SVC',
     type: 'multiple_choice',
@@ -1157,6 +1250,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   // --- CE1 (+5) ---
   {
     id: 'ext_prim_fr_lex_ce1_1',
+    notionId: 'ce1_fr_synonymes_contraires',
     level: 'CE1',
     category: 'lexique_synonymes',
     competenceCode: 'C2-CE1-FR-LEX',
@@ -1167,9 +1261,11 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'tout petit',
     explanation: 'Deux synonymes ont un sens très proche : « minuscule » veut dire « tout petit » (son contraire est « immense »).',
     foxTip: 'Cherche le mot qui a presque le même sens, sans tomber dans le piège du contraire.',
+    postAnswerMnemonic: 'Minuscule = taille fourmi ou grain de sable : deux jumeaux d\'idée sont synonymes !',
   },
   {
     id: 'ext_prim_fr_lex_ce1_2',
+    notionId: 'ce1_fr_synonymes_contraires',
     level: 'CE1',
     category: 'lexique_synonymes',
     competenceCode: 'C2-CE1-FR-LEX',
@@ -1180,9 +1276,11 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'éteindre',
     explanation: '« Allumer » et « éteindre » sont des contraires (antonymes) : ils expriment deux actions opposées et ont la même classe grammaticale (verbes).',
     foxTip: 'Imagine l’action inverse que tu fais avec une lampe le soir avant de dormir.',
+    postAnswerMnemonic: 'Interrupteur ON / OFF : « allumer » la lampe, puis « éteindre » le soir = deux actions inverses !',
   },
   {
     id: 'ext_prim_fr_lex_ce1_3',
+    notionId: 'ce1_fr_ordre_alpha_etiquettes',
     level: 'CE1',
     category: 'lexique_synonymes',
     competenceCode: 'C2-CE1-FR-LEX',
@@ -1193,9 +1291,11 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'fleurs',
     explanation: 'Le mot étiquette (terme générique) qui rassemble la tulipe, la rose, la marguerite et la jonquille est « fleurs ».',
     foxTip: 'Demande-toi à quelle grande catégorie appartiennent tous les mots de cette liste.',
+    postAnswerMnemonic: 'Le grand panier qui range tout ce bouquet porte le nom de famille « fleurs » !',
   },
   {
     id: 'ext_prim_fr_lex_ce1_4',
+    notionId: 'ce1_fr_ordre_alpha_etiquettes',
     level: 'CE1',
     category: 'lexique_synonymes',
     competenceCode: 'C2-CE1-FR-LEX',
@@ -1214,6 +1314,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   },
   {
     id: 'ext_prim_fr_lex_ce1_5',
+    notionId: 'ce1_fr_synonymes_contraires',
     level: 'CE1',
     category: 'lexique_synonymes',
     competenceCode: 'C2-CE1-FR-LEX',
@@ -1230,6 +1331,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_lex_ce2_1',
     level: 'CE2',
+    notionId: 'ce2_fr_synonymes_familles',
     category: 'lexique_synonymes',
     competenceCode: 'C2-CE2-FR-LEX',
     type: 'multiple_choice',
@@ -1239,10 +1341,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'regarde',
     explanation: '« Regarder » est un synonyme d’« observer » : les deux verbes expriment l’action de porter son regard attentivement.',
     foxTip: 'Essaie de remplacer le verbe dans la phrase pour voir lequel garde exactement la même idée.',
+    postAnswerMnemonic: '« Observe » = « regarde » : même paire d\'yeux grands ouverts, même idée dans la phrase !',
   },
   {
     id: 'ext_prim_fr_lex_ce2_2',
     level: 'CE2',
+    notionId: 'ce2_fr_synonymes_familles',
     category: 'lexique_synonymes',
     competenceCode: 'C2-CE2-FR-LEX',
     type: 'multiple_choice',
@@ -1256,6 +1360,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_lex_ce2_3',
     level: 'CE2',
+    notionId: 'ce2_fr_synonymes_familles',
     category: 'lexique_synonymes',
     competenceCode: 'C2-CE2-FR-LEX',
     type: 'multiple_choice',
@@ -1265,10 +1370,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'terrible',
     explanation: '« Terrain », « terrier » et « atterrir » ont un lien de sens avec la « terre », alors que « terrible » signifie « qui fait très peur » (famille de terreur).',
     foxTip: 'Attention aux faux amis : un mot de la même famille doit aussi partager le même sens de base.',
+    postAnswerMnemonic: 'Piège du début identique : « terrible » vient de la peur (terreur), pas du sol ni de la boue !',
   },
   {
     id: 'ext_prim_fr_lex_ce2_4',
     level: 'CE2',
+    notionId: 'ce2_fr_dictionnaire_sens',
     category: 'lexique_synonymes',
     competenceCode: 'C2-CE2-FR-LEX',
     type: 'multiple_choice',
@@ -1287,6 +1394,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_lex_ce2_5',
     level: 'CE2',
+    notionId: 'ce2_fr_dictionnaire_sens',
     category: 'lexique_synonymes',
     competenceCode: 'C2-CE2-FR-LEX',
     type: 'multiple_choice',
@@ -1300,6 +1408,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_lex_ce2_6',
     level: 'CE2',
+    notionId: 'ce2_fr_dictionnaire_sens',
     category: 'lexique_synonymes',
     competenceCode: 'C2-CE2-FR-LEX',
     type: 'multiple_choice',
@@ -1309,12 +1418,14 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'La mer',
     explanation: 'Un champ lexical rassemble tous les mots qui évoquent un même thème : « vague, coquillage, marée, phare, plage » évoquent la mer.',
     foxTip: 'Imagine le paysage que tous ces mots dessinent ensemble dans ta tête.',
+    postAnswerMnemonic: 'Tous ces indices salés peignent la même carte postale de vacances : le monde de la mer !',
   },
 
   // --- CM1 (+6) ---
   {
     id: 'ext_prim_fr_lex_cm1_1',
     level: 'CM1',
+    notionId: 'cm1_fr_lex_formation_sens',
     category: 'lexique_synonymes',
     competenceCode: 'C3-CM1-FR-LEX',
     type: 'multiple_choice',
@@ -1333,6 +1444,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_lex_cm1_2',
     level: 'CM1',
+    notionId: 'cm1_fr_lex_formation_sens',
     category: 'lexique_synonymes',
     competenceCode: 'C3-CM1-FR-LEX',
     type: 'multiple_choice',
@@ -1351,6 +1463,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_lex_cm1_3',
     level: 'CM1',
+    notionId: 'cm1_fr_lex_formation_sens',
     category: 'lexique_synonymes',
     competenceCode: 'C3-CM1-FR-LEX',
     type: 'multiple_choice',
@@ -1369,6 +1482,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_lex_cm1_4',
     level: 'CM1',
+    notionId: 'cm1_fr_lex',
     category: 'lexique_synonymes',
     competenceCode: 'C3-CM1-FR-LEX',
     type: 'multiple_choice',
@@ -1382,6 +1496,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_lex_cm1_5',
     level: 'CM1',
+    notionId: 'cm1_fr_lex',
     category: 'lexique_synonymes',
     competenceCode: 'C3-CM1-FR-LEX',
     type: 'multiple_choice',
@@ -1391,10 +1506,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'courageux',
     explanation: 'Une personne intrépide ne recule devant aucun danger : « courageux » (ou « audacieux ») est son synonyme.',
     foxTip: 'Élimine d’abord les qualités qui évoquent la peur ou le manque d’envie d’agir.',
+    postAnswerMnemonic: 'Intrépide = sans tremblement face au risque, comme un explorateur « courageux » !',
   },
   {
     id: 'ext_prim_fr_lex_cm1_6',
     level: 'CM1',
+    notionId: 'cm1_fr_lex_formation_sens',
     category: 'lexique_synonymes',
     competenceCode: 'C3-CM1-FR-LEX',
     type: 'multiple_choice',
@@ -1410,6 +1527,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_lex_cm2_1',
     level: 'CM2',
+    notionId: 'cm2_fr_lexique',
     category: 'lexique_synonymes',
     competenceCode: 'C3-CM2-FR-LEX',
     type: 'multiple_choice',
@@ -1428,6 +1546,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_lex_cm2_2',
     level: 'CM2',
+    notionId: 'cm2_fr_etymologie',
     category: 'lexique_synonymes',
     competenceCode: 'C3-CM2-FR-LEX',
     type: 'multiple_choice',
@@ -1437,10 +1556,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'loin, à distance',
     explanation: 'En grec ancien, « têle » signifie « loin » : le téléphone transmet la voix à distance et le télescope permet d’observer au loin.',
     foxTip: 'Cherche le point commun entre téléphoner, regarder la télévision et observer avec un télescope.',
+    postAnswerMnemonic: '« Télé- » = très loin : on parle (téléphone), on regarde (télévision) ou on vise les étoiles à distance !',
   },
   {
     id: 'ext_prim_fr_lex_cm2_3',
     level: 'CM2',
+    notionId: 'cm2_fr_etymologie',
     category: 'lexique_synonymes',
     competenceCode: 'C3-CM2-FR-LEX',
     type: 'multiple_choice',
@@ -1450,10 +1571,12 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'la vie',
     explanation: 'Du grec « bios » (la vie) : la biologie est la science du vivant et une biographie est le récit de la vie d’une personne.',
     foxTip: 'Pense à ce que raconte une biographie ou à ce qu’étudie un biologiste.',
+    postAnswerMnemonic: '« Bio- » = vivant : un yaourt bio, la biodiversité ou la biologie parlent toujours du monde vivant.',
   },
   {
     id: 'ext_prim_fr_lex_cm2_4',
     level: 'CM2',
+    notionId: 'cm2_fr_lexique',
     category: 'lexique_synonymes',
     competenceCode: 'C3-CM2-FR-LEX',
     type: 'multiple_choice',
@@ -1472,6 +1595,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_lex_cm2_5',
     level: 'CM2',
+    notionId: 'cm2_fr_lexique',
     category: 'lexique_synonymes',
     competenceCode: 'C3-CM2-FR-LEX',
     type: 'multiple_choice',
@@ -1485,6 +1609,7 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_prim_fr_lex_cm2_6',
     level: 'CM2',
+    notionId: 'cm2_fr_lexique',
     category: 'lexique_synonymes',
     competenceCode: 'C3-CM2-FR-LEX',
     type: 'multiple_choice',
@@ -1494,5 +1619,6 @@ export const PRIMARY_FRENCH_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'durable',
     explanation: '« Éphémère » signifie « qui dure très peu de temps » ; son contraire est donc « durable » (ou « éternel »).',
     foxTip: 'Pense à la durée de vie très courte d’une fleur ou d’un arc-en-ciel, puis cherche l’idée opposée.',
+    postAnswerMnemonic: 'Éphémère = bulle de savon qui éclate vite ; son opposé tient longtemps : « durable » !',
   },
 ];

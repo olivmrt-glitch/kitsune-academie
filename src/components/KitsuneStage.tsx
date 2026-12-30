@@ -364,12 +364,17 @@ export const KitsunePeekStage: React.FC<KitsunePeekStageProps> = ({
 
   const isCelebrating = activeCelebration !== null;
   const isExerciseCalm = mode === 'playing' && !isCelebrating && !isDetective;
+  const isRemediation = mode === 'remediation';
 
   return (
-    <div className="relative pt-16 sm:pt-20 w-full">
+    <div className={`relative w-full ${isRemediation ? 'pt-10 sm:pt-12' : 'pt-16 sm:pt-20'}`}>
       {/* CALQUE ARRIÈRE (z-10) : Tête et oreilles de Kitsune dépassant derrière le bord supérieur */}
       <div
-        className="pointer-events-none select-none absolute top-0 left-1/2 -translate-x-1/2 z-10 w-32 h-32 sm:w-36 sm:h-36 overflow-visible"
+        className={`pointer-events-none select-none absolute left-1/2 -translate-x-1/2 z-10 overflow-visible ${
+          isRemediation
+            ? '-top-2 w-24 h-24 sm:w-28 sm:h-28'
+            : 'top-0 w-32 h-32 sm:w-36 sm:h-36'
+        }`}
         aria-hidden="true"
       >
         <div key={activeCelebration?.id ?? 'calm'} className="w-full h-full">
@@ -394,7 +399,11 @@ export const KitsunePeekStage: React.FC<KitsunePeekStageProps> = ({
 
       {/* CALQUE AVANT (z-20) : Les deux petites pattes avant posées PAR-DESSUS la bordure supérieure */}
       <div
-        className={`pointer-events-none select-none absolute top-[54px] sm:top-[68px] left-1/2 -translate-x-1/2 z-20 w-28 sm:w-32 transition-opacity duration-150 ${
+        className={`pointer-events-none select-none absolute left-1/2 -translate-x-1/2 z-20 transition-opacity duration-150 ${
+          isRemediation
+            ? 'top-[30px] sm:top-[38px] w-24 sm:w-28'
+            : 'top-[54px] sm:top-[68px] w-28 sm:w-32'
+        } ${
           isCelebrating ? 'opacity-0' : 'opacity-100'
         }`}
         aria-hidden="true"

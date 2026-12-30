@@ -6,6 +6,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
   // ==========================================
   {
     id: 'geo_ce1_map_place_1',
+    notionId: 'ce1_qlm_espace_france',
     level: 'CE1',
     category: 'geographie_europe',
     type: 'europe_map',
@@ -23,9 +24,11 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     ruleTitle: 'La France et ses voisins du Sud',
     explanation: 'La France a une forme d\'hexagone. Au sud-ouest se trouve l\'Espagne, et au sud-est l\'Italie qui a la forme d\'une botte !',
     foxTip: 'Cherche la forme de botte pour l\'Italie ! L\'Espagne est tout en bas à gauche sous la France.',
+    postAnswerMnemonic: 'France au centre, péninsule espagnole à gauche en bas, chaussure italienne à droite dans la mer !',
   },
   {
     id: 'geo_ce1_cap_fr',
+    notionId: 'ce1_qlm_espace_france',
     level: 'CE1',
     category: 'geographie_europe',
     type: 'multiple_choice',
@@ -44,6 +47,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
   },
   {
     id: 'geo_ce1_id_it',
+    notionId: 'ce1_qlm_espace_france',
     level: 'CE1',
     category: 'geographie_europe',
     type: 'multiple_choice',
@@ -59,9 +63,11 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     ruleTitle: 'Reconnaître l\'Italie sur une carte',
     explanation: 'L\'Italie s\'avance dans la mer Méditerranée avec une silhouette très reconnaissable en forme de botte !',
     foxTip: 'Observe la silhouette en orange au sud des Alpes : elle ressemble à une botte qui tape dans un ballon (la Sicile) !',
+    postAnswerMnemonic: 'L’Italie dessine une grande botte qui shoote dans le ballon sicilien !',
   },
   {
     id: 'geo_ce1_id_gb',
+    notionId: 'ce1_qlm_espace_france',
     level: 'CE1',
     category: 'geographie_europe',
     type: 'multiple_choice',
@@ -77,6 +83,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     ruleTitle: 'Royaume-Uni et sa capitale',
     explanation: 'Londres (London en anglais) est la capitale du Royaume-Uni, célèbre pour Big Ben et ses bus rouges à impériale.',
     foxTip: 'Pense à la ville célèbre pour ses bus rouges à deux étages, la Tamise et la grande horloge Big Ben !',
+    postAnswerMnemonic: 'Londres rime avec tamise et bus écarlates : Big Ben y sonne l’heure outre-Manche !',
   },
 
   // ==========================================
@@ -85,6 +92,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
   {
     id: 'geo_ce2_map_place_1',
     level: 'CE2',
+    notionId: 'ce2_qlm_espace_europe',
     category: 'geographie_europe',
     type: 'europe_map',
     prompt: 'Place ces 4 pays d\'Europe sur la carte : Royaume-Uni, Allemagne, Espagne et Italie.',
@@ -102,10 +110,12 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     ruleTitle: 'Repérer les grands pays d\'Europe de l\'Ouest',
     explanation: 'Le Royaume-Uni est une île au nord-ouest, l\'Espagne est au sud-ouest, l\'Italie est la botte au sud-est et l\'Allemagne est à l\'est de la France.',
     foxTip: 'Île = Royaume-Uni, Botte = Italie, sous la France = Espagne, à droite de la France = Allemagne !',
+    postAnswerMnemonic: 'Île britannique au-dessus, péninsule ibérique dessous, botte italienne en bas à droite, voisin allemand à droite !',
   },
   {
     id: 'geo_ce2_map_place_2',
     level: 'CE2',
+    notionId: 'ce2_qlm_espace_europe',
     category: 'geographie_europe',
     type: 'europe_map',
     prompt: 'Place le Portugal, la France et la Belgique sur la carte :',
@@ -122,10 +132,12 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     ruleTitle: 'Du Portugal à la Belgique',
     explanation: 'Le Portugal borde l\'océan Atlantique à l\'ouest de l\'Espagne. La Belgique est notre voisin juste au nord de la France.',
     foxTip: 'Le Portugal est tout à gauche contre l\'Espagne, et la Belgique est juste au-dessus de la France !',
+    postAnswerMnemonic: 'Portugal tout au bord gauche face aux vagues, France au milieu, Belgique posée juste sur son chapeau !',
   },
   {
     id: 'geo_ce2_cap_es',
     level: 'CE2',
+    notionId: 'ce2_qlm_espace_europe',
     category: 'geographie_europe',
     type: 'multiple_choice',
     prompt: 'Quelle est la capitale de l\'Espagne ?',
@@ -140,10 +152,12 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     ruleTitle: 'Capitale de l\'Espagne',
     explanation: 'La capitale de l\'Espagne est Madrid, située en plein centre du pays.',
     foxTip: 'Attention au piège : Barcelone est très connue, mais la capitale se trouve tout au centre du pays !',
+    postAnswerMnemonic: 'Madrid trône au cœur de la péninsule ibérique : ne la confonds pas avec Barcelone sur la côte !',
   },
   {
     id: 'geo_ce2_cap_it',
     level: 'CE2',
+    notionId: 'ce2_qlm_espace_europe',
     category: 'geographie_europe',
     type: 'multiple_choice',
     prompt: 'Quelle est la capitale de l\'Italie ?',
@@ -163,6 +177,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
   {
     id: 'geo_ce2_cap_de',
     level: 'CE2',
+    notionId: 'ce2_qlm_espace_europe',
     category: 'geographie_europe',
     type: 'multiple_choice',
     prompt: 'Quelle est la capitale de l\'Allemagne ?',
@@ -181,6 +196,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
   {
     id: 'geo_ce2_cap_be',
     level: 'CE2',
+    notionId: 'ce2_qlm_espace_europe',
     category: 'geographie_europe',
     type: 'multiple_choice',
     prompt: 'Quelle est la capitale de la Belgique ?',
@@ -194,8 +210,8 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     correctAnswer: 'Bruxelles',
     ruleTitle: 'Capitale de la Belgique',
     explanation: 'Bruxelles est la capitale de la Belgique (ainsi que l\'un des sièges de l\'Union européenne).',
-    foxTip: 'Astuce de la première lettre : ce pays et sa capitale commencent tous les deux par la lettre B !',
-    postAnswerMnemonic: 'B comme Belgique, B comme Bruxelles !',
+    foxTip: 'Ce pays et sa capitale commencent tous les deux par la lettre B !',
+    postAnswerMnemonic: 'Double B fraternel : B comme Belgique, B comme Bruxelles, célèbre pour ses gaufres et l’Atomium !',
   },
 
   // ==========================================
@@ -204,6 +220,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
   {
     id: 'geo_cm1_map_place_1',
     level: 'CM1',
+    notionId: 'cm1_hg_geo',
     category: 'geographie_europe',
     type: 'europe_map',
     prompt: 'Place ces 4 pays sur la carte : Irlande, Suisse, Pologne et Grèce.',
@@ -225,6 +242,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
   {
     id: 'geo_cm1_map_place_2',
     level: 'CM1',
+    notionId: 'cm1_hg_geo',
     category: 'geographie_europe',
     type: 'europe_map',
     prompt: 'Place les 3 pays nordiques : Norvège, Suède et Finlande.',
@@ -241,10 +259,12 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     ruleTitle: 'Les pays scandinaves et nordiques',
     explanation: 'De gauche (ouest) à droite (est) tout au nord de l\'Europe : d\'abord la Norvège, au milieu la Suède, et à l\'est la Finlande !',
     foxTip: 'De gauche à droite : Norvège -> Suède -> Finlande !',
+    postAnswerMnemonic: 'Ordre N-S-F d’ouest en est sur le toit nordique : Norvège côtière, Suède centrale, Finlande orientale !',
   },
   {
     id: 'geo_cm1_cap_pt',
     level: 'CM1',
+    notionId: 'cm1_hg_geo',
     category: 'geographie_europe',
     type: 'multiple_choice',
     prompt: 'Quelle est la capitale du Portugal ?',
@@ -259,10 +279,12 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     ruleTitle: 'Capitale du Portugal',
     explanation: 'Lisbonne est la capitale du Portugal, située au bord de l\'océan Atlantique.',
     foxTip: 'Attention à ne pas confondre avec la capitale de l\'Espagne voisine : celle-ci donne sur l\'océan Atlantique.',
+    postAnswerMnemonic: 'Lisbonne brille à l’embouchure du Tage avec ses tramways jaunes, face au grand large !',
   },
   {
     id: 'geo_cm1_cap_gr',
     level: 'CM1',
+    notionId: 'cm1_hg_geo',
     category: 'geographie_europe',
     type: 'multiple_choice',
     prompt: 'Quelle est la capitale de la Grèce ?',
@@ -277,10 +299,12 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     ruleTitle: 'Capitale de la Grèce',
     explanation: 'Athènes est la capitale historique de la Grèce, célèbre pour l\'Acropole et le Parthénon.',
     foxTip: 'Pense à la cité antique célèbre pour l\'Acropole, le Parthénon et la naissance de la démocratie !',
+    postAnswerMnemonic: 'Athènes porte le nom de la déesse Athéna : berceau antique de la démocratie !',
   },
   {
     id: 'geo_cm1_cap_nl',
     level: 'CM1',
+    notionId: 'cm1_hg_geo',
     category: 'geographie_europe',
     type: 'multiple_choice',
     prompt: 'Quelle est la capitale des Pays-Bas ?',
@@ -299,6 +323,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
   {
     id: 'geo_cm1_cap_ch',
     level: 'CM1',
+    notionId: 'cm1_hg_geo',
     category: 'geographie_europe',
     type: 'multiple_choice',
     prompt: 'Quelle ville est la capitale (ville fédérale) de la Suisse ?',
@@ -321,6 +346,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
   {
     id: 'geo_cm2_map_place_1',
     level: 'CM2',
+    notionId: 'cm2_geo_europe_est_fleuves',
     category: 'geographie_europe',
     type: 'europe_map',
     prompt: 'Place ces 4 pays européens sur la carte : Pays-Bas, Danemark, Autriche et Ukraine.',
@@ -338,10 +364,12 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     ruleTitle: 'Europe du Nord, centrale et orientale',
     explanation: 'Les Pays-Bas sont au nord de la Belgique, le Danemark est au nord de l\'Allemagne, l\'Autriche est au sud de l\'Allemagne, et l\'Ukraine est le grand pays à l\'est de la Pologne.',
     foxTip: 'L\'Ukraine est le très grand pays à l\'est ; le Danemark est le petit chapeau au-dessus de l\'Allemagne !',
+    postAnswerMnemonic: 'Pays-Bas des tulipes, chapeau danois au nord, Alpes autrichiennes au sud, immense Ukraine à l’extrême est !',
   },
   {
     id: 'geo_cm2_cap_pl',
     level: 'CM2',
+    notionId: 'cm2_geo_europe_est_fleuves',
     category: 'geographie_europe',
     type: 'multiple_choice',
     prompt: 'Quelle est la capitale de la Pologne ?',
@@ -360,6 +388,7 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
   {
     id: 'geo_cm2_cap_at',
     level: 'CM2',
+    notionId: 'cm2_geo_europe_est_fleuves',
     category: 'geographie_europe',
     type: 'multiple_choice',
     prompt: 'Quelle est la capitale de l\'Autriche ?',
@@ -374,10 +403,12 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     ruleTitle: 'Capitale de l\'Autriche',
     explanation: 'Vienne, traversée par le Danube et célèbre pour la musique classique (Mozart), est la capitale de l\'Autriche.',
     foxTip: 'Célèbre capitale de la musique classique (Mozart, Beethoven), située au bord du Danube !',
+    postAnswerMnemonic: 'Vienne valse au bord du fleuve bleu : c’est la cité impériale des grands compositeurs autrichiens !',
   },
   {
     id: 'geo_cm2_cap_ie',
     level: 'CM2',
+    notionId: 'cm2_geo_europe',
     category: 'geographie_europe',
     type: 'multiple_choice',
     prompt: 'Quelle est la capitale de l\'Irlande ?',
@@ -392,10 +423,12 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     ruleTitle: 'Capitale de l\'Irlande',
     explanation: 'Dublin est la capitale de la République d\'Irlande.',
     foxTip: 'Cherche la grande ville portuaire située sur la côte est de « l\'île d\'émeraude », dont le nom commence par D.',
+    postAnswerMnemonic: 'Dublin commence par D sur la côte orientale de l’île d’émeraude, célèbre pour ses trèfles verts !',
   },
   {
     id: 'geo_cm2_cap_se',
     level: 'CM2',
+    notionId: 'cm2_geo_europe',
     category: 'geographie_europe',
     type: 'multiple_choice',
     prompt: 'Quelle est la capitale de la Suède ?',
@@ -409,12 +442,13 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     correctAnswer: 'Stockholm',
     ruleTitle: 'Capitales nordiques : la Suède',
     explanation: 'Stockholm est la capitale de la Suède (Oslo = Norvège, Helsinki = Finlande, Copenhague = Danemark).',
-    foxTip: 'Astuce de la première lettre : ce pays scandinave et sa capitale commencent tous les deux par la lettre S !',
-    postAnswerMnemonic: 'S comme Suède, S comme Stockholm !',
+    foxTip: 'Ce pays scandinave et sa capitale commencent tous les deux par la lettre S !',
+    postAnswerMnemonic: 'Duo en S nordique : Suède rime avec Stockholm, la cité bâtie sur quatorze îles !',
   },
   {
     id: 'geo_cm2_cap_dk',
     level: 'CM2',
+    notionId: 'cm2_geo_europe',
     category: 'geographie_europe',
     type: 'multiple_choice',
     prompt: 'De quel pays européen Copenhague est-elle la capitale ?',
@@ -429,5 +463,6 @@ export const GEOGRAPHY_QUESTIONS: Question[] = [
     ruleTitle: 'Le Danemark et Copenhague',
     explanation: 'Copenhague est la capitale du Danemark, situé au nord de l\'Allemagne.',
     foxTip: 'Regarde le petit pays en orange situé juste au nord de l\'Allemagne, à l\'entrée de la Scandinavie !',
+    postAnswerMnemonic: 'Copenhague et sa Petite Sirène veillent sur le Danemark, petit royaume à l’entrée scandinave !',
   },
 ];

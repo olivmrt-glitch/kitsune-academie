@@ -6,6 +6,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   // ==========================================
   {
     id: 'sg_ce1_mois_1',
+    notionId: 'ce1_qlm_temps_calendrier',
     level: 'CE1',
     category: 'savoirs_generaux',
     type: 'reorder_sentence',
@@ -16,9 +17,11 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'L\'ordre des premiers mois de l\'année',
     explanation: 'L\'année commence par Janvier, puis Février, Mars et Avril.',
     foxTip: 'Janvier est le mois n°1 (le Nouvel An), suivi de Février, Mars, Avril !',
+    postAnswerMnemonic: 'J-F-M-A ouvre le calendrier : de janvier glacé jusqu’au poisson d’avril !',
   },
   {
     id: 'sg_ce1_mois_2',
+    notionId: 'ce1_qlm_temps_calendrier',
     level: 'CE1',
     category: 'savoirs_generaux',
     type: 'reorder_sentence',
@@ -29,9 +32,11 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Les quatre derniers mois de l\'année',
     explanation: 'La rentrée est en Septembre, puis viennent Octobre, Novembre et Décembre (Noël).',
     foxTip: 'Rentrée = Septembre, Halloween = Octobre, puis Novembre et Noël en Décembre !',
+    postAnswerMnemonic: 'S-O-N-D boucle l’année : cartable de septembre, citrouilles d’octobre, brume d’automne, sapin de décembre !',
   },
   {
     id: 'sg_ce1_jours_1',
+    notionId: 'ce1_qlm_temps_calendrier',
     level: 'CE1',
     category: 'savoirs_generaux',
     type: 'reorder_sentence',
@@ -42,9 +47,11 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Les jours de la semaine',
     explanation: 'La semaine commence par Lundi, Mardi, Mercredi, Jeudi (puis Vendredi, Samedi, Dimanche).',
     foxTip: 'Lundi, Mardi, Mercredi, Jeudi !',
+    postAnswerMnemonic: 'L-M-M-J ouvre l’école : lune du lundi, Mars du mardi, Mercure du mercredi, Jupiter du jeudi !',
   },
   {
     id: 'sg_ce1_saisons_1',
+    notionId: 'ce1_qlm_temps_calendrier',
     level: 'CE1',
     category: 'savoirs_generaux',
     type: 'reorder_sentence',
@@ -55,9 +62,11 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'L\'ordre des 4 saisons',
     explanation: 'Après le Printemps (les fleurs), vient l\'Été (la chaleur), puis l\'Automne (les feuilles qui tombent) et enfin l\'Hiver (le froid).',
     foxTip: 'Fleurs (Printemps) -> Soleil (Été) -> Feuilles (Automne) -> Neige (Hiver) !',
+    postAnswerMnemonic: 'P-É-A-H tourne en boucle : bourgeons du printemps, parasol, champignons et neige d’hiver !',
   },
   {
     id: 'sg_ce1_clock_1',
+    notionId: 'ce1_ma_heure',
     level: 'CE1',
     category: 'maths_heure',
     competenceCode: 'C2-CE1-MA-HEUR',
@@ -75,9 +84,11 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Lire et régler la demie sur une horloge',
     explanation: 'Pour 3h30, la petite aiguille est sur le 3 et la grande aiguille pointe tout en bas sur le 6 (30 minutes).',
     foxTip: 'La grande aiguille en bas sur le 6 veut toujours dire 30 minutes (et demie) !',
+    postAnswerMnemonic: 'À 3h30, le grand bras descend sur le 6 : pile trente, c’est l’heure et demie !',
   },
   {
     id: 'sg_ce1_secours_1',
+    notionId: 'ce1_qlm_vivant_securite',
     level: 'CE1',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
@@ -88,9 +99,11 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Les numéros d\'urgence',
     explanation: 'Le 18 appelle les pompiers, le 15 appelle le SAMU (médecins) et le 17 appelle la police.',
     foxTip: '18 = Pompiers, 15 = SAMU, 17 = Police, 112 = Urgence européenne !',
+    postAnswerMnemonic: '18 pour les pompiers au camion rouge, 15 pour l’ambulance, 17 pour la sirène bleue !',
   },
   {
     id: 'sg_ce1_annee_1',
+    notionId: 'ce1_qlm_temps_calendrier',
     level: 'CE1',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
@@ -101,6 +114,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Le calendrier : les mois de l\'année',
     explanation: 'Une année compte toujours 12 mois, de Janvier à Décembre.',
     foxTip: 'Compte sur tes doigts de janvier à décembre : il y en a autant que de chiffres sur le cadran d\'une horloge !',
+    postAnswerMnemonic: 'Douze mois sur le calendrier, exactement comme les douze chiffres autour d’un cadran d’horloge !',
   },
 
   // ==========================================
@@ -109,6 +123,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   {
     id: 'sg_ce2_mois_1',
     level: 'CE2',
+    notionId: 'ce2_qlm_temps_periodes',
     category: 'savoirs_generaux',
     type: 'reorder_sentence',
     prompt: 'Remets ces mois du milieu de l\'année dans le bon ordre :',
@@ -118,10 +133,12 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Les mois de Mai à Août',
     explanation: 'Après Avril vient Mai, puis Juin, puis les grandes vacances en Juillet et Août.',
     foxTip: 'Mai, Juin, puis les deux mois d\'été : Juillet et Août !',
+    postAnswerMnemonic: 'M-J-J-A enchaîne muguet de mai, fin d’école en juin, feux d’artifice et chaleur d’août !',
   },
   {
     id: 'sg_ce2_clock_1',
     level: 'CE2',
+    notionId: 'ce2_ma_heure_durees',
     category: 'maths_heure',
     competenceCode: 'C2-CE2-MA-HEUR',
     type: 'interactive_clock',
@@ -142,6 +159,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   {
     id: 'sg_ce2_fevrier_1',
     level: 'CE2',
+    notionId: 'ce2_qlm_temps_periodes',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'Quel est le seul mois de l\'année qui compte 28 ou 29 jours ?',
@@ -155,6 +173,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   {
     id: 'sg_ce2_cardinaux_1',
     level: 'CE2',
+    notionId: 'ce2_qlm_espace_europe',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'Sur une boussole, quel point cardinal est opposé au Nord ?',
@@ -164,10 +183,12 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Les 4 points cardinaux',
     explanation: 'Le Nord est en haut (opposé au Sud en bas). L\'Est est à droite (opposé à l\'Ouest à gauche).',
     foxTip: 'Nord en haut, Sud en bas, Ouest à gauche, Est à droite !',
+    postAnswerMnemonic: 'Sur la rose des vents, N regarde le ciel et S pointe vers tes pieds : Nord face au Sud !',
   },
   {
     id: 'sg_ce2_soleil_1',
     level: 'CE2',
+    notionId: 'ce2_qlm_espace_europe',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'De quel côté le Soleil se lève-t-il le matin ?',
@@ -177,10 +198,12 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Course du Soleil et points cardinaux',
     explanation: 'Le Soleil se lève toujours à l\'Est le matin et se couche à l\'Ouest le soir.',
     foxTip: 'Le Soleil se lève à l\'Est et se couche à l\'Ouest !',
+    postAnswerMnemonic: 'L’Est éveille le jour (E comme Éveil), puis l’astre plonge à l’Ouest au crépuscule !',
   },
   {
     id: 'sg_ce2_eau_1',
     level: 'CE2',
+    notionId: 'ce2_qlm_sciences_matiere',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'À quelle température l\'eau gèle-t-elle pour devenir de la glace ?',
@@ -190,6 +213,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Les changements d\'état de l\'eau',
     explanation: 'L\'eau devient solide (glace) à 0 °C et bout (devient vapeur) à 100 °C.',
     foxTip: '0 °C = glaçon ! 100 °C = eau qui bout !',
+    postAnswerMnemonic: 'À 0 °C, le thermomètre fige les gouttes en glaçon dur !',
   },
 
   // ==========================================
@@ -198,6 +222,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   {
     id: 'sg_cm1_planetes_1',
     level: 'CM1',
+    notionId: 'cm1_cult_gen',
     category: 'savoirs_generaux',
     type: 'reorder_sentence',
     prompt: 'Remets les 4 planètes rocheuses dans l\'ordre en partant du Soleil :',
@@ -206,11 +231,13 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     correctAnswer: ['Mercure', 'Vénus', 'Terre', 'Mars'],
     ruleTitle: 'Les 4 premières planètes du Système solaire',
     explanation: 'En partant du Soleil : 1. Mercure, 2. Vénus, 3. Terre, 4. Mars.',
-    foxTip: 'Astuce : "Mon Vieux Théâtre Me..." (Mercure, Vénus, Terre, Mars) !',
+    foxTip: '"Mon Vieux Théâtre Me..." (Mercure, Vénus, Terre, Mars) !',
+    postAnswerMnemonic: '« Mon Vieux Théâtre Me… » donne l’ordre des quatre rocheuses : de Mercure la brûlante jusqu’à Mars la rouge !',
   },
   {
     id: 'sg_cm1_clock_1',
     level: 'CM1',
+    notionId: 'cm1_ma_heur',
     category: 'maths_heure',
     competenceCode: 'C3-CM1-MA-HEUR',
     type: 'interactive_clock',
@@ -227,10 +254,12 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Lire « moins le quart » sur l\'horloge',
     explanation: '11 heures moins le quart = 10h45. La grande aiguille est sur le 9 (45 min) et l\'heure est 10.',
     foxTip: 'Grande aiguille sur le 9 = 45 minutes ("moins le quart") !',
+    postAnswerMnemonic: 'Bras long sur le 9 = 45 minutes : il manque un quart avant 11 h, donc 10h45 !',
   },
   {
     id: 'sg_cm1_france_1',
     level: 'CM1',
+    notionId: 'cm1_hg_geo_france',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'Quel grand fleuve français traverse Paris ?',
@@ -244,6 +273,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   {
     id: 'sg_cm1_continents_1',
     level: 'CM1',
+    notionId: 'cm1_hg_geo_france',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'Combien de continents compte-t-on habituellement sur Terre ?',
@@ -253,11 +283,12 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Les continents de la Terre',
     explanation: 'On compte généralement 6 continents : Afrique, Amérique, Antarctique, Asie, Europe et Océanie.',
     foxTip: 'Compte-les un par un : Europe, Afrique, Asie, Amérique, Océanie et Antarctique !',
-    postAnswerMnemonic: 'Europe, Afrique, Asie, Amérique, Océanie, Antarctique = 6 continents !',
+    postAnswerMnemonic: 'Six continents sur le globe : quatre noms commençant par A, rejoints par l’Europe et l’Océanie !',
   },
   {
     id: 'sg_cm1_siecle_1',
     level: 'CM1',
+    notionId: 'cm1_emc_temps',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'Combien d\'années dure un siècle ?',
@@ -267,6 +298,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Les durées historiques',
     explanation: '1 décennie = 10 ans, 1 siècle = 100 ans, 1 millénaire = 1 000 ans.',
     foxTip: 'Pense au mot « centenaire » ou au préfixe « centi- » : autant d\'années que de centimètres dans 1 mètre !',
+    postAnswerMnemonic: 'Un siècle vaut 100 années : relie-le au mot « centenaire » et aux cent centimètres du mètre !',
   },
 
   // ==========================================
@@ -275,6 +307,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   {
     id: 'sg_cm2_planetes_2',
     level: 'CM2',
+    notionId: 'cm2_sciences_terre_espace',
     category: 'savoirs_generaux',
     type: 'reorder_sentence',
     prompt: 'Remets les 4 géantes (gazeuses/glacées) dans l\'ordre, de la plus proche à la plus lointaine du Soleil :',
@@ -284,10 +317,12 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Les 4 dernières planètes du Système solaire',
     explanation: 'Après Mars viennent Jupiter, Saturne (avec ses anneaux), Uranus et enfin Neptune.',
     foxTip: '"...Jeu SUt UN..." : Jupiter, Saturne, Uranus, Neptune !',
+    postAnswerMnemonic: '« …Jeu SUt UN » range les quatre géantes lointaines : de Jupiter l’immense jusqu’à Neptune la bleue !',
   },
   {
     id: 'sg_cm2_republique_1',
     level: 'CM2',
+    notionId: 'cm2_emc_republique',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'Quelle est la devise de la République française ?',
@@ -302,10 +337,12 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Les symboles de la République française',
     explanation: 'La devise de la République est « Liberté, Égalité, Fraternité ». Elle est inscrite sur les mairies et les écoles publiques.',
     foxTip: 'Cherche les trois valeurs écrites sur le fronton des mairies et des écoles publiques françaises.',
+    postAnswerMnemonic: 'L-E-F en trio républicain : Liberté, Égalité, Fraternité, trois valeurs gravées en bleu, blanc, rouge !',
   },
   {
     id: 'sg_cm2_europe_1',
     level: 'CM2',
+    notionId: 'cm2_emc_republique',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'Combien d\'étoiles dorées figurent sur le drapeau de l\'Union européenne ?',
@@ -319,6 +356,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   {
     id: 'sg_cm2_clock_24h_1',
     level: 'CM2',
+    notionId: 'cm2_ma_conversions_durees',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'Sur une horloge numérique, il est 19h40. Quelle heure est-il l\'après-midi / le soir ?',
@@ -332,6 +370,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   {
     id: 'sg_cm2_corps_1',
     level: 'CM2',
+    notionId: 'cm2_sciences_vivant_energie',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'Quel gaz indispensable à la vie inspirons-nous lorsque nous respirons ?',
@@ -348,6 +387,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   // ==========================================
   {
     id: 'sg_ce1_cinq_sens_1',
+    notionId: 'ce1_qlm_vivant_securite',
     level: 'CE1',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
@@ -358,9 +398,11 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Les 5 sens du corps humain',
     explanation: 'Nos 5 sens sont : la vue (yeux), l\'ouïe (oreilles), l\'odorat (nez), le goût (langue) et le toucher (peau).',
     foxTip: 'Cherche le nom de sens qui est de la même famille que le mot « odeur » !',
+    postAnswerMnemonic: 'L’odorat rime presque avec « odeur » : c’est le sens du nez qui flaire un gâteau chaud !',
   },
   {
     id: 'sg_ce1_ovipare_1',
+    notionId: 'ce1_qlm_vivant_securite',
     level: 'CE1',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
@@ -371,9 +413,11 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Le monde du vivant : la naissance des animaux',
     explanation: 'Les oiseaux (comme la poule), la plupart des poissons, reptiles et insectes pondent des œufs (ils sont ovipares).',
     foxTip: 'Demande-toi lequel de ces animaux est un oiseau de la ferme qui couve ses œufs pour faire naître des poussins.',
+    postAnswerMnemonic: 'La poule couve sa coquille dans son nid : comme tous les volatiles, elle pond des poussins !',
   },
   {
     id: 'sg_ce1_semaine_nb',
+    notionId: 'ce1_qlm_temps_calendrier',
     level: 'CE1',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
@@ -387,6 +431,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   },
   {
     id: 'sg_ce1_pieton_1',
+    notionId: 'ce1_qlm_vivant_securite',
     level: 'CE1',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
@@ -405,6 +450,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   },
   {
     id: 'sg_ce1_plante_besoin',
+    notionId: 'ce1_qlm_vivant_securite',
     level: 'CE1',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
@@ -418,6 +464,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   },
   {
     id: 'sg_ce1_jours_fin_order',
+    notionId: 'ce1_qlm_temps_calendrier',
     level: 'CE1',
     category: 'savoirs_generaux',
     type: 'reorder_sentence',
@@ -428,6 +475,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'La suite des jours de la semaine',
     explanation: 'Après mercredi viennent : Jeudi, Vendredi, puis le week-end Samedi et Dimanche.',
     foxTip: 'Jeudi -> Vendredi -> Samedi -> Dimanche !',
+    postAnswerMnemonic: 'J-V-S-D file vers le repos : de jeudi jusqu’au dimanche en famille !',
   },
 
   // ==========================================
@@ -436,6 +484,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   {
     id: 'sg_ce2_ebullition_1',
     level: 'CE2',
+    notionId: 'ce2_qlm_sciences_matiere',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'À quelle température l\'eau bout-elle dans une casserole pour se transformer en vapeur d\'eau ?',
@@ -445,10 +494,12 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Ébullition et évaporation de l\'eau',
     explanation: 'À pression normale, l\'eau gèle à 0 °C et bout à 100 °C (37 °C est la température normale du corps humain).',
     foxTip: '0 °C = glace ; 37 °C = corps humain ; 100 °C = eau bouillante !',
+    postAnswerMnemonic: 'À 100 °C, grosses bulles et fumée dans la casserole : c’est le point d’ébullition !',
   },
   {
     id: 'sg_ce2_herbivore_1',
     level: 'CE2',
+    notionId: 'ce2_qlm_sciences_matiere',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'Comment appelle-t-on un animal qui se nourrit uniquement de végétaux (herbe, feuilles, graines) ?',
@@ -458,10 +509,12 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Les régimes alimentaires des animaux',
     explanation: 'Herbivore = mange des végétaux (vache, lapin). Carnivore = mange de la viande (lion). Omnivore = mange de tout (renard, ours, humain).',
     foxTip: 'Observe le début du mot : il contient le mot « herbe » suivi de « -vore » (qui mange).',
+    postAnswerMnemonic: 'Herbivore = « herbe » + « vore » (qui dévore) : un champion du pré qui broute les plantes !',
   },
   {
     id: 'sg_ce2_drapeau_fr',
     level: 'CE2',
+    notionId: 'ce2_qlm_espace_europe',
     category: 'savoirs_generaux',
     type: 'reorder_sentence',
     prompt: 'Remets les 3 couleurs du drapeau français dans le bon ordre (de la gauche vers la droite, en partant du mât) :',
@@ -475,6 +528,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   {
     id: 'sg_ce2_conducteur_elec',
     level: 'CE2',
+    notionId: 'ce2_qlm_sciences_matiere',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'En sciences, quelle matière laisse passer le courant électrique (conducteur) ?',
@@ -488,6 +542,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   {
     id: 'sg_ce2_heures_jour',
     level: 'CE2',
+    notionId: 'ce2_qlm_temps_periodes',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'Combien d\'heures dure une journée complète (le jour + la nuit) ?',
@@ -501,6 +556,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   {
     id: 'sg_ce2_squelette_1',
     level: 'CE2',
+    notionId: 'ce2_qlm_sciences_matiere',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'Comment s\'appelle l\'endroit où deux os se rejoignent et permettent à ton bras ou ta jambe de plier (coude, genou) ?',
@@ -510,6 +566,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Le corps humain : os, muscles et articulations',
     explanation: 'Le coude, le genou, le poignet, l\'épaule et la cheville sont des articulations qui permettent les mouvements du squelette grâce aux muscles.',
     foxTip: 'Le genou et le coude sont des articulations !',
+    postAnswerMnemonic: 'Une articulation fonctionne comme une charnière de porte : grâce à elle, ton corps plie sans casser !',
   },
 
   // ==========================================
@@ -518,6 +575,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   {
     id: 'sg_cm1_cycle_eau',
     level: 'CM1',
+    notionId: 'cm1_cult_gen',
     category: 'savoirs_generaux',
     type: 'reorder_sentence',
     prompt: 'Remets dans l\'ordre les 4 grandes étapes du cycle naturel de l\'eau (en partant de l\'océan chauffé par le Soleil) :',
@@ -527,10 +585,12 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Le cycle naturel de l\'eau',
     explanation: '1. L\'eau de mer chauffée monte (Évaporation), 2. Elle se condense en altitude (Nuages), 3. Elle retombe (Pluie/neige), 4. Elle ruisselle dans les Rivières jusqu\'à la mer.',
     foxTip: 'Mer qui chauffe (Évaporation) -> Nuages -> Pluie -> Rivières !',
+    postAnswerMnemonic: 'Boucle E-N-P-R : vapeur qui s’élève, gouttelettes en altitude, averses du ciel, retour au lit des cours d’eau !',
   },
   {
     id: 'sg_cm1_oceans_1',
     level: 'CM1',
+    notionId: 'cm1_hg_geo_france',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'Quel est le plus vaste océan de la planète Terre ?',
@@ -540,10 +600,12 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Les océans du monde',
     explanation: 'L\'océan Pacifique (situé entre l\'Asie/Océanie et l\'Amérique) est le plus grand océan du monde : il couvre un tiers de la surface terrestre !',
     foxTip: 'Attention : ce n\'est pas celui qui borde la France à l\'ouest, mais l\'immense océan situé entre l\'Asie et l\'Amérique.',
+    postAnswerMnemonic: 'Le Pacifique est le géant bleu du globe : lui seul dépasse toutes les terres réunies !',
   },
   {
     id: 'sg_cm1_mont_blanc',
     level: 'CM1',
+    notionId: 'cm1_hg_geo_france',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'Quelle est la plus haute montagne de France et d\'Europe de l\'Ouest (4 806 m), située dans les Alpes ?',
@@ -557,6 +619,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   {
     id: 'sg_cm1_annee_bissextile',
     level: 'CM1',
+    notionId: 'cm1_emc_temps',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'Combien de jours compte une année normale, et combien lors d\'une année bissextile (tous les 4 ans) ?',
@@ -566,10 +629,12 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'La révolution de la Terre autour du Soleil',
     explanation: 'La Terre met 365 jours et 6 heures pour faire le tour du Soleil. Au bout de 4 ans (4 × 6 h = 24 h), on ajoute un 29 février : l\'année bissextile de 366 jours !',
     foxTip: '365 jours normalement, et 366 jours quand il y a un 29 février !',
+    postAnswerMnemonic: '365 tours normaux, puis 366 tous les quatre ans grâce au bonus du 29 février !',
   },
   {
     id: 'sg_cm1_coeur_role',
     level: 'CM1',
+    notionId: 'cm1_cult_gen',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'Quel organe fonctionne comme une pompe pour faire circuler le sang dans tout notre corps ?',
@@ -583,6 +648,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   {
     id: 'sg_cm1_tri_verre',
     level: 'CM1',
+    notionId: 'cm1_emc_temps',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'Quel matériau d\'emballage (pots de confiture, bouteilles) peut être recyclé à l\'infini sans perdre sa qualité ?',
@@ -592,6 +658,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Écologie et tri des déchets',
     explanation: 'Déposé dans le conteneur à verre, le verre est refondu pour fabriquer de nouvelles bouteilles et bocaux à l\'infini !',
     foxTip: 'Pense au matériau transparent des bouteilles et des bocaux que l\'on dépose dans un conteneur spécial.',
+    postAnswerMnemonic: 'Le verre est champion du recyclage : fondu au four, il renaît indéfiniment sans perdre sa pureté !',
   },
 
   // ==========================================
@@ -600,6 +667,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   {
     id: 'sg_cm2_photosynthese_1',
     level: 'CM2',
+    notionId: 'cm2_sciences_vivant_energie',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'Grâce à la lumière du Soleil, les arbres et plantes vertes absorbent le CO₂ et rejettent un gaz précieux. Lequel ?',
@@ -613,6 +681,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   {
     id: 'sg_cm2_energie_renouv',
     level: 'CM2',
+    notionId: 'cm2_sciences_vivant_energie',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'Laquelle de ces sources d\'énergie est une énergie renouvelable (inépuisable à l\'échelle humaine) ?',
@@ -622,10 +691,12 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Énergies fossiles vs énergies renouvelables',
     explanation: 'Le Soleil, le vent (éoliennes) et l\'eau (barrages hydrauliques) sont des énergies renouvelables, contrairement au pétrole, au gaz et au charbon qui sont des énergies fossiles polluantes et épuisables.',
     foxTip: 'Soleil, vent, eau = renouvelables ! Pétrole, charbon, gaz = fossiles !',
+    postAnswerMnemonic: 'Solaire et éolien se renouvellent sans fin grâce à la nature, à l’inverse des réserves souterraines !',
   },
   {
     id: 'sg_cm2_institutions_1',
     level: 'CM2',
+    notionId: 'cm2_emc_republique',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'En France, qui vote les lois au Parlement ?',
@@ -640,10 +711,12 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Civisme : le rôle du Parlement en République',
     explanation: 'Le Parlement français est composé de deux chambres qui discutent et votent les lois : l\'Assemblée nationale (députés) et le Sénat (sénateurs).',
     foxTip: 'Parlement = Députés + Sénateurs = ils votent les lois !',
+    postAnswerMnemonic: 'Duo législatif : députés au Palais-Bourbon et sénateurs au Luxembourg fabriquent ensemble les textes !',
   },
   {
     id: 'sg_cm2_vitesse_lumiere_son',
     level: 'CM2',
+    notionId: 'cm2_sciences_vivant_energie',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'Pendant un orage, pourquoi voit-on toujours l\'éclair AVANT d\'entendre le bruit du tonnerre ?',
@@ -657,11 +730,12 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     correctAnswer: 'Parce que la lumière voyage beaucoup plus vite que le son',
     ruleTitle: 'Vitesse de la lumière et vitesse du son',
     explanation: 'La lumière voyage à 300 000 km/s (quasi instantané), tandis que le son parcourt environ 340 mètres par seconde dans l\'air (environ 1 km toutes les 3 secondes) !',
-    foxTip: 'Astuce d\'orage : compte les secondes entre l\'éclair et le tonnerre et divise par 3 pour savoir à combien de km est l\'orage !',
+    foxTip: 'Compte les secondes entre l\'éclair et le tonnerre et divise par 3 pour savoir à combien de km est l\'orage !',
   },
   {
     id: 'sg_cm2_hymne_fr',
     level: 'CM2',
+    notionId: 'cm2_emc_republique',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'Comment s\'appelle l\'hymne national de la France, composé par Rouget de Lisle en 1792 ?',
@@ -675,6 +749,7 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
   {
     id: 'sg_cm2_lune_phases',
     level: 'CM2',
+    notionId: 'cm2_sciences_terre_espace',
     category: 'savoirs_generaux',
     type: 'multiple_choice',
     prompt: 'D\'où vient la lumière de la Lune que nous voyons briller la nuit ?',
@@ -689,5 +764,6 @@ export const GENERAL_KNOWLEDGE_QUESTIONS: Question[] = [
     ruleTitle: 'Étoiles, planètes et satellites naturels',
     explanation: 'Le Soleil est une étoile qui produit sa propre lumière. La Lune est le satellite naturel rocheux de la Terre : elle ne produit pas de lumière mais renvoie celle du Soleil !',
     foxTip: 'La Lune n\'est pas une étoile : elle est éclairée par le Soleil !',
+    postAnswerMnemonic: 'La Lune joue au miroir céleste : tel un catadioptre, elle réfléchit les rayons solaires dans la nuit !',
   },
 ];

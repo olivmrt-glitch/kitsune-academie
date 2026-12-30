@@ -43,7 +43,7 @@ Chaque erreur est planifiée dans une file de révision calendaire à intervalle
 * **Transfert de compétence** : sur les révisions avancées et les exercices procéduraux, l'application génère des **variantes isomorphes** (nouveaux nombres, nouvel énoncé de la même compétence) pour éviter le simple par-cœur.
 * **Étayage actif avant l'échec** : un bouton **Indice 💡** (vérifié anti-spoiler) et une élimination douce d'un distracteur permettent de débloquer l'élève avant l'erreur sèche.
 * **Remédiation immédiate** : après une erreur, l'enfant consulte la règle ou la **Fiche Mémo** associée et peut tester immédiatement sa compréhension sur un **exemple proche** sans malus.
-* **Fiches Mémo & Méthode mono-matières (CE1 → 3ème)** : **128 fiches verrouillées** strictement découpées par discipline sur les 8 niveaux (19 en CE1/CE2, 23 en CM1, 18 en CM2, 16 en 6ème, 16 en 5ème, 16 en 4ème et 20 en 3ème • DNB — 0 % de fiche auto-synthétisée), chacune équipée d'un mini-quiz flash vérifié.
+* **Micro-fiches Mémo & Méthode calibrées par cycle (CE1 → 3ème)** : **264 micro-fiches verrouillées** strictement séparées par niveau et par discipline sur les 8 niveaux (32 en CE1, 34 en CE2, 36 en CM1, 34 en CM2, 34 en 6ème, 28 en 5ème, 28 en 4ème et 38 en 3ème • DNB — 0 % de fiche auto-synthétisée), calibrées en lisibilité selon le cycle et équipées chacune d'un mini-quiz flash vérifié.
 
 ---
 
@@ -79,7 +79,7 @@ Chaque enfant dispose de son propre profil cloisonné et d'un panneau d'aménage
 
 ---
 
-## 🎓 Programmes scolaires & Contenus (4 423 questions statiques + 1 772 dictées + Générateurs infinis)
+## 🎓 Programmes scolaires & Contenus (4 573 questions statiques + 1 772 dictées + Générateurs infinis)
 
 Chaque question est rattachée à l'un des **105 attendus officiels** intégrés (**Éduscol / BO Cycles 2, 3 et 4**, repères **MathALÉA / CoopMaths**, niveaux **CECRL Pré-A1 à B1** et **Échelle orthographique Dubois-Buyse**) :
 
@@ -89,7 +89,7 @@ Chaque question est rattachée à l'un des **105 attendus officiels** intégrés
   * **Culture & Éveil** : frises chronologiques interactives, carte interactive d'Europe, anglais et savoirs généraux.
 * **Collège (`6ème`, `5ème`, `4ème`, `3ème`)** :
   * **6ème à 4ème** : Mathématiques (relatifs, fractions, proportionnalité, aires/volumes, équations, Pythagore), Français (grammaire interactive, figures de style, conjugaison), Histoire-Géographie & EMC, Sciences (Physique-Chimie, SVT, Technologie), Anglais LV1 et Espagnol LV2 (verbes irréguliers, conjugaisons, remise en ordre de phrases).
-  * **3ème — Préparation au Brevet (DNB)** : **742 questions commentées** (extraits d'annales, géométrie SVG, automatismes) + **Mode Brevet Blanc Complet** (40 questions pondérées aux coefficients officiels, relevé de notes sur 20 et mention).
+  * **3ème — Préparation au Brevet (DNB)** : **762 questions commentées** (extraits d'annales, géométrie SVG, automatismes) + **Mode Brevet Blanc Complet** (40 questions pondérées aux coefficients officiels, relevé de notes sur 20 et mention).
 
 ---
 

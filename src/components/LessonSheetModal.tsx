@@ -30,16 +30,251 @@ import { speakText, stopSpeech } from '../utils/speech';
 interface Cm1LessonSheetBodyProps {
   sheet: LessonSheet;
   compact?: boolean;
+  layout?: 'single' | 'two-col';
 }
 
 /**
- * Contenu cognitif standardisé en 4 blocs d'une Fiche Mémo CM1
- * (utilisable à la fois en modale complète et en déplié automatique sur erreur répétée)
+ * Contenu cognitif standardisé en 4 blocs d'une Fiche Mémo
+ * - `layout="single"` (défaut) : empilement vertical pour la modale plein écran
+ * - `layout="two-col"` : grille 2 colonnes « zéro-scroll » pour la remédiation embarquée,
+ *   avec gabarit allégé dédié Cycle 2 (CE1/CE2) en 3 mini-blocs aérés.
  */
 export const Cm1LessonSheetBody: React.FC<Cm1LessonSheetBodyProps> = ({
   sheet,
   compact = false,
+  layout = 'single',
 }) => {
+  const isCycle2Sheet =
+    sheet.cycle === 'CYCLE_2' ||
+    (Array.isArray(sheet.levels) &&
+      sheet.levels.length > 0 &&
+      sheet.levels.every((lvl) => lvl === 'CE1' || lvl === 'CE2'));
+
+  const showShortVisualTable =
+    Boolean(sheet.visualTable) && (sheet.visualTable?.rows.length ?? 0) <= 4;
+
+  const renderCompactVisualTable = () => {
+    if (!sheet.visualTable || !showShortVisualTable) return null;
+    return (
+      <div className="rounded-lg border border-slate-200 overflow-hidden bg-slate-50/70">
+        <div className="px-2.5 py-1 bg-slate-100 border-b border-slate-200 text-[11px] font-extrabold text-slate-700">
+          📊 {sheet.visualTable.caption}
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-[11px] sm:text-xs">
+            <thead>
+              <tr className="bg-white border-b border-slate-200">
+                {sheet.visualTable.headers.map((h, i) => (
+                  <th
+                    key={i}
+                    className="px-2 py-1 font-black text-slate-700 whitespace-nowrap"
+                  >
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {sheet.visualTable.rows.map((row, rIdx) => (
+                <tr
+                  key={rIdx}
+                  className={rIdx % 2 === 0 ? 'bg-slate-50/60' : 'bg-white'}
+                >
+                  {row.map((cell, cIdx) => (
+                    <td
+                      key={cIdx}
+                      className={`px-2 py-1 border-t border-slate-100 ${
+                        cIdx === 0
+                          ? 'font-extrabold text-indigo-950'
+                          : 'font-medium text-slate-700'
+                      }`}
+                    >
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+  };
+
+  // GABARIT ALLÉGÉ CYCLE 2 (CE1 / CE2) EN MODE REMÉDIATION COMPACT 2 COLONNES
+  if (compact && layout === 'two-col' && isCycle2Sheet) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-left items-stretch">
+        {/* COLONNE GAUCHE : LA RÈGLE + EXEMPLE ILLUSTRÉ */}
+        <div className="p-3 rounded-xl bg-indigo-50/90 border border-indigo-200 flex flex-col justify-between gap-2.5">
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-1.5 text-indigo-900 font-black text-xs uppercase tracking-wider">
+              <Lightbulb className="w-4 h-4 text-indigo-600 flex-shrink-0" />
+              <span>La règle</span>
+            </div>
+            <p className="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug">
+              {sheet.keyRule}
+            </p>
+          </div>
+
+          {renderCompactVisualTable()}
+
+          <div className="p-2.5 rounded-xl bg-white/95 border border-indigo-100 flex flex-col gap-0.5">
+            <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">
+              🔍 Exemple illustré
+            </span>
+            <p className="text-xs sm:text-sm font-bold text-slate-800 leading-snug">
+              {sheet.workedExample.situation}
+            </p>
+            <p className="text-xs sm:text-sm font-semibold text-emerald-800 leading-snug">
+              ➔ {sheet.workedExample.resolution}
+            </p>
+          </div>
+        </div>
+
+        {/* COLONNE DROITE : PIÈGE / BON RÉFLEXE + ASTUCE DE KITSUNE */}
+        <div className="flex flex-col justify-between gap-2.5">
+          <div className="p-3 rounded-xl bg-white border border-slate-200 flex flex-col gap-2">
+            <div className="flex items-center gap-1.5 text-slate-800 font-black text-xs uppercase tracking-wider">
+              <AlertTriangle className="w-3.5 h-3.5 text-rose-500 flex-shrink-0" />
+              <span>Piège / Bon réflexe</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 flex flex-col gap-0.5">
+                <span className="text-[11px] font-black text-rose-700 flex items-center gap-1">
+                  <XCircle className="w-3.5 h-3.5 flex-shrink-0" />
+                  Piège
+                </span>
+                <p className="text-xs sm:text-sm font-semibold text-rose-950 leading-snug">
+                  {sheet.trap.wrong}
+                </p>
+              </div>
+              <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 flex flex-col gap-0.5">
+                <span className="text-[11px] font-black text-emerald-800 flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
+                  Bon réflexe
+                </span>
+                <p className="text-xs sm:text-sm font-bold text-emerald-950 leading-snug">
+                  {sheet.trap.right}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-3 rounded-xl bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border border-amber-300 flex items-start gap-2.5">
+            <div className="p-1.5 rounded-lg bg-amber-200/80 text-amber-900 flex-shrink-0">
+              <Brain className="w-4 h-4" />
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <span className="text-[11px] font-black text-amber-900 uppercase tracking-wider">
+                Astuce de Kitsune
+              </span>
+              <p className="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug">
+                {sheet.mnemonic}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // GRILLE 2 COLONNES COMPACTE POUR CYCLE 3 & CYCLE 4 (REMÉDIATION ZÉRO-SCROLL)
+  if (layout === 'two-col') {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-left items-start">
+        {/* COLONNE GAUCHE : 1. L'ESSENTIEL + 2. LA MÉTHODE PAS-À-PAS */}
+        <div className="flex flex-col gap-2.5">
+          <div className="p-3 rounded-xl bg-indigo-50/90 border border-indigo-200 flex flex-col gap-1">
+            <div className="flex items-center gap-1.5 text-indigo-900 font-black text-xs uppercase tracking-wider">
+              <Lightbulb className="w-4 h-4 text-indigo-600 flex-shrink-0" />
+              <span>1. L&apos;essentiel</span>
+            </div>
+            <p className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+              {sheet.keyRule}
+            </p>
+          </div>
+
+          <div className="p-3 rounded-xl bg-white border border-slate-200 flex flex-col gap-2 shadow-sm">
+            <div className="flex items-center gap-1.5 text-slate-900 font-black text-xs uppercase tracking-wider">
+              <Wrench className="w-4 h-4 text-orange-500 flex-shrink-0" />
+              <span>2. La méthode pas-à-pas</span>
+            </div>
+            <ol className="flex flex-col gap-1.5">
+              {sheet.methodSteps.map((step, idx) => (
+                <li key={idx} className="flex items-start gap-2">
+                  <span className="w-5 h-5 rounded-full bg-orange-100 text-orange-800 border border-orange-300 font-black text-[10px] flex items-center justify-center flex-shrink-0 mt-0.5">
+                    {idx + 1}
+                  </span>
+                  <span className="text-xs sm:text-sm text-slate-800 font-medium leading-snug">
+                    {step}
+                  </span>
+                </li>
+              ))}
+            </ol>
+            {renderCompactVisualTable()}
+          </div>
+        </div>
+
+        {/* COLONNE DROITE : EXEMPLE RÉSOLU + 3. PIÈGE / BON RÉFLEXE + 4. ASTUCE MÉMO */}
+        <div className="flex flex-col gap-2.5">
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col gap-1">
+            <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">
+              🔍 Exemple résolu
+            </span>
+            <p className="text-xs sm:text-sm font-bold text-slate-800 leading-snug">
+              {sheet.workedExample.situation}
+            </p>
+            <p className="text-xs sm:text-sm font-semibold text-emerald-800 leading-snug">
+              ➔ {sheet.workedExample.resolution}
+            </p>
+          </div>
+
+          <div className="p-3 rounded-xl bg-white border border-slate-200 flex flex-col gap-1.5">
+            <div className="flex items-center gap-1.5 text-slate-800 font-black text-xs uppercase tracking-wider">
+              <AlertTriangle className="w-3.5 h-3.5 text-rose-500 flex-shrink-0" />
+              <span>3. Piège / Bon réflexe</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 flex flex-col gap-0.5">
+                <span className="text-[11px] font-black text-rose-700 flex items-center gap-1">
+                  <XCircle className="w-3.5 h-3.5 flex-shrink-0" />
+                  Piège fréquent
+                </span>
+                <p className="text-xs font-semibold text-rose-950 leading-snug">
+                  {sheet.trap.wrong}
+                </p>
+              </div>
+              <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 flex flex-col gap-0.5">
+                <span className="text-[11px] font-black text-emerald-800 flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
+                  Bon réflexe
+                </span>
+                <p className="text-xs font-bold text-emerald-950 leading-snug">
+                  {sheet.trap.right}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-3 rounded-xl bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border border-amber-300 flex items-start gap-2.5">
+            <div className="p-1.5 rounded-lg bg-amber-200/80 text-amber-900 flex-shrink-0">
+              <Brain className="w-4 h-4" />
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <span className="text-[11px] font-black text-amber-900 uppercase tracking-wider">
+                4. Astuce mémo
+              </span>
+              <p className="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug">
+                {sheet.mnemonic}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const blockPad = compact ? 'p-3 sm:p-3.5 rounded-xl' : 'p-4 sm:p-5 rounded-2xl';
   return (
     <div className={`flex flex-col ${compact ? 'gap-2.5' : 'gap-4'} text-left`}>

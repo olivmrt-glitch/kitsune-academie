@@ -1,6 +1,7 @@
 import { Level, QuestionCategory } from '../types';
 import { CM1_LESSON_SHEETS, Cm1SheetSubjectGroup } from './cm1LessonSheets';
-import { CYCLE2_LESSON_SHEETS } from './sheets/cycle2Sheets';
+import { CE1_LESSON_SHEETS } from './sheets/ce1Sheets';
+import { CE2_LESSON_SHEETS } from './sheets/ce2Sheets';
 import { CM2_LESSON_SHEETS } from './sheets/cm2Sheets';
 import { COLLEGE_6E_LESSON_SHEETS } from './sheets/college6eSheets';
 import { COLLEGE_5E_LESSON_SHEETS } from './sheets/college5eSheets';
@@ -56,8 +57,9 @@ export interface LessonSheet {
 }
 
 /**
- * Agrégation complète des 128 Fiches Mémo mono-matières modulaires (CE1 → 3ème • DNB) :
- * - Cycle 2 (CE1 / CE2) : 19 fiches (`src/data/sheets/cycle2Sheets.ts`)
+ * Agrégation complète des 175 Fiches Mémo mono-matières modulaires (CE1 → 3ème • DNB) :
+ * - CE1                 : 32 micro-fiches (`src/data/sheets/ce1Sheets.ts`)
+ * - CE2                 : 34 micro-fiches (`src/data/sheets/ce2Sheets.ts`)
  * - CM1                 : 23 fiches (`src/data/cm1LessonSheets.ts`)
  * - CM2                 : 18 fiches (`src/data/sheets/cm2Sheets.ts`)
  * - 6ème                : 16 fiches (`src/data/sheets/college6eSheets.ts`)
@@ -66,7 +68,8 @@ export interface LessonSheet {
  * - 3ème • Brevet DNB   : 20 fiches (`src/data/sheets/brevet3eSheets.ts`)
  */
 export const CYCLE_LESSON_SHEETS: LessonSheet[] = [
-  ...CYCLE2_LESSON_SHEETS,
+  ...CE1_LESSON_SHEETS,
+  ...CE2_LESSON_SHEETS,
   ...CM1_LESSON_SHEETS,
   ...CM2_LESSON_SHEETS,
   ...COLLEGE_6E_LESSON_SHEETS,

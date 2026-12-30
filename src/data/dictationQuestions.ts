@@ -150,6 +150,7 @@ function generateDuboisBuyseQuestions(): Question[] {
       generated.push({
         id: `db_word_${lvl.toLowerCase()}_${idx}`,
         level: lvl,
+        ...(lvl === 'CE1' ? { notionId: 'ce1_orth_dictee' } : lvl === 'CE2' ? { notionId: 'ce2_orth_dictee' } : lvl === 'CM1' ? { notionId: 'cm1_orth_dictee' } : lvl === 'CM2' ? { notionId: 'cm2_orth_dictee' } : {}),
         category: 'orthographe_dictee',
         type: 'dictation_input',
         prompt: `Dictée de mot (${echelon}) : appuie sur le haut-parleur pour écouter le mot, puis écris-le au clavier.`,
@@ -173,6 +174,7 @@ function generateDuboisBuyseQuestions(): Question[] {
       generated.push({
         id: `db_sent_${lvl.toLowerCase()}_${idx}`,
         level: lvl,
+        ...(lvl === 'CE1' ? { notionId: 'ce1_orth_dictee' } : lvl === 'CE2' ? { notionId: 'ce2_orth_dictee' } : lvl === 'CM1' ? { notionId: 'cm1_orth_dictee' } : lvl === 'CM2' ? { notionId: 'cm2_orth_dictee' } : {}),
         category: 'orthographe_dictee_phrases',
         type: 'dictation_input',
         prompt: `Dictée de phrase (${echelon}) : écoute attentivement la phrase puis écris-la au clavier.`,

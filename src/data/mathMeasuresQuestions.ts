@@ -6,6 +6,7 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
   // ==========================================
   {
     id: 'meas_ce1_unit_1',
+    notionId: 'ce1_ma_longueurs',
     level: 'CE1',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
@@ -19,6 +20,7 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
   },
   {
     id: 'meas_ce1_unit_2',
+    notionId: 'ce1_ma_longueurs',
     level: 'CE1',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
@@ -32,6 +34,7 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
   },
   {
     id: 'meas_ce1_unit_3',
+    notionId: 'ce1_ma_longueurs',
     level: 'CE1',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
@@ -42,9 +45,11 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
     ruleTitle: 'La plus petite unité courante : le millimètre',
     explanation: 'Une fourmi est toute petite (environ 5 mm). Le millimètre (mm) sert à mesurer les tout petits objets.',
     foxTip: 'Regarde les tout petits traits entre 0 et 1 sur ta règle : ce sont les millimètres !',
+    postAnswerMnemonic: 'Les minuscules traits serrés sur ta règle mesurent les fourmis : ce sont les millimètres (mm) !',
   },
   {
     id: 'meas_ce1_conv_1',
+    notionId: 'ce1_ma_longueurs',
     level: 'CE1',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
@@ -64,6 +69,7 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
   },
   {
     id: 'meas_ce1_conv_2',
+    notionId: 'ce1_ma_longueurs',
     level: 'CE1',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
@@ -80,9 +86,11 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
     ruleTitle: 'Passer des cm aux mm',
     explanation: '1 cm = 10 mm, donc 4 cm = 40 mm. Dans le tableau, on ajoute un zéro dans la colonne mm.',
     foxTip: 'Entre cm et mm, il n’y a qu’une colonne : on ajoute juste un 0 !',
+    postAnswerMnemonic: 'Un seul saut à droite vers les mm : on glisse un 0 derrière 4 -> 40 mm !',
   },
   {
     id: 'meas_ce1_conv_3',
+    notionId: 'ce1_ma_longueurs',
     level: 'CE1',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
@@ -106,6 +114,7 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
   {
     id: 'meas_ce2_table_1',
     level: 'CE2',
+    notionId: 'ce2_ma_longueurs',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
     prompt: 'Dans le tableau de conversion, quelle unité se trouve juste à droite du mètre (m) ?',
@@ -120,10 +129,12 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
     ruleTitle: 'Ordre des unités dans le tableau',
     explanation: 'L’ordre du tableau est : km | hm | dam | m | dm | cm | mm. Juste à droite du mètre (m), il y a le décimètre (dm).',
     foxTip: 'Regarde bien le tableau affiché au-dessus : à droite de m, c’est dm !',
+    postAnswerMnemonic: 'Voisin immédiat du mètre côté petits : « déci- » comme dixième = le décimètre (dm) !',
   },
   {
     id: 'meas_ce2_table_2',
     level: 'CE2',
+    notionId: 'ce2_ma_longueurs',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
     prompt: 'Dans le tableau de conversion, quelle est la plus grande unité de distance ?',
@@ -136,10 +147,12 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
     ruleTitle: 'De la plus grande à la plus petite unité',
     explanation: 'Tout à gauche du tableau se trouve la plus grande unité : le kilomètre (km). Tout à droite se trouve la plus petite : le millimètre (mm).',
     foxTip: 'Plus on va vers la gauche du tableau, plus l’unité est grande !',
+    postAnswerMnemonic: 'Les géants s\'assoient à l\'extrême gauche : le roi des longues routes est le kilomètre (km) !',
   },
   {
     id: 'meas_ce2_conv_1',
     level: 'CE2',
+    notionId: 'ce2_ma_longueurs',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
     prompt: 'Convertis à l’aide du tableau : 1 m 50 cm = ... cm',
@@ -159,6 +172,7 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
   {
     id: 'meas_ce2_conv_2',
     level: 'CE2',
+    notionId: 'ce2_ma_longueurs',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
     prompt: 'Convertis : 3 km = ... m',
@@ -178,6 +192,7 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
   {
     id: 'meas_ce2_conv_3',
     level: 'CE2',
+    notionId: 'ce2_ma_longueurs',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
     prompt: 'Convertis : 700 cm = ... m',
@@ -197,6 +212,7 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
   {
     id: 'meas_ce2_conv_4',
     level: 'CE2',
+    notionId: 'ce2_ma_longueurs',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
     prompt: 'Convertis : 6 m = ... dm',
@@ -216,6 +232,7 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
   {
     id: 'meas_ce2_unit_1',
     level: 'CE2',
+    notionId: 'ce2_ma_longueurs',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
     prompt: 'La hauteur d’une porte de classe est environ :',
@@ -225,6 +242,7 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
     ruleTitle: 'Estimer une longueur réelle',
     explanation: 'Une porte mesure environ 2 mètres (soit 200 cm) pour qu’un adulte puisse passer dessous.',
     foxTip: 'Imagine un mètre de tableau de classe : il faut environ 2 grands mètres !',
+    postAnswerMnemonic: 'Deux grandes règles jaunes de classe empilées l\'une sur l\'autre : une porte vaut 2 m !',
   },
 
   // ==========================================
@@ -233,6 +251,7 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
   {
     id: 'meas_cm1_table_1',
     level: 'CM1',
+    notionId: 'cm1_ma_mes',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
     prompt: 'Que signifie l’abréviation « dam » dans le tableau des longueurs ?',
@@ -250,6 +269,7 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
   {
     id: 'meas_cm1_table_2',
     level: 'CM1',
+    notionId: 'cm1_ma_mes',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
     prompt: 'Si tu places 485 cm dans le tableau de conversion, quel chiffre est dans la colonne des mètres (m) ?',
@@ -269,6 +289,7 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
   {
     id: 'meas_cm1_conv_1',
     level: 'CM1',
+    notionId: 'cm1_ma_mes',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
     prompt: 'Convertis : 5 hm = ... m',
@@ -288,6 +309,7 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
   {
     id: 'meas_cm1_conv_2',
     level: 'CM1',
+    notionId: 'cm1_ma_mes',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
     prompt: 'Convertis : 3 km 40 m = ... m',
@@ -307,6 +329,7 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
   {
     id: 'meas_cm1_conv_3',
     level: 'CM1',
+    notionId: 'cm1_ma_mes',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
     prompt: 'Convertis : 8 000 mm = ... m',
@@ -326,6 +349,7 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
   {
     id: 'meas_cm1_conv_4',
     level: 'CM1',
+    notionId: 'cm1_ma_mes',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
     prompt: 'Convertis : 12 dam = ... cm',
@@ -341,10 +365,12 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
     ruleTitle: 'Passer des dam aux cm',
     explanation: 'On place 2 dans dam et 1 dans hm. Ensuite on ajoute des zéros dans m, dm et cm → 12 000 cm.',
     foxTip: 'Attention : le chiffre des unités (2) va dans dam, donc le 1 va dans hm !',
+    postAnswerMnemonic: 'Le chiffre des unités (2) entre en colonne dam, puis trois bonds à droite donnent 12 000 cm !',
   },
   {
     id: 'meas_cm1_compare_1',
     level: 'CM1',
+    notionId: 'cm1_ma_mes',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
     prompt: 'Quel signe faut-il mettre entre : 45 dm ... 4 m 50 cm ?',
@@ -367,6 +393,7 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
   {
     id: 'meas_cm2_conv_1',
     level: 'CM2',
+    notionId: 'cm2_ma_conversions_durees',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
     prompt: 'Convertis avec le tableau : 1,5 km = ... m',
@@ -386,6 +413,7 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
   {
     id: 'meas_cm2_conv_2',
     level: 'CM2',
+    notionId: 'cm2_ma_conversions_durees',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
     prompt: 'Convertis : 2,45 m = ... cm',
@@ -405,6 +433,7 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
   {
     id: 'meas_cm2_conv_3',
     level: 'CM2',
+    notionId: 'cm2_ma_conversions_durees',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
     prompt: 'Convertis : 350 m = ... km',
@@ -424,6 +453,7 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
   {
     id: 'meas_cm2_conv_4',
     level: 'CM2',
+    notionId: 'cm2_ma_conversions_durees',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
     prompt: 'Convertis : 7,8 cm = ... mm',
@@ -443,6 +473,7 @@ export const MATH_MEASURES_QUESTIONS: Question[] = [
   {
     id: 'meas_cm2_prob_1',
     level: 'CM2',
+    notionId: 'cm2_ma_conversions_durees',
     category: 'maths_grandeurs_mesures',
     type: 'multiple_choice',
     prompt: 'Lucas parcourt 1,2 km le matin et 800 m l’après-midi. Quelle distance totale a-t-il parcourue ?',

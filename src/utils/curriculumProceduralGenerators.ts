@@ -471,13 +471,16 @@ export function generatePrimaryMentalMathProceduralQuestion(level: PrimaryLevel)
       const d = randInt(0, 9);
       const u = randInt(1, 9);
       const val = c * 100 + d * 10 + u;
+      const cLabel = `${c} ${c > 1 ? 'centaines' : 'centaine'}`;
+      const dLabel = `${d} ${d > 1 ? 'dizaines' : 'dizaine'}`;
+      const uLabel = `${u} ${u > 1 ? 'unités' : 'unité'}`;
       return {
         id: nextId('ce1_num'),
         level,
         category: 'maths_calcul_mental',
         type: 'multiple_choice',
         competenceCode,
-        prompt: `Quel nombre correspond à ${c} centaines, ${d} dizaines et ${u} unités ?`,
+        prompt: `Quel nombre correspond à ${cLabel}, ${dLabel} et ${uLabel} ?`,
         options: buildOptions(String(val), [
           String(c * 100 + u * 10 + d),
           String(d * 100 + c * 10 + u),
@@ -485,7 +488,7 @@ export function generatePrimaryMentalMathProceduralQuestion(level: PrimaryLevel)
         ]),
         correctAnswer: String(val),
         ruleTitle: 'Numération décimale jusqu’à 1 000 (CE1)',
-        explanation: `${c} centaines (${c * 100}) + ${d} dizaines (${d * 10}) + ${u} unités = ${val}.`,
+        explanation: `${cLabel} (${c * 100}) + ${dLabel} (${d * 10}) + ${uLabel} = ${val}.`,
         foxTip: 'Écris dans l’ordre le chiffre des centaines, puis des dizaines, puis des unités !',
         isProcedural: true,
       };
@@ -525,13 +528,17 @@ export function generatePrimaryMentalMathProceduralQuestion(level: PrimaryLevel)
       const u = randInt(0, 9);
       const val = m * 1000 + c * 100 + d * 10 + u;
       const valFmt = formatFrNumber(val);
+      const mLabel = `${m} ${m > 1 ? 'milliers' : 'millier'}`;
+      const cLabel = `${c} ${c > 1 ? 'centaines' : 'centaine'}`;
+      const dLabel = `${d} ${d > 1 ? 'dizaines' : 'dizaine'}`;
+      const uLabel = `${u} ${u > 1 ? 'unités' : 'unité'}`;
       return {
         id: nextId('ce2_num'),
         level,
         category: 'maths_calcul_mental',
         type: 'multiple_choice',
         competenceCode,
-        prompt: `Quel nombre s’écrit avec ${m} milliers, ${c} centaines, ${d} dizaines et ${u} unités ?`,
+        prompt: `Quel nombre s’écrit avec ${mLabel}, ${cLabel}, ${dLabel} et ${uLabel} ?`,
         options: buildOptions(valFmt, [
           formatFrNumber(m * 1000 + d * 100 + c * 10 + u),
           formatFrNumber(m * 100 + c * 10 + d),

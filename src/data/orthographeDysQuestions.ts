@@ -8,6 +8,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_inf_part_1',
     level: 'CE2',
+    notionId: 'ce2_orth_invariables_inf',
     category: 'orthographe_accords',
     subType: 'infinitif_participe',
     type: 'multiple_choice',
@@ -22,6 +23,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_inf_part_2',
     level: 'CE2',
+    notionId: 'ce2_orth_invariables_inf',
     category: 'orthographe_accords',
     subType: 'infinitif_participe',
     type: 'multiple_choice',
@@ -36,6 +38,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_inf_part_3',
     level: 'CM1',
+    notionId: 'cm1_orth_inf_part',
     category: 'orthographe_accords',
     subType: 'infinitif_participe',
     type: 'multiple_choice',
@@ -46,10 +49,12 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Verbe à l\'infinitif après une préposition',
     explanation: 'Après une préposition comme « à », « de », « pour », « sans », le verbe se met TOUJOURS à l\'infinitif (-er, -ir) : « à brandir » !',
     foxTip: 'Après la préposition "à", le verbe reste à l\'infinitif !',
+    postAnswerMnemonic: 'Petit mot « à » devant l\'action = verbe intact qui ne se conjugue pas : « à brandir » !',
   },
   {
     id: 'ortho_inf_part_4',
     level: 'CM1',
+    notionId: 'cm1_orth_inf_part',
     category: 'orthographe_accords',
     subType: 'infinitif_participe',
     type: 'multiple_choice',
@@ -64,6 +69,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_inf_part_5',
     level: 'CM2',
+    notionId: 'cm2_orth_inf_part',
     category: 'orthographe_accords',
     subType: 'infinitif_participe',
     type: 'multiple_choice',
@@ -74,10 +80,12 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Deux verbes qui se suivent : le second est à l\'infinitif',
     explanation: 'Règle d\'or : quand deux verbes se suivent, le deuxième est TOUJOURS à l\'infinitif ! On dit « Vous devez VENDRE » $\\rightarrow$ « ranger » (-er).',
     foxTip: 'Deux verbes se suivent ? Le 2ème dort à l\'infinitif (-er) !',
+    postAnswerMnemonic: 'Duo de verbes collés : le premier travaille (« devez »), le second se repose en « -er » (« ranger ») !',
   },
   {
     id: 'ortho_inf_part_6',
     level: 'CM2',
+    notionId: 'cm2_orth_inf_part',
     category: 'orthographe_accords',
     subType: 'infinitif_participe',
     type: 'multiple_choice',
@@ -96,6 +104,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   // =========================================================
   {
     id: 'ortho_homo_ou_1',
+    notionId: 'ce1_orth_homo_a_et',
     level: 'CE1',
     category: 'orthographe_accords',
     subType: 'homophones',
@@ -107,10 +116,12 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Homophones ou / où',
     explanation: 'Si tu peux remplacer par « ou bien », écris « ou » sans accent ! (« Où » avec accent indique un lieu géographique).',
     foxTip: 'Tu peux dire "ou bien" ? Alors PAS D\'ACCENT sur le ou !',
+    postAnswerMnemonic: 'Choix entre deux fruits = « ou » nu ; le chapeau « ù » montre une flèche sur la carte !',
   },
   {
     id: 'ortho_homo_ou_2',
     level: 'CE2',
+    notionId: 'ce2_orth_homo_avance',
     category: 'orthographe_accords',
     subType: 'homophones',
     type: 'multiple_choice',
@@ -125,6 +136,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_homo_ce_se_1',
     level: 'CE2',
+    notionId: 'ce2_orth_homo_avance',
     category: 'orthographe_accords',
     subType: 'homophones',
     type: 'multiple_choice',
@@ -135,10 +147,12 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Homophones ce / se',
     explanation: 'Devant un verbe (« promène »), on écrit « se » avec un s ! (« ce » avec un c se place devant un nom : « ce livre »).',
     foxTip: 'Observe le mot placé juste après : devant un verbe (une action), on utilise le pronom réfléchi ; devant un nom, le déterminant.',
+    postAnswerMnemonic: '« Se » (avec S) s\'accroche au verbe d\'action (« se promène ») ; « ce » (avec C) pointe un objet !',
   },
   {
     id: 'ortho_homo_ce_se_2',
     level: 'CM1',
+    notionId: 'cm1_orth_homo_det',
     category: 'orthographe_accords',
     subType: 'homophones',
     type: 'multiple_choice',
@@ -149,10 +163,12 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Démonstratif ce / se',
     explanation: 'On peut montrer du doigt le dessin : c\'est le déterminant démonstratif « ce » (c-e) !',
     foxTip: 'Regarde ce qui suit : s\'agit-il d\'un objet que tu peux montrer du doigt (déterminant) ou d\'un verbe pronominal ?',
+    postAnswerMnemonic: '« Ce » avec un C comme « celui-ci » : il pointe du doigt un objet (« ce dessin ») !',
   },
   {
     id: 'ortho_homo_ces_ses_1',
     level: 'CM1',
+    notionId: 'cm1_orth_homo_det',
     category: 'orthographe_accords',
     subType: 'homophones',
     type: 'multiple_choice',
@@ -163,10 +179,12 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Homophones ces / ses (Possession)',
     explanation: 'Ce sont les siennes (ses propres chaussures). On écrit « ses » avec un s ! (« ces » sert à montrer du doigt).',
     foxTip: 'Pose-toi la question : peut-on ajouter « à lui » (possessif) ou montrer les objets du doigt « là-bas » (démonstratif) ?',
+    postAnswerMnemonic: '« Ses » avec S = les siens (à Hugo) ; « ces » avec C = ceux-là qu\'on montre !',
   },
   {
     id: 'ortho_homo_ces_ses_2',
     level: 'CM2',
+    notionId: 'cm2_orth_homophones',
     category: 'orthographe_accords',
     subType: 'homophones',
     type: 'multiple_choice',
@@ -177,9 +195,11 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Démonstratif ces / ses',
     explanation: 'On montre les oiseaux là-haut du doigt : c\'est « ces » (c-e-s, pluriel de ce/cette).',
     foxTip: 'Pose-toi la question : les oiseaux appartiennent-ils à quelqu\'un (possessif) ou les montres-tu du doigt au loin (démonstratif) ?',
+    postAnswerMnemonic: '« Ces » avec C comme « ceux-là » : tu lèves le doigt vers le ciel pour les montrer !',
   },
   {
     id: 'ortho_homo_a_1',
+    notionId: 'ce1_orth_homo_a_et',
     level: 'CE1',
     category: 'orthographe_accords',
     subType: 'homophones',
@@ -195,6 +215,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_homo_ont_1',
     level: 'CE2',
+    notionId: 'ce2_orth_homo_base',
     category: 'orthographe_accords',
     subType: 'homophones',
     type: 'multiple_choice',
@@ -208,6 +229,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   },
   {
     id: 'ortho_homo_sont_1',
+    notionId: 'ce1_orth_homo_a_et',
     level: 'CE1',
     category: 'orthographe_accords',
     subType: 'homophones',
@@ -219,6 +241,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Homophones son / sont',
     explanation: 'C\'est le sien (son ballon). On ne peut pas dire « Le joueur a perdu étaient ballon ». Donc : « son » (s-o-n).',
     foxTip: 'Son ballon = le sien ! Pas de verbe être, donc pas de t.',
+    postAnswerMnemonic: '« Son » (sans T) = à lui, comme « mon / ton » ; « sont » (avec T) = verbe être !',
   },
 
   // =========================================================
@@ -226,6 +249,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   // =========================================================
   {
     id: 'ortho_gn_accord_1',
+    notionId: 'ce1_orth_pluriel_s_x',
     level: 'CE1',
     category: 'orthographe_accords',
     subType: 'accords_gn',
@@ -237,10 +261,12 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Pluriel des mots en -eau et accord de l\'adjectif',
     explanation: 'L\'adjectif « petit » prend un -s (« petits ») et les mots en -eau prennent un -x au pluriel (« oiseaux ») !',
     foxTip: 'Les mots en -eau prennent un X au pluriel, comme gâteaux ou bateaux !',
+    postAnswerMnemonic: 'Bateaux, gâteaux, châteaux, oiseaux : au pluriel, la famille en « -eau » enfile un X !',
   },
   {
     id: 'ortho_gn_accord_2',
     level: 'CE2',
+    notionId: 'ce2_orth_accords_gn',
     category: 'orthographe_accords',
     subType: 'accords_gn',
     type: 'multiple_choice',
@@ -251,10 +277,12 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Accord de l\'adjectif au masculin pluriel',
     explanation: '« Deux renards » est masculin pluriel, donc l\'adjectif « rusé » prend un -s : « rusés » !',
     foxTip: 'Observe le genre et le nombre du nom : masculin pluriel signifie pas de E final, mais un S obligatoire à la fin !',
+    postAnswerMnemonic: 'Deux garçons = pas de E, juste un S au bout de chaque copain : « deux renards rusés » !',
   },
   {
     id: 'ortho_gn_accord_3',
     level: 'CE2',
+    notionId: 'ce2_orth_accords_gn',
     category: 'orthographe_accords',
     subType: 'accords_gn',
     type: 'multiple_choice',
@@ -269,6 +297,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_gn_accord_4',
     level: 'CM1',
+    notionId: 'cm1_orth_accords_gn',
     category: 'orthographe_accords',
     subType: 'accords_gn',
     type: 'multiple_choice',
@@ -283,6 +312,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_gn_accord_5',
     level: 'CM2',
+    notionId: 'cm2_orth_accords_gn_attr',
     category: 'orthographe_accords',
     subType: 'accords_gn',
     type: 'multiple_choice',
@@ -293,6 +323,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Invariabilité des adjectifs de couleur composés',
     explanation: 'Règle spéciale : lorsqu\'une couleur est composée de deux mots (ex: « bleu clair », « vert foncé »), elle reste INVARIABLE !',
     foxTip: 'Deux mots pour une couleur (bleu clair) = JAMAIS de S !',
+    postAnswerMnemonic: 'Nuance à deux mots (« bleu clair », « vert pomme ») = bouclier anti-S, rien ne bouge !',
   },
 
   // =========================================================
@@ -300,6 +331,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   // =========================================================
   {
     id: 'ortho_invar_toujours_1',
+    notionId: 'ce1_orth_invariables_inf',
     level: 'CE1',
     category: 'orthographe_accords',
     subType: 'mots_invariables',
@@ -311,10 +343,11 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Mot invariable : toujours',
     explanation: '« Toujours » s\'écrit TOUJOURS avec un « s » à la fin, même au singulier !',
     foxTip: 'Ce mot invariable de temps conserve sans exception une lettre S muette à la fin, même au singulier !',
-    postAnswerMnemonic: 'Rime utile : « Toujours prend TOUJOURS un S » !',
+    postAnswerMnemonic: 'Dans « toujours », il y a « tous les jours » → donc TOUJOURS un -S final !',
   },
   {
     id: 'ortho_invar_jamais_1',
+    notionId: 'ce1_orth_invariables_inf',
     level: 'CE1',
     category: 'orthographe_accords',
     subType: 'mots_invariables',
@@ -331,6 +364,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_invar_beaucoup_1',
     level: 'CE2',
+    notionId: 'ce2_orth_invariables_inf',
     category: 'orthographe_accords',
     subType: 'mots_invariables',
     type: 'multiple_choice',
@@ -346,6 +380,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_invar_parfois_1',
     level: 'CM1',
+    notionId: 'cm1_orth_invar_sons',
     category: 'orthographe_accords',
     subType: 'mots_invariables',
     type: 'multiple_choice',
@@ -360,6 +395,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_invar_soudain_1',
     level: 'CM2',
+    notionId: 'cm2_orth_mots_invariables',
     category: 'orthographe_accords',
     subType: 'mots_invariables',
     type: 'multiple_choice',
@@ -370,6 +406,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Mots invariables : soudain',
     explanation: '« Soudain » s\'écrit avec le son [ɛ̃] en « ain » (s-o-u-d-a-i-n).',
     foxTip: 'Pense au féminin "soudaine" pour retenir le "ain" !',
+    postAnswerMnemonic: 'Au féminin, « soudaine » dévoile le secret : même fin que « main » et « pain » → soudain !',
   },
 
   // =========================================================
@@ -377,6 +414,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   // =========================================================
   {
     id: 'ortho_inf_part_7',
+    notionId: 'ce1_orth_invariables_inf',
     level: 'CE1',
     category: 'orthographe_accords',
     subType: 'infinitif_participe',
@@ -392,6 +430,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_inf_part_8',
     level: 'CE2',
+    notionId: 'ce2_orth_invariables_inf',
     category: 'orthographe_accords',
     subType: 'infinitif_participe',
     type: 'multiple_choice',
@@ -406,6 +445,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_inf_part_9',
     level: 'CE2',
+    notionId: 'ce2_orth_invariables_inf',
     category: 'orthographe_accords',
     subType: 'infinitif_participe',
     type: 'multiple_choice',
@@ -420,6 +460,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_inf_part_10',
     level: 'CM1',
+    notionId: 'cm1_orth_inf_part',
     category: 'orthographe_accords',
     subType: 'infinitif_participe',
     type: 'multiple_choice',
@@ -434,6 +475,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_inf_part_11',
     level: 'CM1',
+    notionId: 'cm1_orth_inf_part',
     category: 'orthographe_accords',
     subType: 'infinitif_participe',
     type: 'multiple_choice',
@@ -444,10 +486,12 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Infinitif après « sans »',
     explanation: '« Sans » est une préposition : le verbe qui suit est à l\'infinitif (« sans hésiter »). On dit « sans vendre ».',
     foxTip: 'Après "sans", mets le verbe à l\'infinitif en -ER !',
+    postAnswerMnemonic: 'Après le petit mot « sans », le verbe garde son pyjama entier en « -er » : sans hésiter !',
   },
   {
     id: 'ortho_inf_part_12',
     level: 'CM2',
+    notionId: 'cm2_orth_inf_part',
     category: 'orthographe_accords',
     subType: 'infinitif_participe',
     type: 'multiple_choice',
@@ -466,6 +510,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_homo_a_2',
     level: 'CE2',
+    notionId: 'ce2_orth_homo_base',
     category: 'orthographe_accords',
     subType: 'homophones',
     type: 'multiple_choice',
@@ -480,6 +525,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_homo_et_est_2',
     level: 'CE2',
+    notionId: 'ce2_orth_homo_base',
     category: 'orthographe_accords',
     subType: 'homophones',
     type: 'multiple_choice',
@@ -490,10 +536,12 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Distinguer « est » (verbe être) et « et » (et puis)',
     explanation: '« La nuit ÉTAIT tombée » (verbe « est ») « et puis les étoiles brillent » (mot de liaison « et »).',
     foxTip: 'EST = était (verbe être) ; ET = et puis !',
+    postAnswerMnemonic: '« Est » = verbe être (remplaçable par « était ») ; « et » = petit pont qui additionne deux idées !',
   },
   {
     id: 'ortho_homo_on_ont_2',
     level: 'CM1',
+    notionId: 'cm1_orth_homo',
     category: 'orthographe_accords',
     subType: 'homophones',
     type: 'multiple_choice',
@@ -508,6 +556,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_homo_cest_sest_1',
     level: 'CM2',
+    notionId: 'cm2_orth_homophones',
     category: 'orthographe_accords',
     subType: 'homophones',
     type: 'multiple_choice',
@@ -522,6 +571,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_homo_cest_sest_2',
     level: 'CM2',
+    notionId: 'cm2_orth_homophones',
     category: 'orthographe_accords',
     subType: 'homophones',
     type: 'multiple_choice',
@@ -539,6 +589,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   // =========================================================
   {
     id: 'ortho_regle_mbp_1',
+    notionId: 'ce1_orth_sons_mbp',
     level: 'CE1',
     category: 'orthographe_accords',
     subType: 'general',
@@ -554,6 +605,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_regle_mbp_2',
     level: 'CE2',
+    notionId: 'ce2_orth_sons_graphies',
     category: 'orthographe_accords',
     subType: 'general',
     type: 'multiple_choice',
@@ -568,6 +620,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_regle_cedille_1',
     level: 'CE2',
+    notionId: 'ce2_orth_sons_graphies',
     category: 'orthographe_accords',
     subType: 'general',
     type: 'multiple_choice',
@@ -582,6 +635,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_regle_ge_1',
     level: 'CM1',
+    notionId: 'cm1_orth_invar_sons',
     category: 'orthographe_accords',
     subType: 'general',
     type: 'multiple_choice',
@@ -595,6 +649,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   },
   {
     id: 'ortho_gn_accord_6',
+    notionId: 'ce1_orth_pluriel_al',
     level: 'CE1',
     category: 'orthographe_accords',
     subType: 'accords_gn',
@@ -610,6 +665,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_gn_accord_7',
     level: 'CE2',
+    notionId: 'ce2_orth_accords_gn',
     category: 'orthographe_accords',
     subType: 'accords_gn',
     type: 'multiple_choice',
@@ -620,10 +676,12 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Accord au singulier dans le groupe nominal',
     explanation: '« Une » indique le singulier (une seule), donc « maison » et « blanche » restent au singulier, sans -s.',
     foxTip: 'Attention au piège : s\'il y a "Une", on ne met pas de S !',
+    postAnswerMnemonic: 'Avec « une », zéro pluriel : chaque compagnon du groupe reste nu sans S !',
   },
   {
     id: 'ortho_gn_accord_8',
     level: 'CM1',
+    notionId: 'cm1_orth_accords_gn',
     category: 'orthographe_accords',
     subType: 'accords_gn',
     type: 'multiple_choice',
@@ -638,6 +696,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_gn_accord_9',
     level: 'CM2',
+    notionId: 'cm2_orth_accords_gn_attr',
     category: 'orthographe_accords',
     subType: 'accords_gn',
     type: 'multiple_choice',
@@ -648,10 +707,12 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Les 7 noms en -ou qui prennent un -x',
     explanation: '« Bijou » fait partie des 7 exceptions en -ou qui prennent un -x au pluriel (bijou, caillou, chou, genou, hibou, joujou, pou). « Précieux » se termine déjà par -x.',
     foxTip: 'Bijou, caillou, chou, genou, hibou, joujou, pou prennent un X au pluriel !',
+    postAnswerMnemonic: 'Viens mon chou, sur mes genoux, jeter des cailloux aux hiboux pleins de poux, bijoux et joujoux : tous en -X !',
   },
   {
     id: 'ortho_invar_aujourd_1',
     level: 'CE2',
+    notionId: 'ce2_orth_invariables_inf',
     category: 'orthographe_accords',
     subType: 'mots_invariables',
     type: 'multiple_choice',
@@ -662,10 +723,12 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Mot invariable : aujourd\'hui',
     explanation: '« Aujourd\'hui » prend toujours une apostrophe après le d : a-u-j-o-u-r-d-\'-h-u-i.',
     foxTip: 'Attention aux deux pièges de ce mot de temps : n\'oublie ni l\'apostrophe après le « d », ni la lettre H muette qui suit !',
+    postAnswerMnemonic: '« Au jour d\'hui » : le « d\' » coupe le mot et cache un H muet juste après !',
   },
   {
     id: 'ortho_invar_pendant_1',
     level: 'CM1',
+    notionId: 'cm1_orth_invar_sons',
     category: 'orthographe_accords',
     subType: 'mots_invariables',
     type: 'multiple_choice',
@@ -680,6 +743,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_invar_bientot_1',
     level: 'CM2',
+    notionId: 'cm2_orth_mots_invariables',
     category: 'orthographe_accords',
     subType: 'mots_invariables',
     type: 'multiple_choice',
@@ -697,6 +761,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   // =========================================================
   {
     id: 'ortho_dys_s_ss_ce1_1',
+    notionId: 'ce1_orth_sons_mbp',
     level: 'CE1',
     category: 'orthographe_accords',
     subType: 'general',
@@ -708,10 +773,11 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'S ou SS entre deux voyelles',
     explanation: 'Entre deux voyelles (i et o), un seul « s » fait le son [z] (« du poison » !). Pour faire le son [s], il faut deux « s » : un poiSSon !',
     foxTip: 'Entre deux voyelles, un seul S fait le son [z] (un liquide dangereux) alors que deux S font le son [s] (l\'animal marin) !',
-    postAnswerMnemonic: '1 S = poison [z] ; 2 S = poisson [s] !',
+    postAnswerMnemonic: 'Un serpent isolé siffle [z] (danger !), deux serpents collés nagent [s] dans l\'aquarium (poisson) !',
   },
   {
     id: 'ortho_dys_s_ss_ce1_2',
+    notionId: 'ce1_orth_sons_mbp',
     level: 'CE1',
     category: 'orthographe_accords',
     subType: 'general',
@@ -723,9 +789,11 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Le son [z] entre deux voyelles',
     explanation: 'Entre les voyelles « i » et « e », un seul « s » suffit pour faire le son [z] : une fraise.',
     foxTip: 'Pour entendre le son [z] entre deux voyelles, un seul S suffit — pas besoin de Z ni de double S !',
+    postAnswerMnemonic: 'Un S coincé entre I et E bourdonne comme une abeille : « fraise », « valise », « rose » !',
   },
   {
     id: 'ortho_dys_gu_ce1_1',
+    notionId: 'ce1_orth_sons_mbp',
     level: 'CE1',
     category: 'orthographe_accords',
     subType: 'general',
@@ -740,6 +808,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   },
   {
     id: 'ortho_dys_la_ce1_1',
+    notionId: 'ce1_orth_homo_a_et',
     level: 'CE1',
     category: 'orthographe_accords',
     subType: 'homophones',
@@ -754,6 +823,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   },
   {
     id: 'ortho_dys_fem_ce1_1',
+    notionId: 'ce1_orth_genre',
     level: 'CE1',
     category: 'orthographe_accords',
     subType: 'accords_gn',
@@ -769,6 +839,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_dys_mais_mes_ce2_1',
     level: 'CE2',
+    notionId: 'ce2_orth_homo_avance',
     category: 'orthographe_accords',
     subType: 'homophones',
     type: 'multiple_choice',
@@ -783,6 +854,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_dys_pluriel_eu_ce2_1',
     level: 'CE2',
+    notionId: 'ce2_orth_pluriels_particuliers',
     category: 'orthographe_accords',
     subType: 'accords_gn',
     type: 'multiple_choice',
@@ -793,10 +865,12 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Pluriel des mots en -eu',
     explanation: 'Les noms en -eu prennent un « x » au pluriel (« des cheveux », « des jeux », « des feux »), sauf « des pneus » et « des bleus » !',
     foxTip: 'Cheveux, jeux, feux prennent un X (sauf les pneus qui crèvent avec un X -> pneus) !',
+    postAnswerMnemonic: 'En -eu, cap sur le -X (vœux, neveux), à part 2 rebelles en -S : les pneus bleus !',
   },
   {
     id: 'ortho_dys_inf_ait_ce2_1',
     level: 'CE2',
+    notionId: 'ce2_orth_invariables_inf',
     category: 'orthographe_accords',
     subType: 'infinitif_participe',
     type: 'multiple_choice',
@@ -807,10 +881,12 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Terminaison de l\'imparfait (-ait) vs participe (-é)',
     explanation: '« Hier » indique le passé (l\'imparfait). Le sujet est « le renard » (il) : le verbe conjugué se termine par « -ait » (il dormait).',
     foxTip: 'On peut dire "Hier, il vendait" -> c\'est l\'imparfait en -AIT !',
+    postAnswerMnemonic: 'Autrefois avec « il / elle », la finale porte un T muet : « -ait » → il dormait !',
   },
   {
     id: 'ortho_dys_lettre_muette_ce2_1',
     level: 'CE2',
+    notionId: 'ce2_orth_sons_graphies',
     category: 'orthographe_accords',
     subType: 'general',
     type: 'multiple_choice',
@@ -820,11 +896,13 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     correctAnswer: 't (un chat)',
     ruleTitle: 'Trouver une lettre finale muette grâce à la famille de mots',
     explanation: 'Pour trouver la lettre muette à la fin d\'un nom ou d\'un adjectif, mets-le au féminin ou cherche un mot de la même famille : chat -> chatte, chaton -> un T !',
-    foxTip: 'Astuce magique : cherche le féminin ! Chatte -> T, Grande -> D, Verte -> T, Grise -> S !',
+    foxTip: 'Cherche le féminin ! Chatte -> T, Grande -> D, Verte -> T, Grise -> S !',
+    postAnswerMnemonic: 'Fais parler le mot au féminin : « chatte » réveille le T silencieux au bout de « chat » !',
   },
   {
     id: 'ortho_dys_invar_ce2_2',
     level: 'CE2',
+    notionId: 'ce2_orth_invariables_inf',
     category: 'orthographe_accords',
     subType: 'mots_invariables',
     type: 'multiple_choice',
@@ -839,6 +917,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_dys_leur_cm1_1',
     level: 'CM1',
+    notionId: 'cm1_orth_homo_det',
     category: 'orthographe_accords',
     subType: 'homophones',
     type: 'multiple_choice',
@@ -849,10 +928,12 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Accorder « leur » ou « leurs » devant un nom',
     explanation: 'Devant un nom au pluriel (« cahiers »), « leurs » prend un -s. Devant un nom au singulier (« casier », chacun a un casier), « leur » s\'écrit sans -s !',
     foxTip: 'Regarde le nom juste après : plusieurs cahiers -> leurs (avec S) ; un casier -> leur (sans S) !',
+    postAnswerMnemonic: '« Leur » devant un nom copie son voisin : un objet = « leur », plusieurs objets = « leurs » !',
   },
   {
     id: 'ortho_dys_pp_etre_cm1_1',
     level: 'CM1',
+    notionId: 'cm1_orth_inf_part',
     category: 'orthographe_accords',
     subType: 'infinitif_participe',
     type: 'multiple_choice',
@@ -863,10 +944,12 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Accord du participe passé avec l\'auxiliaire « être »',
     explanation: 'Avec l\'auxiliaire « être » (« sont »), le participe passé s\'accorde TOUJOURS avec le sujet ! « Les filles » est féminin pluriel -> « arrivées » (-ées).',
     foxTip: 'Auxiliaire ÊTRE = accord obligatoire avec le sujet (féminin -e + pluriel -s -> -ées) !',
+    postAnswerMnemonic: 'Avec « être », le héros commande la tenue : filles = (+e) et (+s) → « arrivées » !',
   },
   {
     id: 'ortho_dys_sujet_eloigne_cm1_1',
     level: 'CM1',
+    notionId: 'cm1_orth_accords_gn',
     category: 'orthographe_accords',
     subType: 'accords_gn',
     type: 'multiple_choice',
@@ -881,6 +964,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_dys_tout_cm1_1',
     level: 'CM1',
+    notionId: 'cm1_orth_homo_det',
     category: 'orthographe_accords',
     subType: 'homophones',
     type: 'multiple_choice',
@@ -891,10 +975,12 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Accorder tout / toute / tous / toutes',
     explanation: '« les matins » est masculin pluriel -> « Tous » (t-o-u-s). « la famille » est féminin singulier -> « toute » (t-o-u-t-e).',
     foxTip: 'Tout s\'accorde avec le nom qui suit : les matins (masculin pluriel -> tous), la famille (féminin singulier -> toute) !',
+    postAnswerMnemonic: '« Tout » est un caméléon devant un nom : tous les garçons, toute la maison, toutes les filles !',
   },
   {
     id: 'ortho_dys_invar_cm1_2',
     level: 'CM1',
+    notionId: 'cm1_orth_invar_sons',
     category: 'orthographe_accords',
     subType: 'mots_invariables',
     type: 'multiple_choice',
@@ -909,6 +995,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_dys_sujet_inverse_cm2_1',
     level: 'CM2',
+    notionId: 'cm2_orth_accords_sv',
     category: 'orthographe_accords',
     subType: 'accords_gn',
     type: 'multiple_choice',
@@ -923,6 +1010,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_dys_quel_cm2_1',
     level: 'CM2',
+    notionId: 'cm2_orth_homophones',
     category: 'orthographe_accords',
     subType: 'homophones',
     type: 'multiple_choice',
@@ -933,10 +1021,12 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Accorder l\'adjectif exclamatif quel / quelle / quels / quelles',
     explanation: 'Devant un nom féminin (« une belle surprise »), on écrit « Quelle » (-elle). Devant un nom masculin (« un bonheur »), on écrit « Quel » (-el).',
     foxTip: 'Une surprise (féminin) -> Quelle ; Un bonheur (masculin) -> Quel !',
+    postAnswerMnemonic: '« Quel » (un garçon) / « Quelle » (une fille, double L + E comme « elle ») !',
   },
   {
     id: 'ortho_dys_sans_sen_cm2_1',
     level: 'CM2',
+    notionId: 'cm2_orth_homophones',
     category: 'orthographe_accords',
     subType: 'homophones',
     type: 'multiple_choice',
@@ -951,6 +1041,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_dys_couleur_nom_cm2_1',
     level: 'CM2',
+    notionId: 'cm2_orth_accords_gn_attr',
     category: 'orthographe_accords',
     subType: 'accords_gn',
     type: 'multiple_choice',
@@ -965,6 +1056,7 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
   {
     id: 'ortho_dys_invar_cm2_2',
     level: 'CM2',
+    notionId: 'cm2_orth_mots_invariables',
     category: 'orthographe_accords',
     subType: 'mots_invariables',
     type: 'multiple_choice',
@@ -975,5 +1067,6 @@ export const ORTHOGRAPHE_DYS_QUESTIONS: Question[] = [
     ruleTitle: 'Mot invariable : cependant',
     explanation: '« cependant » s\'écrit en un seul mot : c-e-p-e-n-d-a-n-t (ce + pendant, avec « en » puis « an » et un « t » muet).',
     foxTip: 'Ce connecteur invariable s\'écrit en un seul mot en collant « ce » (avec C) et « pendant » (avec E) !',
+    postAnswerMnemonic: 'Mot-valise soudé en un bloc : « ce » + « pend » + « ant » (d\'abord E, puis A) → cependant !',
   },
 ];

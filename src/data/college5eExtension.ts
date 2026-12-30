@@ -12,6 +12,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_001',
     level: '5EME',
+    notionId: 'c4_5e_hist_moyen_age',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-HG-MOD',
@@ -25,6 +26,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_002',
     level: '5EME',
+    notionId: 'c4_5e_hist_moyen_age',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-HG-MOD',
@@ -38,6 +40,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_003',
     level: '5EME',
+    notionId: 'c4_5e_hist_moyen_age',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-HG-MOD',
@@ -51,6 +54,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_004',
     level: '5EME',
+    notionId: 'c4_5e_hist_moyen_age',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-HG-MOD',
@@ -64,6 +68,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_005',
     level: '5EME',
+    notionId: 'c4_5e_hist_moyen_age',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-HG-MOD',
@@ -77,6 +82,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_006',
     level: '5EME',
+    notionId: 'c4_5e_hist_moyen_age',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-HG-MOD',
@@ -90,6 +96,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_007',
     level: '5EME',
+    notionId: 'c4_5e_hist_renaissance',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-HG-MOD',
@@ -104,10 +111,12 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'L’imprimerie à caractères mobiles mise au point par Gutenberg',
     explanation: 'En multipliant les livres à moindre coût, l’imprimerie de Gutenberg accélère la circulation des textes antiques, scientifiques et religieux en Europe.',
     foxTip: 'Pense à l’atelier de Mayence qui a permis de remplacer les manuscrits copiés à la main.',
+    postAnswerMnemonic: 'Vers 1450 (Mayence) : Gutenberg et les caractères mobiles = essor massif de l\'Humanisme.',
   },
   {
     id: 'ext_5e_008',
     level: '5EME',
+    notionId: 'c4_5e_hist_renaissance',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-HG-MOD',
@@ -121,6 +130,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_009',
     level: '5EME',
+    notionId: 'c4_5e_hist_renaissance',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-HG-MOD',
@@ -135,10 +145,12 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'En installant sa cour et le gouvernement au château de Versailles',
     explanation: 'À Versailles, Louis XIV (le « Roi-Soleil ») met en scène la gloire de la monarchie absolue de droit divin et domestique la noblesse par l’étiquette de cour.',
     foxTip: 'Pense au célèbre palais royal situé près de Paris, connu pour sa Galerie des Glaces.',
+    postAnswerMnemonic: '1682 : cour transférée à Versailles = vitrine du pouvoir royal et contrôle permanent des grands nobles.',
   },
   {
     id: 'ext_5e_010',
     level: '5EME',
+    notionId: 'c4_5e_geo_ressources',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-HG-MOD',
@@ -148,10 +160,12 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'L’Afrique subsaharienne',
     explanation: 'Grâce au recul de la mortalité et à une natalité encore élevée, l’Afrique subsaharienne connaît une très forte croissance démographique, posant des défis d’éducation, de santé et d’emploi.',
     foxTip: 'Compare les régions où la population vieillit avec le continent dont la population est la plus jeune.',
+    postAnswerMnemonic: 'Démographie XXIe s. : Europe/Japon vieillissent • Afrique subsaharienne = population la plus jeune et dynamique.',
   },
   {
     id: 'ext_5e_011',
     level: '5EME',
+    notionId: 'c4_5e_geo_ressources',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-HG-MOD',
@@ -170,6 +184,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_012',
     level: '5EME',
+    notionId: 'c4_5e_geo_ressources',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-HG-MOD',
@@ -179,10 +194,12 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'L’agriculture (irrigation)',
     explanation: 'L’irrigation agricole représente près de 70 % des prélèvements mondiaux d’eau douce, loin devant l’industrie (~20 %) et les usages domestiques (~10 %).',
     foxTip: 'Pense aux immenses surfaces cultivées qui doivent être arrosées pour nourrir 8 milliards d’habitants.',
+    postAnswerMnemonic: 'Eau douce (règle 70 / 20 / 10) : 70 % agriculture, 20 % usines, 10 % robinets des foyers.',
   },
   {
     id: 'ext_5e_013',
     level: '5EME',
+    notionId: 'c4_5e_geo_ressources',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-HG-MOD',
@@ -192,10 +209,12 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'L’énergie éolienne',
     explanation: 'Le vent (énergie éolienne), le soleil, l’eau (hydraulique) et la géothermie sont des énergies renouvelables, contrairement aux énergies fossiles épuisables.',
     foxTip: 'Élimine les trois énergies fossiles qui mettent des millions d’années à se former dans le sous-sol.',
+    postAnswerMnemonic: 'Éolien, solaire, hydraulique = flux inépuisables • Pétrole, gaz, charbon = stocks limités.',
   },
   {
     id: 'ext_5e_014',
     level: '5EME',
+    notionId: 'c4_5e_emc_egalite',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-HG-MOD',
@@ -214,6 +233,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_015',
     level: '5EME',
+    notionId: 'c4_5e_emc_egalite',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-HG-MOD',
@@ -227,6 +247,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_016',
     level: '5EME',
+    notionId: 'c4_5e_hist_moyen_age',
     category: 'brevet_histoire_geo_emc',
     type: 'interactive_timeline',
     competenceCode: 'C4-5E-HG-MOD',
@@ -261,6 +282,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_017',
     level: '5EME',
+    notionId: 'c4_5e_hist_renaissance',
     category: 'brevet_histoire_geo_emc',
     type: 'interactive_timeline',
     competenceCode: 'C4-5E-HG-MOD',
@@ -295,6 +317,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_018',
     level: '5EME',
+    notionId: 'c4_5e_hist_renaissance',
     category: 'brevet_histoire_geo_emc',
     type: 'europe_map',
     competenceCode: 'C4-5E-HG-MOD',
@@ -325,6 +348,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_019',
     level: '5EME',
+    notionId: 'c4_5e_fr_temps_voix',
     category: 'brevet_francais',
     type: 'clic_mots_grammaire',
     competenceCode: 'C4-5E-FR-LANG',
@@ -350,6 +374,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_020',
     level: '5EME',
+    notionId: 'c4_5e_fr_temps_voix',
     category: 'brevet_francais',
     type: 'clic_mots_grammaire',
     competenceCode: 'C4-5E-FR-LANG',
@@ -375,6 +400,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_021',
     level: '5EME',
+    notionId: 'c4_5e_fr_temps_voix',
     category: 'brevet_francais',
     type: 'clic_mots_grammaire',
     competenceCode: 'C4-5E-FR-LANG',
@@ -399,6 +425,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_022',
     level: '5EME',
+    notionId: 'c4_5e_fr_grammaire_adj',
     category: 'brevet_francais',
     type: 'clic_mots_grammaire',
     competenceCode: 'C4-5E-FR-LANG',
@@ -424,6 +451,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_023',
     level: '5EME',
+    notionId: 'c4_5e_fr_grammaire_adj',
     category: 'brevet_francais',
     type: 'clic_mots_grammaire',
     competenceCode: 'C4-5E-FR-LANG',
@@ -447,6 +475,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_024',
     level: '5EME',
+    notionId: 'c4_5e_fr_grammaire_adj',
     category: 'brevet_francais',
     type: 'clic_mots_grammaire',
     competenceCode: 'C4-5E-FR-LANG',
@@ -472,6 +501,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_025',
     level: '5EME',
+    notionId: 'c4_5e_fr_grammaire_adj',
     category: 'brevet_francais',
     type: 'clic_mots_grammaire',
     competenceCode: 'C4-5E-FR-LANG',
@@ -497,6 +527,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_026',
     level: '5EME',
+    notionId: 'c4_5e_fr_propositions_lexique',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-FR-LANG',
@@ -511,10 +542,12 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Elles sont juxtaposées (reliées par un signe de ponctuation)',
     explanation: 'Deux propositions indépendantes séparées uniquement par une virgule, un point-virgule ou deux-points sont dites juxtaposées.',
     foxTip: 'Observe ce qui sépare les deux verbes conjugués : est-ce un mot de liaison ou un signe de ponctuation ?',
+    postAnswerMnemonic: 'Signe (, ; :) entre deux verbes conjugués = juxtaposition • Mot de liaison (mais, ou, et...) = coordination.',
   },
   {
     id: 'ext_5e_027',
     level: '5EME',
+    notionId: 'c4_5e_fr_propositions_lexique',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-FR-LANG',
@@ -533,6 +566,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_028',
     level: '5EME',
+    notionId: 'c4_5e_fr_temps_voix',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-FR-LANG',
@@ -547,10 +581,12 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Le mât fut brisé par la tempête.',
     explanation: 'À la voix passive, le COD (« le mât ») devient sujet et l’auxiliaire « être » prend le même temps que le verbe actif (passé simple : « brisa » → « fut brisé »).',
     foxTip: 'Conserve exactement le même temps verbal (ici le passé simple) sur l’auxiliaire « être ».',
+    postAnswerMnemonic: 'Transformation passive : croiser les fonctions, puis conjuguer ÊTRE au mode et à l\'époque exacts de départ.',
   },
   {
     id: 'ext_5e_029',
     level: '5EME',
+    notionId: 'c4_5e_fr_temps_voix',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-FR-LANG',
@@ -560,10 +596,12 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Le passé antérieur',
     explanation: 'L’auxiliaire « avoir » conjugué au passé simple (« eut ») + participe passé (« achevé ») forme le passé antérieur, qui marque l’antériorité immédiate par rapport au passé simple.',
     foxTip: 'Identifie le temps de l’auxiliaire « eut » : c’est du passé simple !',
+    postAnswerMnemonic: 'Duo de récit soutenu : eut/fut + P.P. annonce le fait survenu juste avant l\'action principale.',
   },
   {
     id: 'ext_5e_030',
     level: '5EME',
+    notionId: 'c4_5e_fr_temps_voix',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-FR-LANG',
@@ -577,6 +615,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_031',
     level: '5EME',
+    notionId: 'c4_5e_fr_litterature',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-FR-LANG',
@@ -591,10 +630,12 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Un voyage vers l’inconnu marqué par des péripéties, des dangers et la découverte de soi',
     explanation: 'Le roman d’aventure multiplie le dépaysement, les épreuves et les rebondissements qui transforment le héros au fil du voyage.',
     foxTip: 'Pense aux voyages lointains, naufrages, cartes secrètes et épreuves que traverse le héros.',
+    postAnswerMnemonic: 'Triptyque de l\'aventure : départ vers l\'inconnu + péripéties périlleuses + évolution personnelle.',
   },
   {
     id: 'ext_5e_032',
     level: '5EME',
+    notionId: 'c4_5e_fr_litterature',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-FR-LANG',
@@ -613,6 +654,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_033',
     level: '5EME',
+    notionId: 'c4_5e_fr_litterature',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-FR-LANG',
@@ -630,6 +672,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_034',
     level: '5EME',
+    notionId: 'c4_5e_en_preterit',
     category: 'brevet_anglais',
     type: 'reorder_sentence',
     competenceCode: 'C4-5E-LV-ANG',
@@ -643,6 +686,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_035',
     level: '5EME',
+    notionId: 'c4_5e_en_modaux_quantifieurs',
     category: 'brevet_anglais',
     type: 'reorder_sentence',
     competenceCode: 'C4-5E-LV-ANG',
@@ -656,6 +700,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_036',
     level: '5EME',
+    notionId: 'c4_5e_en_modaux_quantifieurs',
     category: 'brevet_anglais',
     type: 'reorder_sentence',
     competenceCode: 'C4-5E-LV-ANG',
@@ -669,6 +714,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_037',
     level: '5EME',
+    notionId: 'c4_5e_en_comparatifs_temps',
     category: 'brevet_anglais',
     type: 'reorder_sentence',
     competenceCode: 'C4-5E-LV-ANG',
@@ -678,10 +724,12 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: ['This', 'is', 'the', 'most', 'interesting book.'],
     explanation: 'Pour un adjectif long (« interesting »), le superlatif se forme avec « the most » + adjectif.',
     foxTip: 'Le superlatif d’un adjectif long utilise « the » suivi de « most » juste avant l’adjectif.',
+    postAnswerMnemonic: 'Degré maximal d\'un mot polysyllabique : placer THE MOST devant, jamais de finale -est.',
   },
   {
     id: 'ext_5e_038',
     level: '5EME',
+    notionId: 'c4_5e_en_preterit',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-LV-ANG',
@@ -695,6 +743,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_039',
     level: '5EME',
+    notionId: 'c4_5e_en_preterit',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-LV-ANG',
@@ -708,6 +757,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_040',
     level: '5EME',
+    notionId: 'c4_5e_en_modaux_quantifieurs',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-LV-ANG',
@@ -721,6 +771,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_041',
     level: '5EME',
+    notionId: 'c4_5e_en_modaux_quantifieurs',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-LV-ANG',
@@ -734,6 +785,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_042',
     level: '5EME',
+    notionId: 'c4_5e_en_modaux_quantifieurs',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-LV-ANG',
@@ -747,6 +799,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_043',
     level: '5EME',
+    notionId: 'c4_5e_en_modaux_quantifieurs',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-LV-ANG',
@@ -761,10 +814,12 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'You mustn’t touch the paintings.',
     explanation: '« Mustn’t » exprime l’interdiction stricte (« il ne faut pas »), alors que « don’t have to » exprime l’absence d’obligation (« tu n’es pas obligé »).',
     foxTip: 'Attention au faux ami entre l’interdiction et l’absence d’obligation.',
+    postAnswerMnemonic: 'MUSTN\'T = panneau STOP (interdit) • DON\'T HAVE TO = pas obligé (tu choisis).',
   },
   {
     id: 'ext_5e_044',
     level: '5EME',
+    notionId: 'c4_5e_en_comparatifs_temps',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-LV-ANG',
@@ -782,6 +837,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_045',
     level: '5EME',
+    notionId: 'c4_5e_es_ser_estar_hay',
     category: 'brevet_espagnol',
     type: 'reorder_sentence',
     competenceCode: 'C4-5E-LV-ESP',
@@ -795,6 +851,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_046',
     level: '5EME',
+    notionId: 'c4_5e_es_diphtongues_gustar',
     category: 'brevet_espagnol',
     type: 'reorder_sentence',
     competenceCode: 'C4-5E-LV-ESP',
@@ -808,6 +865,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_047',
     level: '5EME',
+    notionId: 'c4_5e_es_quotidien_heure',
     category: 'brevet_espagnol',
     type: 'reorder_sentence',
     competenceCode: 'C4-5E-LV-ESP',
@@ -821,6 +879,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_048',
     level: '5EME',
+    notionId: 'c4_5e_es_ser_estar_hay',
     category: 'brevet_espagnol',
     type: 'reorder_sentence',
     competenceCode: 'C4-5E-LV-ESP',
@@ -834,6 +893,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_049',
     level: '5EME',
+    notionId: 'c4_5e_es_ser_estar_hay',
     category: 'brevet_espagnol',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-LV-ESP',
@@ -847,6 +907,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_050',
     level: '5EME',
+    notionId: 'c4_5e_es_ser_estar_hay',
     category: 'brevet_espagnol',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-LV-ESP',
@@ -860,6 +921,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_051',
     level: '5EME',
+    notionId: 'c4_5e_es_diphtongues_gustar',
     category: 'brevet_espagnol',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-LV-ESP',
@@ -873,6 +935,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_052',
     level: '5EME',
+    notionId: 'c4_5e_es_present_regulier',
     category: 'brevet_espagnol',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-LV-ESP',
@@ -886,6 +949,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_053',
     level: '5EME',
+    notionId: 'c4_5e_es_diphtongues_gustar',
     category: 'brevet_espagnol',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-LV-ESP',
@@ -899,6 +963,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_054',
     level: '5EME',
+    notionId: 'c4_5e_es_quotidien_heure',
     category: 'brevet_espagnol',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-LV-ESP',
@@ -912,6 +977,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_055',
     level: '5EME',
+    notionId: 'c4_5e_es_quotidien_heure',
     category: 'brevet_espagnol',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-LV-ESP',
@@ -921,6 +987,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Les grands-parents',
     explanation: '« El abuelo » = le grand-père, « la abuela » = la grand-mère, donc « los abuelos » = les grands-parents.',
     foxTip: 'Ce sont les parents de tes parents.',
+    postAnswerMnemonic: 'Pluriel masculin en espagnol = couple mixte : los padres (parents), los hermanos (frères et sœurs), los abuelos (grands-parents).',
   },
 
   // =========================================================================
@@ -929,6 +996,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_056',
     level: '5EME',
+    notionId: 'c4_5e_sc_pc_electricite',
     category: 'brevet_sciences',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-SC-EXP',
@@ -943,10 +1011,12 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'L’autre lampe continue de briller normalement',
     explanation: 'Dans un circuit en dérivation, chaque lampe possède sa propre boucle reliée au générateur : elles fonctionnent de manière indépendante (comme dans une maison).',
     foxTip: 'Compare avec l’installation électrique d’une maison : si une ampoule grille dans le salon, la cuisine reste-t-elle allumée ?',
+    postAnswerMnemonic: 'Série = 1 boucle (tout s\'éteint si un dipôle grille) • Dérivation = branches autonomes.',
   },
   {
     id: 'ext_5e_057',
     level: '5EME',
+    notionId: 'c4_5e_sc_pc_matiere',
     category: 'brevet_sciences',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-SC-EXP',
@@ -960,6 +1030,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_058',
     level: '5EME',
+    notionId: 'c4_5e_sc_svt_corps_nutrition',
     category: 'brevet_sciences',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-SC-EXP',
@@ -973,6 +1044,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_059',
     level: '5EME',
+    notionId: 'c4_5e_sc_svt_corps_nutrition',
     category: 'brevet_sciences',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-SC-EXP',
@@ -986,6 +1058,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_060',
     level: '5EME',
+    notionId: 'c4_5e_sc_svt_corps_nutrition',
     category: 'brevet_sciences',
     type: 'multiple_choice',
     competenceCode: 'C4-5E-SC-EXP',
@@ -1000,10 +1073,12 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Assurer la mise en mouvement du sang en jouant le rôle d’une pompe musculaire cloisonnée',
     explanation: 'Le cœur est un muscle creux à deux parties (cœur droit et cœur gauche) qui propulse le sang en sens unique dans tout le réseau vasculaire.',
     foxTip: 'Pense aux battements réguliers que l’on sent au poignet : le cœur pousse le sang dans les artères.',
+    postAnswerMnemonic: 'Cœur = double pompe cloisonnée : côté droit vers poumons, côté gauche vers tous les organes.',
   },
   {
     id: 'ext_5e_061',
     level: '5EME',
+    notionId: 'c4_5e_ma_symetrie_triangles',
     category: 'brevet_maths',
     type: 'numeric_input',
     competenceCode: 'C4-5E-MA-GEOM',
@@ -1019,6 +1094,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_062',
     level: '5EME',
+    notionId: 'c4_5e_ma_symetrie_triangles',
     category: 'brevet_maths',
     type: 'numeric_input',
     competenceCode: 'C4-5E-MA-GEOM',
@@ -1034,6 +1110,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_063',
     level: '5EME',
+    notionId: 'c4_5e_ma_priorites_relatifs',
     category: 'brevet_maths',
     type: 'numeric_input',
     competenceCode: 'C4-5E-MA-NUM',
@@ -1044,10 +1121,12 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
     allowNegative: true,
     explanation: '(−8) + 15 = +7, puis 7 − 11 = −4.',
     foxTip: 'Regroupe les nombres négatifs ensemble (−8 et −11) puis compare avec le nombre positif (+15).',
+    postAnswerMnemonic: 'Regrouper par signe : négatifs (−8 − 11 = −19) puis ajouter le positif (+15) → −4.',
   },
   {
     id: 'ext_5e_064',
     level: '5EME',
+    notionId: 'c4_5e_ma_priorites_relatifs',
     category: 'brevet_maths',
     type: 'numeric_input',
     competenceCode: 'C4-5E-MA-NUM',
@@ -1059,10 +1138,12 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
     allowNegative: true,
     explanation: 'Soustraire un nombre relatif revient à ajouter son opposé : 7 − (−5) = 7 + 5 = 12 °C.',
     foxTip: 'Soustraire un nombre négatif revient à additionner son opposé positif.',
+    postAnswerMnemonic: 'Deux signes « − » collés deviennent « + » : a − (−b) = a + b.',
   },
   {
     id: 'ext_5e_065',
     level: '5EME',
+    notionId: 'c4_5e_sc_pc_matiere',
     category: 'brevet_sciences',
     type: 'numeric_input',
     competenceCode: 'C4-5E-SC-EXP',
@@ -1082,6 +1163,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_emc_01',
     level: '5EME',
+    notionId: 'c4_5e_emc_egalite',
     category: 'brevet_histoire_geo_emc',
     competenceCode: 'C4-5E-HG-MOD',
     type: 'multiple_choice',
@@ -1096,10 +1178,12 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Une idée toute faite qui attribue des rôles fixes selon le sexe',
     explanation: 'Un stéréotype de genre est une croyance simpliste (ex. « tel métier est réservé aux garçons ») qui enferme les individus et peut conduire à des discriminations.',
     foxTip: 'Pense à la différence entre un fait biologique et une idée préconçue transmise par habitude.',
+    postAnswerMnemonic: 'Stéréotype = cliché culturel figé (≠ réalité biologique) qui assigne des rôles arbitraires selon le sexe.',
   },
   {
     id: 'ext_5e_emc_02',
     level: '5EME',
+    notionId: 'c4_5e_emc_egalite',
     category: 'brevet_histoire_geo_emc',
     competenceCode: 'C4-5E-HG-MOD',
     type: 'multiple_choice',
@@ -1118,6 +1202,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_emc_03',
     level: '5EME',
+    notionId: 'c4_5e_emc_egalite',
     category: 'brevet_histoire_geo_emc',
     competenceCode: 'C4-5E-HG-MOD',
     type: 'multiple_choice',
@@ -1132,10 +1217,12 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Le Défenseur des droits',
     explanation: 'Le Défenseur des droits est une autorité constitutionnelle indépendante chargée de lutter contre les discriminations, de défendre les droits de l’enfant et d’accompagner les citoyens face aux services publics.',
     foxTip: 'Cherche l’institution nationale indépendante dont le nom même indique sa mission de protection des citoyens.',
+    postAnswerMnemonic: 'Défenseur des droits : recours gratuit et autonome pour tout citoyen victime d\'inégalité ou d\'abus.',
   },
   {
     id: 'ext_5e_emc_04',
     level: '5EME',
+    notionId: 'c4_5e_emc_egalite',
     category: 'brevet_histoire_geo_emc',
     competenceCode: 'C4-5E-HG-MOD',
     type: 'multiple_choice',
@@ -1154,6 +1241,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_emc_05',
     level: '5EME',
+    notionId: 'c4_5e_emc_egalite',
     category: 'brevet_histoire_geo_emc',
     competenceCode: 'C4-5E-HG-MOD',
     type: 'multiple_choice',
@@ -1172,6 +1260,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_emc_06',
     level: '5EME',
+    notionId: 'c4_5e_emc_egalite',
     category: 'brevet_histoire_geo_emc',
     competenceCode: 'C4-5E-HG-MOD',
     type: 'multiple_choice',
@@ -1190,6 +1279,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_emc_07',
     level: '5EME',
+    notionId: 'c4_5e_emc_egalite',
     category: 'brevet_histoire_geo_emc',
     competenceCode: 'C4-5E-HG-MOD',
     type: 'multiple_choice',
@@ -1208,6 +1298,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_emc_08',
     level: '5EME',
+    notionId: 'c4_5e_emc_egalite',
     category: 'brevet_histoire_geo_emc',
     competenceCode: 'C4-5E-HG-MOD',
     type: 'multiple_choice',
@@ -1226,6 +1317,7 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_5e_emc_09',
     level: '5EME',
+    notionId: 'c4_5e_emc_egalite',
     category: 'brevet_histoire_geo_emc',
     competenceCode: 'C4-5E-HG-MOD',
     type: 'multiple_choice',
@@ -1240,10 +1332,12 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Collecter des denrées alimentaires pour une banque alimentaire',
     explanation: 'La solidarité consiste à venir en aide aux personnes vulnérables, notamment par l’engagement associatif (Restos du Cœur, Secours populaire, Croix-Rouge) ou l’entraide quotidienne.',
     foxTip: 'Cherche l’action qui traduit l’entraide et le soutien concret envers des personnes dans le besoin.',
+    postAnswerMnemonic: 'Solidarité = fraternité en actes : don, bénévolat ou collecte concrète pour soutenir les plus fragiles.',
   },
   {
     id: 'ext_5e_emc_10',
     level: '5EME',
+    notionId: 'c4_5e_emc_egalite',
     category: 'brevet_histoire_geo_emc',
     competenceCode: 'C4-5E-HG-MOD',
     type: 'multiple_choice',
@@ -1258,5 +1352,6 @@ export const COLLEGE_5E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'La Convention internationale des droits de l’enfant (CIDE)',
     explanation: 'Adoptée par l’ONU le 20 novembre 1989, la CIDE reconnaît à chaque enfant le droit à l’éducation, à la santé, à la protection contre les violences et à la non-discrimination.',
     foxTip: 'Repère le texte international de l’ONU dédié exclusivement à la protection des mineurs dans le monde.',
+    postAnswerMnemonic: 'CIDE (1989, ONU) : charte mondiale garantissant les droits spécifiques de tous les mineurs (< 18 ans).',
   },
 ];

@@ -6,6 +6,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   // ==========================================
   {
     id: 'fr_conj_pres_etrav_ce1_1',
+    notionId: 'ce1_fr_etre_avoir_present',
     level: 'CE1',
     category: 'conjugaison_present_etre_avoir',
     type: 'multiple_choice',
@@ -16,9 +17,11 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Verbe être au présent avec « je »',
     explanation: 'Au présent, avec « je », le verbe être s\'écrit toujours « suis » (s-u-i-s).',
     foxTip: 'Observe le pronom « Je » : au présent, le verbe être se termine toujours par un S à la 1re personne du singulier !',
+    postAnswerMnemonic: 'Avec « je », être fait « suis » : quatre lettres qui riment avec « pluie » et finissent par S !',
   },
   {
     id: 'fr_conj_pres_etrav_ce1_2',
+    notionId: 'ce1_fr_etre_avoir_present',
     level: 'CE1',
     category: 'conjugaison_present_etre_avoir',
     type: 'multiple_choice',
@@ -32,6 +35,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   },
   {
     id: 'fr_conj_pres_etrav_ce1_3',
+    notionId: 'ce1_fr_etre_avoir_present',
     level: 'CE1',
     category: 'conjugaison_present_etre_avoir',
     type: 'multiple_choice',
@@ -46,6 +50,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   },
   {
     id: 'fr_conj_pres_etrav_ce1_4',
+    notionId: 'ce1_fr_etre_avoir_present',
     level: 'CE1',
     category: 'conjugaison_present_etre_avoir',
     type: 'multiple_choice',
@@ -59,6 +64,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   },
   {
     id: 'fr_conj_pres_etrav_ce1_5',
+    notionId: 'ce1_fr_etre_avoir_present',
     level: 'CE1',
     category: 'conjugaison_present_etre_avoir',
     type: 'multiple_choice',
@@ -75,6 +81,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_conj_pres_etrav_ce2_1',
     level: 'CE2',
+    notionId: 'ce2_fr_etre_avoir_present',
     category: 'conjugaison_present_etre_avoir',
     type: 'multiple_choice',
     prompt: 'Complète la phrase : « Les enfants ... attentifs en classe. »',
@@ -84,10 +91,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Verbe être au présent au pluriel',
     explanation: '« Les enfants » peut être remplacé par « ils ». Le verbe être fait « ils sont » (s-o-n-t).',
     foxTip: 'Remplace le groupe sujet par le pronom « Ils » dans ta tête, puis choisis le verbe être au pluriel.',
+    postAnswerMnemonic: 'Plusieurs enfants = « ils », et « ils sont » porte un T final comme un toit au pluriel !',
   },
   {
     id: 'fr_conj_pres_etrav_ce2_2',
     level: 'CE2',
+    notionId: 'ce2_fr_etre_avoir_present',
     category: 'conjugaison_present_etre_avoir',
     type: 'multiple_choice',
     prompt: 'Complète la phrase : « Mon frère et moi ... un nouveau jeu vidéo. »',
@@ -96,11 +105,13 @@ export const FRENCH_QUESTIONS: Question[] = [
     correctAnswer: 'avons',
     ruleTitle: 'Verbe avoir au présent avec « nous »',
     explanation: '« Mon frère et moi » équivaut au pronom « nous » ! Donc : « nous avons ».',
-    foxTip: 'Astuce : dès que le sujet contient « … et moi », remplace-le par le pronom « Nous » pour conjuguer le verbe avoir !',
+    foxTip: 'Dès que le sujet contient « … et moi », remplace-le par le pronom « Nous » pour conjuguer le verbe avoir !',
+    postAnswerMnemonic: '« … et moi » = l\'équipe « nous », donc terminaison « -ons » : nous avons !',
   },
   {
     id: 'fr_conj_pres_etrav_ce2_3',
     level: 'CE2',
+    notionId: 'ce2_fr_etre_avoir_present',
     category: 'conjugaison_present_etre_avoir',
     type: 'multiple_choice',
     prompt: 'Complète la phrase : « Vous ... prêts pour l\'aventure ? »',
@@ -115,6 +126,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_conj_pres_etrav_ce2_4',
     level: 'CE2',
+    notionId: 'ce2_fr_etre_avoir_present',
     category: 'conjugaison_present_etre_avoir',
     type: 'multiple_choice',
     prompt: 'Complète la phrase : « Elle ... une jolie montre au poignet. »',
@@ -128,6 +140,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_conj_pres_etrav_ce2_5',
     level: 'CE2',
+    notionId: 'ce2_fr_etre_avoir_present',
     category: 'conjugaison_present_etre_avoir',
     type: 'multiple_choice',
     prompt: 'Complète la phrase : « Tu ... toujours de bonnes idées. »',
@@ -143,6 +156,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_conj_pres_etrav_cm1_1',
     level: 'CM1',
+    notionId: 'cm1_fr_etrav',
     category: 'conjugaison_present_etre_avoir',
     type: 'multiple_choice',
     prompt: 'Complète : « Lucas et son ami ... de grands sportifs. »',
@@ -156,6 +170,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_conj_pres_etrav_cm1_2',
     level: 'CM1',
+    notionId: 'cm1_fr_etrav',
     category: 'conjugaison_present_etre_avoir',
     type: 'multiple_choice',
     prompt: 'Complète : « Nous ... tous envie de réussir cette mission. »',
@@ -165,10 +180,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Expression « avoir envie » au présent',
     explanation: 'Avoir envie : « nous avons envie » (verbe avoir au présent).',
     foxTip: 'Demande-toi si l\'on dit « être envie » ou « avoir envie », puis accorde ce verbe avec « Nous » !',
+    postAnswerMnemonic: 'On possède un souhait dans la poche, donc auxiliaire de possession avec « nous » : avons !',
   },
   {
     id: 'fr_conj_pres_etrav_cm1_3',
     level: 'CM1',
+    notionId: 'cm1_fr_etrav',
     category: 'conjugaison_present_etre_avoir',
     type: 'multiple_choice',
     prompt: 'Complète : « Toi et ta sœur ... beaucoup de courage. »',
@@ -177,11 +194,13 @@ export const FRENCH_QUESTIONS: Question[] = [
     correctAnswer: 'avez',
     ruleTitle: 'Sujet « toi et … » équivalent à « vous »',
     explanation: '« Toi et ... » équivaut au pronom « vous ». Donc : « vous avez ».',
-    foxTip: 'Astuce magique : dès que le sujet contient « Toi et … », remplace-le par « Vous » pour conjuguer le verbe avoir !',
+    foxTip: 'Dès que le sujet contient « Toi et … », remplace-le par « Vous » pour conjuguer le verbe avoir !',
+    postAnswerMnemonic: '« Toi » + un ami = l\'équipe « vous », donc finale en « -ez » au présent !',
   },
   {
     id: 'fr_conj_pres_etrav_cm1_4',
     level: 'CM1',
+    notionId: 'cm1_fr_etrav',
     category: 'conjugaison_present_etre_avoir',
     type: 'multiple_choice',
     prompt: 'Complète : « Je n\'... pas peur du noir. »',
@@ -197,6 +216,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_conj_pres_etrav_cm2_1',
     level: 'CM2',
+    notionId: 'cm2_fr_present_futur',
     category: 'conjugaison_present_etre_avoir',
     type: 'multiple_choice',
     prompt: 'Complète : « Chacun des élèves ... son propre livre. »',
@@ -206,10 +226,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Accord du verbe avec le sujet « chacun »',
     explanation: 'Le sujet est « Chacun » qui est singulier ! Le verbe s\'accorde au singulier : « chacun a ».',
     foxTip: 'Attention au piège : "Chacun" est tout seul, donc c\'est au singulier (a) !',
+    postAnswerMnemonic: '« Chacun » = un par un, tout seul : accord singulier obligatoire, « chacun a » !',
   },
   {
     id: 'fr_conj_pres_etrav_cm2_2',
     level: 'CM2',
+    notionId: 'cm2_fr_present_futur',
     category: 'conjugaison_present_etre_avoir',
     type: 'multiple_choice',
     prompt: 'Complète : « Toute la classe ... réunie pour la fête. »',
@@ -219,10 +241,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Accord du verbe avec un nom collectif',
     explanation: '« Toute la classe » est un groupe nominal féminin singulier (elle). On écrit « est ».',
     foxTip: 'Attention au piège du nom collectif : même si la classe compte 25 élèves, remplace « Toute la classe » par « Elle » (singulier) !',
+    postAnswerMnemonic: 'Même avec trente élèves dedans, le bloc « la classe » reste une seule équipe : « elle est ».',
   },
   {
     id: 'fr_conj_pres_etrav_cm2_3',
     level: 'CM2',
+    notionId: 'cm2_fr_present_futur',
     category: 'conjugaison_present_etre_avoir',
     type: 'multiple_choice',
     prompt: 'Complète : « Ni Hugo ni son ami ne ... en retard. »',
@@ -239,6 +263,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   // ==========================================
   {
     id: 'fr_conj_pres_gen_ce1_1',
+    notionId: 'ce1_fr_present_er',
     level: 'CE1',
     category: 'conjugaison_present_general',
     type: 'multiple_choice',
@@ -252,6 +277,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   },
   {
     id: 'fr_conj_pres_gen_ce1_2',
+    notionId: 'ce1_fr_present_er',
     level: 'CE1',
     category: 'conjugaison_present_general',
     type: 'multiple_choice',
@@ -265,6 +291,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   },
   {
     id: 'fr_conj_pres_gen_ce1_3',
+    notionId: 'ce1_fr_present_er',
     level: 'CE1',
     category: 'conjugaison_present_general',
     type: 'multiple_choice',
@@ -279,6 +306,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_conj_pres_gen_ce2_1',
     level: 'CE2',
+    notionId: 'ce2_fr_present',
     category: 'conjugaison_present_general',
     type: 'multiple_choice',
     prompt: 'Complète : « Les oiseaux ... au sommet de l\'arbre. (chanter) »',
@@ -292,6 +320,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_conj_pres_gen_ce2_2',
     level: 'CE2',
+    notionId: 'ce2_fr_present',
     category: 'conjugaison_present_general',
     type: 'multiple_choice',
     prompt: 'Complète : « Vous ... au parc en vélo. (aller) »',
@@ -305,6 +334,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_conj_pres_gen_ce2_3',
     level: 'CE2',
+    notionId: 'ce2_fr_present',
     category: 'conjugaison_present_general',
     type: 'multiple_choice',
     prompt: 'Complète : « Ils ... le train de 16 heures. (prendre) »',
@@ -318,6 +348,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_conj_pres_gen_cm1_1',
     level: 'CM1',
+    notionId: 'cm1_fr_conj',
     category: 'conjugaison_present_general',
     type: 'multiple_choice',
     prompt: 'Complète : « Maxime et toi ... la vérité. (dire) »',
@@ -332,6 +363,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_conj_pres_gen_cm1_2',
     level: 'CM1',
+    notionId: 'cm1_fr_conj',
     category: 'conjugaison_present_general',
     type: 'multiple_choice',
     prompt: 'Complète : « Les explorateurs ... traverser la forêt. (vouloir) »',
@@ -345,6 +377,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_conj_pres_gen_cm2_1',
     level: 'CM2',
+    notionId: 'cm2_fr_present_futur',
     category: 'conjugaison_present_general',
     type: 'multiple_choice',
     prompt: 'Complète : « Nous ... le défi haut la main ! (relever) »',
@@ -361,6 +394,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   // ==========================================
   {
     id: 'fr_conj_imp_ce1_1',
+    notionId: 'ce1_fr_futur_imparfait_init',
     level: 'CE1',
     category: 'conjugaison_imparfait',
     type: 'multiple_choice',
@@ -371,10 +405,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Imparfait avec « je » (-ais)',
     explanation: 'À l\'imparfait, la terminaison avec « je » est toujours « -ais ».',
     foxTip: 'À l\'imparfait, Je et Tu prennent tous les deux -AIS !',
+    postAnswerMnemonic: 'Autrefois, « je » et « tu » portent la même chaussure en « -ais » : je jouais !',
   },
   {
     id: 'fr_conj_imp_ce2_1',
     level: 'CE2',
+    notionId: 'ce2_fr_imparfait',
     category: 'conjugaison_imparfait',
     type: 'multiple_choice',
     prompt: 'À l\'imparfait : « Le vent ... fort hier soir. (souffler) »',
@@ -384,10 +420,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Imparfait avec « il / elle » (-ait)',
     explanation: '« Le vent » équivaut à « il ». À l\'imparfait, la terminaison avec « il » est « -ait ».',
     foxTip: 'Avec "il" ou "elle", l\'imparfait finit par un T : -ait !',
+    postAnswerMnemonic: 'Un seul héros (« il / elle ») dans le passé = terminaison « -ait » avec un T muet : soufflait !',
   },
   {
     id: 'fr_conj_imp_ce2_2',
     level: 'CE2',
+    notionId: 'ce2_fr_imparfait',
     category: 'conjugaison_imparfait',
     type: 'multiple_choice',
     prompt: 'À l\'imparfait : « Nous ... au bord du lac. (vivre) »',
@@ -397,10 +435,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Imparfait avec « nous » (-ions)',
     explanation: 'À l\'imparfait avec « nous », la terminaison est « -ions » (i-o-n-s).',
     foxTip: 'N\'oublie jamais le "i" magique de l\'imparfait : -ions !',
+    postAnswerMnemonic: 'Le « i » fait voyager « nous » dans le passé : nous vivons (présent) → nous vivions (imparfait) !',
   },
   {
     id: 'fr_conj_imp_cm1_1',
     level: 'CM1',
+    notionId: 'cm1_fr_imp',
     category: 'conjugaison_imparfait',
     type: 'multiple_choice',
     prompt: 'À l\'imparfait : « Les renards ... dans la clairière. (dormir) »',
@@ -410,10 +450,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Imparfait au pluriel (-aient)',
     explanation: 'Le sujet « Les renards » est pluriel (ils). La terminaison à l\'imparfait est « -aient ».',
     foxTip: 'Ils au pluriel à l\'imparfait prend toujours -AIENT !',
+    postAnswerMnemonic: 'Au pluriel dans le passé, « ils / elles » déroulent la longue queue « -aient » : dormaient !',
   },
   {
     id: 'fr_conj_imp_cm2_1',
     level: 'CM2',
+    notionId: 'cm2_fr_imparfait',
     category: 'conjugaison_imparfait',
     type: 'multiple_choice',
     prompt: 'À l\'imparfait : « Vous ... toujours beaucoup d\'énergie. (avoir) »',
@@ -423,6 +465,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Verbe avoir à l\'imparfait avec « vous »',
     explanation: 'Le verbe avoir à l\'imparfait avec « vous » s\'écrit « vous aviez » (-iez).',
     foxTip: 'Avec "vous" à l\'imparfait, c\'est toujours -IEZ !',
+    postAnswerMnemonic: 'Un petit « i » glissé devant « -ez » transforme le présent en passé : vous avez → vous aviez !',
   },
 
   // ==========================================
@@ -430,6 +473,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   // ==========================================
   {
     id: 'fr_gram_ordre_ce1_1',
+    notionId: 'ce1_fr_phrase_ponctuation',
     level: 'CE1',
     category: 'grammaire_ordre_phrase',
     type: 'reorder_sentence',
@@ -440,9 +484,11 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Construire une phrase simple',
     explanation: 'Une phrase commence toujours par une majuscule (« Le ») et se termine par un point (« raisins. »).',
     foxTip: 'Repère le mot avec la majuscule pour le début et le point pour la fin !',
+    postAnswerMnemonic: 'Grande lettre devant (« Le »), petit rond derrière (« . ») : le train roule bien !',
   },
   {
     id: 'fr_gram_ordre_ce1_2',
+    notionId: 'ce1_fr_phrase_ponctuation',
     level: 'CE1',
     category: 'grammaire_ordre_phrase',
     type: 'reorder_sentence',
@@ -453,10 +499,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Ordre sujet, verbe et complément de lieu',
     explanation: 'La phrase correcte est : « Léo court dans le jardin. »',
     foxTip: 'Qui fait l\'action ? Léo ! Que fait-il ? Il court !',
+    postAnswerMnemonic: 'D\'abord le héros (« Léo »), ensuite son action, enfin le décor vert au bout !',
   },
   {
     id: 'fr_gram_ordre_ce2_1',
     level: 'CE2',
+    notionId: 'ce2_fr_types_phrases',
     category: 'grammaire_ordre_phrase',
     type: 'reorder_sentence',
     prompt: 'Remets les étiquettes dans le bon ordre :',
@@ -466,10 +514,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Construire une phrase avec majuscule et point',
     explanation: 'La phrase commence par « Les » (majuscule) et se termine par « ciel. » (point).',
     foxTip: 'Trouve le sujet (Les étoiles), le verbe (brillent) puis le lieu !',
+    postAnswerMnemonic: 'Grande lettre au départ (« Les »), verbe au milieu (« brillent »), arrêt final sur « ciel. » !',
   },
   {
     id: 'fr_gram_ordre_cm1_1',
     level: 'CM1',
+    notionId: 'cm1_fr_synt',
     category: 'grammaire_ordre_phrase',
     type: 'reorder_sentence',
     prompt: 'Reconstitue cette phrase enrichie :',
@@ -479,10 +529,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Phrase avec complément circonstanciel en tête',
     explanation: '« chaque matin, Kitsune traverse la forêt. » commence par le complément circonstanciel de temps.',
     foxTip: 'Regarde bien la ponctuation : la virgule et le point final te guident !',
+    postAnswerMnemonic: 'La virgule (« matin, ») sert de tremplin au début, puis le héros « Kitsune » file jusqu\'au point final.',
   },
   {
     id: 'fr_gram_ordre_cm2_1',
     level: 'CM2',
+    notionId: 'cm2_fr_classes_gn',
     category: 'grammaire_ordre_phrase',
     type: 'reorder_sentence',
     prompt: 'Remets les groupes de mots dans l\'ordre logique :',
@@ -500,6 +552,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   // ==========================================
   {
     id: 'fr_gram_svc_ce1_1',
+    notionId: 'ce1_fr_sujet_verbe',
     level: 'CE1',
     category: 'grammaire_sujet_verbe_complement',
     type: 'clic_mots_grammaire',
@@ -521,9 +574,11 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Repérer sujet, verbe et complément',
     explanation: '« Le chat » est le sujet (Bleu). « dort » est le verbe d\'action (Rouge). « sur le tapis » est le complément de lieu (Vert).',
     foxTip: 'Pour trouver le verbe : que fait-il ? Il dort ! Pour le sujet : qui est-ce qui dort ? Le chat !',
+    postAnswerMnemonic: 'Héros qui pionce = ciel (Bleu), geste = flamme (Rouge), endroit douillet = herbe (Vert) !',
   },
   {
     id: 'fr_gram_svc_ce1_2',
+    notionId: 'ce1_fr_sujet_verbe',
     level: 'CE1',
     category: 'grammaire_sujet_verbe_complement',
     type: 'clic_mots_grammaire',
@@ -547,6 +602,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_gram_svc_ce2_1',
     level: 'CE2',
+    notionId: 'ce2_fr_sujet_verbe_comp',
     category: 'grammaire_sujet_verbe_complement',
     type: 'clic_mots_grammaire',
     prompt: 'Analyse la phrase : Sujet (Bleu), Verbe (Rouge), Complément (Vert).',
@@ -566,10 +622,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Analyser le groupe sujet et le verbe',
     explanation: '« Les élèves » est le Sujet (Bleu). « écoutent » est le Verbe (Rouge). « la maîtresse » est le Complément (Vert).',
     foxTip: 'Qui fait l\'action ? Les élèves (Sujet). Quelle est l\'action ? écoutent (Verbe) !',
+    postAnswerMnemonic: 'Qui tend l\'oreille = ciel (Bleu), geste = flamme (Rouge), personne écoutée = prairie (Vert) !',
   },
   {
     id: 'fr_gram_svc_cm1_1',
     level: 'CM1',
+    notionId: 'cm1_fr_svc',
     category: 'grammaire_sujet_verbe_complement',
     type: 'clic_mots_grammaire',
     prompt: 'Identifie : Sujet (Bleu), Verbe (Rouge), Complément (Vert).',
@@ -594,6 +652,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_gram_svc_cm2_1',
     level: 'CM2',
+    notionId: 'cm2_fr_fonctions',
     category: 'grammaire_sujet_verbe_complement',
     type: 'clic_mots_grammaire',
     prompt: 'Analyse la phrase complète :',
@@ -622,6 +681,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   // ==========================================
   {
     id: 'fr_lex_syn_ce1_1',
+    notionId: 'ce1_fr_synonymes_contraires',
     level: 'CE1',
     category: 'lexique_synonymes',
     type: 'multiple_choice',
@@ -635,6 +695,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   },
   {
     id: 'fr_lex_syn_ce1_2',
+    notionId: 'ce1_fr_synonymes_contraires',
     level: 'CE1',
     category: 'lexique_synonymes',
     type: 'multiple_choice',
@@ -645,10 +706,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Synonymes de vitesse',
     explanation: '« Véloce » signifie agile et très rapide, comme un renard en pleine course !',
     foxTip: 'Cherche un mot de la même famille que « vélo » ou « vélocité » qui décrit quelqu\'un qui va très vite !',
+    postAnswerMnemonic: '« Véloce » commence comme « vélo » : ça file à toute allure, super vite !',
   },
   {
     id: 'fr_lex_syn_ce2_1',
     level: 'CE2',
+    notionId: 'ce2_fr_synonymes_familles',
     category: 'lexique_synonymes',
     type: 'multiple_choice',
     prompt: 'Dans « Cette maison est immense », par quel synonyme peut-on remplacer « immense » ?',
@@ -658,10 +721,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Remplacer un adjectif par un synonyme',
     explanation: '« Immense » et « gigantesque » veulent tous les deux dire extrêmement grand !',
     foxTip: 'Cherche un adjectif construit à partir du mot « géant » pour exprimer une taille extraordinaire !',
+    postAnswerMnemonic: 'Dans « gigantesque », on entend « géant » : une maison géante est gigantesque !',
   },
   {
     id: 'fr_lex_syn_cm1_1',
     level: 'CM1',
+    notionId: 'cm1_fr_lex',
     category: 'lexique_synonymes',
     type: 'multiple_choice',
     prompt: 'Trouve le synonyme du verbe « bâtir » :',
@@ -671,10 +736,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Synonymes de verbes d\'action',
     explanation: 'Bâtir une maison, c\'est la construire (bâtiment = construction).',
     foxTip: 'Pense à un bâtiment que l\'on édifie pierre par pierre : élimine les verbes qui signifient casser ou défaire.',
+    postAnswerMnemonic: 'Bâtir un mur = bâtisseur = maçon qui monte des briques pour « construire » !',
   },
   {
     id: 'fr_lex_syn_cm2_1',
     level: 'CM2',
+    notionId: 'cm2_fr_lexique',
     category: 'lexique_synonymes',
     type: 'multiple_choice',
     prompt: 'Quel mot est synonyme d\'« intrépide » ?',
@@ -691,6 +758,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   // ==========================================
   {
     id: 'fr_orth_acc_ce1_1',
+    notionId: 'ce1_orth_pluriel_s_x',
     level: 'CE1',
     category: 'orthographe_accords',
     type: 'multiple_choice',
@@ -704,6 +772,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   },
   {
     id: 'fr_orth_acc_ce1_2',
+    notionId: 'ce1_orth_homo_a_et',
     level: 'CE1',
     category: 'orthographe_accords',
     type: 'multiple_choice',
@@ -718,6 +787,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_orth_acc_ce2_1',
     level: 'CE2',
+    notionId: 'ce2_orth_homo_base',
     category: 'orthographe_accords',
     type: 'multiple_choice',
     prompt: 'Complète avec son ou sont : « Les renards ... dans leur terrier. »',
@@ -731,6 +801,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_orth_acc_ce2_2',
     level: 'CE2',
+    notionId: 'ce2_orth_accords_gn',
     category: 'orthographe_accords',
     type: 'multiple_choice',
     prompt: 'Choisis l\'accord correct : « Des pommes ... »',
@@ -740,10 +811,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Accord de l\'adjectif dans le groupe nominal',
     explanation: '« Une pomme » est féminin, « des pommes » est féminin pluriel : « rouges » prend un « s ».',
     foxTip: 'Repère le déterminant « Des » : il annonce plusieurs fruits, donc l\'adjectif de couleur doit prendre la marque du pluriel !',
+    postAnswerMnemonic: '« Des » annonce plusieurs fruits : le S se propage en chaîne, « des pommes rouges » !',
   },
   {
     id: 'fr_orth_acc_cm1_1',
     level: 'CM1',
+    notionId: 'cm1_orth_homo',
     category: 'orthographe_accords',
     type: 'multiple_choice',
     prompt: 'Complète avec on ou ont : « ... part en voyage demain matin. »',
@@ -753,10 +826,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Homophones on et ont',
     explanation: '« On » est le pronom sujet (on peut remplacer par « il » : « Il part en voyage »).',
     foxTip: 'Si tu peux remplacer par "Il", c\'est le pronom ON !',
+    postAnswerMnemonic: 'Test express : « Il part » marche → c\'est le pronom « on » sans T !',
   },
   {
     id: 'fr_orth_acc_cm2_1',
     level: 'CM2',
+    notionId: 'cm2_orth_accords_gn_attr',
     category: 'orthographe_accords',
     type: 'multiple_choice',
     prompt: 'Accorde correctement : « Ces histoires sont très ... (amusant) »',
@@ -766,11 +841,13 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Accord de l\'adjectif attribut au féminin pluriel',
     explanation: 'Le sujet est « Ces histoires » (féminin pluriel). L\'adjectif attribut s\'accorde en genre et en nombre : « amusantes » (e-s).',
     foxTip: 'Histoires est féminin pluriel : on ajoute un E pour le féminin et un S pour le pluriel !',
+    postAnswerMnemonic: '« Une histoire » = fille (+e), « ces » = plusieurs (+s) : double valise « -es » → amusantes !',
   },
 
   // QUESTIONS SUPPLÉMENTAIRES D'ENTRAÎNEMENT CIBLÉ
   {
     id: 'fr_conj_pres_venir_ce1_1',
+    notionId: 'ce1_fr_present_er',
     level: 'CE1',
     category: 'conjugaison_present_general',
     type: 'multiple_choice',
@@ -785,6 +862,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_conj_pres_pouvoir_ce2_1',
     level: 'CE2',
+    notionId: 'ce2_fr_present',
     category: 'conjugaison_present_general',
     type: 'multiple_choice',
     prompt: 'Complète : « Nous ... escalader cette colline. (pouvoir) »',
@@ -794,10 +872,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Verbe pouvoir au présent avec « nous »',
     explanation: 'Au présent, avec « nous », la terminaison est « -ons » : « nous pouvons ».',
     foxTip: 'Avec le pronom « Nous » au présent, la terminaison régulière s\'entend clairement en « -ons » !',
+    postAnswerMnemonic: 'En équipe avec « nous », le verbe chante la même finale douce : « nous pouvons » !',
   },
   {
     id: 'fr_conj_pres_voir_cm1_1',
     level: 'CM1',
+    notionId: 'cm1_fr_conj',
     category: 'conjugaison_present_general',
     type: 'multiple_choice',
     prompt: 'Complète : « Du sommet, vous ... tout le village. (voir) »',
@@ -810,6 +890,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   },
   {
     id: 'fr_orth_homo_ce1_1',
+    notionId: 'ce1_orth_homo_a_et',
     level: 'CE1',
     category: 'orthographe_accords',
     type: 'multiple_choice',
@@ -824,6 +905,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_orth_homo_ce2_1',
     level: 'CE2',
+    notionId: 'ce2_orth_homo_base',
     category: 'orthographe_accords',
     type: 'multiple_choice',
     prompt: 'Complète : « Nathan ... son ami préparent leur sac. (et / est) »',
@@ -837,6 +919,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_gram_svc_ce2_2',
     level: 'CE2',
+    notionId: 'ce2_fr_sujet_verbe_comp',
     category: 'grammaire_sujet_verbe_complement',
     type: 'clic_mots_grammaire',
     prompt: 'Identifie : Sujet (Bleu), Verbe (Rouge), Complément (Vert) :',
@@ -856,6 +939,7 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Repérer sujet, verbe et COD',
     explanation: '« Le soleil » est le sujet (Bleu). « chauffe » est le verbe (Rouge). « la plage » est le COD (Vert).',
     foxTip: 'Qui est-ce qui chauffe ? Le soleil (Bleu) ! Que chauffe-t-il ? La plage (Vert) !',
+    postAnswerMnemonic: 'Pilote lumineux = ciel (Bleu), geste = feu (Rouge), cible réchauffée = herbe (Vert) !',
   },
 
   // ==========================================
@@ -863,6 +947,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   // ==========================================
   {
     id: 'fr_conj_pres_2g_ce1_1',
+    notionId: 'ce1_fr_present_er',
     level: 'CE1',
     category: 'conjugaison_present_general',
     type: 'multiple_choice',
@@ -877,6 +962,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_conj_pres_2g_ce2_1',
     level: 'CE2',
+    notionId: 'ce2_fr_present',
     category: 'conjugaison_present_general',
     type: 'multiple_choice',
     prompt: 'Complète : « Les plantes ... vite au printemps. (grandir) »',
@@ -890,6 +976,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_conj_pres_cm1_3',
     level: 'CM1',
+    notionId: 'cm1_fr_conj',
     category: 'conjugaison_present_general',
     type: 'multiple_choice',
     prompt: 'Complète : « Vous ... toujours de bonnes histoires. (choisir) »',
@@ -903,6 +990,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_conj_pres_cm2_2',
     level: 'CM2',
+    notionId: 'cm2_fr_present_futur',
     category: 'conjugaison_present_general',
     type: 'multiple_choice',
     prompt: 'Complète : « Ces deux équipes ... la victoire. (pouvoir) »',
@@ -915,6 +1003,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   },
   {
     id: 'fr_conj_imp_ce1_2',
+    notionId: 'ce1_fr_futur_imparfait_init',
     level: 'CE1',
     category: 'conjugaison_imparfait',
     type: 'multiple_choice',
@@ -925,10 +1014,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Imparfait avec « tu »',
     explanation: 'À l\'imparfait, la terminaison avec « tu » est toujours « -ais » : tu habitais.',
     foxTip: 'À l\'imparfait, "tu" garde son S : -ais !',
+    postAnswerMnemonic: 'Avec « tu » autrefois, le S reste fidèle en queue de wagon : tu habitais !',
   },
   {
     id: 'fr_conj_imp_ce2_3',
     level: 'CE2',
+    notionId: 'ce2_fr_etre_avoir_futur_imp',
     category: 'conjugaison_imparfait',
     type: 'multiple_choice',
     prompt: 'À l\'imparfait : « Les chevaliers ... très courageux. (être) »',
@@ -942,6 +1033,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_conj_imp_cm1_2',
     level: 'CM1',
+    notionId: 'cm1_fr_imp',
     category: 'conjugaison_imparfait',
     type: 'multiple_choice',
     prompt: 'À l\'imparfait : « Nous ... des crêpes tous les dimanches. (manger) »',
@@ -955,6 +1047,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_conj_imp_cm2_2',
     level: 'CM2',
+    notionId: 'cm2_fr_imparfait',
     category: 'conjugaison_imparfait',
     type: 'multiple_choice',
     prompt: 'À l\'imparfait : « Vous ... de joie en voyant le renard ! (crier) »',
@@ -964,10 +1057,11 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Verbes en -ier à l\'imparfait (-iiez)',
     explanation: 'Le radical est « cri- » et la terminaison de l\'imparfait avec vous est « -iez ». Collés ensemble, cela donne deux « i » : « vous criiez » !',
     foxTip: 'Décompose le radical du verbe (« cri- ») et la terminaison de l\'imparfait avec « Vous » (« -iez ») : colle les deux morceaux !',
-    postAnswerMnemonic: 'Un « i » du radical (cri-) + un « i » de l\'imparfait (-iez) = deux i : vous criiez !',
+    postAnswerMnemonic: 'Verbes en « -ier » avec nous/vous = double « i » obligatoire : cri- + -iez → vous criiez !',
   },
   {
     id: 'fr_conj_pres_etrav_ce1_6',
+    notionId: 'ce1_fr_etre_avoir_present',
     level: 'CE1',
     category: 'conjugaison_present_etre_avoir',
     type: 'multiple_choice',
@@ -982,6 +1076,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_conj_pres_etrav_ce2_6',
     level: 'CE2',
+    notionId: 'ce2_fr_etre_avoir_present',
     category: 'conjugaison_present_etre_avoir',
     type: 'multiple_choice',
     prompt: 'Complète : « Mes parents ... une voiture électrique. »',
@@ -995,6 +1090,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_gram_ordre_ce2_2',
     level: 'CE2',
+    notionId: 'ce2_fr_types_phrases',
     category: 'grammaire_ordre_phrase',
     type: 'reorder_sentence',
     prompt: 'Remets les mots dans l\'ordre pour fabriquer une phrase :',
@@ -1008,6 +1104,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_gram_ordre_cm1_2',
     level: 'CM1',
+    notionId: 'cm1_fr_synt',
     category: 'grammaire_ordre_phrase',
     type: 'reorder_sentence',
     prompt: 'Reconstitue cette phrase correctement :',
@@ -1020,6 +1117,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   },
   {
     id: 'fr_gram_svc_ce1_3',
+    notionId: 'ce1_fr_sujet_verbe',
     level: 'CE1',
     category: 'grammaire_sujet_verbe_complement',
     type: 'clic_mots_grammaire',
@@ -1040,10 +1138,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Identifier sujet, verbe et complément',
     explanation: '« Ma sœur » = Sujet (Bleu), « lit » = Verbe (Rouge), « une bande dessinée » = Complément (Vert).',
     foxTip: 'Qui lit ? Ma sœur (Sujet). Que lit-elle ? Une bande dessinée (Complément) !',
+    postAnswerMnemonic: 'Lectrice en tête = ciel (Bleu), geste = flamme (Rouge), album ouvert = prairie (Vert) !',
   },
   {
     id: 'fr_gram_svc_cm1_2',
     level: 'CM1',
+    notionId: 'cm1_fr_svc',
     category: 'grammaire_sujet_verbe_complement',
     type: 'clic_mots_grammaire',
     prompt: 'Identifie le Sujet (Bleu), le Verbe (Rouge) et les Compléments (Vert) :',
@@ -1064,9 +1164,11 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Identifier le groupe sujet au pluriel',
     explanation: '« Les petits écureuils » = Groupe Sujet (Bleu), « ramassent » = Verbe (Rouge), « des noisettes » = COD (Vert).',
     foxTip: 'Tout le groupe "Les petits écureuils" fait l\'action de ramasser !',
+    postAnswerMnemonic: 'Tout le groupe nominal « Les petits écureuils » (déterminant + adjectif + nom) commande « ramassent » !',
   },
   {
     id: 'fr_lex_syn_ce1_3',
+    notionId: 'ce1_fr_synonymes_contraires',
     level: 'CE1',
     category: 'lexique_synonymes',
     type: 'multiple_choice',
@@ -1081,6 +1183,7 @@ export const FRENCH_QUESTIONS: Question[] = [
   {
     id: 'fr_lex_syn_ce2_2',
     level: 'CE2',
+    notionId: 'ce2_fr_synonymes_familles',
     category: 'lexique_synonymes',
     type: 'multiple_choice',
     prompt: 'Quel est le contraire (antonyme) du mot « silencieux » ?',
@@ -1090,10 +1193,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Les contraires (antonymes)',
     explanation: 'Le contraire d\'un endroit silencieux (où il n\'y a aucun bruit) est un endroit bruyant.',
     foxTip: 'Cherche le mot qui veut dire tout l\'inverse !',
+    postAnswerMnemonic: 'Chut, zéro son vs gros vacarme : « bruyant » appartient à la famille du vacarme sonore !',
   },
   {
     id: 'fr_lex_syn_cm1_2',
     level: 'CM1',
+    notionId: 'cm1_fr_lex',
     category: 'lexique_synonymes',
     type: 'multiple_choice',
     prompt: 'Dans « Ce film est captivant », quel est le synonyme de « captivant » ?',
@@ -1103,10 +1208,12 @@ export const FRENCH_QUESTIONS: Question[] = [
     ruleTitle: 'Enrichir son vocabulaire',
     explanation: 'Un film captivant retient toute notre attention : il est passionnant !',
     foxTip: 'Un film qui captive retient toute ton attention du début à la fin : élimine les adjectifs négatifs ou opposés.',
+    postAnswerMnemonic: '« Captivant » vient de « capturer » : l\'histoire attrape ton esprit, elle est « passionnante » !',
   },
   {
     id: 'fr_lex_syn_cm2_2',
     level: 'CM2',
+    notionId: 'cm2_fr_lexique',
     category: 'lexique_synonymes',
     type: 'multiple_choice',
     prompt: 'Quel est le contraire du mot « généreux » ?',

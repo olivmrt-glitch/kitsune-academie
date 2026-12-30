@@ -1,0 +1,1050 @@
+import { LessonSheet } from '../cycleLessonSheets';
+
+/**
+ * 34 Micro-Fiches Mémo dédiées exclusivement au CE2 (8–9 ans, Cycle 2).
+ * Standards Lot 4B-2 :
+ * - 1 micro-fiche = 1 micro-notion exacte (`notionIds: ['ce2_...']`)
+ * - Corps élève strictement calibré entre 50 et 85 mots, phrases courtes (≤ 12 mots en moyenne)
+ * - 2 étapes courtes dans `methodSteps` pour un affichage zéro-scroll dans le gabarit 3 blocs Cycle 2
+ * - Séparation stricte CE1 / CE2 (`levels: ['CE2']`)
+ */
+export const CE2_LESSON_SHEETS: LessonSheet[] = [
+  // =========================================================================
+  // 1. ORTHOGRAPHE & DICTÉE CE2 (7 fiches)
+  // =========================================================================
+  {
+    id: 'ce2_orth_accords_gn',
+    title: 'Accords nom et adjectif dans le GN',
+    subtitle: 'Accorder en genre (féminin -e/-euse) et en nombre (pluriel -s)',
+    subjectGroup: 'Orthographe',
+    icon: '🏷️',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_orth_accords_gn'],
+    legacyIds: ['c2_orth_accords_gn'],
+    competenceCodes: ['C2-CE2-FR-ORTH'],
+    categories: ['orthographe_accords'],
+    orthoSubTypes: ['accords_gn'],
+    referentielSource: 'Éduscol — Orthographe CE2 (Chaîne d’accords dans le GN)',
+    readingSeconds: 20,
+    keyRule:
+      'Dans le groupe nominal, le déterminant commande : le nom et l’adjectif prennent le même genre et le même nombre.',
+    methodSteps: [
+      'Repère le déterminant : féminin (une/la) ou pluriel (les/des/deux).',
+      'Ajoute -e ou -euse au féminin, puis -s au pluriel.',
+    ],
+    workedExample: {
+      situation: 'Un renard rusé → Des renards ... / Une lionne ... (courageux)',
+      resolution: 'Des renards rusés. Une lionne courageuse.',
+    },
+    trap: {
+      wrong: 'Écrire *des grande maisons verte.',
+      right: 'Accorde chaque mot : des grandes maisons vertes !',
+    },
+    mnemonic: 'Le déterminant est le chef d’orchestre du groupe nominal !',
+  },
+  {
+    id: 'ce2_orth_pluriels_particuliers',
+    title: 'Pluriels particuliers (-al, -eu, -au, -eau, -ou, -ail)',
+    subtitle: 'Maîtriser les pluriels en -aux, -x et les exceptions en -s',
+    subjectGroup: 'Orthographe',
+    icon: '✨',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_orth_pluriels_particuliers'],
+    competenceCodes: ['C2-CE2-FR-ORTH'],
+    categories: ['orthographe_accords'],
+    orthoSubTypes: ['accords_gn'],
+    referentielSource: 'Éduscol — Orthographe CE2 (Pluriels particuliers)',
+    readingSeconds: 20,
+    keyRule:
+      'Les noms en -al font -aux. Ceux en -eu, -au, -eau prennent -x. Les noms en -ou et -ail prennent -s.',
+    methodSteps: [
+      'Vérifie la fin du nom : -al → -aux, -eu/-eau → -x.',
+      'Retiens les 7 -ou en -x : bijou, caillou, chou, genou, hibou, joujou, pou.',
+    ],
+    workedExample: {
+      situation: 'Un cheveu, un cheval, un rail → Des ...',
+      resolution: 'Des cheveux, des chevaux, des rails.',
+    },
+    trap: {
+      wrong: 'Écrire *des cheveus ou *des cloux.',
+      right: 'Écris : des cheveux et des clous !',
+    },
+    mnemonic: 'Viens mon chou, mon bijou, sur mes genoux avec tes joujoux !',
+  },
+  {
+    id: 'ce2_orth_homo_base',
+    title: 'Homophones : a/à, et/est, son/sont, on/ont',
+    subtitle: 'Choisir le bon homophone grâce au test de remplacement',
+    subjectGroup: 'Orthographe',
+    icon: '🔀',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_orth_homo_base'],
+    legacyIds: ['c2_orth_homophones'],
+    competenceCodes: ['C2-CE2-FR-ORTH'],
+    categories: ['orthographe_accords'],
+    orthoSubTypes: ['homophones'],
+    referentielSource: 'Éduscol — Orthographe CE2 (Homophones grammaticaux)',
+    readingSeconds: 20,
+    keyRule:
+      'a, est, sont et ont sont des verbes : remplace-les par avait, était, étaient ou avaient.',
+    methodSteps: [
+      'Teste à l’imparfait : si « avait / était / avaient / étaient » marche, c’est le verbe.',
+      'Sinon, écris à, et (et puis), son (mon) ou on (il).',
+    ],
+    workedExample: {
+      situation: 'Les renards ... là (son/sont).',
+      resolution: 'Les renards étaient là → sont.',
+    },
+    trap: {
+      wrong: 'Écrire *Il à un vélo ou *Les élèves ont prêts.',
+      right: 'Teste : il avait (a), ils étaient (sont) !',
+    },
+    mnemonic: 'Pas d’accent sur le verbe : il a, il est, ils sont, ils ont !',
+  },
+  {
+    id: 'ce2_orth_homo_avance',
+    title: 'Homophones : ou/où, ce/se, la/là, mes/mais',
+    subtitle: 'Distinguer les homophones avancés par un remplacement simple',
+    subjectGroup: 'Orthographe',
+    icon: '🧭',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_orth_homo_avance'],
+    competenceCodes: ['C2-CE2-FR-ORTH'],
+    categories: ['orthographe_accords'],
+    orthoSubTypes: ['homophones'],
+    referentielSource: 'Éduscol — Orthographe CE2 (Homophones ou/où, ce/se, mes/mais)',
+    readingSeconds: 20,
+    keyRule:
+      'où et là indiquent un lieu. se est devant un verbe. mes est devant un nom pluriel.',
+    methodSteps: [
+      'Remplace ou par « ou bien », ce par « cet », mes par « tes ».',
+      'Utilise mais pour opposer (« pourtant ») et se devant un verbe pronominal.',
+    ],
+    workedExample: {
+      situation: 'La forêt ... il ... promène (ou/où, ce/se).',
+      resolution: 'La forêt où (lieu) il se promène (verbe).',
+    },
+    trap: {
+      wrong: 'Écrire *J’ai perdu mais clés.',
+      right: 'On peut dire « tes clés » → mes clés !',
+    },
+    mnemonic: 'L’accent sur où et là est une petite flèche qui montre le lieu !',
+  },
+  {
+    id: 'ce2_orth_sons_graphies',
+    title: 'Graphies pièges et lettres muettes',
+    subtitle: 'Règle m devant m/b/p, c/ç, g/gu, s/ss et lettre finale muette',
+    subjectGroup: 'Orthographe',
+    icon: '🔤',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_orth_sons_graphies'],
+    competenceCodes: ['C2-CE2-FR-ORTH'],
+    categories: ['orthographe_accords'],
+    orthoSubTypes: ['general'],
+    referentielSource: 'Éduscol — Orthographe CE2 (Correspondances graphèmes-phonèmes)',
+    readingSeconds: 20,
+    keyRule:
+      'Devant m, b, p, on écrit m (chambre). On met ç devant a, o, u (garçon) et ss entre deux voyelles.',
+    methodSteps: [
+      'Vérifie la lettre suivante : m devant m/b/p, ç devant a/o/u, gu devant e/i.',
+      'Pour trouver une lettre finale muette, cherche un mot de la même famille.',
+    ],
+    workedExample: {
+      situation: 'Un cha... → famille ? / Un gar...on ?',
+      resolution: 'Chatte → un chat. Devant o → un garçon.',
+    },
+    trap: {
+      wrong: 'Écrire *chanbre ou *un garcon.',
+      right: 'Écris : chambre (m devant b) et garçon (ç devant o) !',
+    },
+    mnemonic: 'M devant M, B, P : Ma Belle Pomme !',
+  },
+  {
+    id: 'ce2_orth_invariables_inf',
+    title: 'Mots invariables et -er / -é / -ez',
+    subtitle: 'Écrire les mots invariables et distinguer infinitif et participe',
+    subjectGroup: 'Orthographe',
+    icon: '💎',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_orth_invariables_inf'],
+    competenceCodes: ['C2-CE2-FR-ORTH'],
+    categories: ['orthographe_accords'],
+    orthoSubTypes: ['infinitif_participe', 'mots_invariables'],
+    referentielSource: 'Éduscol — Orthographe CE2 (Infinitif -er, participe -é, mots invariables)',
+    readingSeconds: 20,
+    keyRule:
+      'Un mot invariable ne change jamais (beaucoup, aujourd’hui, ensuite). Pour choisir -er ou -é, remplace par vendre ou vendu.',
+    methodSteps: [
+      'Si « vendre » fonctionne, écris -er. Si « vendu » fonctionne, écris -é.',
+      'Avec le sujet « vous », le verbe prend -ez.',
+    ],
+    workedExample: {
+      situation: 'Il aime jouer. / Il a terminé.',
+      resolution: 'Il aime vendre (-er). Il a vendu (-é).',
+    },
+    trap: {
+      wrong: 'Écrire *Il adore joué ou *Il a terminer.',
+      right: 'Teste avec vendre / vendu : adore jouer, a terminé !',
+    },
+    mnemonic: 'Vendre = -er, Vendu = -é, Vous = -ez !',
+  },
+  {
+    id: 'ce2_orth_dictee',
+    title: 'Méthode Dictée CE2',
+    subtitle: 'Réussir ses dictées de mots et de phrases (Dubois-Buyse CE2)',
+    subjectGroup: 'Orthographe',
+    icon: '🎧',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_orth_dictee'],
+    legacyIds: ['c2_orth_dictee'],
+    competenceCodes: ['C2-CE2-FR-DICM', 'C2-CE2-FR-DICP'],
+    categories: ['orthographe_dictee', 'orthographe_dictee_phrases'],
+    referentielSource: 'Éduscol / Dubois-Buyse — Dictée CE2',
+    readingSeconds: 20,
+    keyRule:
+      'Une dictée réussie se relit en trois contrôles : la phrase, les groupes nominaux et les verbes.',
+    methodSteps: [
+      'Écoute toute la phrase, écris en articulant chaque syllabe dans ta tête.',
+      'Relis : majuscule, point, accords pluriels (-s/-x) et verbes avec leur sujet (-ent).',
+    ],
+    workedExample: {
+      situation: '« Les oiseaux chantent dans le grand parc. »',
+      resolution: 'Majuscule L, pluriel -x (oiseaux), verbe -ent (chantent), point final.',
+    },
+    trap: {
+      wrong: 'Mettre un -s au verbe pluriel (*ils chantes).',
+      right: 'Un nom pluriel prend -s/-x, un verbe avec ils/elles prend -ent !',
+    },
+    mnemonic: 'Relecture 3 étoiles : Phrase, Noms, Verbes !',
+  },
+
+  // =========================================================================
+  // 2. CONJUGAISON CE2 (5 fiches)
+  // =========================================================================
+  {
+    id: 'ce2_fr_etre_avoir_present',
+    title: 'Être et Avoir au présent',
+    subtitle: 'Connaître par cœur les 6 personnes au présent',
+    subjectGroup: 'Français',
+    icon: '📖',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_fr_etre_avoir_present'],
+    legacyIds: ['c2_fr_etre_avoir'],
+    competenceCodes: ['C2-CE2-FR-ETRAV'],
+    categories: ['conjugaison_present_etre_avoir'],
+    referentielSource: 'Éduscol — Conjugaison CE2 (Être et Avoir au présent)',
+    readingSeconds: 20,
+    keyRule:
+      'Être : je suis, tu es, il est, nous sommes, vous êtes, ils sont. Avoir : j’ai, tu as, il a, nous avons, vous avez, ils ont.',
+    methodSteps: [
+      'Remplace le sujet par un pronom (ex. lui et moi = nous).',
+      'Choisis la bonne forme de être ou avoir au présent.',
+    ],
+    workedExample: {
+      situation: 'Les enfants ... prêts.',
+      resolution: 'Ils sont prêts.',
+    },
+    trap: {
+      wrong: 'Écrire *tu a ou confondre sont et ont.',
+      right: 'Tu garde -s : tu es, tu as ; ils sont, ils ont !',
+    },
+    mnemonic: 'Tu promène toujours son S : tu es, tu as !',
+  },
+  {
+    id: 'ce2_fr_etre_avoir_futur_imp',
+    title: 'Être et Avoir au futur et à l’imparfait',
+    subtitle: 'Maîtriser ser-/aur- au futur et ét-/av- à l’imparfait',
+    subjectGroup: 'Français',
+    icon: '🕰️',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_fr_etre_avoir_futur_imp'],
+    legacyIds: ['c2_fr_futur_imparfait'],
+    competenceCodes: ['C2-CE2-FR-ETRAV', 'C2-CE2-FR-IMP'],
+    categories: ['conjugaison_present_etre_avoir', 'conjugaison_imparfait'],
+    referentielSource: 'Éduscol — Conjugaison CE2 (Être et Avoir : futur et imparfait)',
+    readingSeconds: 20,
+    keyRule:
+      'Au futur : radical ser- (je serai) et aur- (nous aurons). À l’imparfait : radical ét- (vous étiez) et av- (ils avaient).',
+    methodSteps: [
+      'Repère le temps : demain = futur (ser-/aur-), autrefois = imparfait (ét-/av-).',
+      'Ajoute la terminaison du futur (-ai, -ons...) ou de l’imparfait (-ais, -iez, -aient).',
+    ],
+    workedExample: {
+      situation: 'Demain, je ... là. / Hier, ils ... un chien.',
+      resolution: 'Je serai là. Ils avaient un chien.',
+    },
+    trap: {
+      wrong: 'Écrire *j’étai ou *nous serions pour le futur.',
+      right: 'Futur : nous serons, nous aurons. Imparfait : j’étais, ils avaient !',
+    },
+    mnemonic: 'Futur = SER- / AUR- ; Imparfait = ÉT- / AV- !',
+  },
+  {
+    id: 'ce2_fr_present',
+    title: 'Le présent (1er, 2e groupe et irréguliers)',
+    subtitle: 'Conjuguer -er, -ir (-issons) et aller, faire, dire, prendre, pouvoir',
+    subjectGroup: 'Français',
+    icon: '✍️',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_fr_present'],
+    legacyIds: ['c2_fr_present'],
+    competenceCodes: ['C2-CE2-FR-CONJ'],
+    categories: ['conjugaison_present_general'],
+    referentielSource: 'Éduscol — Conjugaison CE2 (Présent de l’indicatif)',
+    readingSeconds: 20,
+    keyRule:
+      'En -er : -e, -es, -e, -ons, -ez, -ent. En -ir (2e groupe) : -is, -is, -it, -issons, -issez, -issent.',
+    methodSteps: [
+      'Repère le pronom sujet et le groupe du verbe.',
+      'Retiens les irréguliers clés : vous allez, vous dites, vous faites, ils prennent, nous pouvons.',
+    ],
+    workedExample: {
+      situation: 'Les plantes ... (grandir) / Vous ... (dire).',
+      resolution: 'Les plantes grandissent. Vous dites.',
+    },
+    trap: {
+      wrong: 'Écrire *vous disez ou *les plantes grandient.',
+      right: 'Écris : vous dites, vous faites, les plantes grandissent !',
+    },
+    mnemonic: 'Avec vous : vous dites et vous faites sont les deux rebelles !',
+  },
+  {
+    id: 'ce2_fr_futur',
+    title: 'Le futur simple',
+    subtitle: 'Former le futur avec l’infinitif + -ai, -as, -a, -ons, -ez, -ont',
+    subjectGroup: 'Français',
+    icon: '🚀',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_fr_futur'],
+    competenceCodes: ['C2-CE2-FR-CONJ'],
+    categories: ['conjugaison_present_general'],
+    referentielSource: 'Éduscol — Conjugaison CE2 (Futur simple)',
+    readingSeconds: 20,
+    keyRule:
+      'Le futur simple a toujours un R avant la terminaison : -rai, -ras, -ra, -rons, -rez, -ront.',
+    methodSteps: [
+      'Pour un verbe en -er, garde tout l’infinitif (je chanterai).',
+      'Retiens les radicaux usuels : ir- (aller), fer- (faire), viendr- (venir), verr- (voir).',
+    ],
+    workedExample: {
+      situation: 'L’été prochain, mes cousins ... (venir).',
+      resolution: 'Mes cousins viendront (-ont avec ils).',
+    },
+    trap: {
+      wrong: 'Oublier le -e muet des verbes en -er (*je jouai au lieu de je jouerai).',
+      right: 'Au futur, on entend toujours le R : je jouerai, ils viendront !',
+    },
+    mnemonic: 'Au futur, le R roule toujours devant la terminaison !',
+  },
+  {
+    id: 'ce2_fr_imparfait',
+    title: 'L’imparfait et les verbes en -ger',
+    subtitle: 'Terminaisons -ais, -ais, -ait, -ions, -iez, -aient et règle -ge-',
+    subjectGroup: 'Français',
+    icon: '⏳',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_fr_imparfait'],
+    competenceCodes: ['C2-CE2-FR-IMP'],
+    categories: ['conjugaison_imparfait'],
+    referentielSource: 'Éduscol — Conjugaison CE2 (Imparfait et verbes en -ger)',
+    readingSeconds: 20,
+    keyRule:
+      'À l’imparfait, tous les verbes prennent : -ais, -ais, -ait, -ions, -iez, -aient.',
+    methodSteps: [
+      'Prends le radical de « nous » au présent (nous prenons → nous prenions).',
+      'Pour les verbes en -ger, garde le « e » devant a : ils protégeaient.',
+    ],
+    workedExample: {
+      situation: 'Les chevaliers ... (protéger) / Nous ... (prendre).',
+      resolution: 'Ils protégeaient. Nous prenions.',
+    },
+    trap: {
+      wrong: 'Écrire *ils protègait ou oublier le e (*protégaient).',
+      right: 'Garde le e devant a pour le son [j] : ils protégeaient !',
+    },
+    mnemonic: 'Manger, nager, protéger gardent leur E devant A à l’imparfait !',
+  },
+
+  // =========================================================================
+  // 3. GRAMMAIRE & LEXIQUE CE2 (5 fiches)
+  // =========================================================================
+  {
+    id: 'ce2_fr_types_phrases',
+    title: 'Les types de phrases et la ponctuation',
+    subtitle: 'Déclarative, interrogative, exclamative et injonctive',
+    subjectGroup: 'Français',
+    icon: '🧩',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_fr_types_phrases'],
+    legacyIds: ['c2_fr_phrase_syntaxe'],
+    competenceCodes: ['C2-CE2-FR-SYNT'],
+    categories: ['grammaire_ordre_phrase'],
+    referentielSource: 'Éduscol — Grammaire CE2 (Types de phrases)',
+    readingSeconds: 20,
+    keyRule:
+      'Une phrase commence par une majuscule et finit par un point : . (déclarative), ? (interrogative), ! (exclamative).',
+    methodSteps: [
+      'Regarde le point final et le sens : raconte (.), questionne (?), s’étonne (!).',
+      'Une phrase injonctive donne un ordre ou un conseil (ex. Range ta chambre !).',
+    ],
+    workedExample: {
+      situation: '« Ferme la porte ! » / « Est-ce que tu viens ? »',
+      resolution: 'Injonctive (ordre) / Interrogative (question).',
+    },
+    trap: {
+      wrong: 'Confondre une phrase exclamative et un ordre.',
+      right: 'Si la phrase commande une action, elle est injonctive !',
+    },
+    mnemonic: '. raconte, ? questionne, ! s’étonne, ordre = injonctive !',
+  },
+  {
+    id: 'ce2_fr_negation',
+    title: 'La forme négative',
+    subtitle: 'Encadrer le verbe avec ne…pas, ne…plus, ne…jamais',
+    subjectGroup: 'Français',
+    icon: '🚫',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_fr_negation'],
+    competenceCodes: ['C2-CE2-FR-SYNT'],
+    categories: ['grammaire_ordre_phrase'],
+    referentielSource: 'Éduscol — Grammaire CE2 (Forme affirmative et négative)',
+    readingSeconds: 20,
+    keyRule:
+      'Pour dire le contraire (forme négative), on encadre le verbe avec deux petits mots : ne…pas, ne…plus ou ne…jamais.',
+    methodSteps: [
+      'Trouve le verbe conjugué et place ne (ou n’ devant voyelle) juste avant lui.',
+      'Transforme « toujours » en « ne…jamais » et « encore » en « ne…plus ».',
+    ],
+    workedExample: {
+      situation: 'Elle joue toujours au tennis.',
+      resolution: 'Elle ne joue jamais au tennis.',
+    },
+    trap: {
+      wrong: 'Oublier le « ne » comme à l’oral (*Elle joue pas).',
+      right: 'À l’écrit, mets toujours les deux lunettes : ne + verbe + pas !',
+    },
+    mnemonic: 'Ne…pas, ne…jamais : les deux lunettes encadrent le verbe !',
+  },
+  {
+    id: 'ce2_fr_sujet_verbe_comp',
+    title: 'Sujet, verbe et compléments',
+    subtitle: 'Repérer le groupe sujet, le verbe et le complément dans la phrase',
+    subjectGroup: 'Français',
+    icon: '🎯',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_fr_sujet_verbe_comp'],
+    legacyIds: ['c2_fr_sujet_verbe'],
+    competenceCodes: ['C2-CE2-FR-SVC'],
+    categories: ['grammaire_sujet_verbe_complement'],
+    referentielSource: 'Éduscol — Grammaire CE2 (Sujet, verbe, compléments)',
+    readingSeconds: 20,
+    keyRule:
+      'Le verbe dit l’action. Le sujet fait l’action. Le complément précise quoi, où ou quand.',
+    methodSteps: [
+      'Trouve le verbe avec « ne…pas », puis pose « Qui est-ce qui… ? » pour le sujet.',
+      'Un complément de temps (Chaque matin) peut être en début de phrase.',
+    ],
+    workedExample: {
+      situation: 'Les nuages gris annoncent la pluie.',
+      resolution: 'Sujet : Les nuages gris. Verbe : annoncent. Complément : la pluie.',
+    },
+    trap: {
+      wrong: 'Prendre un complément de début pour le sujet.',
+      right: 'Le sujet répond à « Qui est-ce qui + verbe ? » !',
+    },
+    mnemonic: 'Verbe rouge, Sujet bleu (qui ?), Complément vert !',
+  },
+  {
+    id: 'ce2_fr_synonymes_familles',
+    title: 'Synonymes, contraires et familles de mots',
+    subtitle: 'Enrichir son vocabulaire avec préfixes et radicaux communs',
+    subjectGroup: 'Français',
+    icon: '📚',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_fr_synonymes_familles'],
+    legacyIds: ['c2_fr_lexique'],
+    competenceCodes: ['C2-CE2-FR-LEX'],
+    categories: ['lexique_synonymes'],
+    referentielSource: 'Éduscol — Lexique CE2 (Synonymes, antonymes, familles)',
+    readingSeconds: 20,
+    keyRule:
+      'Les synonymes ont un sens proche (immense / géant). Les contraires s’opposent souvent grâce à un préfixe (in-, im-, dé-).',
+    methodSteps: [
+      'Pour une famille de mots, vérifie le radical ET le lien de sens (dent / dentiste).',
+      'Devant m, b, p, le préfixe contraire in- devient im- (impossible).',
+    ],
+    workedExample: {
+      situation: 'Contraire de possible ? / Famille de terre ?',
+      resolution: 'Impossible (im- devant p). Terrestre, terrain (pas terrible !).',
+    },
+    trap: {
+      wrong: 'Mettre un intrus qui se ressemble sans lien de sens (terre / terrible).',
+      right: 'Même famille = même radical + même idée !',
+    },
+    mnemonic: 'Synonyme = Sens proche ; Famille = Radical + Sens !',
+  },
+  {
+    id: 'ce2_fr_dictionnaire_sens',
+    title: 'Dictionnaire, mots repères et sens des mots',
+    subtitle: 'Se repérer par ordre alphabétique, polysémie et champ lexical',
+    subjectGroup: 'Français',
+    icon: '🔎',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_fr_dictionnaire_sens'],
+    competenceCodes: ['C2-CE2-FR-LEX'],
+    categories: ['lexique_synonymes'],
+    referentielSource: 'Éduscol — Lexique CE2 (Dictionnaire, polysémie, champ lexical)',
+    readingSeconds: 20,
+    keyRule:
+      'Les mots repères encadrent les mots classés par ordre alphabétique. Un mot peut avoir plusieurs sens.',
+    methodSteps: [
+      'Compare lettre par lettre entre les deux mots repères.',
+      'Lis toute la phrase pour choisir le bon sens (glace = miroir ou dessert).',
+    ],
+    workedExample: {
+      situation: 'Entre « canal » et « carotte » : canard ou carte ?',
+      resolution: 'Canard (c-a-n-a-r vient avant c-a-r).',
+    },
+    trap: {
+      wrong: 'Ne regarder que la première lettre.',
+      right: 'Compare la 2e, la 3e, puis la 4e lettre !',
+    },
+    mnemonic: 'Champ lexical = mots qui parlent du même thème !',
+  },
+
+  // =========================================================================
+  // 4. MATHÉMATIQUES CE2 (10 fiches)
+  // =========================================================================
+  {
+    id: 'ce2_ma_numeration_10000',
+    title: 'Les nombres jusqu’à 10 000',
+    subtitle: 'Milliers, centaines, dizaines, unités et nombre de dizaines',
+    subjectGroup: 'Mathématiques',
+    icon: '🔢',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_ma_numeration_10000'],
+    legacyIds: ['c2_ma_numeration_mental'],
+    competenceCodes: ['C2-CE2-MA-CALC'],
+    categories: ['maths_calcul_mental'],
+    referentielSource: 'Éduscol — Nombres et calculs CE2 (Nombres jusqu’à 10 000)',
+    readingSeconds: 20,
+    keyRule:
+      '1 millier = 10 centaines = 100 dizaines = 1 000 unités. Un rang vide s’écrit 0.',
+    methodSteps: [
+      'Place chaque chiffre dans le tableau : M | C | D | U.',
+      'Pour les paquets de 10 (nombre de dizaines), cache les unités.',
+    ],
+    workedExample: {
+      situation: '3 centaines + 5 unités ? / Dizaines dans 134 ?',
+      resolution: '305. Dans 134, il y a 13 dizaines.',
+    },
+    trap: {
+      wrong: 'Confondre chiffre des dizaines (3) et nombre de dizaines (13).',
+      right: 'Chiffre = 1 chiffre ; nombre de dizaines = jusqu’au rang D !',
+    },
+    mnemonic: 'Paquets de 10 : cache les unités, 134 → 13 !',
+  },
+  {
+    id: 'ce2_ma_comp100_quarts',
+    title: 'Compléments à 100, quarts et calcul malin',
+    subtitle: 'Aller à 100, doubles/moitiés et astuces +9, +19, +99, -9',
+    subjectGroup: 'Mathématiques',
+    icon: '🧠',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_ma_comp100_quarts'],
+    competenceCodes: ['C2-CE2-MA-CALC'],
+    categories: ['maths_calcul_mental'],
+    referentielSource: 'Éduscol — Calcul mental CE2 (Compléments à 100, astuces)',
+    readingSeconds: 20,
+    keyRule:
+      'Pour aller à 100, saute à la dizaine supérieure puis à 100. Quarts de 100 : 25, 50, 75.',
+    methodSteps: [
+      'Astuces : +9 = +10 -1 ; -9 = -10 +1.',
+      'Décompose dizaines et unités pour doubles et moitiés (moitié de 70 = 35).',
+    ],
+    workedExample: {
+      situation: '65 + ? = 100 / 57 + 9 = ?',
+      resolution: '65 + 35 = 100. 57 + 10 - 1 = 66.',
+    },
+    trap: {
+      wrong: 'Répondre 45 pour 65 + ? = 100.',
+      right: 'Dizaines = 9, unités = 10 : 6+3=9, 5+5=10 → 35 !',
+    },
+    mnemonic: 'Complément à 100 : 9 aux dizaines, 10 aux unités !',
+  },
+  {
+    id: 'ce2_ma_add_sub_posees',
+    title: 'Addition et soustraction posées à retenue',
+    subtitle: 'Poser en colonnes et franchir dizaines et centaines',
+    subjectGroup: 'Mathématiques',
+    icon: '➕',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_ma_add_sub_posees'],
+    legacyIds: ['c2_ma_add_sub'],
+    competenceCodes: ['C2-CE2-MA-CALC'],
+    categories: ['maths_calcul_mental'],
+    referentielSource: 'Éduscol — Calcul posé CE2 (Addition et soustraction avec retenue)',
+    readingSeconds: 20,
+    keyRule:
+      'Aligne unités sous unités, dizaines sous dizaines et commence toujours par la droite.',
+    methodSteps: [
+      'En addition, si la somme dépasse 9, reporte la retenue à gauche.',
+      'En soustraction, si le haut est trop petit, ajoute 10 en haut et reporte 1 à gauche.',
+    ],
+    workedExample: {
+      situation: '500 - 120 = ? / 320 - 30 = ?',
+      resolution: '500 - 100 - 20 = 380. 320 - 30 = 290.',
+    },
+    trap: {
+      wrong: 'Inverser les chiffres (faire 8 - 3 au lieu de 13 - 8).',
+      right: 'On soustrait toujours le bas du haut !',
+    },
+    mnemonic: 'En colonne, on démarre toujours à droite par les unités !',
+  },
+  {
+    id: 'ce2_ma_tables_6_9',
+    title: 'Tables de multiplication (2 à 9) et divisions',
+    subtitle: 'Maîtriser les tables, ×10/×100 et partages exacts',
+    subjectGroup: 'Mathématiques',
+    icon: '✖️',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_ma_tables_6_9'],
+    legacyIds: ['c2_ma_multiplication'],
+    competenceCodes: ['C2-CE2-MA-MULT', 'C2-CE2-MA-CALC'],
+    categories: ['maths_multiplication', 'maths_calcul_mental'],
+    referentielSource: 'Éduscol — Multiplication et division CE2 (Tables 2 à 9)',
+    readingSeconds: 20,
+    keyRule:
+      'Les tables de 2 à 9 servent à multiplier ET à diviser : 7×6 = 42 donne 42 ÷ 7 = 6.',
+    methodSteps: [
+      '×10 ajoute un 0 ; ×100 ajoute deux 0 ; 6×30 = 6×3 puis 0.',
+      'Pour diviser (40 ÷ 5), cherche : 5 × ? = 40.',
+    ],
+    workedExample: {
+      situation: '8 × ? = 56 / 27 ÷ 3 = ?',
+      resolution: '8 × 7 = 56. 27 ÷ 3 = 9.',
+    },
+    trap: {
+      wrong: 'Confondre 7×8 (56) et 6×9 (54).',
+      right: 'Astuce : 5, 6, 7, 8 → 56 = 7 × 8 !',
+    },
+    mnemonic: '5-6-7-8 : 56 égale 7 fois 8 !',
+  },
+  {
+    id: 'ce2_ma_heure_durees',
+    title: 'Lire l’heure et calculer une durée',
+    subtitle: 'Quart, et demie, moins le quart, 1 h = 60 min',
+    subjectGroup: 'Mathématiques',
+    icon: '⏰',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_ma_heure_durees'],
+    legacyIds: ['c2_ma_heure_durees'],
+    competenceCodes: ['C2-CE2-MA-HEUR', 'C2-CE2-MA-MES'],
+    categories: ['maths_heure', 'maths_grandeurs_mesures'],
+    referentielSource: 'Éduscol — Grandeurs et mesures CE2 (Heure et durées)',
+    readingSeconds: 20,
+    keyRule:
+      '1 heure = 60 minutes. Grande aiguille : 3 = et quart (15), 6 = et demie (30), 9 = moins le quart (45).',
+    methodSteps: [
+      'Multiplie par 5 le chiffre de la grande aiguille pour les minutes.',
+      'Pour une durée, complète à l’heure pile (60 min = +1 h).',
+    ],
+    workedExample: {
+      situation: '14 h 15 + 45 min ? / 1 h 25 en min ?',
+      resolution: '15 h 00. 60 + 25 = 85 min.',
+    },
+    trap: {
+      wrong: 'Compter 100 minutes dans une heure.',
+      right: '1 heure vaut 60 minutes : 60 + 25 = 85 min !',
+    },
+    mnemonic: '1 h = 60 min : on compte de 5 en 5 !',
+  },
+  {
+    id: 'ce2_ma_longueurs',
+    title: 'Longueurs (km, m, dm, cm, mm)',
+    subtitle: 'Utiliser le tableau de conversion et les unités usuelles',
+    subjectGroup: 'Mathématiques',
+    icon: '📏',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_ma_longueurs'],
+    legacyIds: ['c2_ma_mesures_monnaie'],
+    competenceCodes: ['C2-CE2-MA-MES'],
+    categories: ['maths_grandeurs_mesures'],
+    referentielSource: 'Éduscol — Grandeurs et mesures CE2 (Longueurs)',
+    readingSeconds: 20,
+    keyRule:
+      '1 km = 1 000 m. 1 m = 10 dm = 100 cm = 1 000 mm. Ordre : km, hm, dam, m, dm, cm, mm.',
+    methodSteps: [
+      'Place le chiffre des unités dans la colonne de départ.',
+      'Ajoute des zéros jusqu’à la colonne voulue (3 km = 3 000 m).',
+    ],
+    workedExample: {
+      situation: '1 m 50 cm en cm ?',
+      resolution: '150 cm (700 cm = 7 m).',
+    },
+    trap: {
+      wrong: 'Oublier le décimètre (dm) juste à droite du mètre.',
+      right: 'À droite du mètre : dm, puis cm, puis mm !',
+    },
+    mnemonic: 'Kilo = 1 000 m ; Centi = 100 cm dans 1 m !',
+  },
+  {
+    id: 'ce2_ma_masses_contenances_monnaie',
+    title: 'Masses (kg, g), contenances (L, cL) et monnaie',
+    subtitle: 'Convertir kg/g, L/dL/cL et rendre la monnaie en euros',
+    subjectGroup: 'Mathématiques',
+    icon: '⚖️',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_ma_masses_contenances_monnaie'],
+    competenceCodes: ['C2-CE2-MA-MES'],
+    categories: ['maths_grandeurs_mesures'],
+    referentielSource: 'Éduscol — Grandeurs et mesures CE2 (Masses, contenances, monnaie)',
+    readingSeconds: 20,
+    keyRule:
+      '1 kg = 1 000 g. 1 L = 10 dL = 100 cL (demi-litre = 50 cL). 1 € = 100 centimes.',
+    methodSteps: [
+      'Convertis tout dans la même unité avant d’additionner.',
+      'Pour rendre la monnaie, complète à l’euro entier puis au billet.',
+    ],
+    workedExample: {
+      situation: '3 kg 250 g en g ? / 6 € 40 c sur 10 € ?',
+      resolution: '3 250 g. Rendu : 3 € 60 c.',
+    },
+    trap: {
+      wrong: 'Additionner 2 kg et 400 g sans convertir.',
+      right: '2 kg = 2 000 g, donc 2 000 + 400 = 2 400 g !',
+    },
+    mnemonic: 'Kilo = 1 000 g ; Litre = 100 cL ; Euro = 100 c !',
+  },
+  {
+    id: 'ce2_ma_figures_losange',
+    title: 'Polygones, cercle et milieu d’un segment',
+    subtitle: 'Carré, rectangle, losange, triangle rectangle, compas et milieu',
+    subjectGroup: 'Mathématiques',
+    icon: '📐',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_ma_figures_losange'],
+    legacyIds: ['c2_ma_geometrie'],
+    competenceCodes: ['C2-CE2-MA-GEOM'],
+    categories: ['maths_geometrie'],
+    referentielSource: 'Éduscol — Espace et géométrie CE2 (Figures planes et cercle)',
+    readingSeconds: 20,
+    keyRule:
+      'Rectangle : 4 angles droits. Losange : 4 côtés égaux sans angle droit. Triangle rectangle : 1 angle droit.',
+    methodSteps: [
+      'Le compas trace le cercle : le rayon relie le centre au bord.',
+      'Le milieu partage un segment en deux moitiés égales.',
+    ],
+    workedExample: {
+      situation: 'Segment [AB] = 14 cm → milieu I ?',
+      resolution: 'AI = 7 cm (moitié de 14).',
+    },
+    trap: {
+      wrong: 'Confondre carré et losange.',
+      right: 'Carré = 4 angles droits ; losange = pas d’angle droit !',
+    },
+    mnemonic: 'Compas pour le cercle, milieu = la moitié exacte !',
+  },
+  {
+    id: 'ce2_ma_perimetre_symetrie',
+    title: 'Périmètre, angle droit et symétrie',
+    subtitle: 'Calculer un contour, utiliser l’équerre et tracer des axes',
+    subjectGroup: 'Mathématiques',
+    icon: '🧭',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_ma_perimetre_symetrie'],
+    competenceCodes: ['C2-CE2-MA-GEOM', 'C2-CE2-MA-MES'],
+    categories: ['maths_geometrie', 'maths_grandeurs_mesures'],
+    referentielSource: 'Éduscol — Géométrie et mesures CE2 (Périmètre, équerre, symétrie)',
+    readingSeconds: 20,
+    keyRule:
+      'Le périmètre est la longueur du contour. Deux droites qui se coupent à angle droit sont perpendiculaires.',
+    methodSteps: [
+      'Additionne tous les côtés : carré = 4×côté ; rectangle = (L+l)×2.',
+      'Vérifie l’angle droit à l’équerre. Un carré a 4 axes de symétrie.',
+    ],
+    workedExample: {
+      situation: 'Carré de 5 cm ? / Rectangle 10 m sur 6 m ?',
+      resolution: 'Carré : 20 cm. Rectangle : 32 m.',
+    },
+    trap: {
+      wrong: 'N’additionner que deux côtés d’un rectangle.',
+      right: 'Fais tout le tour : (10 + 6) × 2 = 32 m !',
+    },
+    mnemonic: 'Périmètre = tout le tour de la figure !',
+  },
+  {
+    id: 'ce2_ma_solides',
+    title: 'Les solides (cube et pavé droit)',
+    subtitle: 'Compter les faces, arêtes et sommets d’un solide',
+    subjectGroup: 'Mathématiques',
+    icon: '🧊',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_ma_solides'],
+    competenceCodes: ['C2-CE2-MA-GEOM'],
+    categories: ['maths_geometrie'],
+    referentielSource: 'Éduscol — Espace et géométrie CE2 (Solides usuels)',
+    readingSeconds: 20,
+    keyRule:
+      'Un cube et un pavé droit ont chacun 6 faces, 12 arêtes et 8 sommets.',
+    methodSteps: [
+      'Le cube a 6 faces carrées ; le pavé droit a 6 faces rectangulaires.',
+      'Les sommets sont les pointes (8), les arêtes sont les bords (12).',
+    ],
+    workedExample: {
+      situation: 'Arêtes d’un cube ? / Faces d’une boîte à chaussures ?',
+      resolution: '12 arêtes. 6 faces rectangulaires.',
+    },
+    trap: {
+      wrong: 'Confondre 6 faces et 12 arêtes.',
+      right: '6 faces plates, 8 sommets pointus, 12 arêtes !',
+    },
+    mnemonic: 'Cube et pavé : 6 faces, 8 sommets, 12 arêtes !',
+  },
+
+  // =========================================================================
+  // 5. QUESTIONNER LE MONDE CE2 (3 fiches)
+  // =========================================================================
+  {
+    id: 'ce2_qlm_temps_periodes',
+    title: 'Les 5 périodes historiques et la mesure du temps',
+    subtitle: 'Frise chronologique, dates repères, siècle et calendrier',
+    subjectGroup: 'Histoire-Géo & Culture',
+    icon: '🏰',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_qlm_temps_periodes'],
+    legacyIds: ['c2_hist_temps'],
+    competenceCodes: ['C2-CE2-HG-HIST'],
+    categories: ['histoire_frise', 'savoirs_generaux'],
+    referentielSource: 'Éduscol — Questionner le temps CE2 (5 périodes et durées)',
+    readingSeconds: 20,
+    keyRule:
+      'Les 5 périodes dans l’ordre : Préhistoire, Antiquité, Moyen Âge, Temps modernes, Époque contemporaine.',
+    methodSteps: [
+      'Retiens les charnières : écriture (-3000), chute de Rome (476), découverte de l’Amérique (1492).',
+      '1 jour = 24 h, février = 28 ou 29 jours, 1 siècle = 100 ans.',
+    ],
+    workedExample: {
+      situation: 'Fin du Moyen Âge ? / Durée d’un siècle ?',
+      resolution: '1492 (Temps modernes). 100 ans.',
+    },
+    trap: {
+      wrong: 'Inverser l’Antiquité et le Moyen Âge.',
+      right: 'D’abord les Gaulois et Romains (Antiquité), puis les châteaux forts (Moyen Âge) !',
+    },
+    mnemonic: 'P-A-M-T-E : Préhistoire, Antiquité, Moyen Âge, Temps modernes, Époque contemporaine !',
+  },
+  {
+    id: 'ce2_qlm_espace_europe',
+    title: 'La France, ses voisins d’Europe et l’orientation',
+    subtitle: 'Points cardinaux, pays frontaliers, capitales et fleuves',
+    subjectGroup: 'Histoire-Géo & Culture',
+    icon: '🗺️',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_qlm_espace_europe'],
+    legacyIds: ['c2_geo_espace'],
+    competenceCodes: ['C2-CE2-HG-GEO'],
+    categories: ['geographie_europe', 'savoirs_generaux'],
+    referentielSource: 'Éduscol — Questionner l’espace CE2 (France et Europe)',
+    readingSeconds: 20,
+    keyRule:
+      'Le Soleil se lève à l’Est. La France (drapeau bleu-blanc-rouge) est bordée par 3 mers, l’océan Atlantique et 6 voisins majeurs.',
+    methodSteps: [
+      'Retiens les capitales voisines : Madrid (Espagne), Rome (Italie), Berlin (Allemagne), Bruxelles (Belgique), Lisbonne (Portugal).',
+      'Le plus long fleuve de France est la Loire.',
+    ],
+    workedExample: {
+      situation: 'Opposé du Nord ? / Capitale de l’Espagne ?',
+      resolution: 'Le Sud. Madrid.',
+    },
+    trap: {
+      wrong: 'Inverser les couleurs du drapeau français.',
+      right: 'De la hampe vers la droite : Bleu, Blanc, Rouge !',
+    },
+    mnemonic: 'Nord-Sud, Est-Ouest : le Soleil se lève toujours à l’Est !',
+  },
+  {
+    id: 'ce2_qlm_sciences_matiere',
+    title: 'États de l’eau, électricité et vivant',
+    subtitle: '0 °C / 100 °C, conducteurs électriques, régimes et corps humain',
+    subjectGroup: 'Histoire-Géo & Culture',
+    icon: '🔬',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_qlm_sciences_matiere'],
+    legacyIds: ['c2_cult_vivant'],
+    competenceCodes: ['C2-CE2-CULT-GEN'],
+    categories: ['savoirs_generaux'],
+    referentielSource: 'Éduscol — Matière, vivant et objets CE2',
+    readingSeconds: 20,
+    keyRule:
+      'L’eau gèle à 0 °C (glace) et bout à 100 °C (vapeur). Les métaux conduisent l’électricité ; le bois et le plastique isolent.',
+    methodSteps: [
+      'Classe les régimes : herbivore (végétaux), carnivore (viande), omnivore (les deux).',
+      'Dans le corps, deux os se rejoignent à une articulation (coude, genou).',
+    ],
+    workedExample: {
+      situation: 'L’eau bout à quelle température ? / Le cuivre conduit-il le courant ?',
+      resolution: '100 °C. Oui, c’est un métal conducteur.',
+    },
+    trap: {
+      wrong: 'Croire que le plastique conduit l’électricité.',
+      right: 'Le plastique est un isolant : il protège les fils électriques !',
+    },
+    mnemonic: '0 °C = glace, 100 °C = vapeur ; Métal = conducteur !',
+  },
+
+  // =========================================================================
+  // 6. ANGLAIS CE2 (4 fiches)
+  // =========================================================================
+  {
+    id: 'ce2_en_salutations_presentation',
+    title: 'Anglais CE2 : salutations, âge et émotions',
+    subtitle: 'How old are you?, I am happy/hungry et fêtes usuelles',
+    subjectGroup: 'Anglais',
+    icon: '🇬🇧',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_en_salutations_presentation'],
+    legacyIds: ['c2_en_bases'],
+    competenceCodes: ['C2-CE2-LV-ANG'],
+    categories: ['anglais_initiation'],
+    referentielSource: 'BO Langues vivantes CE2 — CECRL A1 (initiation)',
+    readingSeconds: 20,
+    keyRule:
+      'En anglais, on utilise « I am » pour l’âge et les émotions : I am nine years old. I am happy.',
+    methodSteps: [
+      'Âge : How old are you? Nouvelles : How are you today?',
+      'Retiens : happy ≠ sad, hungry (faim), thirsty (soif), Happy birthday!',
+    ],
+    workedExample: {
+      situation: 'Dire « J’ai 9 ans » en anglais ?',
+      resolution: 'I am nine years old.',
+    },
+    trap: {
+      wrong: 'Dire *I have nine years old.',
+      right: 'Dis toujours « I am » pour l’âge et la faim !',
+    },
+    mnemonic: 'Âge, faim, soif, humeur = toujours I AM !',
+  },
+  {
+    id: 'ce2_en_temps_meteo',
+    title: 'Anglais CE2 : jours de la semaine et météo',
+    subtitle: 'Monday à Sunday et décrire le temps (sunny, rainy, cold)',
+    subjectGroup: 'Anglais',
+    icon: '☀️',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_en_temps_meteo'],
+    competenceCodes: ['C2-CE2-LV-ANG'],
+    categories: ['anglais_initiation'],
+    referentielSource: 'BO Langues vivantes CE2 — Jours et météo',
+    readingSeconds: 20,
+    keyRule:
+      'Les 7 jours prennent une majuscule : Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday.',
+    methodSteps: [
+      'Ne confonds pas Tuesday (mardi) et Thursday (jeudi).',
+      'Pour la météo, commence par « It is » : sunny (soleil), rainy (pluie), cold (froid).',
+    ],
+    workedExample: {
+      situation: '« Today, it is sunny! » / « Mercredi » ?',
+      resolution: 'Aujourd’hui, il fait beau. Wednesday.',
+    },
+    trap: {
+      wrong: 'Confondre Tuesday (mardi) et Thursday (jeudi).',
+      right: 'Tuesday = mardi (2e jour), Thursday = jeudi (4e jour) !',
+    },
+    mnemonic: 'Sun = soleil → Sunday (dimanche) et sunny (ensoleillé) !',
+  },
+  {
+    id: 'ce2_en_ecole_maison',
+    title: 'Anglais CE2 : école, consignes et objets',
+    subtitle: 'Classroom English, nourriture, vêtements, have got et a/an',
+    subjectGroup: 'Anglais',
+    icon: '🎒',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_en_ecole_maison'],
+    competenceCodes: ['C2-CE2-LV-ANG'],
+    categories: ['anglais_initiation'],
+    referentielSource: 'BO Langues vivantes CE2 — École, consignes et grammaire simple',
+    readingSeconds: 20,
+    keyRule:
+      'L’adjectif se place avant le nom (a blue bike). On met « an » devant une voyelle (an apple, an orange).',
+    methodSteps: [
+      'Retiens les consignes : Sit down (assieds-toi), Listen (écoute), Open your book (ouvre ton livre).',
+      'Utilise « I have got » pour posséder un objet (pencil, schoolbag, shoes, hat).',
+    ],
+    workedExample: {
+      situation: '« Une voiture rouge » ? / « ... orange » ?',
+      resolution: 'A red car. An orange.',
+    },
+    trap: {
+      wrong: 'Écrire *a car red ou *a apple.',
+      right: 'Couleur d’abord (a red car), et AN devant voyelle (an apple) !',
+    },
+    mnemonic: 'Adjectif avant le nom, AN devant A-E-I-O-U !',
+  },
+  {
+    id: 'ce2_en_animaux_nombres',
+    title: 'Anglais CE2 : animaux, nombres (11 à 20) et corps',
+    subtitle: 'Twelve, fifteen, twenty, animaux du zoo et foot/feet',
+    subjectGroup: 'Anglais',
+    icon: '🦁',
+    levels: ['CE2'],
+    cycle: 'CYCLE_2',
+    notionIds: ['ce2_en_animaux_nombres'],
+    competenceCodes: ['C2-CE2-LV-ANG'],
+    categories: ['anglais_initiation'],
+    referentielSource: 'BO Langues vivantes CE2 — Nombres 11-20 et animaux',
+    readingSeconds: 20,
+    keyRule:
+      'De 13 à 19, les nombres finissent par -teen (fifteen = 15). Les dizaines finissent par -ty (twenty = 20).',
+    methodSteps: [
+      'Retiens : eleven (11), twelve (12), fifteen (15), twenty (20).',
+      'Associe les animaux : lion, monkey (singe), duck (canard), et le corps : foot/feet (pieds).',
+    ],
+    workedExample: {
+      situation: 'Twelve ? / A monkey ?',
+      resolution: '12. Un singe.',
+    },
+    trap: {
+      wrong: 'Confondre fifteen (15) et fifty (50).',
+      right: '-teen = de 13 à 19 ; -ty = les dizaines (20, 30, 50) !',
+    },
+    mnemonic: 'Twelve = 12, Twenty = 20, -teen = ados de 13 à 19 !',
+  },
+];
+
+export const CE2_SHEET_BY_ID: Record<string, LessonSheet> = Object.fromEntries(
+  CE2_LESSON_SHEETS.map((s) => [s.id, s])
+);

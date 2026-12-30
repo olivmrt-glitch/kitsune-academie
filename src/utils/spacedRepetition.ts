@@ -550,12 +550,20 @@ export function getActiveRemediationQuestions(
     if (box >= 3) {
       const compCode =
         item.competenceCode || found.competenceCode || resolveQuestionCompetence(found).code;
-      const isomorphicSiblings = ALL_QUESTIONS.filter(
-        (q) =>
-          q.id !== found.id &&
-          q.level === found.level &&
-          (q.competenceCode || resolveQuestionCompetence(q).code) === compCode
-      );
+      const targetNotionId = item.notionId || found.notionId;
+      const isomorphicSiblings = targetNotionId
+        ? ALL_QUESTIONS.filter(
+            (q) =>
+              q.id !== found.id &&
+              q.level === found.level &&
+              q.notionId === targetNotionId
+          )
+        : ALL_QUESTIONS.filter(
+            (q) =>
+              q.id !== found.id &&
+              q.level === found.level &&
+              (q.competenceCode || resolveQuestionCompetence(q).code) === compCode
+          );
       if (isomorphicSiblings.length > 0) {
         const pickedVariant = shuffleArray(isomorphicSiblings)[0];
         matched.push({

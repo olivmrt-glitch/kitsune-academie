@@ -1,7 +1,7 @@
 {
-    "version":  "1.5.2",
-    "fileName":  "Setup_Kitsune_Academie_v1.5.2.exe",
+    "version":  "1.6.0",
+    "fileName":  "Setup_Kitsune_Academie_v1.6.0.exe",
     "githubRepo":  "olivmrt-glitch/kitsune-academie",
-    "releasedAt":  "2026-12-30T11:37:00+01:00",
-    "notes":  "Correctif serveur local double pile IPv4 + IPv6 (DualMode) : évite tout conflit silencieux sur localhost:5173 avec un autre serveur IPv6 et garantit que PC et tablette communiquent toujours avec le même serveur Kitsune Académie."
+    "releasedAt":  "2026-12-30T15:55:14+01:00",
+    "notes":  "Refonte UX Zéro-Scroll de la remédiation, 264 micro-fiches Mémo calibrées par cycle (CE1 → 3ème), routage strict par notionId avec exemples proches 100 % cohérents et assainissement complet des astuces Règle rapide."
 }

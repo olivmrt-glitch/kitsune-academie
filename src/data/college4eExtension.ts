@@ -12,6 +12,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_001',
     level: '4EME',
+    notionId: 'c4_4e_hist_lumieres_revolution',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-HG-XIX',
@@ -25,6 +26,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_002',
     level: '4EME',
+    notionId: 'c4_4e_hist_lumieres_revolution',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-HG-XIX',
@@ -38,6 +40,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_003',
     level: '4EME',
+    notionId: 'c4_4e_hist_lumieres_revolution',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-HG-XIX',
@@ -56,6 +59,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_004',
     level: '4EME',
+    notionId: 'c4_4e_hist_lumieres_revolution',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-HG-XIX',
@@ -74,6 +78,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_005',
     level: '4EME',
+    notionId: 'c4_4e_hist_lumieres_revolution',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-HG-XIX',
@@ -92,6 +97,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_006',
     level: '4EME',
+    notionId: 'c4_4e_hist_lumieres_revolution',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-HG-XIX',
@@ -105,6 +111,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_007',
     level: '4EME',
+    notionId: 'c4_4e_hist_xixe_industriel',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-HG-XIX',
@@ -114,10 +121,12 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'La machine à vapeur (alimentée au charbon)',
     explanation: 'La machine à vapeur transforme l’énergie thermique du charbon en mouvement mécanique, révolutionnant les usines textiles, la sidérurgie et les chemins de fer.',
     foxTip: 'Pense à ce qui faisait avancer les premières locomotives et tourner les métiers à tisser mécaniques.',
+    postAnswerMnemonic: 'James Watt (1769) : charbon → vapeur → force motrice (locomotives, filatures).',
   },
   {
     id: 'ext_4e_008',
     level: '4EME',
+    notionId: 'c4_4e_hist_xixe_industriel',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-HG-XIX',
@@ -131,6 +140,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_009',
     level: '4EME',
+    notionId: 'c4_4e_hist_xixe_industriel',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-HG-XIX',
@@ -144,6 +154,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_010',
     level: '4EME',
+    notionId: 'c4_4e_geo_mondialisation',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-HG-XIX',
@@ -157,6 +168,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_011',
     level: '4EME',
+    notionId: 'c4_4e_geo_mondialisation',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-HG-XIX',
@@ -171,10 +183,12 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Le réfugié fuit son pays en raison de guerres ou de persécutions et bénéficie d’une protection internationale',
     explanation: 'Selon la convention de Genève (1951), le statut de réfugié protège les personnes menacées de persécution ou de guerre, alors que le migrant économique cherche de meilleures conditions de vie ou un emploi.',
     foxTip: 'Pense à la raison qui pousse la personne à quitter son pays : danger vital ou recherche d’un meilleur emploi.',
+    postAnswerMnemonic: 'Réfugié = fuite contrainte (danger, asile) • Migrant économique = départ volontaire (salaire, travail).',
   },
   {
     id: 'ext_4e_012',
     level: '4EME',
+    notionId: 'c4_4e_geo_mondialisation',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-HG-XIX',
@@ -188,6 +202,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_013',
     level: '4EME',
+    notionId: 'c4_4e_geo_mondialisation',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-HG-XIX',
@@ -201,6 +216,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_014',
     level: '4EME',
+    notionId: 'c4_4e_emc_justice_libertes',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-HG-XIX',
@@ -219,6 +235,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_015',
     level: '4EME',
+    notionId: 'c4_4e_emc_justice_libertes',
     category: 'brevet_histoire_geo_emc',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-HG-XIX',
@@ -232,6 +249,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_016',
     level: '4EME',
+    notionId: 'c4_4e_hist_lumieres_revolution',
     category: 'brevet_histoire_geo_emc',
     type: 'interactive_timeline',
     competenceCode: 'C4-4E-HG-XIX',
@@ -266,6 +284,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_017',
     level: '4EME',
+    notionId: 'c4_4e_hist_xixe_industriel',
     category: 'brevet_histoire_geo_emc',
     type: 'interactive_timeline',
     competenceCode: 'C4-4E-HG-XIX',
@@ -296,10 +315,12 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
     },
     explanation: 'La citoyenneté et les libertés s’enracinent par étapes : 1789 (Bastille/DDHC), 1848 (abolition de l’esclavage et suffrage universel masculin), 1864 (droit de grève), 1905 (laïcité).',
     foxTip: 'Repère bien le régime politique correspondant à chaque date (Ier Empire, IIe République, Second Empire, IIIe République).',
+    postAnswerMnemonic: 'Repères clés : 1789 Révolution • 1804 Sacre de Napoléon • 1848 IIe République • 1864 grève • 1881 lois Ferry.',
   },
   {
     id: 'ext_4e_018',
     level: '4EME',
+    notionId: 'c4_4e_hist_xixe_industriel',
     category: 'brevet_histoire_geo_emc',
     type: 'europe_map',
     competenceCode: 'C4-4E-HG-XIX',
@@ -330,6 +351,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_019',
     level: '4EME',
+    notionId: 'c4_4e_fr_syntaxe_voix',
     category: 'brevet_francais',
     type: 'clic_mots_grammaire',
     competenceCode: 'C4-4E-FR-LANG',
@@ -350,10 +372,12 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
     },
     explanation: '« La journaliste » est le sujet, « vérifie » est le verbe conjugué, et le groupe nominal « toutes ses sources » est le COD.',
     foxTip: 'Tout le groupe qui répond à « vérifie quoi ? » forme le COD.',
+    postAnswerMnemonic: 'Méthode S-V-COD : « Qui est-ce qui + V » → sujet ; « V + quoi » sans préposition → COD.',
   },
   {
     id: 'ext_4e_020',
     level: '4EME',
+    notionId: 'c4_4e_fr_modes_temps',
     category: 'brevet_francais',
     type: 'clic_mots_grammaire',
     competenceCode: 'C4-4E-FR-LANG',
@@ -378,6 +402,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_021',
     level: '4EME',
+    notionId: 'c4_4e_fr_syntaxe_voix',
     category: 'brevet_francais',
     type: 'clic_mots_grammaire',
     competenceCode: 'C4-4E-FR-LANG',
@@ -400,10 +425,12 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
     },
     explanation: 'À la voix passive au passé composé, la forme verbale complète comporte trois mots (« a été publié »), suivie du complément d’agent « par le quotidien ».',
     foxTip: 'Repère bien les deux auxiliaires + le participe passé qui forment ensemble le verbe passif.',
+    postAnswerMnemonic: 'Structure en 3 blocs : auxiliaire avoir + été + participe ; l\'auteur réel suit « par » ou « de ».',
   },
   {
     id: 'ext_4e_022',
     level: '4EME',
+    notionId: 'c4_4e_fr_syntaxe_voix',
     category: 'brevet_francais',
     type: 'clic_mots_grammaire',
     competenceCode: 'C4-4E-FR-LANG',
@@ -429,6 +456,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_023',
     level: '4EME',
+    notionId: 'c4_4e_fr_syntaxe_voix',
     category: 'brevet_francais',
     type: 'clic_mots_grammaire',
     competenceCode: 'C4-4E-FR-LANG',
@@ -450,10 +478,12 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
     },
     explanation: '« À cause du brouillard » exprime la cause (pourquoi ?) ; « le train » est le sujet de « ralentit ».',
     foxTip: 'Repère la virgule qui détache le complément circonstanciel placé en tête de phrase.',
+    postAnswerMnemonic: 'CC de cause : mobile, supprimable, introduit par « à cause de », « grâce à » ou « par ».',
   },
   {
     id: 'ext_4e_024',
     level: '4EME',
+    notionId: 'c4_4e_fr_syntaxe_voix',
     category: 'brevet_francais',
     type: 'clic_mots_grammaire',
     competenceCode: 'C4-4E-FR-LANG',
@@ -479,6 +509,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_025',
     level: '4EME',
+    notionId: 'c4_4e_fr_syntaxe_voix',
     category: 'brevet_francais',
     type: 'clic_mots_grammaire',
     competenceCode: 'C4-4E-FR-LANG',
@@ -502,6 +533,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_026',
     level: '4EME',
+    notionId: 'c4_4e_fr_syntaxe_voix',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-FR-LANG',
@@ -516,10 +548,12 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Une proposition subordonnée relative (complément de l’antécédent « manoir »)',
     explanation: '« Que » est ici un pronom relatif qui reprend le nom antécédent « manoir » : la subordonnée complète ce nom, c’est donc une relative.',
     foxTip: 'Regarde le mot placé juste avant « que » : est-ce un nom ou un verbe ?',
+    postAnswerMnemonic: 'Test rapide avant « que » : groupe nominal → expansion du nom (relative) • verbe conjugué → COD (complétive).',
   },
   {
     id: 'ext_4e_027',
     level: '4EME',
+    notionId: 'c4_4e_fr_syntaxe_voix',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-FR-LANG',
@@ -538,6 +572,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_028',
     level: '4EME',
+    notionId: 'c4_4e_fr_modes_temps',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-FR-LANG',
@@ -551,6 +586,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_029',
     level: '4EME',
+    notionId: 'c4_4e_fr_syntaxe_voix',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-FR-LANG',
@@ -565,10 +601,12 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Il dit qu’il viendra demain.',
     explanation: 'Les guillemets disparaissent, la subordonnée est introduite par « que » et le pronom « je » devient « il » (le verbe introducteur « dit » étant au présent, le futur est conservé).',
     foxTip: 'Pense à adapter le pronom personnel et à retirer les deux-points et les guillemets.',
+    postAnswerMnemonic: 'Discours indirect : retirer ponctuation directe, relier par « que », ajuster personnes ; temps inchangé après présent.',
   },
   {
     id: 'ext_4e_030',
     level: '4EME',
+    notionId: 'c4_4e_fr_syntaxe_voix',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-FR-LANG',
@@ -587,6 +625,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_031',
     level: '4EME',
+    notionId: 'c4_4e_fr_litterature_presse',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-FR-LANG',
@@ -605,6 +644,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_032',
     level: '4EME',
+    notionId: 'c4_4e_fr_litterature_presse',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-FR-LANG',
@@ -623,6 +663,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_033',
     level: '4EME',
+    notionId: 'c4_4e_fr_litterature_presse',
     category: 'brevet_francais',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-FR-LANG',
@@ -645,6 +686,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_034',
     level: '4EME',
+    notionId: 'c4_4e_en_present_perfect',
     category: 'brevet_anglais',
     type: 'reorder_sentence',
     competenceCode: 'C4-4E-LV-ANG',
@@ -654,10 +696,12 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: ['She', 'has', 'already', 'finished', 'her homework.'],
     explanation: 'Au present perfect, l’adverbe « already » se place entre l’auxiliaire « have / has » et le participe passé.',
     foxTip: 'Place « already » juste entre l’auxiliaire et le participe passé.',
+    postAnswerMnemonic: 'Ordre fixe : sujet + HAVE/HAS + already + V-ed/V3 (jamais en fin de phrase).',
   },
   {
     id: 'ext_4e_035',
     level: '4EME',
+    notionId: 'c4_4e_en_present_perfect',
     category: 'brevet_anglais',
     type: 'reorder_sentence',
     competenceCode: 'C4-4E-LV-ANG',
@@ -671,6 +715,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_036',
     level: '4EME',
+    notionId: 'c4_4e_en_modaux_passif',
     category: 'brevet_anglais',
     type: 'reorder_sentence',
     competenceCode: 'C4-4E-LV-ANG',
@@ -684,6 +729,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_037',
     level: '4EME',
+    notionId: 'c4_4e_en_modaux_passif',
     category: 'brevet_anglais',
     type: 'reorder_sentence',
     competenceCode: 'C4-4E-LV-ANG',
@@ -697,6 +743,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_038',
     level: '4EME',
+    notionId: 'c4_4e_en_present_perfect',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-LV-ANG',
@@ -706,10 +753,12 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'for',
     explanation: 'Devant une durée (« four years » = 4 ans), on emploie « for » avec le present perfect ; « since » s’emploie devant un point de départ précis.',
     foxTip: '« Four years » est-il une durée ou une date de départ ?',
+    postAnswerMnemonic: 'FOR + quantité de temps (two hours, 4 years) • SINCE + date ou repère (2020, Monday).',
   },
   {
     id: 'ext_4e_039',
     level: '4EME',
+    notionId: 'c4_4e_en_present_perfect',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-LV-ANG',
@@ -719,10 +768,12 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'yet',
     explanation: 'En fin de question ou de phrase négative au present perfect, « yet » signifie « déjà » (question) ou « pas encore » (négation).',
     foxTip: 'Quel adverbe se place typiquement tout à la fin d’une question au present perfect ?',
+    postAnswerMnemonic: 'ALREADY au milieu (affirmatif) • YET tout à la fin (interrogatif et négatif).',
   },
   {
     id: 'ext_4e_040',
     level: '4EME',
+    notionId: 'c4_4e_en_preterit_recit',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-LV-ANG',
@@ -736,6 +787,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_041',
     level: '4EME',
+    notionId: 'c4_4e_en_modaux_passif',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-LV-ANG',
@@ -745,10 +797,12 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'might',
     explanation: 'Le modal « might » (ou « may ») exprime l’éventualité (« il se pourrait qu’il pleuve »).',
     foxTip: 'Cherche le modal qui exprime une faible certitude / une possibilité.',
+    postAnswerMnemonic: 'Échelle de certitude : MUST (quasi sûr) > MAY (50 %) > MIGHT (faible possibilité) > CAN\'T (0 %).',
   },
   {
     id: 'ext_4e_042',
     level: '4EME',
+    notionId: 'c4_4e_en_modaux_passif',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-LV-ANG',
@@ -762,6 +816,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_043',
     level: '4EME',
+    notionId: 'c4_4e_en_modaux_passif',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-LV-ANG',
@@ -775,6 +830,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_044',
     level: '4EME',
+    notionId: 'c4_4e_en_present_perfect',
     category: 'brevet_anglais',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-LV-ANG',
@@ -792,6 +848,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_045',
     level: '4EME',
+    notionId: 'c4_4e_es_passes',
     category: 'brevet_espagnol',
     type: 'reorder_sentence',
     competenceCode: 'C4-4E-LV-ESP',
@@ -801,10 +858,12 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: ['Hoy', 'hemos', 'visitado', 'el museo.'],
     explanation: 'Avec « Hoy » (période non terminée), on emploie le passé composé : auxiliaire « haber » (« hemos ») + participe passé invariable (« visitado »).',
     foxTip: 'L’auxiliaire « hemos » et le participe passé « visitado » restent toujours collés.',
+    postAnswerMnemonic: 'Marqueurs actuels (hoy, esta semana) → HABER (he, has, ha, hemos, habéis, han) collé au participe (-ado/-ido).',
   },
   {
     id: 'ext_4e_046',
     level: '4EME',
+    notionId: 'c4_4e_es_futur_obligation',
     category: 'brevet_espagnol',
     type: 'reorder_sentence',
     competenceCode: 'C4-4E-LV-ESP',
@@ -818,6 +877,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_047',
     level: '4EME',
+    notionId: 'c4_4e_es_futur_obligation',
     category: 'brevet_espagnol',
     type: 'reorder_sentence',
     competenceCode: 'C4-4E-LV-ESP',
@@ -831,6 +891,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_048',
     level: '4EME',
+    notionId: 'c4_4e_es_passes',
     category: 'brevet_espagnol',
     type: 'reorder_sentence',
     competenceCode: 'C4-4E-LV-ESP',
@@ -844,6 +905,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_049',
     level: '4EME',
+    notionId: 'c4_4e_es_passes',
     category: 'brevet_espagnol',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-LV-ESP',
@@ -857,6 +919,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_050',
     level: '4EME',
+    notionId: 'c4_4e_es_passes',
     category: 'brevet_espagnol',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-LV-ESP',
@@ -870,6 +933,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_051',
     level: '4EME',
+    notionId: 'c4_4e_es_passes',
     category: 'brevet_espagnol',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-LV-ESP',
@@ -883,6 +947,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_052',
     level: '4EME',
+    notionId: 'c4_4e_es_por_para_pronoms',
     category: 'brevet_espagnol',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-LV-ESP',
@@ -896,6 +961,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_053',
     level: '4EME',
+    notionId: 'c4_4e_es_por_para_pronoms',
     category: 'brevet_espagnol',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-LV-ESP',
@@ -909,6 +975,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_054',
     level: '4EME',
+    notionId: 'c4_4e_es_lexique_quotidien',
     category: 'brevet_espagnol',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-LV-ESP',
@@ -922,6 +989,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_055',
     level: '4EME',
+    notionId: 'c4_4e_es_lexique_quotidien',
     category: 'brevet_espagnol',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-LV-ESP',
@@ -931,6 +999,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'ahorrar agua',
     explanation: '« Ahorrar » signifie « économiser / épargner », alors que « gastar » signifie « dépenser / gaspiller » et « contaminar » « polluer ».',
     foxTip: 'Élimine les verbes négatifs qui signifient polluer, jeter ou dépenser.',
+    postAnswerMnemonic: 'Opposition utile : ahorrar (préserver, réduire) ≠ malgastar / gastar (gaspiller) ; agua = eau.',
   },
 
   // =========================================================================
@@ -939,6 +1008,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_056',
     level: '4EME',
+    notionId: 'c4_4e_sc_pc_chimie',
     category: 'brevet_sciences',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-SC-OHM',
@@ -957,6 +1027,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_057',
     level: '4EME',
+    notionId: 'c4_4e_sc_pc_chimie',
     category: 'brevet_sciences',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-SC-OHM',
@@ -966,10 +1037,12 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Le dioxyde de carbone (CO₂)',
     explanation: 'Carbone + Dioxygène → Dioxyde de carbone (C + O₂ → CO₂). L’eau de chaux limpide se trouble en présence de CO₂.',
     foxTip: 'Rappelle-toi quel gaz trouble l’eau de chaux en chimie.',
+    postAnswerMnemonic: 'Réaction complète : C + O₂ → gaz incolore qui blanchit le réactif calcaire (test caractéristique).',
   },
   {
     id: 'ext_4e_058',
     level: '4EME',
+    notionId: 'c4_4e_sc_pc_electricite_signaux',
     category: 'brevet_sciences',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-SC-OHM',
@@ -984,10 +1057,12 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Parce que la lumière se propage beaucoup plus vite (≈ 300 000 km/s) que le son dans l’air (≈ 340 m/s)',
     explanation: 'L’éclair et le tonnerre sont émis simultanément, mais la lumière nous parvient quasi instantanément alors que le son met environ 3 secondes par kilomètre.',
     foxTip: 'Compare l’ordre de grandeur de la vitesse de la lumière et de celle du son dans l’air.',
+    postAnswerMnemonic: 'Célérités dans l\'air : lumière ≈ 300 000 km/s vs son ≈ 340 m/s (rapport ≈ 1 million).',
   },
   {
     id: 'ext_4e_059',
     level: '4EME',
+    notionId: 'c4_4e_sc_svt_geologie',
     category: 'brevet_sciences',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-SC-OHM',
@@ -997,10 +1072,12 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
     correctAnswer: 'Le foyer',
     explanation: 'Le foyer est le lieu de rupture des roches en profondeur ; l’épicentre est le point situé à la surface de la Terre juste à la verticale du foyer.',
     foxTip: 'Ne confonds pas le point en profondeur et le point situé à la surface juste au-dessus.',
+    postAnswerMnemonic: 'Foyer (hypocentre) = origine souterraine • Épicentre = zone de surface la plus secouée.',
   },
   {
     id: 'ext_4e_060',
     level: '4EME',
+    notionId: 'c4_4e_sc_svt_geologie',
     category: 'brevet_sciences',
     type: 'multiple_choice',
     competenceCode: 'C4-4E-SC-OHM',
@@ -1019,6 +1096,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_061',
     level: '4EME',
+    notionId: 'c4_4e_sc_pc_electricite_signaux',
     category: 'brevet_sciences',
     type: 'numeric_input',
     competenceCode: 'C4-4E-SC-OHM',
@@ -1034,6 +1112,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_062',
     level: '4EME',
+    notionId: 'c4_4e_sc_pc_electricite_signaux',
     category: 'brevet_sciences',
     type: 'numeric_input',
     competenceCode: 'C4-4E-SC-OHM',
@@ -1049,6 +1128,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_063',
     level: '4EME',
+    notionId: 'c4_4e_sc_pc_electricite_signaux',
     category: 'brevet_sciences',
     type: 'numeric_input',
     competenceCode: 'C4-4E-SC-OHM',
@@ -1064,6 +1144,7 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
   {
     id: 'ext_4e_064',
     level: '4EME',
+    notionId: 'c4_4e_ma_pythagore',
     category: 'brevet_maths',
     type: 'numeric_input',
     competenceCode: 'C4-4E-MA-PYTH',
@@ -1075,10 +1156,12 @@ export const COLLEGE_4E_EXTENSION_QUESTIONS: Question[] = [
     allowNegative: false,
     explanation: 'D’après le théorème de Pythagore : BC² = AB² + AC² = 6² + 8² = 36 + 64 = 100, donc BC = √100 = 10 cm.',
     foxTip: 'Calcule d’abord la somme des carrés des deux côtés de l’angle droit, puis prends la racine carrée.',
+    postAnswerMnemonic: 'Triplet pythagoricien classique : (3 ; 4 ; 5) × 2 = (6 ; 8 ; 10), hypoténuse au carré = somme des carrés.',
   },
   {
     id: 'ext_4e_065',
     level: '4EME',
+    notionId: 'c4_4e_ma_puissances',
     category: 'brevet_maths',
     type: 'numeric_input',
     competenceCode: 'C4-4E-MA-NUM',

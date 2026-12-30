@@ -278,6 +278,8 @@ export interface Question {
   subType?: 'infinitif_participe' | 'accords_gn' | 'homophones' | 'mots_invariables' | 'general';
   /** Code officiel du référentiel intégré (ex: 'C2-CE2-MA-NUM', 'C3-6E-FR-GRAM', 'C4-4E-MA-PYTH') */
   competenceCode?: string;
+  /** Clé pivot de micro-notion reliant directement une question à sa Fiche Mémo dédiée */
+  notionId?: string;
   /** Indique une question « Défi Passerelle » tirée du niveau N+1 (zéro malus, +2 étoiles bonus) */
   isBridgeChallenge?: boolean;
   /** Indique une question « Remise en confiance » injectée dynamiquement en cours de séance */
@@ -317,6 +319,7 @@ export interface SpacedItemData {
   /** Dernière date calendaire locale (YYYY-MM-DD) de montée de boîte (1 montée/jour max) */
   lastPromotedDate?: string;
   competenceCode?: string;
+  notionId?: string;
   category?: QuestionCategory;
   level?: Level;
   isProcedural?: boolean;
@@ -369,4 +372,15 @@ export interface AppSettings {
   soundEnabled: boolean;
   speechRate: number;
   forcedMode: ForcedModeSetting; // 'auto' | 'training' | 'evaluation'
+}
+
+declare module '../data/cycleLessonSheets' {
+  interface LessonSheet {
+    /** Cycle pédagogique optionnel (utilisé pour le gabarit allégé Cycle 2) */
+    cycle?: CurriculumCycle;
+    /** Micro-notions couvertes par cette fiche (index O(1) prioritaire) */
+    notionIds?: string[];
+    /** Anciens identifiants de fiches conservés pour la rétrocompatibilité localStorage */
+    legacyIds?: string[];
+  }
 }

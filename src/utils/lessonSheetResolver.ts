@@ -15,9 +15,13 @@ import {
   LessonSheetSubjectGroup,
 } from '../data/cycleLessonSheets';
 import {
-  CYCLE2_LESSON_SHEETS,
-  CYCLE2_SHEET_BY_ID,
-} from '../data/sheets/cycle2Sheets';
+  CE1_LESSON_SHEETS,
+  CE1_SHEET_BY_ID,
+} from '../data/sheets/ce1Sheets';
+import {
+  CE2_LESSON_SHEETS,
+  CE2_SHEET_BY_ID,
+} from '../data/sheets/ce2Sheets';
 import {
   CM2_LESSON_SHEETS,
   CM2_SHEET_BY_ID,
@@ -47,6 +51,7 @@ import {
 import { ALL_QUESTIONS } from '../data/questionsBank';
 import {
   generateProceduralForCompetence,
+  generateProceduralForNotion,
   isProceduralCategory,
 } from './proceduralGenerators';
 import {
@@ -71,18 +76,17 @@ interface SheetLacuneEntry {
 }
 
 /**
- * Retourne toutes les Fiches Mémo mono-matières disponibles pour un niveau donné (128 fiches CE1 → 3ème) :
- * - Cycle 2 (CE1, CE2) : 19 fiches mono-matières dédiées
- * - CM1 : 23 fiches mono-matières dédiées
- * - CM2 : 18 fiches mono-matières dédiées
- * - 6EME : 16 fiches mono-matières dédiées
- * - 5EME : 16 fiches mono-matières dédiées
- * - 4EME : 16 fiches mono-matières dédiées
- * - 3EME : 20 fiches mono-matières dédiées (Brevet DNB)
+ * Retourne toutes les Fiches Mémo mono-matières disponibles pour un niveau donné (240 fiches CE1 → 3ème) :
+ * - Cycle 2 (CE1 : 32, CE2 : 34) : 66 micro-fiches mono-matières dédiées
+ * - Cycle 3 (CM1 : 36, CM2 : 34, 6EME : 34) : 104 micro-fiches mono-matières dédiées
+ * - Cycle 4 (5EME : 28, 4EME : 28, 3EME : 38) : 94 micro-fiches mono-matières dédiées
  */
 export function getLessonSheetsForLevel(level: Level): LessonSheet[] {
-  if (level === 'CE1' || level === 'CE2') {
-    return CYCLE2_LESSON_SHEETS;
+  if (level === 'CE1') {
+    return CE1_LESSON_SHEETS;
+  }
+  if (level === 'CE2') {
+    return CE2_LESSON_SHEETS;
   }
   if (level === 'CM1') {
     return CM1_LESSON_SHEETS;
@@ -105,9 +109,54 @@ export function getLessonSheetsForLevel(level: Level): LessonSheet[] {
   return CYCLE_LESSON_SHEETS.filter((s) => s.levels?.includes(level));
 }
 
+const ALL_REGISTERED_LESSON_SHEETS: LessonSheet[] = [
+  ...CE1_LESSON_SHEETS,
+  ...CE2_LESSON_SHEETS,
+  ...CM1_LESSON_SHEETS,
+  ...CM2_LESSON_SHEETS,
+  ...COLLEGE_6E_LESSON_SHEETS,
+  ...COLLEGE_5E_LESSON_SHEETS,
+  ...COLLEGE_4E_LESSON_SHEETS,
+  ...BREVET_3E_LESSON_SHEETS,
+  ...CYCLE_LESSON_SHEETS,
+];
+
+/**
+ * Index O(1) par clé pivot `notionId` (priorité absolue dans `findLessonSheetForQuestion`).
+ */
+export const SHEET_BY_NOTION_ID: Record<string, LessonSheet> = (() => {
+  const index: Record<string, LessonSheet> = {};
+  for (const sheet of ALL_REGISTERED_LESSON_SHEETS) {
+    if (!sheet.notionIds || sheet.notionIds.length === 0) continue;
+    for (const notionId of sheet.notionIds) {
+      if (notionId && !index[notionId]) {
+        index[notionId] = sheet;
+      }
+    }
+  }
+  return index;
+})();
+
+/**
+ * Index O(1) des anciens identifiants de fiches (`legacyIds`) pour préserver la rétrocompatibilité `localStorage`.
+ */
+const SHEET_BY_LEGACY_ID: Record<string, LessonSheet> = (() => {
+  const index: Record<string, LessonSheet> = {};
+  for (const sheet of ALL_REGISTERED_LESSON_SHEETS) {
+    if (!sheet.legacyIds || sheet.legacyIds.length === 0) continue;
+    for (const legacyId of sheet.legacyIds) {
+      if (legacyId && !index[legacyId]) {
+        index[legacyId] = sheet;
+      }
+    }
+  }
+  return index;
+})();
+
 export function getLessonSheetById(sheetId: string): LessonSheet | null {
   return (
-    CYCLE2_SHEET_BY_ID[sheetId] ||
+    CE1_SHEET_BY_ID[sheetId] ||
+    CE2_SHEET_BY_ID[sheetId] ||
     CM1_SHEET_BY_ID[sheetId] ||
     CM2_SHEET_BY_ID[sheetId] ||
     COLLEGE_6E_SHEET_BY_ID[sheetId] ||
@@ -115,6 +164,7 @@ export function getLessonSheetById(sheetId: string): LessonSheet | null {
     COLLEGE_4E_SHEET_BY_ID[sheetId] ||
     BREVET_3E_SHEET_BY_ID[sheetId] ||
     CYCLE_SHEET_BY_ID[sheetId] ||
+    SHEET_BY_LEGACY_ID[sheetId] ||
     null
   );
 }
@@ -248,110 +298,247 @@ function matchesAnyKeyword(text: string, keywords: string[]): boolean {
 }
 
 /**
- * Routage déterministe pour le Cycle 2 (CE1 & CE2) vers les 19 fiches mono-matières.
- * Garantit 0 % de fallback auto-synthétisé sur CE1 et CE2.
+ * Routage déterministe de secours pour le CE1 vers les 32 micro-fiches dédiées
+ * (utilisé notamment pour les questions procédurales génériques sans `notionId`).
  */
-function resolveCycle2LessonSheet(question: Question): LessonSheet {
+function resolveCe1LessonSheet(question: Question): LessonSheet {
   const searchText = `${question.ruleTitle || ''} ${question.prompt || ''} ${question.explanation || ''}`;
 
   switch (question.category) {
     case 'conjugaison_present_etre_avoir':
-      return CYCLE2_SHEET_BY_ID['c2_fr_etre_avoir'];
+      return CE1_SHEET_BY_ID['ce1_fr_etre_avoir_present'];
     case 'conjugaison_imparfait':
-      return CYCLE2_SHEET_BY_ID['c2_fr_futur_imparfait'];
+      return CE1_SHEET_BY_ID['ce1_fr_futur_imparfait_init'];
     case 'conjugaison_present_general':
       if (matchesAnyKeyword(searchText, ['futur', 'demain', 'prochain', 'prochaine', 'imparfait', 'autrefois'])) {
-        return CYCLE2_SHEET_BY_ID['c2_fr_futur_imparfait'];
+        return CE1_SHEET_BY_ID['ce1_fr_futur_imparfait_init'];
       }
-      return CYCLE2_SHEET_BY_ID['c2_fr_present'];
+      return CE1_SHEET_BY_ID['ce1_fr_present_er'];
     case 'grammaire_ordre_phrase':
-      return CYCLE2_SHEET_BY_ID['c2_fr_phrase_syntaxe'];
+      if (matchesAnyKeyword(searchText, ['négative', 'négatif', 'ne ... pas', 'ne … pas'])) {
+        return CE1_SHEET_BY_ID['ce1_fr_negation'];
+      }
+      return CE1_SHEET_BY_ID['ce1_fr_phrase_ponctuation'];
     case 'grammaire_sujet_verbe_complement':
-      return CYCLE2_SHEET_BY_ID['c2_fr_sujet_verbe'];
+      return CE1_SHEET_BY_ID['ce1_fr_sujet_verbe'];
     case 'lexique_synonymes':
-      return CYCLE2_SHEET_BY_ID['c2_fr_lexique'];
+      if (matchesAnyKeyword(searchText, ['alphabétique', 'étiquette', 'générique'])) {
+        return CE1_SHEET_BY_ID['ce1_fr_ordre_alpha_etiquettes'];
+      }
+      return CE1_SHEET_BY_ID['ce1_fr_synonymes_contraires'];
     case 'orthographe_dictee':
     case 'orthographe_dictee_phrases':
-      return CYCLE2_SHEET_BY_ID['c2_orth_dictee'];
+      return CE1_SHEET_BY_ID['ce1_orth_dictee'];
     case 'orthographe_accords':
       if (
         question.subType === 'homophones' ||
-        matchesAnyKeyword(searchText, ['homophone', 'homophones', 'a/à', 'et/est', 'son/sont', 'on/ont'])
+        matchesAnyKeyword(searchText, ['homophone', 'homophones', 'a/à', 'et/est', 'son/sont', 'ou/où', 'la/là'])
       ) {
-        return CYCLE2_SHEET_BY_ID['c2_orth_homophones'];
+        return CE1_SHEET_BY_ID['ce1_orth_homo_a_et'];
       }
-      return CYCLE2_SHEET_BY_ID['c2_orth_accords_gn'];
+      if (question.subType === 'mots_invariables' || question.subType === 'infinitif_participe') {
+        return CE1_SHEET_BY_ID['ce1_orth_invariables_inf'];
+      }
+      if (question.subType === 'general') {
+        return CE1_SHEET_BY_ID['ce1_orth_sons_mbp'];
+      }
+      if (matchesAnyKeyword(searchText, ['cheval', 'chevaux', 'journal', 'animal', '-al'])) {
+        return CE1_SHEET_BY_ID['ce1_orth_pluriel_al'];
+      }
+      if (matchesAnyKeyword(searchText, ['féminin', 'masculin', 'blanche'])) {
+        return CE1_SHEET_BY_ID['ce1_orth_genre'];
+      }
+      return CE1_SHEET_BY_ID['ce1_orth_pluriel_s_x'];
     case 'maths_multiplication':
-      return CYCLE2_SHEET_BY_ID['c2_ma_multiplication'];
+      return CE1_SHEET_BY_ID['ce1_ma_tables_2_5'];
     case 'maths_heure':
-      return CYCLE2_SHEET_BY_ID['c2_ma_heure_durees'];
+      return CE1_SHEET_BY_ID['ce1_ma_heure'];
     case 'maths_grandeurs_mesures':
-      return CYCLE2_SHEET_BY_ID['c2_ma_mesures_monnaie'];
-    case 'maths_geometrie':
-      return CYCLE2_SHEET_BY_ID['c2_ma_geometrie'];
-    case 'maths_calcul_mental': {
-      const isNumerationOrMental = matchesAnyKeyword(searchText, [
-        'complément',
-        'compléments',
-        'amis de 10',
-        'double',
-        'doubles',
-        'moitié',
-        'moitiés',
-        'quarts',
-        'suite logique',
-        'regrouper',
-        'marier',
-        'composer un nombre',
-        'table à trou',
-        'tables de multiplication',
-        'table de 9',
-        'division mentale',
-        'partager',
-        'partage',
-        'multiplicatif',
-        'multiplication',
-        'paquets de 10',
-        'zéro des dizaines',
-      ]);
-      const isAddSub = matchesAnyKeyword(searchText, [
-        'addition',
-        'additionner',
-        'soustraction',
-        'soustraire',
-        'retenue',
-        'ajouter',
-        'enlever',
-        'retirer',
-        'reculer',
-        'écart',
-        'presque-doubles',
-        'passage de la vingtaine',
-        'centaine à rebours',
-        'rendre la monnaie',
-        'gagne',
-        'donne',
-      ]);
-      if (isAddSub && !isNumerationOrMental) {
-        return CYCLE2_SHEET_BY_ID['c2_ma_add_sub'];
+      if (matchesAnyKeyword(searchText, ['euro', 'euros', 'centime', 'monnaie', 'kilogramme', 'gramme', 'litre', 'centilitre', 'masse', 'contenance', '€', 'kg', 'cL'])) {
+        return CE1_SHEET_BY_ID['ce1_ma_masses_monnaie'];
       }
-      return CYCLE2_SHEET_BY_ID['c2_ma_numeration_mental'];
-    }
+      if (matchesAnyKeyword(searchText, ['heure', 'heures', 'minute', 'minutes', 'journée', 'durée'])) {
+        return CE1_SHEET_BY_ID['ce1_ma_heure'];
+      }
+      return CE1_SHEET_BY_ID['ce1_ma_longueurs'];
+    case 'maths_geometrie':
+      return CE1_SHEET_BY_ID['ce1_ma_geometrie'];
+    case 'maths_calcul_mental':
+      if (matchesAnyKeyword(searchText, ['double', 'doubles', 'moitié', 'moitiés', 'presque-doubles'])) {
+        return CE1_SHEET_BY_ID['ce1_ma_doubles_moities'];
+      }
+      if (matchesAnyKeyword(searchText, ['centaine', 'centaines', 'dizaines et unités', 'composer un nombre', 'décomposition'])) {
+        return CE1_SHEET_BY_ID['ce1_ma_numeration_1000'];
+      }
+      if (matchesAnyKeyword(searchText, ['+9', '-9', 'ajouter 9', 'soustraire 9', '+10', '-10', 'dizaine'])) {
+        return CE1_SHEET_BY_ID['ce1_ma_astuces_calcul'];
+      }
+      if (matchesAnyKeyword(searchText, ['complément', 'amis de 10', 'passer par 10', 'marier'])) {
+        return CE1_SHEET_BY_ID['ce1_ma_amis_10_20'];
+      }
+      return CE1_SHEET_BY_ID['ce1_ma_addition_posee'];
     case 'histoire_frise':
-      return CYCLE2_SHEET_BY_ID['c2_hist_temps'];
+      return CE1_SHEET_BY_ID['ce1_qlm_temps_calendrier'];
     case 'geographie_europe':
-      return CYCLE2_SHEET_BY_ID['c2_geo_espace'];
+      return CE1_SHEET_BY_ID['ce1_qlm_espace_france'];
     case 'savoirs_generaux':
-      return CYCLE2_SHEET_BY_ID['c2_cult_vivant'];
+      if (matchesAnyKeyword(searchText, ['mois', 'jour', 'jours', 'semaine', 'saison', 'saisons', 'année'])) {
+        return CE1_SHEET_BY_ID['ce1_qlm_temps_calendrier'];
+      }
+      return CE1_SHEET_BY_ID['ce1_qlm_vivant_securite'];
     case 'anglais_initiation':
-      return CYCLE2_SHEET_BY_ID['c2_en_bases'];
+      if (matchesAnyKeyword(searchText, ['red', 'blue', 'green', 'yellow', 'black', 'white', 'pink', 'purple', 'brown', 'couleur', 'one', 'two', 'three', 'five', 'seven', 'eight', 'ten', 'nombre', 'compter'])) {
+        return CE1_SHEET_BY_ID['ce1_en_nombres_couleurs'];
+      }
+      if (matchesAnyKeyword(searchText, ['cat', 'dog', 'fox', 'rabbit', 'bird', 'fish', 'horse', 'animal', 'animaux', 'mum', 'dad', 'sister', 'brother', 'famille'])) {
+        return CE1_SHEET_BY_ID['ce1_en_animaux_famille'];
+      }
+      if (matchesAnyKeyword(searchText, ['head', 'eyes', 'hand', 'apple', 'big', 'corps', 'visage', 'fruit'])) {
+        return CE1_SHEET_BY_ID['ce1_en_corps_routine'];
+      }
+      return CE1_SHEET_BY_ID['ce1_en_salutations'];
     default:
-      return CYCLE2_LESSON_SHEETS[0];
+      return CE1_LESSON_SHEETS[0];
   }
 }
 
 /**
- * Routage déterministe pour le CM2 vers les 18 fiches mono-matières dédiées.
+ * Routage déterministe de secours pour le CE2 vers les 34 micro-fiches dédiées
+ * (utilisé pour les questions procédurales sans notionId ou en secours ultime).
+ * Garantit 0 % de fallback auto-synthétisé sur CE2.
+ */
+function resolveCe2LessonSheet(question: Question): LessonSheet {
+  const searchText = `${question.ruleTitle || ''} ${question.prompt || ''} ${question.explanation || ''}`;
+
+  switch (question.category) {
+    case 'conjugaison_present_etre_avoir':
+      if (matchesAnyKeyword(searchText, ['futur', 'demain', 'prochain', 'prochaine', 'imparfait', 'autrefois', 'hier'])) {
+        return CE2_SHEET_BY_ID['ce2_fr_etre_avoir_futur_imp'];
+      }
+      return CE2_SHEET_BY_ID['ce2_fr_etre_avoir_present'];
+    case 'conjugaison_imparfait':
+      if (matchesAnyKeyword(searchText, ['être', 'avoir', 'était', 'étaient', 'étiez', 'avait', 'avaient'])) {
+        return CE2_SHEET_BY_ID['ce2_fr_etre_avoir_futur_imp'];
+      }
+      return CE2_SHEET_BY_ID['ce2_fr_imparfait'];
+    case 'conjugaison_present_general':
+      if (matchesAnyKeyword(searchText, ['futur', 'demain', 'prochain', 'prochaine'])) {
+        return CE2_SHEET_BY_ID['ce2_fr_futur'];
+      }
+      return CE2_SHEET_BY_ID['ce2_fr_present'];
+    case 'grammaire_ordre_phrase':
+      if (matchesAnyKeyword(searchText, ['négative', 'négation', 'ne …', 'ne ...', 'jamais', 'ne…'])) {
+        return CE2_SHEET_BY_ID['ce2_fr_negation'];
+      }
+      return CE2_SHEET_BY_ID['ce2_fr_types_phrases'];
+    case 'grammaire_sujet_verbe_complement':
+      return CE2_SHEET_BY_ID['ce2_fr_sujet_verbe_comp'];
+    case 'lexique_synonymes':
+      if (matchesAnyKeyword(searchText, ['dictionnaire', 'repère', 'polysémique', 'champ lexical', 'alphabétique'])) {
+        return CE2_SHEET_BY_ID['ce2_fr_dictionnaire_sens'];
+      }
+      return CE2_SHEET_BY_ID['ce2_fr_synonymes_familles'];
+    case 'orthographe_dictee':
+    case 'orthographe_dictee_phrases':
+      return CE2_SHEET_BY_ID['ce2_orth_dictee'];
+    case 'orthographe_accords':
+      if (
+        question.subType === 'homophones' ||
+        matchesAnyKeyword(searchText, ['homophone', 'homophones', 'ou / où', 'ce / se', 'mes', 'mais', 'a/à', 'et/est', 'son/sont', 'on/ont'])
+      ) {
+        if (matchesAnyKeyword(searchText, ['ou / où', 'ou/où', 'ce / se', 'ce/se', 'mes', 'mais', 'la/là', 'la / là'])) {
+          return CE2_SHEET_BY_ID['ce2_orth_homo_avance'];
+        }
+        return CE2_SHEET_BY_ID['ce2_orth_homo_base'];
+      }
+      if (
+        question.subType === 'infinitif_participe' ||
+        question.subType === 'mots_invariables' ||
+        matchesAnyKeyword(searchText, ['invariable', 'infinitif', 'participe'])
+      ) {
+        return CE2_SHEET_BY_ID['ce2_orth_invariables_inf'];
+      }
+      if (
+        question.subType === 'general' ||
+        matchesAnyKeyword(searchText, ['cédille', 'devant b', 'devant p', 'devant m', 'lettre muette'])
+      ) {
+        return CE2_SHEET_BY_ID['ce2_orth_sons_graphies'];
+      }
+      if (matchesAnyKeyword(searchText, ['-eu', '-au', '-eau', '-al', '-ou', '-ail', 'cheveu', 'cheval', 'hibou'])) {
+        return CE2_SHEET_BY_ID['ce2_orth_pluriels_particuliers'];
+      }
+      return CE2_SHEET_BY_ID['ce2_orth_accords_gn'];
+    case 'maths_multiplication':
+      return CE2_SHEET_BY_ID['ce2_ma_tables_6_9'];
+    case 'maths_heure':
+      return CE2_SHEET_BY_ID['ce2_ma_heure_durees'];
+    case 'maths_grandeurs_mesures':
+      if (matchesAnyKeyword(searchText, ['heure', 'minute', 'durée', 'horloge'])) {
+        return CE2_SHEET_BY_ID['ce2_ma_heure_durees'];
+      }
+      if (matchesAnyKeyword(searchText, ['périmètre'])) {
+        return CE2_SHEET_BY_ID['ce2_ma_perimetre_symetrie'];
+      }
+      if (matchesAnyKeyword(searchText, ['monnaie', 'euro', 'centime', 'masse', 'gramme', 'kg', 'litre', 'cl', 'dl', 'contenance'])) {
+        return CE2_SHEET_BY_ID['ce2_ma_masses_contenances_monnaie'];
+      }
+      return CE2_SHEET_BY_ID['ce2_ma_longueurs'];
+    case 'maths_geometrie':
+      if (matchesAnyKeyword(searchText, ['cube', 'pavé', 'arête', 'solide'])) {
+        return CE2_SHEET_BY_ID['ce2_ma_solides'];
+      }
+      if (matchesAnyKeyword(searchText, ['périmètre', 'symétrie', 'perpendiculaire', 'équerre'])) {
+        return CE2_SHEET_BY_ID['ce2_ma_perimetre_symetrie'];
+      }
+      return CE2_SHEET_BY_ID['ce2_ma_figures_losange'];
+    case 'maths_calcul_mental':
+      if (matchesAnyKeyword(searchText, ['heure', 'minute', 'train'])) {
+        return CE2_SHEET_BY_ID['ce2_ma_heure_durees'];
+      }
+      if (matchesAnyKeyword(searchText, ['monnaie', '€', 'euro'])) {
+        return CE2_SHEET_BY_ID['ce2_ma_masses_contenances_monnaie'];
+      }
+      if (matchesAnyKeyword(searchText, ['table', 'multiplier', '×', '÷', 'division', 'partage', 'multiplicatif'])) {
+        return CE2_SHEET_BY_ID['ce2_ma_tables_6_9'];
+      }
+      if (matchesAnyKeyword(searchText, ['centaines', 'dizaines', 'millier', 'paquets de 10', 'suite logique'])) {
+        return CE2_SHEET_BY_ID['ce2_ma_numeration_10000'];
+      }
+      if (matchesAnyKeyword(searchText, ['complément', 'double', 'moitié', 'quarts', 'astuce', 'regrouper'])) {
+        return CE2_SHEET_BY_ID['ce2_ma_comp100_quarts'];
+      }
+      return CE2_SHEET_BY_ID['ce2_ma_add_sub_posees'];
+    case 'histoire_frise':
+      return CE2_SHEET_BY_ID['ce2_qlm_temps_periodes'];
+    case 'geographie_europe':
+      return CE2_SHEET_BY_ID['ce2_qlm_espace_europe'];
+    case 'savoirs_generaux':
+      if (matchesAnyKeyword(searchText, ['mois', 'février', 'journée', '24 heures'])) {
+        return CE2_SHEET_BY_ID['ce2_qlm_temps_periodes'];
+      }
+      if (matchesAnyKeyword(searchText, ['cardinaux', 'boussole', 'soleil', 'drapeau'])) {
+        return CE2_SHEET_BY_ID['ce2_qlm_espace_europe'];
+      }
+      return CE2_SHEET_BY_ID['ce2_qlm_sciences_matiere'];
+    case 'anglais_initiation':
+      if (matchesAnyKeyword(searchText, ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'sunday', 'sunny', 'rain', 'cold', 'météo', 'weather'])) {
+        return CE2_SHEET_BY_ID['ce2_en_temps_meteo'];
+      }
+      if (matchesAnyKeyword(searchText, ['twelve', 'fifteen', 'twenty', 'lion', 'monkey', 'duck', 'foot', 'feet'])) {
+        return CE2_SHEET_BY_ID['ce2_en_animaux_nombres'];
+      }
+      if (matchesAnyKeyword(searchText, ['pencil', 'book', 'schoolbag', 'teacher', 'milk', 'water', 'bread', 'cheese', 'shoes', 'hat', 'sit down', 'listen', 'open', 'have got', 'orange', 'car'])) {
+        return CE2_SHEET_BY_ID['ce2_en_ecole_maison'];
+      }
+      return CE2_SHEET_BY_ID['ce2_en_salutations_presentation'];
+    default:
+      return CE2_LESSON_SHEETS[0];
+  }
+}
+
+/**
+ * Routage déterministe de secours pour le CM2 vers les 34 micro-fiches dédiées
+ * (utilisé pour les questions procédurales génériques sans `notionId`).
  * Garantit 0 % de fallback auto-synthétisé sur CM2.
  */
 function resolveCm2LessonSheet(question: Question): LessonSheet {
@@ -359,18 +546,25 @@ function resolveCm2LessonSheet(question: Question): LessonSheet {
 
   switch (question.category) {
     case 'conjugaison_present_etre_avoir':
+      if (matchesAnyKeyword(searchText, ['passé simple', 'passé composé', 'fut', 'furent', 'eut', 'eurent', 'avez été', 'ont eu'])) {
+        return CM2_SHEET_BY_ID['cm2_fr_passe_compose_simple'];
+      }
+      return CM2_SHEET_BY_ID['cm2_fr_present_futur'];
     case 'conjugaison_imparfait':
-      return CM2_SHEET_BY_ID['cm2_fr_present_futur_imparfait'];
+      return CM2_SHEET_BY_ID['cm2_fr_imparfait'];
     case 'conjugaison_present_general':
       if (matchesAnyKeyword(searchText, ['passé simple', 'passé composé', 'participe passé', 'narration'])) {
         return CM2_SHEET_BY_ID['cm2_fr_passe_compose_simple'];
       }
-      return CM2_SHEET_BY_ID['cm2_fr_present_futur_imparfait'];
+      return CM2_SHEET_BY_ID['cm2_fr_present_futur'];
     case 'grammaire_sujet_verbe_complement':
       return CM2_SHEET_BY_ID['cm2_fr_fonctions'];
     case 'grammaire_ordre_phrase':
       return CM2_SHEET_BY_ID['cm2_fr_classes_gn'];
     case 'lexique_synonymes':
+      if (matchesAnyKeyword(searchText, ['préfixe', 'suffixe', 'étymologie', 'grecque', 'grec', 'racine', 'télé', 'bio', 'hydr', 'chron'])) {
+        return CM2_SHEET_BY_ID['cm2_fr_etymologie'];
+      }
       return CM2_SHEET_BY_ID['cm2_fr_lexique'];
     case 'orthographe_dictee':
     case 'orthographe_dictee_phrases':
@@ -384,22 +578,44 @@ function resolveCm2LessonSheet(question: Question): LessonSheet {
       }
       if (
         question.subType === 'homophones' ||
-        matchesAnyKeyword(searchText, ['homophone', 'homophones', 'ces/ses', "c'est/s'est", 'ou/où', 'leur/leurs', 'ce/se'])
+        matchesAnyKeyword(searchText, ['homophone', 'homophones', 'ces/ses', "c'est/s'est", 'ou/où', 'leur/leurs', 'ce/se', 'sans', 'quel'])
       ) {
         return CM2_SHEET_BY_ID['cm2_orth_homophones'];
       }
-      return CM2_SHEET_BY_ID['cm2_orth_accords'];
+      if (
+        question.subType === 'mots_invariables' ||
+        matchesAnyKeyword(searchText, ['invariable', 'soudain', 'bientôt', 'cependant'])
+      ) {
+        return CM2_SHEET_BY_ID['cm2_orth_mots_invariables'];
+      }
+      if (matchesAnyKeyword(searchText, ['sujet inversé', 'sujet éloigné', 'accord sujet-verbe'])) {
+        return CM2_SHEET_BY_ID['cm2_orth_accords_sv'];
+      }
+      return CM2_SHEET_BY_ID['cm2_orth_accords_gn_attr'];
     case 'maths_multiplication':
-      return CM2_SHEET_BY_ID['cm2_ma_calcul_decimaux'];
-    case 'maths_grandeurs_mesures':
+      return CM2_SHEET_BY_ID['cm2_ma_tables_mult'];
     case 'maths_heure':
-      return CM2_SHEET_BY_ID['cm2_ma_mesures_aires'];
+      return CM2_SHEET_BY_ID['cm2_ma_conversions_durees'];
+    case 'maths_grandeurs_mesures':
+      if (matchesAnyKeyword(searchText, ['périmètre', 'aire', 'cm²', 'm²'])) {
+        return CM2_SHEET_BY_ID['cm2_ma_perimetres_aires'];
+      }
+      if (matchesAnyKeyword(searchText, ['proportionnalité', 'proportionnelle', 'recette', 'passage à l’unité'])) {
+        return CM2_SHEET_BY_ID['cm2_ma_proportionnalite'];
+      }
+      return CM2_SHEET_BY_ID['cm2_ma_conversions_durees'];
     case 'maths_geometrie':
-      return CM2_SHEET_BY_ID['cm2_ma_geometrie'];
+      if (matchesAnyKeyword(searchText, ['périmètre', 'aire', 'cm²', 'm²'])) {
+        return CM2_SHEET_BY_ID['cm2_ma_perimetres_aires'];
+      }
+      if (matchesAnyKeyword(searchText, ['cercle', 'rayon', 'diamètre', 'compas', 'pyramide', 'cube', 'arête', 'symétrie', 'programme de construction'])) {
+        return CM2_SHEET_BY_ID['cm2_ma_symetrie_solides'];
+      }
+      return CM2_SHEET_BY_ID['cm2_ma_angles_droites'];
     case 'maths_calcul_mental':
       if (
         searchText.includes('%') ||
-        matchesAnyKeyword(searchText, ['proportionnalité', 'pourcentage', 'pourcentages', 'réduction', 'soldé', 'vitesse', 'moyenne'])
+        matchesAnyKeyword(searchText, ['proportionnalité', 'pourcentage', 'pourcentages', 'réduction', 'soldé', 'vitesse'])
       ) {
         return CM2_SHEET_BY_ID['cm2_ma_proportionnalite'];
       }
@@ -409,24 +625,54 @@ function resolveCm2LessonSheet(question: Question): LessonSheet {
       ) {
         return CM2_SHEET_BY_ID['cm2_ma_fractions'];
       }
-      return CM2_SHEET_BY_ID['cm2_ma_calcul_decimaux'];
+      if (matchesAnyKeyword(searchText, ['parenthèses', 'priorités', 'moyenne', 'milliard', 'million'])) {
+        return CM2_SHEET_BY_ID['cm2_ma_grands_nombres'];
+      }
+      if (matchesAnyKeyword(searchText, ['× 10', '× 100', '× 1 000', '÷ 10', '÷ 100', '× 0,5', '× 25', '+199', '-99', 'complément'])) {
+        return CM2_SHEET_BY_ID['cm2_ma_calcul_mental'];
+      }
+      return CM2_SHEET_BY_ID['cm2_ma_operations_decimaux'];
     case 'histoire_frise':
-      return CM2_SHEET_BY_ID['cm2_hist_reperes'];
+      if (matchesAnyKeyword(searchText, ['1914', '1918', '11 novembre', '1939', '1945', 'résistance', 'de gaulle', '1944', '1957', '1969', 'lune', 'européenne'])) {
+        return CM2_SHEET_BY_ID['cm2_hist_guerres_xxe'];
+      }
+      return CM2_SHEET_BY_ID['cm2_hist_xixe_republique'];
     case 'geographie_europe':
+      if (matchesAnyKeyword(searchText, ['autriche', 'pologne', 'ukraine', 'suisse', 'pays-bas', 'danube', 'vienne', 'varsovie', 'kiev'])) {
+        return CM2_SHEET_BY_ID['cm2_geo_europe_est_fleuves'];
+      }
       return CM2_SHEET_BY_ID['cm2_geo_europe'];
     case 'savoirs_generaux':
-      return CM2_SHEET_BY_ID['cm2_sciences_emc'];
+      if (matchesAnyKeyword(searchText, ['république', 'devise', 'marseillaise', 'parlement', 'lois', 'drapeau européen'])) {
+        return CM2_SHEET_BY_ID['cm2_emc_republique'];
+      }
+      if (matchesAnyKeyword(searchText, ['planète', 'système solaire', 'lune', 'satellite'])) {
+        return CM2_SHEET_BY_ID['cm2_sciences_terre_espace'];
+      }
+      if (matchesAnyKeyword(searchText, ['horloge', 'heure', '24h'])) {
+        return CM2_SHEET_BY_ID['cm2_ma_conversions_durees'];
+      }
+      return CM2_SHEET_BY_ID['cm2_sciences_vivant_energie'];
     case 'anglais_initiation':
-      return CM2_SHEET_BY_ID['cm2_en_a1plus'];
+      if (matchesAnyKeyword(searchText, ['routine', 'always', 'never', 'quarter', 'yesterday', 'tomorrow', 'does', 'doesn’t', 'ing', '1st'])) {
+        return CM2_SHEET_BY_ID['cm2_en_routines_temps'];
+      }
+      if (matchesAnyKeyword(searchText, ['library', 'station', 'baker', 'firefighter', 'vet', 'headache', 'how much'])) {
+        return CM2_SHEET_BY_ID['cm2_en_vie_quotidienne'];
+      }
+      if (matchesAnyKeyword(searchText, ['london', 'londres', 'big ben', 'thames', 'pound', 'halloween', 'see you', 'help me'])) {
+        return CM2_SHEET_BY_ID['cm2_en_culture_lexique'];
+      }
+      return CM2_SHEET_BY_ID['cm2_en_grammaire_questions'];
     default:
       return CM2_LESSON_SHEETS[0];
   }
 }
 
 /**
- * Routage déterministe pour la 6ème vers les 16 fiches mono-matières dédiées.
- * Sépare strictement Français / Orthographe / Maths / Histoire / Géographie / EMC /
- * Physique-Chimie / SVT / Technologie / Anglais LV1 (0 % auto-synthétisé).
+ * Routage déterministe de secours pour la 6ème vers les 34 micro-fiches mono-matières dédiées
+ * (utilisé pour les questions procédurales génériques sans `notionId`).
+ * Garantit 0 % de fallback auto-synthétisé sur 6EME.
  */
 function resolveCollege6eLessonSheet(question: Question): LessonSheet {
   const compCode = question.competenceCode || resolveQuestionCompetence(question).code;
@@ -436,234 +682,125 @@ function resolveCollege6eLessonSheet(question: Question): LessonSheet {
   switch (question.category) {
     case 'brevet_francais': {
       if (compCode === 'C3-6E-FR-LITT') {
-        return COLLEGE_6E_SHEET_BY_ID['c3_6e_fr_litterature'];
+        if (matchesAnyKeyword(searchText, ['comparaison', 'métaphore', 'personnification', 'hyperbole', 'périphrase', 'versification', 'quatrain', 'alexandrin', 'rime'])) {
+          return COLLEGE_6E_SHEET_BY_ID['c3_6e_fr_figures_versification'];
+        }
+        if (matchesAnyKeyword(searchText, ['odyssée', 'homère', 'ulysse', 'circé', 'ovide', 'métamorphoses', 'genèse', 'création', 'hubris'])) {
+          return COLLEGE_6E_SHEET_BY_ID['c3_6e_fr_recits_fondateurs'];
+        }
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_fr_contes_fables_monstres'];
       }
       if (
         question.subType === 'homophones' ||
         question.subType === 'mots_invariables' ||
-        matchesAnyKeyword(ruleText, [
-          'homophone',
-          'homophones',
-          'mot invariable',
-          'mots invariables',
-          'orthographe et accord',
-        ])
+        matchesAnyKeyword(ruleText, ['homophone', 'homophones', 'mot invariable', 'mots invariables', 'orthographe et accord'])
       ) {
         return COLLEGE_6E_SHEET_BY_ID['c3_6e_orth_homophones'];
+      }
+      if (matchesAnyKeyword(ruleText, ['formation des mots', 'préfixe', 'suffixe', 'lexique', 'champ lexical', 'antonyme', 'synonyme'])) {
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_fr_lexique_formation'];
+      }
+      if (matchesAnyKeyword(ruleText, ['phrase complexe', 'types et formes', 'juxtaposition', 'coordination'])) {
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_fr_phrase_complexe'];
       }
       if (question.type === 'clic_mots_grammaire' || question.type === 'reorder_sentence') {
         return COLLEGE_6E_SHEET_BY_ID['c3_6e_fr_classes_fonctions'];
       }
+      if (matchesAnyKeyword(searchText, ['futur simple', 'impératif', '-dre', '-indre', 'verrons', 'verrai', 'courrai', 'pourrai'])) {
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_fr_conj_present_futur'];
+      }
       if (
         question.subType === 'infinitif_participe' ||
-        matchesAnyKeyword(ruleText, [
-          'passé simple',
-          'imparfait',
-          'passé composé',
-          'participe passé',
-          'impératif',
-          'futur simple',
-          'conjugaison',
-          'accord du verbe',
-          'accord sujet-verbe',
-          'présent des verbes',
-          'présent de l’indicatif',
-        ]) ||
-        matchesAnyKeyword(searchText, [
-          'passé simple',
-          'passé composé',
-          'participe passé',
-          'impératif présent',
-          'futur simple',
-        ])
+        matchesAnyKeyword(searchText, ['passé simple', 'imparfait', 'passé composé', 'participe passé', 'accord du verbe', 'accord sujet-verbe', 'sujet inversé', 'sujet éloigné'])
       ) {
-        return COLLEGE_6E_SHEET_BY_ID['c3_6e_fr_conjugaison_accords'];
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_fr_conj_passe_accords'];
+      }
+      if (matchesAnyKeyword(ruleText, ['présent', 'conjugaison'])) {
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_fr_conj_present_futur'];
       }
       return COLLEGE_6E_SHEET_BY_ID['c3_6e_fr_classes_fonctions'];
     }
 
     case 'brevet_maths': {
       if (compCode === 'C3-6E-MA-NUM') {
-        return COLLEGE_6E_SHEET_BY_ID['c3_6e_ma_decimaux_fractions'];
+        if (matchesAnyKeyword(searchText, ['fraction', 'division euclidienne', 'quotient', 'reste', 'divisibilité', 'divisible'])) {
+          return COLLEGE_6E_SHEET_BY_ID['c3_6e_ma_fractions_division'];
+        }
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_ma_decimaux_rangs'];
       }
       if (compCode === 'C3-6E-MA-PROP') {
         return COLLEGE_6E_SHEET_BY_ID['c3_6e_ma_proportionnalite'];
       }
-      if (
-        matchesAnyKeyword(ruleText, [
-          'périmètre',
-          'aire',
-          'disque',
-          'longueur du cercle',
-          'volume',
-          'contenance',
-          'dm³',
-          'm²',
-          'pavé droit',
-          'cube',
-        ]) ||
-        (!matchesAnyKeyword(ruleText, ['triangle équilatéral']) &&
-          matchesAnyKeyword(searchText, ['m²', 'dm²', 'cm²', 'dm³', 'cm³', 'périmètre', 'aire', 'volume', 'pavé droit']))
-      ) {
-        return COLLEGE_6E_SHEET_BY_ID['c3_6e_ma_mesures_aires_volumes'];
+      if (matchesAnyKeyword(searchText, ['volume', 'contenance', 'dm³', 'cm³', 'pavé droit', 'cube', 'litre'])) {
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_ma_volumes_pave'];
       }
-      return COLLEGE_6E_SHEET_BY_ID['c3_6e_ma_angles_symetrie'];
+      if (matchesAnyKeyword(searchText, ['périmètre', 'aire', 'disque', 'longueur du cercle', 'm²', 'dm²', 'cm²'])) {
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_ma_perimetres_aires'];
+      }
+      if (matchesAnyKeyword(searchText, ['médiatrice', 'symétrie', 'parallèles', 'perpendiculaires', 'équidistant'])) {
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_ma_mediatrice_symetrie'];
+      }
+      return COLLEGE_6E_SHEET_BY_ID['c3_6e_ma_angles_triangles'];
     }
 
     case 'brevet_histoire_geo_emc': {
       if (
         matchesAnyKeyword(ruleText, ['emc']) ||
-        matchesAnyKeyword(searchText, [
-          'cide',
-          'droits de l’enfant',
-          'délégués de classe',
-          'laïcité',
-          'communauté éducative',
-          'symboles de la république',
-        ])
+        matchesAnyKeyword(searchText, ['cide', 'droits de l’enfant', 'délégués de classe', 'laïcité', 'communauté éducative', 'symboles de la république'])
       ) {
         return COLLEGE_6E_SHEET_BY_ID['c3_6e_emc_citoyennete'];
       }
-      if (
-        matchesAnyKeyword(ruleText, [
-          'antiquité',
-          'orient ancien',
-          'monde antique',
-          'grec',
-          'grecque',
-          'grecques',
-          'grecs',
-          'rome',
-          'romain',
-          'néolithique',
-          'préhistoire',
-          'égypte',
-          'mésopotamie',
-          'athènes',
-          'périclès',
-          'caracalla',
-          'auguste',
-          'christianisme',
-          'limes',
-          'aqueduc',
-          'olympie',
-          'médiques',
-          'hammurabi',
-        ])
-      ) {
-        return COLLEGE_6E_SHEET_BY_ID['c3_6e_hist_antiquite'];
+      if (matchesAnyKeyword(searchText, ['rome', 'romain', 'république romaine', 'auguste', 'caracalla', 'limes', 'aqueduc', 'christianisme', 'constantin', '476', 'sénat'])) {
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_hist_rome'];
       }
-      if (
-        matchesAnyKeyword(searchText, [
-          'métropole',
-          'métropoles',
-          'étalement urbain',
-          'bidonville',
-          'cbd',
-          'écoquartier',
-          'ville de demain',
-          'faible densité',
-          'contraintes naturelles',
-          'agricole',
-          'agriculture',
-          'littoral',
-          'littoraux',
-          'zip',
-          'littoralisation',
-          'foyers de peuplement',
-          'densité de population',
-          'planisphère',
-          'océans',
-          'équateur',
-          'tropiques',
-          'peuplement mondial',
-        ])
-      ) {
-        return COLLEGE_6E_SHEET_BY_ID['c3_6e_geo_habiter'];
+      if (matchesAnyKeyword(searchText, ['grec', 'grecque', 'grecques', 'athènes', 'démocratie', 'ecclésia', 'périclès', 'olympie', 'médiques', 'parthénon', 'massalia'])) {
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_hist_grece'];
       }
-      return COLLEGE_6E_SHEET_BY_ID['c3_6e_hist_antiquite'];
+      if (matchesAnyKeyword(searchText, ['néolithique', 'préhistoire', 'mésopotamie', 'cunéiforme', 'égypte', 'pharaon', 'hammurabi', 'hébreux', 'monothéisme', 'orient ancien'])) {
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_hist_prehistoire_orient'];
+      }
+      if (matchesAnyKeyword(searchText, ['littoral', 'littoraux', 'zip', 'rotterdam', 'littoralisation', 'contraintes naturelles', 'foyers de peuplement', 'densité de population', 'planisphère', 'océans', 'équateur'])) {
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_geo_littoraux_monde'];
+      }
+      return COLLEGE_6E_SHEET_BY_ID['c3_6e_geo_metropoles_agricole'];
     }
 
     case 'brevet_sciences': {
-      if (
-        matchesAnyKeyword(ruleText, ['technologie', 'algorithmique']) ||
-        matchesAnyKeyword(searchText, [
-          'fonction d’usage',
-          'fonction d’estime',
-          'objet technique',
-          'deee',
-          'périphérique',
-          'scratch',
-          'octet',
-          'braquet',
-          'engrenage',
-          'réparabilité',
-          'matériau composite',
-          'vue éclatée',
-        ])
-      ) {
-        return COLLEGE_6E_SHEET_BY_ID['c3_6e_sc_techno'];
+      if (matchesAnyKeyword(searchText, ['périphérique', 'scratch', 'octet', 'vue éclatée', 'algorithmique', 'communication'])) {
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_sc_techno_numerique'];
       }
-      if (
-        matchesAnyKeyword(ruleText, [
-          'svt',
-          'système solaire',
-          'mouvements de la terre',
-          'cellule',
-          'chaînes alimentaires',
-          'biodiversité',
-        ]) ||
-        matchesAnyKeyword(searchText, [
-          'cellule',
-          'biodiversité',
-          'écosystème',
-          'chaîne alimentaire',
-          'producteurs primaires',
-          'décomposeurs',
-          'microscope',
-          'germination',
-          'puberté',
-          'pollinisation',
-          'levure',
-          'système solaire',
-          'planètes rocheuses',
-          'révolution autour du soleil',
-          'alternance du jour et de la nuit',
-        ])
-      ) {
-        return COLLEGE_6E_SHEET_BY_ID['c3_6e_sc_svt'];
+      if (matchesAnyKeyword(ruleText, ['technologie']) || matchesAnyKeyword(searchText, ['fonction d’usage', 'fonction d’estime', 'objet technique', 'deee', 'braquet', 'engrenage', 'réparabilité', 'composite'])) {
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_sc_techno_objets'];
       }
-      return COLLEGE_6E_SHEET_BY_ID['c3_6e_sc_pc'];
+      if (matchesAnyKeyword(searchText, ['système solaire', 'planètes', 'rotation', 'révolution', 'écosystème', 'corridors écologiques', 'saisons', 'hiver'])) {
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_sc_svt_terre_espace'];
+      }
+      if (matchesAnyKeyword(searchText, ['cellule', 'microscope', 'groupes emboîtés', 'espèce', 'classification'])) {
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_sc_svt_vivant_cellule'];
+      }
+      if (matchesAnyKeyword(ruleText, ['svt']) || matchesAnyKeyword(searchText, ['chaîne alimentaire', 'producteurs primaires', 'décomposeurs', 'germination', 'puberté', 'pollinisation', 'levure', 'matière organique'])) {
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_sc_svt_nutrition_dev'];
+      }
+      if (matchesAnyKeyword(searchText, ['vitesse', 'mouvement', 'trajectoire', 'énergie', 'conducteur', 'isolant', 'lumière', 'diffusant'])) {
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_sc_pc_mouvement_energie'];
+      }
+      return COLLEGE_6E_SHEET_BY_ID['c3_6e_sc_pc_matiere'];
     }
 
     case 'brevet_anglais': {
-      if (
-        matchesAnyKeyword(ruleText, [
-          'culture',
-          'britanniques',
-          'royaume-uni',
-          'londres',
-          'halloween',
-          'monnaie',
-          'vie scolaire',
-          'heure',
-          'date',
-          'météo',
-          'famille',
-          'prix',
-          'compréhension écrite',
-          'politesse',
-          'matières scolaires',
-          'description',
-          'comparative',
-          'comparatives',
-          'comparatif',
-          'daily routine',
-        ])
-      ) {
-        return COLLEGE_6E_SHEET_BY_ID['c3_6e_en_lexique_culture'];
+      if (matchesAnyKeyword(searchText, ['royaume-uni', 'united kingdom', 'union jack', 'scotland', 'edinburgh', 'buckingham', 'double-decker', 'pound', 'halloween', 'uniform'])) {
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_en_culture_uk'];
       }
-      return COLLEGE_6E_SHEET_BY_ID['c3_6e_en_grammaire'];
+      if (matchesAnyKeyword(ruleText, ['heure', 'date', 'météo', 'famille', 'prix', 'compréhension écrite', 'politesse', 'matières scolaires', 'description', 'daily routine'])) {
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_en_vie_culture'];
+      }
+      if (matchesAnyKeyword(searchText, ['comparatif', 'comparative', 'his / her', 'génitif', 'some', 'any', 'démonstratifs', 'pluriels irréguliers', 'prépositions de lieu', 'object pronoun'])) {
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_en_comparatifs_pronoms'];
+      }
+      if (matchesAnyKeyword(searchText, ['present continuous', 'be + v-ing', 'can', 'there is', 'there are', 'whose', 'wh-', 'impératif', 'right now'])) {
+        return COLLEGE_6E_SHEET_BY_ID['c3_6e_en_present_ing_can'];
+      }
+      return COLLEGE_6E_SHEET_BY_ID['c3_6e_en_be_have_present'];
     }
 
     default:
@@ -672,16 +809,62 @@ function resolveCollege6eLessonSheet(question: Question): LessonSheet {
 }
 
 /**
- * Routage déterministe pour la 5ème vers les 16 fiches mono-matières dédiées.
- * Sépare strictement Français / Maths / Histoire / Géographie / EMC /
- * Physique-Chimie / SVT / Technologie / Anglais LV1 / Espagnol LV2 (0 % auto-synthétisé).
+ * Routage déterministe de secours pour la 5ème vers les 28 micro-fiches mono-matières dédiées
+ * (utilisé pour les questions procédurales génériques sans `notionId`).
+ * Garantit 0 % de fallback auto-synthétisé sur 5EME.
  */
 function resolveCollege5eLessonSheet(question: Question): LessonSheet {
   const compCode = question.competenceCode || resolveQuestionCompetence(question).code;
   const ruleText = question.ruleTitle || '';
+  const searchText = `${ruleText} ${question.prompt || ''} ${question.explanation || ''}`;
 
   switch (question.category) {
     case 'brevet_francais': {
+      if (
+        matchesAnyKeyword(searchText, [
+          'marco polo',
+          'vendredi',
+          'tournier',
+          'roman d’aventure',
+          'chanson de geste',
+          'roland',
+          'olivier',
+          'chrétien de troyes',
+          'yvain',
+          'chevalerie',
+          'amour courtois',
+          'utopie',
+          'mille et une nuits',
+          'shéhérazade',
+          'molière',
+          'scapin',
+          'comédie',
+          'comique',
+          'quiproquo',
+        ])
+      ) {
+        return COLLEGE_5E_SHEET_BY_ID['c4_5e_fr_litterature'];
+      }
+      if (
+        matchesAnyKeyword(searchText, [
+          'juxtaposition',
+          'propositions juxtaposées',
+          'coordination',
+          'conjonctions de coordination',
+          'radicaux grecs',
+          'chronologie',
+          'dérivation',
+          'famille morphologique',
+          'champ lexical',
+          'hyperbole',
+          'comparaison',
+          'métaphore',
+          'personnification',
+          'périphrase',
+        ])
+      ) {
+        return COLLEGE_5E_SHEET_BY_ID['c4_5e_fr_propositions_lexique'];
+      }
       if (
         matchesAnyKeyword(ruleText, [
           'expansions du nom',
@@ -695,35 +878,56 @@ function resolveCollege5eLessonSheet(question: Question): LessonSheet {
           'pronom personnel coi',
           'coi',
           'cause et but',
-          'juxtaposition',
-          'propositions juxtaposées',
-          'conjonctions de coordination',
           'pronoms démonstratifs',
           'sujet enrichi',
           'noyau',
           'homophones',
           'tout',
           'leur',
-          'radicaux grecs',
-          'dérivation',
-          'famille morphologique',
         ])
       ) {
-        return COLLEGE_5E_SHEET_BY_ID['c4_5e_fr_grammaire'];
+        return COLLEGE_5E_SHEET_BY_ID['c4_5e_fr_grammaire_adj'];
       }
-      return COLLEGE_5E_SHEET_BY_ID['c4_5e_fr_temps_litterature'];
+      return COLLEGE_5E_SHEET_BY_ID['c4_5e_fr_temps_voix'];
     }
 
     case 'brevet_maths': {
       if (compCode === 'C4-5E-MA-GEOM') {
-        return COLLEGE_5E_SHEET_BY_ID['c4_5e_ma_geometrie'];
+        if (
+          matchesAnyKeyword(searchText, [
+            'parallélogramme',
+            'rectangle',
+            'diagonales',
+            'prisme droit',
+            'cylindre',
+            'patron',
+            'volume',
+          ])
+        ) {
+          return COLLEGE_5E_SHEET_BY_ID['c4_5e_ma_parallelogrammes_solides'];
+        }
+        return COLLEGE_5E_SHEET_BY_ID['c4_5e_ma_symetrie_triangles'];
       }
       if (compCode === 'C4-5E-MA-LITT') {
-        return COLLEGE_5E_SHEET_BY_ID['c4_5e_ma_calcul_litteral_probas'];
+        if (
+          matchesAnyKeyword(searchText, [
+            'proportionnalité',
+            'échelle',
+            'pourcentage',
+            'ratio',
+            'moyenne',
+            'fréquence',
+            'probabilité',
+            'équiprobabilité',
+          ])
+        ) {
+          return COLLEGE_5E_SHEET_BY_ID['c4_5e_ma_proportionnalite_probas'];
+        }
+        return COLLEGE_5E_SHEET_BY_ID['c4_5e_ma_calcul_litteral'];
       }
       if (
         !matchesAnyKeyword(ruleText, ['trait de fraction']) &&
-        matchesAnyKeyword(ruleText, [
+        matchesAnyKeyword(searchText, [
           'fraction',
           'fractions',
           'divisibilité',
@@ -734,7 +938,7 @@ function resolveCollege5eLessonSheet(question: Question): LessonSheet {
       ) {
         return COLLEGE_5E_SHEET_BY_ID['c4_5e_ma_fractions_divisibilite'];
       }
-      return COLLEGE_5E_SHEET_BY_ID['c4_5e_ma_relatifs_priorites'];
+      return COLLEGE_5E_SHEET_BY_ID['c4_5e_ma_priorites_relatifs'];
     }
 
     case 'brevet_histoire_geo_emc': {
@@ -745,6 +949,7 @@ function resolveCollege5eLessonSheet(question: Question): LessonSheet {
           'discriminations',
           'défenseur des droits',
           'stéréotypes',
+          'laïcité',
           'handicap',
           'solidarité',
           'fraternité',
@@ -774,7 +979,29 @@ function resolveCollege5eLessonSheet(question: Question): LessonSheet {
       ) {
         return COLLEGE_5E_SHEET_BY_ID['c4_5e_geo_ressources'];
       }
-      return COLLEGE_5E_SHEET_BY_ID['c4_5e_hist_moyen_age_renaissance'];
+      if (
+        matchesAnyKeyword(searchText, [
+          '1492',
+          'colomb',
+          'grandes découvertes',
+          'mondialisation',
+          'humanisme',
+          'gutenberg',
+          'imprimerie',
+          'renaissance',
+          'luther',
+          '1517',
+          'réformes',
+          'édit de nantes',
+          '1598',
+          'louis xiv',
+          'versailles',
+          'absolutisme',
+        ])
+      ) {
+        return COLLEGE_5E_SHEET_BY_ID['c4_5e_hist_renaissance'];
+      }
+      return COLLEGE_5E_SHEET_BY_ID['c4_5e_hist_moyen_age'];
     }
 
     case 'brevet_sciences': {
@@ -796,6 +1023,22 @@ function resolveCollege5eLessonSheet(question: Question): LessonSheet {
         return COLLEGE_5E_SHEET_BY_ID['c4_5e_sc_techno'];
       }
       if (
+        matchesAnyKeyword(searchText, [
+          'météorologie',
+          'climatologie',
+          'pressions atmosphériques',
+          'anticyclone',
+          'dépression',
+          'géodynamique',
+          'sédiments',
+          'érosion',
+          'granoclassement',
+          'inondation',
+        ])
+      ) {
+        return COLLEGE_5E_SHEET_BY_ID['c4_5e_sc_svt_meteo_climats'];
+      }
+      if (
         matchesAnyKeyword(ruleText, [
           'effort',
           'organisme',
@@ -811,18 +1054,31 @@ function resolveCollege5eLessonSheet(question: Question): LessonSheet {
           'cœur',
           'artères',
           'excrétion',
-          'météorologie',
-          'pressions atmosphériques',
-          'géodynamique',
-          'sédiments',
-          'érosion',
           'équilibre alimentaire',
           'corps humain',
         ])
       ) {
-        return COLLEGE_5E_SHEET_BY_ID['c4_5e_sc_svt'];
+        return COLLEGE_5E_SHEET_BY_ID['c4_5e_sc_svt_corps_nutrition'];
       }
-      return COLLEGE_5E_SHEET_BY_ID['c4_5e_sc_pc'];
+      if (
+        matchesAnyKeyword(searchText, [
+          'circuit électrique',
+          'circuits électriques',
+          'générateur',
+          'dipôles',
+          'conducteur',
+          'isolant',
+          'série',
+          'dérivation',
+          'court-circuit',
+          'lumière',
+          'éclipse',
+          'optique',
+        ])
+      ) {
+        return COLLEGE_5E_SHEET_BY_ID['c4_5e_sc_pc_electricite'];
+      }
+      return COLLEGE_5E_SHEET_BY_ID['c4_5e_sc_pc_matiere'];
     }
 
     case 'brevet_anglais': {
@@ -840,37 +1096,107 @@ function resolveCollege5eLessonSheet(question: Question): LessonSheet {
       ) {
         return COLLEGE_5E_SHEET_BY_ID['c4_5e_en_lexique_culture'];
       }
-      return COLLEGE_5E_SHEET_BY_ID['c4_5e_en_grammaire'];
+      if (
+        matchesAnyKeyword(searchText, [
+          'must',
+          'mustn’t',
+          'have to',
+          'could',
+          'should',
+          'there is',
+          'there are',
+          'some',
+          'any',
+          'much',
+          'many',
+          'quantifieur',
+          'quantifier',
+        ])
+      ) {
+        return COLLEGE_5E_SHEET_BY_ID['c4_5e_en_modaux_quantifieurs'];
+      }
+      if (
+        matchesAnyKeyword(searchText, [
+          'comparatif',
+          'comparative',
+          'superlatif',
+          'superlative',
+          'going to',
+          'be + v-ing',
+          'fréquence',
+          'usually',
+          'pronom personnel complément',
+          'better',
+        ])
+      ) {
+        return COLLEGE_5E_SHEET_BY_ID['c4_5e_en_comparatifs_temps'];
+      }
+      return COLLEGE_5E_SHEET_BY_ID['c4_5e_en_preterit'];
     }
 
     case 'brevet_espagnol': {
       if (
-        matchesAnyKeyword(ruleText, [
-          'saluer',
-          'se présenter',
-          'presentarse',
-          'âge',
-          'nationalité',
-          'heure',
-          'routine',
-          'nombres',
-          'jours',
-          'famille',
-          'matériel scolaire',
-          'repères',
+        matchesAnyKeyword(searchText, [
+          'madrid',
           'communautés autonomes',
-          'monde hispanophone',
+          'andalousie',
+          'barcelone',
+          'gaudí',
+          'hispanophone',
           'brésil',
           'rythmes horaires',
           'gastronomie',
-          'traditions',
-          'culture',
-          'décrire',
+          'reyes magos',
+          'día de muertos',
         ])
       ) {
-        return COLLEGE_5E_SHEET_BY_ID['c4_5e_es_quotidien'];
+        return COLLEGE_5E_SHEET_BY_ID['c4_5e_es_culture_hispanique'];
       }
-      return COLLEGE_5E_SHEET_BY_ID['c4_5e_es_bases'];
+      if (
+        matchesAnyKeyword(searchText, [
+          'heure',
+          'routine',
+          'levantarse',
+          'nombres',
+          'jours',
+          'famille',
+          'abuelos',
+          'matériel scolaire',
+          'décrire',
+          'llevar gafas',
+        ])
+      ) {
+        return COLLEGE_5E_SHEET_BY_ID['c4_5e_es_quotidien_heure'];
+      }
+      if (
+        matchesAnyKeyword(searchText, [
+          'gustar',
+          'diphtongue',
+          'querer',
+          'poder',
+          'jugar',
+          '-go',
+          'hacer',
+          'ir',
+        ])
+      ) {
+        return COLLEGE_5E_SHEET_BY_ID['c4_5e_es_diphtongues_gustar'];
+      }
+      if (
+        matchesAnyKeyword(searchText, [
+          '-ar',
+          '-er',
+          '-ir',
+          'articles définis',
+          'articles contractés',
+          'pluriel',
+          'possessifs',
+          'el pelo',
+        ])
+      ) {
+        return COLLEGE_5E_SHEET_BY_ID['c4_5e_es_present_regulier'];
+      }
+      return COLLEGE_5E_SHEET_BY_ID['c4_5e_es_ser_estar_hay'];
     }
 
     default:
@@ -879,16 +1205,32 @@ function resolveCollege5eLessonSheet(question: Question): LessonSheet {
 }
 
 /**
- * Routage déterministe pour la 4ème vers les 16 fiches mono-matières dédiées.
- * Sépare strictement Français / Maths / Histoire / Géographie / EMC /
- * Physique-Chimie / SVT / Technologie / Anglais LV1 / Espagnol LV2 (0 % auto-synthétisé).
+ * Routage déterministe de secours pour la 4ème vers les 28 micro-fiches mono-matières dédiées
+ * (utilisé pour les questions procédurales génériques sans `notionId`).
+ * Garantit 0 % de fallback auto-synthétisé sur 4EME.
  */
 function resolveCollege4eLessonSheet(question: Question): LessonSheet {
   const compCode = question.competenceCode || resolveQuestionCompetence(question).code;
   const ruleText = question.ruleTitle || '';
+  const searchText = `${ruleText} ${question.prompt || ''} ${question.explanation || ''}`;
 
   switch (question.category) {
     case 'brevet_francais': {
+      if (
+        matchesAnyKeyword(ruleText, [
+          'homophones',
+          'quoique',
+          'quoi que',
+          'davantage',
+          'd’avantage',
+          'tout',
+          'même',
+          'quelque',
+          'participe passé',
+        ])
+      ) {
+        return COLLEGE_4E_SHEET_BY_ID['c4_4e_fr_homophones_accords'];
+      }
       if (
         !matchesAnyKeyword(ruleText, ['attribut du sujet', 'discours indirect']) &&
         matchesAnyKeyword(ruleText, [
@@ -896,6 +1238,14 @@ function resolveCollege4eLessonSheet(question: Question): LessonSheet {
           'valeurs du présent',
           'conditionnel',
           'hypothétique',
+          'modes verbaux',
+        ])
+      ) {
+        return COLLEGE_4E_SHEET_BY_ID['c4_4e_fr_modes_temps'];
+      }
+      if (
+        !matchesAnyKeyword(ruleText, ['attribut du sujet', 'discours indirect']) &&
+        matchesAnyKeyword(ruleText, [
           'fantastique',
           'merveilleux',
           'réalisme',
@@ -925,20 +1275,30 @@ function resolveCollege4eLessonSheet(question: Question): LessonSheet {
           'culture poétique',
           'dire l’amour',
           'esprit critique',
-          'modes verbaux',
         ])
       ) {
-        return COLLEGE_4E_SHEET_BY_ID['c4_4e_fr_temps_litterature'];
+        return COLLEGE_4E_SHEET_BY_ID['c4_4e_fr_litterature_presse'];
       }
-      return COLLEGE_4E_SHEET_BY_ID['c4_4e_fr_grammaire'];
+      return COLLEGE_4E_SHEET_BY_ID['c4_4e_fr_syntaxe_voix'];
     }
 
     case 'brevet_maths': {
       if (compCode === 'C4-4E-MA-NUM') {
-        return COLLEGE_4E_SHEET_BY_ID['c4_4e_ma_nombres_puissances'];
+        if (
+          matchesAnyKeyword(searchText, [
+            'puissance',
+            'puissances',
+            'exposant',
+            'notation scientifique',
+            'écriture scientifique',
+          ])
+        ) {
+          return COLLEGE_4E_SHEET_BY_ID['c4_4e_ma_puissances'];
+        }
+        return COLLEGE_4E_SHEET_BY_ID['c4_4e_ma_relatifs_fractions'];
       }
       if (
-        matchesAnyKeyword(ruleText, [
+        matchesAnyKeyword(searchText, [
           'vitesse',
           'produit en croix',
           'produits en croix',
@@ -954,10 +1314,22 @@ function resolveCollege4eLessonSheet(question: Question): LessonSheet {
           'se repérer',
         ])
       ) {
-        return COLLEGE_4E_SHEET_BY_ID['c4_4e_ma_grandeurs_stats_solides'];
+        return COLLEGE_4E_SHEET_BY_ID['c4_4e_ma_vitesses_stats_solides'];
       }
       if (compCode === 'C4-4E-MA-PYTH') {
-        return COLLEGE_4E_SHEET_BY_ID['c4_4e_ma_pythagore_geometrie'];
+        if (
+          matchesAnyKeyword(searchText, [
+            'cosinus',
+            'translation',
+            'rotation',
+            'triangles semblables',
+            'triangles égaux',
+            'thalès',
+          ])
+        ) {
+          return COLLEGE_4E_SHEET_BY_ID['c4_4e_ma_cosinus_translations'];
+        }
+        return COLLEGE_4E_SHEET_BY_ID['c4_4e_ma_pythagore'];
       }
       return COLLEGE_4E_SHEET_BY_ID['c4_4e_ma_litteral_equations'];
     }
@@ -988,7 +1360,29 @@ function resolveCollege4eLessonSheet(question: Question): LessonSheet {
       ) {
         return COLLEGE_4E_SHEET_BY_ID['c4_4e_geo_mondialisation'];
       }
-      return COLLEGE_4E_SHEET_BY_ID['c4_4e_hist_lumieres_xixe'];
+      if (
+        matchesAnyKeyword(searchText, [
+          'xixe',
+          'révolution industrielle',
+          'âge industriel',
+          'bourgeoisie',
+          'ouvrier',
+          '1848',
+          'jules ferry',
+          'dreyfus',
+          '1905',
+          'colonisation',
+          'coloniales',
+          'second empire',
+          'commune',
+          'iii',
+          'pasteur',
+          'haussmann',
+        ])
+      ) {
+        return COLLEGE_4E_SHEET_BY_ID['c4_4e_hist_xixe_industriel'];
+      }
+      return COLLEGE_4E_SHEET_BY_ID['c4_4e_hist_lumieres_revolution'];
     }
 
     case 'brevet_sciences': {
@@ -1014,26 +1408,54 @@ function resolveCollege4eLessonSheet(question: Question): LessonSheet {
       }
       if (
         matchesAnyKeyword(ruleText, [
-          'svt',
-          'tectonique',
-          'séismes',
-          'volcaniques',
-          'lithosphère',
           'neurones',
           'synapse',
+          'système nerveux',
           'puberté',
           'fécondation',
           'placenta',
           'contraception',
           'reproduction',
           'cycle ovarien',
+          'hormonale',
+          'addictions',
+        ])
+      ) {
+        return COLLEGE_4E_SHEET_BY_ID['c4_4e_sc_svt_humain'];
+      }
+      if (
+        matchesAnyKeyword(ruleText, [
+          'svt',
+          'tectonique',
+          'séismes',
+          'volcaniques',
+          'lithosphère',
+          'dorsales',
           'effet de serre',
           'aléa géologique',
         ])
       ) {
-        return COLLEGE_4E_SHEET_BY_ID['c4_4e_sc_svt'];
+        return COLLEGE_4E_SHEET_BY_ID['c4_4e_sc_svt_geologie'];
       }
-      return COLLEGE_4E_SHEET_BY_ID['c4_4e_sc_pc'];
+      if (
+        matchesAnyKeyword(searchText, [
+          'loi d’ohm',
+          'résistance',
+          'intensité',
+          'tension',
+          'loi des nœuds',
+          'son',
+          'lumière',
+          'fréquence',
+          'hertz',
+          'sonar',
+          'année-lumière',
+          'orage',
+        ])
+      ) {
+        return COLLEGE_4E_SHEET_BY_ID['c4_4e_sc_pc_electricite_signaux'];
+      }
+      return COLLEGE_4E_SHEET_BY_ID['c4_4e_sc_pc_chimie'];
     }
 
     case 'brevet_anglais': {
@@ -1053,7 +1475,36 @@ function resolveCollege4eLessonSheet(question: Question): LessonSheet {
       ) {
         return COLLEGE_4E_SHEET_BY_ID['c4_4e_en_lexique_culture'];
       }
-      return COLLEGE_4E_SHEET_BY_ID['c4_4e_en_grammaire'];
+      if (
+        matchesAnyKeyword(searchText, [
+          'present perfect',
+          'for',
+          'since',
+          'already',
+          'yet',
+          'ever',
+          'never',
+          'has been to',
+          'has gone to',
+        ])
+      ) {
+        return COLLEGE_4E_SHEET_BY_ID['c4_4e_en_present_perfect'];
+      }
+      if (
+        matchesAnyKeyword(searchText, [
+          'past continuous',
+          'be + v-ing',
+          'used to',
+          'comparatif',
+          'superlatif',
+          'first conditional',
+          'verbes irréguliers',
+          'subordonnées de temps',
+        ])
+      ) {
+        return COLLEGE_4E_SHEET_BY_ID['c4_4e_en_preterit_recit'];
+      }
+      return COLLEGE_4E_SHEET_BY_ID['c4_4e_en_modaux_passif'];
     }
 
     case 'brevet_espagnol': {
@@ -1061,17 +1512,51 @@ function resolveCollege4eLessonSheet(question: Question): LessonSheet {
         matchesAnyKeyword(ruleText, [
           'culture',
           'capitales',
-          'compréhension écrite',
           'patrimoine',
           'repères géographiques',
           'géographie',
+        ])
+      ) {
+        return COLLEGE_4E_SHEET_BY_ID['c4_4e_es_culture_hispanique'];
+      }
+      if (
+        matchesAnyKeyword(ruleText, [
           'faux-amis',
           'vocabulaire',
         ])
       ) {
-        return COLLEGE_4E_SHEET_BY_ID['c4_4e_es_culture'];
+        return COLLEGE_4E_SHEET_BY_ID['c4_4e_es_lexique_quotidien'];
       }
-      return COLLEGE_4E_SHEET_BY_ID['c4_4e_es_grammaire'];
+      if (
+        matchesAnyKeyword(searchText, [
+          'pretérito',
+          'passé composé',
+          'passé simple',
+          'indefinido',
+          'imparfait',
+          'participe passé',
+          'compréhension écrite',
+          'connecteurs temporels',
+        ])
+      ) {
+        return COLLEGE_4E_SHEET_BY_ID['c4_4e_es_passes'];
+      }
+      if (
+        matchesAnyKeyword(searchText, [
+          'futur',
+          'ir a',
+          'obligation',
+          'hay que',
+          'tener que',
+          'impératif',
+          'soler',
+          'volver a',
+          'diphtongue',
+        ])
+      ) {
+        return COLLEGE_4E_SHEET_BY_ID['c4_4e_es_futur_obligation'];
+      }
+      return COLLEGE_4E_SHEET_BY_ID['c4_4e_es_por_para_pronoms'];
     }
 
     default:
@@ -1080,9 +1565,8 @@ function resolveCollege4eLessonSheet(question: Question): LessonSheet {
 }
 
 /**
- * Routage déterministe pour la 3ème • Brevet (DNB) vers les 20 fiches mono-matières dédiées.
- * Sépare strictement Français / Maths / Histoire (1914–1945 vs après-1945) / Géographie / EMC /
- * Physique-Chimie / SVT / Technologie / Anglais LV1 / Espagnol LV2 (0 % auto-synthétisé).
+ * Routage déterministe de secours pour la 3ème • Brevet (DNB) vers les 38 micro-fiches mono-matières dédiées.
+ * Utilisé pour les questions procédurales génériques sans `notionId` (0 % auto-synthétisé).
  */
 function resolveBrevet3eLessonSheet(question: Question): LessonSheet {
   const compCode = question.competenceCode || resolveQuestionCompetence(question).code;
@@ -1091,17 +1575,28 @@ function resolveBrevet3eLessonSheet(question: Question): LessonSheet {
   switch (question.category) {
     case 'brevet_francais': {
       if (compCode === 'C4-3E-FR-STYL') {
-        return BREVET_3E_SHEET_BY_ID['c4_3e_fr_styles_versification'];
-      }
-      if (matchesAnyKeyword(ruleText, ['réécriture'])) {
-        return BREVET_3E_SHEET_BY_ID['c4_3e_fr_grammaire_reecriture'];
+        if (
+          matchesAnyKeyword(ruleText, [
+            'versification',
+            'alexandrin',
+            'annales dnb',
+            'registre',
+            'registres',
+            'focalisation',
+            'focalisations',
+            'autobiographie',
+            'engagement',
+            'rimes',
+          ])
+        ) {
+          return BREVET_3E_SHEET_BY_ID['c4_3e_fr_versification_annales'];
+        }
+        return BREVET_3E_SHEET_BY_ID['c4_3e_fr_figures_style'];
       }
       if (
         matchesAnyKeyword(ruleText, [
-          'participe passé',
-          'participe présent',
-          'adjectif verbal',
-          'gérondif',
+          'voix active',
+          'voix passive',
           'imparfait',
           'passé simple',
           'plus-que-parfait',
@@ -1113,25 +1608,87 @@ function resolveBrevet3eLessonSheet(question: Question): LessonSheet {
           'conditionnel',
           'subjonctif',
           'impératif',
-          'voix passive',
-          'voix active',
-          'accord',
-          'accords',
-          'couleur',
-          'numéraux',
-          'tout',
-          'pronominaux',
-          'sujets coordonnés',
+          'gérondif',
+          'conjugaison',
         ])
       ) {
-        return BREVET_3E_SHEET_BY_ID['c4_3e_fr_conjugaison_accords'];
+        return BREVET_3E_SHEET_BY_ID['c4_3e_fr_conjugaison_voix'];
       }
-      return BREVET_3E_SHEET_BY_ID['c4_3e_fr_grammaire_reecriture'];
+      if (
+        matchesAnyKeyword(ruleText, [
+          'participe passé',
+          'participe présent',
+          'adjectif verbal',
+          'accord',
+          'accords',
+          'homophone',
+          'homophones',
+          'paronyme',
+          'paronymes',
+          'orthographe',
+          'pronominaux',
+          'dérivation',
+          'étymologie',
+        ])
+      ) {
+        return BREVET_3E_SHEET_BY_ID['c4_3e_fr_accords_orthographe'];
+      }
+      if (
+        matchesAnyKeyword(ruleText, [
+          'subordonnée',
+          'discours indirect',
+          'discours direct',
+          'discours narrativisé',
+          'réécriture',
+          'juxtaposition',
+          'coordination',
+          'participiale',
+          'infinitive',
+        ])
+      ) {
+        return BREVET_3E_SHEET_BY_ID['c4_3e_fr_subordonnees_discours'];
+      }
+      return BREVET_3E_SHEET_BY_ID['c4_3e_fr_fonctions_grammaire'];
     }
 
     case 'brevet_maths': {
       if (compCode === 'C4-3E-MA-GEOM') {
-        return BREVET_3E_SHEET_BY_ID['c4_3e_ma_geometrie_trigo'];
+        if (
+          matchesAnyKeyword(ruleText, [
+            'trigonométrie',
+            'cosinus',
+            'sinus',
+            'tangente',
+            'soh-cah-toa',
+            'arctan',
+            'arccos',
+            'arcsin',
+            'pythagore',
+            'hypoténuse',
+          ])
+        ) {
+          return BREVET_3E_SHEET_BY_ID['c4_3e_ma_trigo_pythagore'];
+        }
+        if (
+          matchesAnyKeyword(ruleText, [
+            'sphère',
+            'boule',
+            'cône',
+            'cylindre',
+            'pyramide',
+            'section',
+            'volume',
+            'aire',
+            'agrandissement',
+            'réduction',
+            'latitude',
+            'longitude',
+            'capacités',
+          ])
+        ) {
+          return BREVET_3E_SHEET_BY_ID['c4_3e_ma_espace_volumes'];
+        }
+        return BREVET_3E_SHEET_BY_ID['c4_3e_ma_thales_homotheties'];
       }
       if (compCode === 'C4-3E-MA-NUM') {
         if (
@@ -1140,39 +1697,62 @@ function resolveBrevet3eLessonSheet(question: Question): LessonSheet {
             'équations',
             'équation-produit',
             'inéquation',
+            'produit nul',
             'comparer deux tarifs',
             'remonter un programme',
           ])
         ) {
           return BREVET_3E_SHEET_BY_ID['c4_3e_ma_equations'];
         }
-        return BREVET_3E_SHEET_BY_ID['c4_3e_ma_arithmetique_litteral'];
+        if (
+          matchesAnyKeyword(ruleText, [
+            'distributivité',
+            'factorisation',
+            'factoriser',
+            'identité remarquable',
+            'différence de deux carrés',
+            'littérale',
+            'programme de calcul',
+          ])
+        ) {
+          return BREVET_3E_SHEET_BY_ID['c4_3e_ma_calcul_litteral'];
+        }
+        if (matchesAnyKeyword(ruleText, ['pourcentage', 'évolution', 'coefficient multiplicateur'])) {
+          return BREVET_3E_SHEET_BY_ID['c4_3e_ma_fonctions'];
+        }
+        return BREVET_3E_SHEET_BY_ID['c4_3e_ma_arithmetique'];
       }
-      // C4-3E-MA-FONC : Fonctions vs Statistiques / Probabilités / Scratch
       if (
-        !matchesAnyKeyword(ruleText, ['fréquence en pourcentage']) &&
         matchesAnyKeyword(ruleText, [
-          'fonction',
-          'fonctions',
-          'linéaire',
-          'affine',
-          'image',
-          'antécédent',
-          'antécédents',
-          'coefficient directeur',
-          'ordonnée à l’origine',
-          'courbe représentative',
-          'droite',
-          'tableau de valeurs',
-          'tableur',
-          'pourcentage',
-          'évolutions successives',
-          'tarifs',
+          'scratch',
+          'boucle',
+          'variable',
+          'variables',
+          'modulo',
+          'sous-programmes',
+          'polygone régulier',
+          'algorithme',
         ])
       ) {
-        return BREVET_3E_SHEET_BY_ID['c4_3e_ma_fonctions'];
+        return BREVET_3E_SHEET_BY_ID['c4_3e_ma_algo_scratch'];
       }
-      return BREVET_3E_SHEET_BY_ID['c4_3e_ma_stats_probas_scratch'];
+      if (
+        matchesAnyKeyword(ruleText, [
+          'statistique',
+          'moyenne',
+          'médiane',
+          'étendue',
+          'fréquence',
+          'probabilité',
+          'probabilités',
+          'équiprobabilité',
+          'arbre',
+          'remise',
+        ])
+      ) {
+        return BREVET_3E_SHEET_BY_ID['c4_3e_ma_stats_probas'];
+      }
+      return BREVET_3E_SHEET_BY_ID['c4_3e_ma_fonctions'];
     }
 
     case 'brevet_histoire_geo_emc': {
@@ -1180,124 +1760,97 @@ function resolveBrevet3eLessonSheet(question: Question): LessonSheet {
         matchesAnyKeyword(ruleText, [
           'laïcité',
           '1905',
-          'valeurs de la république',
-          'principes constitutionnels',
-          'symboles de la république',
-          'république « sociale »',
-          'nationalité',
+          'république',
           'citoyenneté',
           'citoyen',
-          'droits civils',
-          'devoirs du citoyen',
           'séparation des pouvoirs',
-          'exécutif',
           'parlement',
-          'fabrique de la loi',
           'fabrication de la loi',
-          'conseil constitutionnel',
-          'démocratie locale',
-          'justice en france',
-          'défense nationale',
-          'défense française',
-          'parcours de citoyenneté',
-          'parcours citoyen',
-          'engagement citoyen',
-          'opinion publique',
-        ])
+          'défense',
+          'jdc',
+          'emc',
+        ]) &&
+        !matchesAnyKeyword(ruleText, ['ve république', '1958', '1962', 'gprf'])
       ) {
         return BREVET_3E_SHEET_BY_ID['c4_3e_emc_republique'];
       }
       if (
         matchesAnyKeyword(ruleText, [
           'aire urbaine',
-          'urbanisée',
           'métropolisation',
-          'métropoles',
           'périurbanisation',
-          'étalement urbain',
-          'pendulaires',
-          'littoralisation',
-          'héliotropisme',
-          'gradient',
           'espaces productifs',
-          'agriculture',
-          'technopôles',
-          'zip',
-          'désindustrialisation',
           'faible densité',
-          'campagnes',
-          'multifonctionnalité',
           'aménagement',
-          'aménager',
-          'décentralisation',
-          'lgv',
-          'ultramarins',
           'outre-mer',
           'drom',
           'zee',
-          'union européenne à 27',
           'mégalopole',
-          'dorsale',
-          'bruxelles',
-          'capitales institutionnelles',
           'feder',
-          'pac',
           'schengen',
-          'rayonnement',
-          'carrefour',
-          'puissance diplomatique',
-          'villes plus durables',
+          'géographie',
         ])
       ) {
         return BREVET_3E_SHEET_BY_ID['c4_3e_geo_france_ue'];
       }
       if (
-        !matchesAnyKeyword(ruleText, ['onu']) &&
+        matchesAnyKeyword(ruleText, [
+          'seconde guerre',
+          '1939',
+          '1940',
+          '1942',
+          '1943',
+          'stalingrad',
+          'shoah',
+          'vichy',
+          'collaboration',
+          '18 juin',
+          'jean moulin',
+          'cnr',
+          'résistance',
+          'libération',
+        ])
+      ) {
+        return BREVET_3E_SHEET_BY_ID['c4_3e_hist_2gm_resistance'];
+      }
+      if (
         matchesAnyKeyword(ruleText, [
           '1914',
           '1918',
           'grande guerre',
           'première guerre',
-          'guerre totale',
           'verdun',
           'arméniens',
-          'révolutions russes',
           '1917',
           'armistice',
           'versailles',
-          'sdn',
           'totalitaire',
           'staline',
           'hitler',
           'nazie',
-          'lois de nuremberg',
-          'nuit de cristal',
-          'années 1930',
           'front populaire',
           '1936',
-          'matignon',
-          'seconde guerre',
-          '1939',
-          '1940',
-          '1945',
-          'stalingrad',
-          'shoah',
-          'génocide',
-          'vichy',
-          'collaboration',
-          '18 juin',
-          'france libre',
-          'jean moulin',
-          'cnr',
-          'résistance',
-          'libération',
-          'capitulations',
-          '1929 à 1945',
         ])
       ) {
-        return BREVET_3E_SHEET_BY_ID['c4_3e_hist_guerres_totalitarismes'];
+        return BREVET_3E_SHEET_BY_ID['c4_3e_hist_1gm_totalitarismes'];
       }
-      return BREVET_3E_SHEET_BY_ID['c4_3e_hist_monde_ve_republique'];
+      if (
+        matchesAnyKeyword(ruleText, [
+          'gprf',
+          've république',
+          '1958',
+          '1962',
+          'mai 1968',
+          'loi veil',
+          '1981',
+          'alternance',
+          'quinquennat',
+          'parité',
+        ])
+      ) {
+        return BREVET_3E_SHEET_BY_ID['c4_3e_hist_ve_republique'];
+      }
+      return BREVET_3E_SHEET_BY_ID['c4_3e_hist_monde_1945'];
     }
 
     case 'brevet_sciences': {
@@ -1307,47 +1860,57 @@ function resolveBrevet3eLessonSheet(question: Question): LessonSheet {
           'technologie',
           'chaîne d’information',
           'chaîne d’énergie',
-          'bête à cornes',
-          'diagramme pieuvre',
           'tcp/ip',
           'https',
           'dns',
           'dhcp',
-          'ipv4',
           'organigramme',
-          'cybersécurité',
-          'switch',
-          'routeur',
         ])
       ) {
         return BREVET_3E_SHEET_BY_ID['c4_3e_sc_techno'];
       }
+      if (ruleText.startsWith('SVT') || matchesAnyKeyword(ruleText, ['svt'])) {
+        if (matchesAnyKeyword(ruleText, ['adn', 'chromosome', 'chromosomes', 'allèles', 'mitose', 'méiose', 'caryotype'])) {
+          return BREVET_3E_SHEET_BY_ID['c4_3e_sc_svt_genetique'];
+        }
+        if (matchesAnyKeyword(ruleText, ['immunité', 'phagocytose', 'lymphocytes', 'anticorps', 'vaccination', 'antibiotiques', 'virus', 'bactéries'])) {
+          return BREVET_3E_SHEET_BY_ID['c4_3e_sc_svt_immunite'];
+        }
+        return BREVET_3E_SHEET_BY_ID['c4_3e_sc_svt_evolution_climat'];
+      }
       if (
-        ruleText.startsWith('SVT') ||
         matchesAnyKeyword(ruleText, [
-          'svt',
-          'adn',
-          'chromosomes',
-          'caryotype',
-          'gènes',
-          'allèles',
-          'mitose',
-          'méiose',
-          'phagocytose',
-          'lymphocytes',
-          'vaccination',
-          'antibiotiques',
-          'bactéries',
-          'virus',
-          'phylogénétiques',
-          'sélection naturelle',
-          'tectonique',
-          'volcanisme',
+          'puissance électrique',
+          'énergie électrique',
+          'intensité électrique',
+          'résistance',
+          'loi d’ohm',
+          'circuit',
+          'kilowattheure',
+          'sécurité électrique',
         ])
       ) {
-        return BREVET_3E_SHEET_BY_ID['c4_3e_sc_svt'];
+        return BREVET_3E_SHEET_BY_ID['c4_3e_sc_pc_electricite'];
       }
-      return BREVET_3E_SHEET_BY_ID['c4_3e_sc_pc'];
+      if (
+        matchesAnyKeyword(ruleText, [
+          'atome',
+          'cation',
+          'anion',
+          'ion',
+          'ions',
+          'ph',
+          'acide',
+          'soude',
+          'chlorure',
+          'dilution',
+          'réaction chimique',
+          'masse volumique',
+        ])
+      ) {
+        return BREVET_3E_SHEET_BY_ID['c4_3e_sc_pc_chimie'];
+      }
+      return BREVET_3E_SHEET_BY_ID['c4_3e_sc_pc_mecanique'];
     }
 
     case 'brevet_anglais': {
@@ -1355,74 +1918,29 @@ function resolveBrevet3eLessonSheet(question: Question): LessonSheet {
         matchesAnyKeyword(ruleText, [
           'civilisation',
           'royaume-uni',
-          'britanniques',
           'états-unis',
-          'américaine',
-          'américaines',
-          'thanksgiving',
-          'civil rights',
-          'monde anglophone',
-          'australie',
-          'afrique du sud',
           'commonwealth',
-          'compréhension écrite',
           'écologie',
-          'climatiques',
-          'biodiversité',
-          'développement durable',
-          'déchets',
           'numérique',
-          'cyberharcèlement',
-          'données personnelles',
-          'écran',
-          'médias',
           'orientation',
-          'professionnel',
-          'embauche',
-          'petits boulots',
-          'études supérieures',
-          'personnalité',
-          'postuler',
-          'compétences',
           'voyage',
-          'hébergement',
-          'transports',
-          'séjours',
-          'abroad',
           'faux-ami',
+          'compréhension écrite',
+          'lexique',
         ])
       ) {
-        return BREVET_3E_SHEET_BY_ID['c4_3e_en_culture'];
+        return BREVET_3E_SHEET_BY_ID['c4_3e_en_lexique_culture'];
       }
-      if (
-        matchesAnyKeyword(ruleText, [
-          'modal',
-          'should',
-          'could',
-          'might',
-          'mustn’t',
-          'don’t have to',
-          'be able to',
-          'comparatif',
-          'superlatif',
-          'pronom relatif',
-          'proposition relative',
-          'connecteur',
-          'concession',
-          'despite',
-          'however',
-          'therefore',
-          'moreover',
-          'whereas',
-          'quantifieurs',
-          'luggage',
-          'phrasal verb',
-          'look forward to',
-        ])
-      ) {
-        return BREVET_3E_SHEET_BY_ID['c4_3e_en_modaux_syntaxe'];
+      if (matchesAnyKeyword(ruleText, ['voix passive', 'conditionnel', 'discours indirect', 'question indirecte', 'would'])) {
+        return BREVET_3E_SHEET_BY_ID['c4_3e_en_passif_indirect'];
       }
-      return BREVET_3E_SHEET_BY_ID['c4_3e_en_temps_voix'];
+      if (matchesAnyKeyword(ruleText, ['modal', 'modaux', 'comparatif', 'superlatif', 'used to', 'mustn’t', 'don’t have to', 'quantifieurs'])) {
+        return BREVET_3E_SHEET_BY_ID['c4_3e_en_modaux_comparatifs'];
+      }
+      if (matchesAnyKeyword(ruleText, ['pronom relatif', 'connecteur', 'although', 'despite', 'phrasal verb', 'préposition', 'question tags'])) {
+        return BREVET_3E_SHEET_BY_ID['c4_3e_en_syntaxe_connecteurs'];
+      }
+      return BREVET_3E_SHEET_BY_ID['c4_3e_en_temps_recit'];
     }
 
     case 'brevet_espagnol': {
@@ -1431,27 +1949,30 @@ function resolveBrevet3eLessonSheet(question: Question): LessonSheet {
           'culture',
           'patrimoine',
           'flamenco',
-          'fallas',
-          'gastronomie',
-          'horaires',
           'espagne',
-          'diversité linguistique',
           'hispanophone',
-          'civilisations précolombiennes',
+          'guernica',
+          'picasso',
           'histoire des arts',
           'littérature',
           'lexique',
           'vocabulaire',
-          'éco-citoyens',
-          'citoyenneté numérique',
           'faux-ami',
-          'faux-amis',
           'compréhension',
         ])
       ) {
-        return BREVET_3E_SHEET_BY_ID['c4_3e_es_culture'];
+        return BREVET_3E_SHEET_BY_ID['c4_3e_es_lexique_culture'];
       }
-      return BREVET_3E_SHEET_BY_ID['c4_3e_es_grammaire'];
+      if (matchesAnyKeyword(ruleText, ['subjonctif', 'impératif', 'impératifs', 'défense'])) {
+        return BREVET_3E_SHEET_BY_ID['c4_3e_es_subjonctif_imperatif'];
+      }
+      if (matchesAnyKeyword(ruleText, ['futur', 'conditionnel', 'gérondif', 'périphrase', 'llevar', 'seguir', 'soler'])) {
+        return BREVET_3E_SHEET_BY_ID['c4_3e_es_futur_conditionnel'];
+      }
+      if (matchesAnyKeyword(ruleText, ['passé composé', 'imparfait', 'passé simple', 'pretérito', 'présent', 'diphtongue'])) {
+        return BREVET_3E_SHEET_BY_ID['c4_3e_es_temps_passes'];
+      }
+      return BREVET_3E_SHEET_BY_ID['c4_3e_es_ser_estar_pronoms'];
     }
 
     default:
@@ -1461,11 +1982,18 @@ function resolveBrevet3eLessonSheet(question: Question): LessonSheet {
 
 /**
  * Trouve la meilleure Fiche Mémo pour une question donnée (tous niveaux CE1 → 3ème).
- * Routage déterministe sur 100 % des 8 niveaux vers les 128 fiches mono-matières dédiées (0 % auto-synthétisé).
+ * - Priorité absolue O(1) via la clé pivot `question.notionId` si présente dans `SHEET_BY_NOTION_ID`.
+ * - Sinon, routage déterministe sur 100 % des 8 niveaux vers les fiches mono-matières dédiées.
  */
 export function findLessonSheetForQuestion(question: Question): LessonSheet {
-  if (question.level === 'CE1' || question.level === 'CE2') {
-    return resolveCycle2LessonSheet(question);
+  if (question.notionId && SHEET_BY_NOTION_ID[question.notionId]) {
+    return SHEET_BY_NOTION_ID[question.notionId];
+  }
+  if (question.level === 'CE1') {
+    return resolveCe1LessonSheet(question);
+  }
+  if (question.level === 'CE2') {
+    return resolveCe2LessonSheet(question);
   }
   if (question.level === 'CM1') {
     return resolveCm1LessonSheet(question);
@@ -1821,7 +2349,20 @@ export function buildFlashQuizForLessonSheet(
     usedIds.add(sq.id);
   }
 
-  // 3. Compléter par procédural ciblé si disponible
+  // 3. Compléter par procédural ciblé (priorité absolue au patron par notionId si disponible)
+  const primaryNotionId = sheet.notionIds?.[0];
+  if (primaryNotionId && picked.length < count) {
+    let safety = 0;
+    while (picked.length < count && safety < 10) {
+      safety++;
+      const pq = generateProceduralForNotion(level, primaryNotionId, difficultyTier);
+      if (!pq) break;
+      if (!usedIds.has(pq.id)) {
+        picked.push(pq);
+        usedIds.add(pq.id);
+      }
+    }
+  }
   if (hasProc && procCat && picked.length < count) {
     const targetCode = sheet.competenceCodes.find((c) => COMPETENCE_BY_CODE[c]?.level === level);
     let safety = 0;
@@ -1873,6 +2414,14 @@ function normalizePromptForCompare(prompt: string): string {
   return prompt.toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
+function normalizeRuleTitleForCompare(ruleTitle?: string): string {
+  return (ruleTitle || '')
+    .toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function isCompactMiniCheckType(q: Question): boolean {
   if (q.type === 'multiple_choice') {
     return Array.isArray(q.options) && q.options.length >= 2 && q.options.length <= 4;
@@ -1881,25 +2430,33 @@ function isCompactMiniCheckType(q: Question): boolean {
 }
 
 /**
- * Fournit 1 variante proche du même (level, competenceCode) ou de la même catégorie,
+ * Fournit 1 variante proche strictement verrouillée sur la même notion,
  * au format compact compatible « zéro scroll » (`multiple_choice` ou `numeric_input`),
  * avec un énoncé garanti différent de la question ratée.
+ *
+ * - Cas A (`question.notionId` défini) :
+ *   1) Patron procédural dédié `generateProceduralForNotion(level, notionId, tier)`
+ *   2) Pool statique compact strictement du même `(level, notionId)`
+ *   3) Sinon `null` (ne jamais tomber sur une autre notion)
+ * - Cas B (`question.notionId` non encore défini — transition avant Lots 4B–4D) :
+ *   - Procédural accepté uniquement s'il conserve `sheet.id`, `category`, et (si présents) `ruleTitle` / `subType`
+ *   - Pool statique filtré sur même `level` + même `sheet.id` + même `category`,
+ *     avec priorité absolue aux questions partageant le même `ruleTitle` normalisé.
+ *   - Retourne `null` si aucun candidat strict ne correspond.
  */
 export function getMiniCheckVariant(
   question: Question,
   difficultyTier: DifficultyTier = 'standard'
 ): Question | null {
-  const compCode = question.competenceCode || resolveQuestionCompetence(question).code;
   const origPromptNorm = normalizePromptForCompare(question.prompt);
   const tierToUse = difficultyTier || question.difficultyTier || 'standard';
 
-  // 1. Priorité au générateur procédural si la question est procédurale ou la catégorie dispose d'un générateur
-  if (question.isProcedural || isProceduralCategory(question.category)) {
-    for (let attempt = 0; attempt < 8; attempt++) {
-      const candidate = generateProceduralForCompetence(
+  // CAS A : clé pivot `notionId` définie -> verrouillage strict sur `(level, notionId)`
+  if (question.notionId) {
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const candidate = generateProceduralForNotion(
         question.level,
-        question.category,
-        compCode,
+        question.notionId,
         tierToUse
       );
       if (!candidate) break;
@@ -1910,33 +2467,86 @@ export function getMiniCheckVariant(
         return prepareQuestion(candidate);
       }
     }
+
+    const strictNotionStaticCandidates = ALL_QUESTIONS.filter((q) => {
+      if (q.id === question.id || q.level !== question.level) return false;
+      if (q.notionId !== question.notionId) return false;
+      if (!isCompactMiniCheckType(q)) return false;
+      return normalizePromptForCompare(q.prompt) !== origPromptNorm;
+    });
+
+    if (strictNotionStaticCandidates.length > 0) {
+      const picked =
+        strictNotionStaticCandidates[
+          Math.floor(Math.random() * strictNotionStaticCandidates.length)
+        ];
+      return prepareQuestion(picked);
+    }
+
+    return null;
   }
 
-  // 2. Sinon, piocher une autre question statique du même (level, competenceCode) au format compact
-  const exactStaticCandidates = ALL_QUESTIONS.filter((q) => {
-    if (q.id === question.id || q.level !== question.level) return false;
-    if (!isCompactMiniCheckType(q)) return false;
-    if (normalizePromptForCompare(q.prompt) === origPromptNorm) return false;
-    const qCode = q.competenceCode || resolveQuestionCompetence(q).code;
-    return qCode === compCode;
-  });
+  // CAS B : transition sans `notionId` -> verrouillage sur (level, sheet.id, category) + priorité ruleTitle
+  const compCode = question.competenceCode || resolveQuestionCompetence(question).code;
+  const targetSheet = findLessonSheetForQuestion(question);
+  const origRuleNorm = normalizeRuleTitleForCompare(question.ruleTitle);
 
-  if (exactStaticCandidates.length > 0) {
-    const picked = exactStaticCandidates[Math.floor(Math.random() * exactStaticCandidates.length)];
-    return prepareQuestion(picked);
-  }
-
-  // 3. Repli : même (level, category) au format compact
-  const categoryStaticCandidates = ALL_QUESTIONS.filter((q) => {
+  const staticFilteredPool = ALL_QUESTIONS.filter((q) => {
     if (q.id === question.id || q.level !== question.level) return false;
     if (q.category !== question.category) return false;
     if (!isCompactMiniCheckType(q)) return false;
-    return normalizePromptForCompare(q.prompt) !== origPromptNorm;
+    if (normalizePromptForCompare(q.prompt) === origPromptNorm) return false;
+    if (question.subType && q.subType && q.subType !== question.subType) return false;
+    return findLessonSheetForQuestion(q).id === targetSheet.id;
   });
 
-  if (categoryStaticCandidates.length > 0) {
+  const exactRuleStaticCandidates = origRuleNorm
+    ? staticFilteredPool.filter(
+        (q) => normalizeRuleTitleForCompare(q.ruleTitle) === origRuleNorm
+      )
+    : [];
+
+  // Si question statique avec même ruleTitle disponible, la prioriser avant un tirage procédural générique
+  if (!question.isProcedural && exactRuleStaticCandidates.length > 0) {
     const picked =
-      categoryStaticCandidates[Math.floor(Math.random() * categoryStaticCandidates.length)];
+      exactRuleStaticCandidates[Math.floor(Math.random() * exactRuleStaticCandidates.length)];
+    return prepareQuestion(picked);
+  }
+
+  // Tirage procédural filtré : interdit de changer de sheet.id, de catégorie ou de sous-notion (ruleTitle/subType)
+  if (question.isProcedural || isProceduralCategory(question.category)) {
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const candidate = generateProceduralForCompetence(
+        question.level,
+        question.category,
+        compCode,
+        tierToUse
+      );
+      if (!candidate) break;
+      if (candidate.category !== question.category) continue;
+      if (!isCompactMiniCheckType(candidate)) continue;
+      if (normalizePromptForCompare(candidate.prompt) === origPromptNorm) continue;
+      if (findLessonSheetForQuestion(candidate).id !== targetSheet.id) continue;
+      if (question.subType && candidate.subType && candidate.subType !== question.subType) {
+        continue;
+      }
+      const candRuleNorm = normalizeRuleTitleForCompare(candidate.ruleTitle);
+      if (origRuleNorm && candRuleNorm && candRuleNorm !== origRuleNorm) {
+        continue;
+      }
+      return prepareQuestion(candidate);
+    }
+  }
+
+  if (exactRuleStaticCandidates.length > 0) {
+    const picked =
+      exactRuleStaticCandidates[Math.floor(Math.random() * exactRuleStaticCandidates.length)];
+    return prepareQuestion(picked);
+  }
+
+  if (staticFilteredPool.length > 0) {
+    const picked =
+      staticFilteredPool[Math.floor(Math.random() * staticFilteredPool.length)];
     return prepareQuestion(picked);
   }
 
