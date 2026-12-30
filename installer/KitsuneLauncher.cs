@@ -458,6 +458,17 @@ namespace KitsuneLauncher
         private readonly string _storageBackupPath;
         private readonly string _storageTmpPath;
         private static readonly object StorageLock = new object();
+        private bool _storageLoaded = false;
+        private long _storageRevision = 0;
+        private string _storageUpdatedAt = null;
+        private Dictionary<string, string> _storageEntries = new Dictionary<string, string>(StringComparer.Ordinal);
+        private static readonly HashSet<string> DeviceLocalKeys = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "kitsune_active_profile_id",
+            "kitsune_active_level",
+            "kitsune_preferred_voice",
+            "kitsune_last_updated_at"
+        };
         private const int MaxStoragePayloadBytes = 5 * 1024 * 1024; // 5 Mo
         private TcpListener _listener;
         private Thread _acceptThread;
@@ -484,17 +495,19 @@ namespace KitsuneLauncher
             { ".txt",  "text/plain; charset=utf-8" }
         };
 
-        public StaticHttpServer(string rootDir)
+        public StaticHttpServer(string rootDir, string customStorageDir = null)
         {
             string full = Path.GetFullPath(rootDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
             _rootDir = full + Path.DirectorySeparatorChar;
-            _storageDir = Path.Combine(
-                Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "KitsuneAcademie"
-                ),
-                "data"
-            );
+            _storageDir = !string.IsNullOrEmpty(customStorageDir)
+                ? customStorageDir
+                : Path.Combine(
+                    Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                        "KitsuneAcademie"
+                    ),
+                    "data"
+                );
             _storageFilePath = Path.Combine(_storageDir, "kitsune_state.json");
             _storageBackupPath = Path.Combine(_storageDir, "kitsune_state.backup.json");
             _storageTmpPath = Path.Combine(_storageDir, "kitsune_state.json.tmp");
@@ -742,17 +755,381 @@ namespace KitsuneLauncher
             return result;
         }
 
-        private void HandleStorageApi(NetworkStream stream, string method, int contentLength, byte[] initialBodyBytes)
+        private static bool IsSyncableKitsuneKey(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return false;
+            if (!key.StartsWith("kitsune_", StringComparison.Ordinal)) return false;
+            return !DeviceLocalKeys.Contains(key);
+        }
+
+        private static string EscapeJsonString(string s)
+        {
+            if (s == null) return "null";
+            StringBuilder sb = new StringBuilder(s.Length + 16);
+            sb.Append('"');
+            for (int i = 0; i < s.Length; i++)
+            {
+                char c = s[i];
+                switch (c)
+                {
+                    case '"': sb.Append("\\\""); break;
+                    case '\\': sb.Append("\\\\"); break;
+                    case '\b': sb.Append("\\b"); break;
+                    case '\f': sb.Append("\\f"); break;
+                    case '\n': sb.Append("\\n"); break;
+                    case '\r': sb.Append("\\r"); break;
+                    case '\t': sb.Append("\\t"); break;
+                    default:
+                        if (c < 0x20)
+                        {
+                            sb.Append("\\u").Append(((int)c).ToString("x4"));
+                        }
+                        else
+                        {
+                            sb.Append(c);
+                        }
+                        break;
+                }
+            }
+            sb.Append('"');
+            return sb.ToString();
+        }
+
+        private sealed class MiniJsonParser
+        {
+            private readonly string _s;
+            private int _pos;
+
+            private MiniJsonParser(string s)
+            {
+                _s = s;
+                _pos = 0;
+            }
+
+            public static object Parse(string json)
+            {
+                if (string.IsNullOrEmpty(json)) return null;
+                MiniJsonParser p = new MiniJsonParser(json);
+                object val = p.ParseValue();
+                p.SkipWhitespace();
+                if (p._pos != p._s.Length) return null;
+                return val;
+            }
+
+            private void SkipWhitespace()
+            {
+                while (_pos < _s.Length)
+                {
+                    char c = _s[_pos];
+                    if (c == ' ' || c == '\t' || c == '\r' || c == '\n') _pos++;
+                    else break;
+                }
+            }
+
+            private object ParseValue()
+            {
+                SkipWhitespace();
+                if (_pos >= _s.Length) return null;
+                char c = _s[_pos];
+                if (c == '{') return ParseObject();
+                if (c == '[') return ParseArray();
+                if (c == '"') return ParseString();
+                if (c == 't' && _s.Length - _pos >= 4 && _s.Substring(_pos, 4) == "true") { _pos += 4; return true; }
+                if (c == 'f' && _s.Length - _pos >= 5 && _s.Substring(_pos, 5) == "false") { _pos += 5; return false; }
+                if (c == 'n' && _s.Length - _pos >= 4 && _s.Substring(_pos, 4) == "null") { _pos += 4; return null; }
+                if (c == '-' || (c >= '0' && c <= '9')) return ParseNumber();
+                throw new FormatException("Unexpected JSON token");
+            }
+
+            private Dictionary<string, object> ParseObject()
+            {
+                Dictionary<string, object> dict = new Dictionary<string, object>(StringComparer.Ordinal);
+                _pos++; // '{'
+                SkipWhitespace();
+                if (_pos < _s.Length && _s[_pos] == '}')
+                {
+                    _pos++;
+                    return dict;
+                }
+                while (true)
+                {
+                    SkipWhitespace();
+                    if (_pos >= _s.Length || _s[_pos] != '"') throw new FormatException("Expected string key");
+                    string key = ParseString();
+                    SkipWhitespace();
+                    if (_pos >= _s.Length || _s[_pos] != ':') throw new FormatException("Expected ':'");
+                    _pos++;
+                    object val = ParseValue();
+                    dict[key] = val;
+                    SkipWhitespace();
+                    if (_pos >= _s.Length) throw new FormatException("Unterminated object");
+                    if (_s[_pos] == ',') { _pos++; continue; }
+                    if (_s[_pos] == '}') { _pos++; break; }
+                    throw new FormatException("Expected ',' or '}'");
+                }
+                return dict;
+            }
+
+            private List<object> ParseArray()
+            {
+                List<object> list = new List<object>();
+                _pos++; // '['
+                SkipWhitespace();
+                if (_pos < _s.Length && _s[_pos] == ']')
+                {
+                    _pos++;
+                    return list;
+                }
+                while (true)
+                {
+                    list.Add(ParseValue());
+                    SkipWhitespace();
+                    if (_pos >= _s.Length) throw new FormatException("Unterminated array");
+                    if (_s[_pos] == ',') { _pos++; continue; }
+                    if (_s[_pos] == ']') { _pos++; break; }
+                    throw new FormatException("Expected ',' or ']'");
+                }
+                return list;
+            }
+
+            private string ParseString()
+            {
+                _pos++; // '"'
+                StringBuilder sb = new StringBuilder();
+                while (_pos < _s.Length)
+                {
+                    char c = _s[_pos++];
+                    if (c == '"') return sb.ToString();
+                    if (c == '\\')
+                    {
+                        if (_pos >= _s.Length) throw new FormatException("Unterminated escape");
+                        char esc = _s[_pos++];
+                        switch (esc)
+                        {
+                            case '"': sb.Append('"'); break;
+                            case '\\': sb.Append('\\'); break;
+                            case '/': sb.Append('/'); break;
+                            case 'b': sb.Append('\b'); break;
+                            case 'f': sb.Append('\f'); break;
+                            case 'n': sb.Append('\n'); break;
+                            case 'r': sb.Append('\r'); break;
+                            case 't': sb.Append('\t'); break;
+                            case 'u':
+                                if (_pos + 4 > _s.Length) throw new FormatException("Invalid unicode escape");
+                                int code = Convert.ToInt32(_s.Substring(_pos, 4), 16);
+                                _pos += 4;
+                                sb.Append((char)code);
+                                break;
+                            default:
+                                throw new FormatException("Invalid escape char");
+                        }
+                    }
+                    else
+                    {
+                        sb.Append(c);
+                    }
+                }
+                throw new FormatException("Unterminated string");
+            }
+
+            private object ParseNumber()
+            {
+                int start = _pos;
+                if (_s[_pos] == '-') _pos++;
+                while (_pos < _s.Length && _s[_pos] >= '0' && _s[_pos] <= '9') _pos++;
+                bool isFloat = false;
+                if (_pos < _s.Length && _s[_pos] == '.')
+                {
+                    isFloat = true;
+                    _pos++;
+                    while (_pos < _s.Length && _s[_pos] >= '0' && _s[_pos] <= '9') _pos++;
+                }
+                if (_pos < _s.Length && (_s[_pos] == 'e' || _s[_pos] == 'E'))
+                {
+                    isFloat = true;
+                    _pos++;
+                    if (_pos < _s.Length && (_s[_pos] == '+' || _s[_pos] == '-')) _pos++;
+                    while (_pos < _s.Length && _s[_pos] >= '0' && _s[_pos] <= '9') _pos++;
+                }
+                string numStr = _s.Substring(start, _pos - start);
+                if (!isFloat)
+                {
+                    long lVal;
+                    if (long.TryParse(numStr, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out lVal))
+                    {
+                        return lVal;
+                    }
+                }
+                double dVal;
+                if (double.TryParse(numStr, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out dVal))
+                {
+                    return dVal;
+                }
+                throw new FormatException("Invalid number");
+            }
+        }
+
+        private bool TryLoadSnapshotFile(string path)
+        {
+            if (!File.Exists(path)) return false;
+            try
+            {
+                string raw = File.ReadAllText(path, Encoding.UTF8);
+                Dictionary<string, object> root = MiniJsonParser.Parse(raw) as Dictionary<string, object>;
+                if (root == null) return false;
+
+                object entriesObj;
+                if (!root.TryGetValue("entries", out entriesObj)) return false;
+                Dictionary<string, object> entriesDict = entriesObj as Dictionary<string, object>;
+                if (entriesDict == null) return false;
+
+                Dictionary<string, string> loadedEntries = new Dictionary<string, string>(StringComparer.Ordinal);
+                foreach (KeyValuePair<string, object> kv in entriesDict)
+                {
+                    string strVal = kv.Value as string;
+                    if (strVal != null && IsSyncableKitsuneKey(kv.Key))
+                    {
+                        loadedEntries[kv.Key] = strVal;
+                    }
+                }
+
+                long loadedRev = 0;
+                object revObj;
+                if (root.TryGetValue("revision", out revObj))
+                {
+                    if (revObj is long) loadedRev = (long)revObj;
+                    else if (revObj is double) loadedRev = (long)(double)revObj;
+                }
+                if (loadedRev <= 0 && loadedEntries.Count > 0)
+                {
+                    loadedRev = 1;
+                }
+
+                string loadedUpdatedAt = null;
+                object updObj;
+                if (root.TryGetValue("updatedAt", out updObj))
+                {
+                    loadedUpdatedAt = updObj as string;
+                }
+                if (string.IsNullOrEmpty(loadedUpdatedAt))
+                {
+                    loadedUpdatedAt = DateTime.UtcNow.ToString("o");
+                }
+
+                _storageEntries = loadedEntries;
+                _storageRevision = loadedRev;
+                _storageUpdatedAt = loadedUpdatedAt;
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private void EnsureStorageLoadedLocked()
+        {
+            if (_storageLoaded) return;
+            if (!TryLoadSnapshotFile(_storageFilePath))
+            {
+                TryLoadSnapshotFile(_storageBackupPath);
+            }
+            _storageLoaded = true;
+        }
+
+        private string SerializeCurrentSnapshotLocked()
+        {
+            StringBuilder sb = new StringBuilder(4096);
+            sb.Append("{\"schemaVersion\":1,\"revision\":");
+            sb.Append(_storageRevision.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            sb.Append(",\"updatedAt\":");
+            sb.Append(EscapeJsonString(_storageUpdatedAt ?? DateTime.UtcNow.ToString("o")));
+            sb.Append(",\"entries\":{");
+            bool first = true;
+            foreach (KeyValuePair<string, string> kv in _storageEntries)
+            {
+                if (!first) sb.Append(',');
+                first = false;
+                sb.Append(EscapeJsonString(kv.Key));
+                sb.Append(':');
+                sb.Append(EscapeJsonString(kv.Value));
+            }
+            sb.Append("}}");
+            return sb.ToString();
+        }
+
+        private void PersistCurrentSnapshotLocked()
+        {
+            Directory.CreateDirectory(_storageDir);
+            string serialized = SerializeCurrentSnapshotLocked();
+            UTF8Encoding utf8NoBom = new UTF8Encoding(false);
+            File.WriteAllText(_storageTmpPath, serialized, utf8NoBom);
+
+            if (File.Exists(_storageFilePath))
+            {
+                File.Copy(_storageFilePath, _storageBackupPath, true);
+                try
+                {
+                    File.Replace(_storageTmpPath, _storageFilePath, null, true);
+                }
+                catch
+                {
+                    File.Delete(_storageFilePath);
+                    File.Move(_storageTmpPath, _storageFilePath);
+                }
+            }
+            else
+            {
+                File.Move(_storageTmpPath, _storageFilePath);
+            }
+        }
+
+        private static bool TryParseQueryRev(string queryString, out long rev)
+        {
+            rev = -1;
+            if (string.IsNullOrEmpty(queryString)) return false;
+            string[] pairs = queryString.Split('&');
+            foreach (string pair in pairs)
+            {
+                int eq = pair.IndexOf('=');
+                if (eq <= 0) continue;
+                string k = pair.Substring(0, eq);
+                if (!string.Equals(k, "rev", StringComparison.OrdinalIgnoreCase)) continue;
+                string v = Uri.UnescapeDataString(pair.Substring(eq + 1));
+                return long.TryParse(v, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out rev);
+            }
+            return false;
+        }
+
+        private void HandleStorageApi(NetworkStream stream, string method, string queryString, int contentLength, byte[] initialBodyBytes)
         {
             if (method == "GET" || method == "HEAD")
             {
+                long clientRev;
+                bool hasClientRev = TryParseQueryRev(queryString, out clientRev);
                 byte[] existingBytes = null;
+                bool notModified = false;
+
                 lock (StorageLock)
                 {
-                    if (File.Exists(_storageFilePath))
+                    EnsureStorageLoadedLocked();
+                    if (_storageEntries.Count > 0 || _storageRevision > 0)
                     {
-                        existingBytes = File.ReadAllBytes(_storageFilePath);
+                        if (hasClientRev && clientRev == _storageRevision)
+                        {
+                            notModified = true;
+                        }
+                        else
+                        {
+                            existingBytes = Encoding.UTF8.GetBytes(SerializeCurrentSnapshotLocked());
+                        }
                     }
+                }
+
+                if (notModified)
+                {
+                    WriteResponse(stream, "304 Not Modified", "application/json; charset=utf-8", new byte[0], true, true);
+                    return;
                 }
 
                 if (existingBytes == null)
@@ -786,39 +1163,149 @@ namespace KitsuneLauncher
                 }
 
                 string rawJson = Encoding.UTF8.GetString(bodyBytes);
-                string trimmed = rawJson.Trim();
-                if (trimmed.Length < 2 || trimmed[0] != '{' || trimmed[trimmed.Length - 1] != '}')
+                Dictionary<string, object> payload = null;
+                try
+                {
+                    payload = MiniJsonParser.Parse(rawJson) as Dictionary<string, object>;
+                }
+                catch
+                {
+                    payload = null;
+                }
+
+                if (payload == null)
                 {
                     WriteResponse(stream, "400 Bad Request", "application/json; charset=utf-8", Encoding.UTF8.GetBytes("{\"ok\":false,\"error\":\"Invalid JSON object\"}"), false, true);
                     return;
                 }
 
+                object modeObj;
+                string mode = payload.TryGetValue("mode", out modeObj) ? (modeObj as string) : null;
+
+                long resultRev;
+                string resultUpdatedAt;
+
                 lock (StorageLock)
                 {
-                    Directory.CreateDirectory(_storageDir);
-                    UTF8Encoding utf8NoBom = new UTF8Encoding(false);
-                    File.WriteAllText(_storageTmpPath, trimmed, utf8NoBom);
+                    EnsureStorageLoadedLocked();
+                    bool changed = false;
 
-                    if (File.Exists(_storageFilePath))
+                    if (string.Equals(mode, "patch", StringComparison.OrdinalIgnoreCase))
                     {
-                        File.Copy(_storageFilePath, _storageBackupPath, true);
-                        try
+                        object setObj;
+                        if (payload.TryGetValue("set", out setObj))
                         {
-                            File.Replace(_storageTmpPath, _storageFilePath, null, true);
+                            Dictionary<string, object> setDict = setObj as Dictionary<string, object>;
+                            if (setDict != null)
+                            {
+                                foreach (KeyValuePair<string, object> kv in setDict)
+                                {
+                                    string strVal = kv.Value as string;
+                                    if (strVal == null || !IsSyncableKitsuneKey(kv.Key)) continue;
+                                    string prevVal;
+                                    if (!_storageEntries.TryGetValue(kv.Key, out prevVal) || !string.Equals(prevVal, strVal, StringComparison.Ordinal))
+                                    {
+                                        _storageEntries[kv.Key] = strVal;
+                                        changed = true;
+                                    }
+                                }
+                            }
                         }
-                        catch
+
+                        object removeObj;
+                        if (payload.TryGetValue("remove", out removeObj))
                         {
-                            File.Delete(_storageFilePath);
-                            File.Move(_storageTmpPath, _storageFilePath);
+                            List<object> removeList = removeObj as List<object>;
+                            if (removeList != null)
+                            {
+                                foreach (object item in removeList)
+                                {
+                                    string keyToRemove = item as string;
+                                    if (IsSyncableKitsuneKey(keyToRemove) && _storageEntries.Remove(keyToRemove))
+                                    {
+                                        changed = true;
+                                    }
+                                }
+                            }
                         }
+                    }
+                    else if (string.Equals(mode, "replace", StringComparison.OrdinalIgnoreCase))
+                    {
+                        object entriesObj;
+                        Dictionary<string, object> entriesDict = payload.TryGetValue("entries", out entriesObj)
+                            ? (entriesObj as Dictionary<string, object>)
+                            : null;
+                        if (entriesDict == null)
+                        {
+                            WriteResponse(stream, "400 Bad Request", "application/json; charset=utf-8", Encoding.UTF8.GetBytes("{\"ok\":false,\"error\":\"Missing entries\"}"), false, true);
+                            return;
+                        }
+
+                        Dictionary<string, string> nextEntries = new Dictionary<string, string>(StringComparer.Ordinal);
+                        foreach (KeyValuePair<string, object> kv in entriesDict)
+                        {
+                            string strVal = kv.Value as string;
+                            if (strVal != null && IsSyncableKitsuneKey(kv.Key))
+                            {
+                                nextEntries[kv.Key] = strVal;
+                            }
+                        }
+
+                        if (nextEntries.Count == 0)
+                        {
+                            WriteResponse(stream, "400 Bad Request", "application/json; charset=utf-8", Encoding.UTF8.GetBytes("{\"ok\":false,\"error\":\"Refusing empty replace snapshot\"}"), false, true);
+                            return;
+                        }
+
+                        _storageEntries = nextEntries;
+                        changed = true;
                     }
                     else
                     {
-                        File.Move(_storageTmpPath, _storageFilePath);
+                        // Compatibilité ascendante avec d'anciens clients envoyant { entries: {...} } sans mode :
+                        // fusion non-destructive par clé afin qu'un onglet obsolète n'efface pas les clés d'un autre profil.
+                        object entriesObj;
+                        Dictionary<string, object> entriesDict = payload.TryGetValue("entries", out entriesObj)
+                            ? (entriesObj as Dictionary<string, object>)
+                            : null;
+                        if (entriesDict == null)
+                        {
+                            WriteResponse(stream, "400 Bad Request", "application/json; charset=utf-8", Encoding.UTF8.GetBytes("{\"ok\":false,\"error\":\"Missing entries or patch\"}"), false, true);
+                            return;
+                        }
+
+                        foreach (KeyValuePair<string, object> kv in entriesDict)
+                        {
+                            string strVal = kv.Value as string;
+                            if (strVal == null || !IsSyncableKitsuneKey(kv.Key)) continue;
+                            string prevVal;
+                            if (!_storageEntries.TryGetValue(kv.Key, out prevVal) || !string.Equals(prevVal, strVal, StringComparison.Ordinal))
+                            {
+                                _storageEntries[kv.Key] = strVal;
+                                changed = true;
+                            }
+                        }
                     }
+
+                    if (changed)
+                    {
+                        _storageRevision++;
+                        _storageUpdatedAt = DateTime.UtcNow.ToString("o");
+                        PersistCurrentSnapshotLocked();
+                    }
+                    else if (string.IsNullOrEmpty(_storageUpdatedAt))
+                    {
+                        _storageUpdatedAt = DateTime.UtcNow.ToString("o");
+                    }
+
+                    resultRev = _storageRevision;
+                    resultUpdatedAt = _storageUpdatedAt;
                 }
 
-                WriteResponse(stream, "200 OK", "application/json; charset=utf-8", Encoding.UTF8.GetBytes("{\"ok\":true}"), false, true);
+                string respJson = "{\"ok\":true,\"revision\":" +
+                    resultRev.ToString(System.Globalization.CultureInfo.InvariantCulture) +
+                    ",\"updatedAt\":" + EscapeJsonString(resultUpdatedAt) + "}";
+                WriteResponse(stream, "200 OK", "application/json; charset=utf-8", Encoding.UTF8.GetBytes(respJson), false, true);
                 return;
             }
 
@@ -853,11 +1340,12 @@ namespace KitsuneLauncher
 
                         int qIdx = rawUrl.IndexOf('?');
                         string urlPath = qIdx >= 0 ? rawUrl.Substring(0, qIdx) : rawUrl;
+                        string queryString = qIdx >= 0 ? rawUrl.Substring(qIdx + 1) : "";
                         urlPath = Uri.UnescapeDataString(urlPath);
 
                         if (urlPath == "/api/storage")
                         {
-                            HandleStorageApi(stream, method, contentLength, initialBodyBytes);
+                            HandleStorageApi(stream, method, queryString, contentLength, initialBodyBytes);
                             return;
                         }
 
@@ -921,10 +1409,14 @@ namespace KitsuneLauncher
 
         private static void WriteResponse(NetworkStream stream, string status, string contentType, byte[] body, bool headOnly, bool noCache = false)
         {
+            bool isNoBodyStatus = status.StartsWith("204 ", StringComparison.Ordinal) || status.StartsWith("304 ", StringComparison.Ordinal);
             StringBuilder sb = new StringBuilder();
             sb.Append("HTTP/1.1 ").Append(status).Append("\r\n");
-            sb.Append("Content-Type: ").Append(contentType).Append("\r\n");
-            sb.Append("Content-Length: ").Append(body.Length).Append("\r\n");
+            if (!isNoBodyStatus)
+            {
+                sb.Append("Content-Type: ").Append(contentType).Append("\r\n");
+                sb.Append("Content-Length: ").Append(body.Length).Append("\r\n");
+            }
             sb.Append("X-Content-Type-Options: nosniff\r\n");
             sb.Append("X-Frame-Options: DENY\r\n");
             sb.Append("Referrer-Policy: no-referrer\r\n");
@@ -933,7 +1425,7 @@ namespace KitsuneLauncher
 
             byte[] headerBytes = Encoding.ASCII.GetBytes(sb.ToString());
             stream.Write(headerBytes, 0, headerBytes.Length);
-            if (!headOnly && body.Length > 0)
+            if (!headOnly && !isNoBodyStatus && body.Length > 0)
             {
                 stream.Write(body, 0, body.Length);
             }

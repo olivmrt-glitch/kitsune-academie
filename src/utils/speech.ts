@@ -4,7 +4,6 @@
  * avec formatage naturel des symboles mathématiques, trous et unités.
  */
 
-import { scheduleDiskSync } from './diskSync';
 import { getDysAccommodations, updateDysAccommodations } from './dysAccommodations';
 
 const VOICE_STORAGE_KEY = 'kitsune_preferred_voice';
@@ -70,7 +69,6 @@ export function setSelectedVoiceName(voiceName: string): void {
     } else {
       localStorage.removeItem(VOICE_STORAGE_KEY);
     }
-    scheduleDiskSync();
     loadFrenchVoice();
   } catch {
     // ignore

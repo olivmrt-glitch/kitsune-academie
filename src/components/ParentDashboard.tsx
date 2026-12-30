@@ -81,7 +81,10 @@ import {
   collectKitsuneEntries,
   flushDiskSyncNow,
   getDiskSyncState,
+  replaceDiskSnapshotNow,
   subscribeDiskSyncState,
+  subscribeRemoteSync,
+  syncFromDisk,
 } from '../utils/diskSync';
 import {
   Lock,
@@ -274,9 +277,37 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
     setIsParentTutorialOpen(false);
   };
 
-  // État de la sauvegarde disque automatique
+  // État de la sauvegarde disque automatique + synchronisation temps réel multi-appareils
   const [diskSyncState, setDiskSyncState] = useState<DiskSyncState>(() => getDiskSyncState());
+  const [remoteSyncTick, setRemoteSyncTick] = useState(0);
   useEffect(() => subscribeDiskSyncState(setDiskSyncState), []);
+  useEffect(() => {
+    void syncFromDisk(true);
+    return subscribeRemoteSync((changedKeys) => {
+      setRemoteSyncTick((t) => t + 1);
+      if (selectedProfileId) {
+        const prefix = `kitsune_p_${selectedProfileId}_`;
+        if (changedKeys.some((k) => k === `${prefix}weekly_dictation_words`)) {
+          setWeeklyWords(getWeeklyWords(selectedProfileId));
+        }
+        if (changedKeys.some((k) => k === `${prefix}screen_time_config`)) {
+          const cfg = getScreenTimeConfig(selectedProfileId);
+          setScreenTimeEnabledInput(cfg.screenTimeEnabled);
+          setBaseMinutesInput(cfg.baseMinutes);
+          setAllowedDaysInput(cfg.allowedDays);
+        }
+        if (changedKeys.some((k) => k === `${prefix}forced_mode`)) {
+          setForcedMode(getForcedModeSetting(selectedProfileId));
+        }
+        if (changedKeys.some((k) => k.startsWith(`${prefix}ps5_state_`))) {
+          setPs5State(getOrCreateTodayPS5State(undefined, selectedProfileId));
+        }
+        if (changedKeys.some((k) => k === `${prefix}dys_profile`)) {
+          setDysConfig(getDysAccommodations(selectedProfileId));
+        }
+      }
+    });
+  }, [selectedProfileId]);
 
   // Réglages Temps d'écran & Jours d'écran
   const [screenTimeEnabledInput, setScreenTimeEnabledInput] = useState<boolean>(
@@ -335,6 +366,13 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
       setActiveTab('screen_time');
     }
   }, [selectedProfileId]);
+
+  // À chaque changement d'enfant suivi dans l'Espace Parents, tirer l'état le plus frais du PC serveur
+  useEffect(() => {
+    if (isAuthenticated && selectedProfileId) {
+      void syncFromDisk(true);
+    }
+  }, [isAuthenticated, selectedProfileId]);
 
   const handleToggleScreenTimeEnabled = () => {
     const nextEnabled = !screenTimeEnabledInput;
@@ -455,6 +493,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
     setWeeklyWords(updated);
     setSingleWordInput('');
     setSingleSentenceInput('');
+    void flushDiskSyncNow();
     if (onConfigUpdated) onConfigUpdated();
     showNotice('Mot ajouté à la liste de la semaine !');
   };
@@ -464,6 +503,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
     const updated = addBulkWeeklyWords(bulkWordsInput, selectedProfileId);
     setWeeklyWords(updated);
     setBulkWordsInput('');
+    void flushDiskSyncNow();
     if (onConfigUpdated) onConfigUpdated();
     showNotice('Liste de mots ajoutée avec succès !');
   };
@@ -471,6 +511,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   const handleDeleteWeeklyWord = (id: string) => {
     const updated = removeWeeklyWord(id, selectedProfileId);
     setWeeklyWords(updated);
+    void flushDiskSyncNow();
     if (onConfigUpdated) onConfigUpdated();
   };
 
@@ -478,6 +519,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
     if (window.confirm('Vider tous les mots de la semaine pour préparer une nouvelle semaine ?')) {
       const updated = clearWeeklyWords(selectedProfileId);
       setWeeklyWords(updated);
+      void flushDiskSyncNow();
       if (onConfigUpdated) onConfigUpdated();
       showNotice('Liste des mots de la semaine vidée.');
     }
@@ -693,9 +735,11 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                 localStorage.setItem(k, val);
               }
             });
+            await replaceDiskSnapshotNow();
           } else if (selectedProfileId) {
             // Rétrocompatibilité : import d'un ancien fichier mono-profil v1.1 dans le profil enfant sélectionné
             importLegacyEntriesIntoProfile(entries, selectedProfileId);
+            await flushDiskSyncNow();
           } else {
             // Aucun profil existant : restaurer les clés brutes pour déclencher l'écran de migration
             Object.keys(entries).forEach((k) => {
@@ -704,9 +748,8 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                 localStorage.setItem(k, val);
               }
             });
+            await replaceDiskSnapshotNow();
           }
-
-          await flushDiskSyncNow();
           setStatusMessage('Sauvegarde restaurée avec succès ! Rechargement en cours...');
           setTimeout(() => window.location.reload(), 1200);
         } else {
@@ -1323,6 +1366,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                       onClick={() => {
                         const updated = addDuboisBuyseSampleToWeeklyWords(currentLevel, 8, selectedProfileId);
                         setWeeklyWords(updated);
+                        void flushDiskSyncNow();
                         if (onConfigUpdated) onConfigUpdated();
                         showNotice(
                           isCollegeLevel(currentLevel)
@@ -1403,6 +1447,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
             selectedProfile ? (
               <ParentStatsView
                 profile={selectedProfile}
+                syncTick={remoteSyncTick}
                 onLaunchTargetedSubject={(prof, cat, compCode) => {
                   if (onLaunchTargetedSubject) {
                     onLaunchTargetedSubject(prof, cat, compCode);

@@ -128,6 +128,7 @@ import {
   getProfileItem,
   setProfileItem,
 } from './utils/profileStorage';
+import { subscribeRemoteSync, syncFromDisk } from './utils/diskSync';
 import {
   SessionQuestionAttempt,
   SessionHistoryMode,
@@ -416,6 +417,7 @@ export const App: React.FC = () => {
   const openParentModal = (tab: ParentTab = 'screen_time') => {
     setParentInitialTab(tab);
     setIsParentOpen(true);
+    void syncFromDisk(true);
   };
 
   const refreshActiveProfileState = (profile: ChildProfile | null) => {
@@ -435,6 +437,59 @@ export const App: React.FC = () => {
     }
   };
 
+  // Synchronisation temps réel depuis le PC serveur (sans interrompre une série en cours)
+  const syncViewRef = useRef({
+    activeProfileId,
+    appScreen,
+    isSwitchingProfile,
+  });
+  syncViewRef.current = {
+    activeProfileId,
+    appScreen,
+    isSwitchingProfile,
+  };
+
+  useEffect(() => {
+    return subscribeRemoteSync(() => {
+      const freshProfiles = getProfiles();
+      setProfiles(freshProfiles);
+      setLegacyMigration(hasLegacySingleProfileData());
+
+      const {
+        activeProfileId: currentActiveId,
+        appScreen: currentScreen,
+        isSwitchingProfile: switching,
+      } = syncViewRef.current;
+
+      if (!currentActiveId) return;
+      const freshActive = freshProfiles.find((p) => p.id === currentActiveId) || null;
+      if (!freshActive) {
+        setActiveProfileId(null);
+        setActiveProfileIdState(null);
+        return;
+      }
+
+      if (
+        switching ||
+        currentScreen === 'home' ||
+        currentScreen === 'multiplication_hub' ||
+        currentScreen === 'brevet_blanc_intro'
+      ) {
+        refreshActiveProfileState(freshActive);
+      } else {
+        // En cours de séance : mettre à jour les compteurs non intrusifs sans perturber l'exercice
+        setWeeklyWordsCount(getWeeklyWords(freshActive.id).length);
+      }
+    });
+  }, []);
+
+  // Rafraîchir depuis le PC au retour sur l'accueil ou sur le sélecteur de profils
+  useEffect(() => {
+    if (appScreen === 'home' || isSwitchingProfile) {
+      void syncFromDisk(false);
+    }
+  }, [appScreen, isSwitchingProfile]);
+
   const handleSelectProfile = (profile: ChildProfile) => {
     stopSpeech();
     setActiveProfileId(profile.id);
@@ -448,6 +503,16 @@ export const App: React.FC = () => {
     resetQuestionScaffolding();
     resetAdaptiveSessionState();
     refreshActiveProfileState(profile);
+
+    // Rapatrier immédiatement les dernières données de ce profil depuis le PC serveur
+    void syncFromDisk(true).then(() => {
+      const freshProfiles = getProfiles();
+      setProfiles(freshProfiles);
+      const latest = freshProfiles.find((p) => p.id === profile.id);
+      if (latest) {
+        refreshActiveProfileState(latest);
+      }
+    });
   };
 
   const handleCreateAndSelectProfile = (data: {
@@ -591,10 +656,14 @@ export const App: React.FC = () => {
   };
 
   // Lancement du mode dictée spécifique « Mots de la semaine » (avec voix automatique !)
-  const startWeeklyWordsDictation = () => {
+  const startWeeklyWordsDictation = async () => {
     stopSpeech();
+    await syncFromDisk(true);
+    const targetProfileId = activeProfile?.id;
+    const refreshedWords = getWeeklyWords(targetProfileId);
+    setWeeklyWordsCount(refreshedWords.length);
     sessionAttemptsRef.current = [];
-    const wordSeries = buildWeeklyWordsSeries(level);
+    const wordSeries = buildWeeklyWordsSeries(level, targetProfileId);
     if (wordSeries.length === 0) {
       openParentModal('weekly_words');
       return;

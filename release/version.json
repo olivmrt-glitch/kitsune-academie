@@ -1,7 +1,7 @@
 {
-    "version":  "1.5.0",
-    "fileName":  "Setup_Kitsune_Academie_v1.5.0.exe",
+    "version":  "1.5.1",
+    "fileName":  "Setup_Kitsune_Academie_v1.5.1.exe",
     "githubRepo":  "olivmrt-glitch/kitsune-academie",
-    "releasedAt":  "2026-12-29T19:07:54+01:00",
-    "notes":  "Version 1.5.0 : Didacticiels Élève \u0026 Parents, modale À propos, indices 100 % anti-spoiler, 128 Fiches Mémo mono-matières (CE1 → 3ème DNB) et enrichissement à 4 423 questions statiques."
+    "releasedAt":  "2026-12-30T11:22:18+01:00",
+    "notes":  "Correctif synchronisation multi-appareils temps réel PC ↔ Tablette : fusion granulaire par clé côté serveur (révision monotone), profils actifs indépendants par appareil (2 enfants simultanés PC/tablette), rafraîchissement automatique des mots de dictée et des statistiques."
 }

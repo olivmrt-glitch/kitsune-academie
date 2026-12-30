@@ -37,6 +37,7 @@ import {
 
 interface ParentStatsViewProps {
   profile: ChildProfile;
+  syncTick?: number;
   onLaunchTargetedSubject: (
     profile: ChildProfile,
     category: QuestionCategory,
@@ -158,11 +159,12 @@ function formatDateTimeFr(iso: string): string {
 
 export const ParentStatsView: React.FC<ParentStatsViewProps> = ({
   profile,
+  syncTick = 0,
   onLaunchTargetedSubject,
   onStartFirstSeries,
   onOpenCm1Sheet,
 }) => {
-  const snapshot = useMemo(() => buildChildStatsSnapshot(profile), [profile]);
+  const snapshot = useMemo(() => buildChildStatsSnapshot(profile), [profile, syncTick]);
 
   const [subjectFilter, setSubjectFilter] = useState<SubjectFilter>('all');
   const [expandedCategory, setExpandedCategory] = useState<QuestionCategory | null>(null);

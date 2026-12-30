@@ -426,8 +426,8 @@ export function addDuboisBuyseSampleToWeeklyWords(
 /**
  * Génère la série d'entraînement spécifique « Mots de la semaine » (avec voix automatique !)
  */
-export function buildWeeklyWordsSeries(level: Level): Question[] {
-  const words = shuffleArray(getWeeklyWords());
+export function buildWeeklyWordsSeries(level: Level, profileId?: string | null): Question[] {
+  const words = shuffleArray(getWeeklyWords(profileId));
 
   return words.map((item, idx) => {
     const instructionSpeech = 'Écoute attentivement et écris le mot de la semaine au clavier.';

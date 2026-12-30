@@ -4,7 +4,7 @@
  */
 
 import { ALL_LEVELS, ChildProfile, Level } from '../types';
-import { scheduleDiskSync, LAST_UPDATED_AT_KEY } from './diskSync';
+import { recordKeySet, recordKeyRemove } from './diskSync';
 
 export const PROFILES_KEY = 'kitsune_profiles';
 export const ACTIVE_PROFILE_ID_KEY = 'kitsune_active_profile_id';
@@ -75,12 +75,12 @@ export function getGlobalItem(key: string): string | null {
 
 export function setGlobalItem(key: string, value: string): void {
   safeSetRaw(key, value);
-  scheduleDiskSync();
+  recordKeySet(key, value);
 }
 
 export function removeGlobalItem(key: string): void {
   safeRemoveRaw(key);
-  scheduleDiskSync();
+  recordKeyRemove(key);
 }
 
 export function getProfiles(): ChildProfile[] {
@@ -103,8 +103,9 @@ export function getProfiles(): ChildProfile[] {
 }
 
 export function saveProfiles(profiles: ChildProfile[]): void {
-  safeSetRaw(PROFILES_KEY, JSON.stringify(profiles));
-  scheduleDiskSync();
+  const serialized = JSON.stringify(profiles);
+  safeSetRaw(PROFILES_KEY, serialized);
+  recordKeySet(PROFILES_KEY, serialized);
 }
 
 export function getActiveProfileId(): string | null {
@@ -118,9 +119,9 @@ export function getActiveProfileId(): string | null {
 }
 
 export function setActiveProfileId(id: string | null): void {
+  // Strictement local à l'appareil : un enfant peut utiliser le PC pendant qu'un autre utilise la tablette.
   if (!id) {
     safeRemoveRaw(ACTIVE_PROFILE_ID_KEY);
-    scheduleDiskSync();
     return;
   }
   safeSetRaw(ACTIVE_PROFILE_ID_KEY, id);
@@ -129,7 +130,6 @@ export function setActiveProfileId(id: string | null): void {
     // Maintenir kitsune_active_level pour les composants non modifiables (ex. FoxMascot fallback)
     safeSetRaw('kitsune_active_level', profile.level);
   }
-  scheduleDiskSync();
 }
 
 export function getActiveProfile(): ChildProfile | null {
@@ -164,15 +164,14 @@ export function createProfile(data: {
   saveProfiles([...profiles, newProfile]);
 
   // Tout nouveau profil démarre sans contrat temps d'écran par défaut (activable en 1 clic dans l'Espace Parents)
-  safeSetRaw(
-    `kitsune_p_${newProfile.id}_screen_time_config`,
-    JSON.stringify({
-      screenTimeEnabled: false,
-      baseMinutes: 60,
-      allowedDays: [4, 5, 6, 0],
-    })
-  );
-  scheduleDiskSync();
+  const screenTimeKey = `kitsune_p_${newProfile.id}_screen_time_config`;
+  const screenTimeVal = JSON.stringify({
+    screenTimeEnabled: false,
+    baseMinutes: 60,
+    allowedDays: [4, 5, 6, 0],
+  });
+  safeSetRaw(screenTimeKey, screenTimeVal);
+  recordKeySet(screenTimeKey, screenTimeVal);
 
   return newProfile;
 }
@@ -220,7 +219,10 @@ export function deleteProfile(id: string): ChildProfile[] {
         toRemove.push(k);
       }
     }
-    toRemove.forEach((k) => safeRemoveRaw(k));
+    toRemove.forEach((k) => {
+      safeRemoveRaw(k);
+      recordKeyRemove(k);
+    });
   }
 
   saveProfiles(remaining);
@@ -257,13 +259,15 @@ export function setProfileItem(
   value: string,
   profileId?: string | null
 ): void {
-  safeSetRaw(getProfileStorageKey(suffix, profileId), value);
-  scheduleDiskSync();
+  const key = getProfileStorageKey(suffix, profileId);
+  safeSetRaw(key, value);
+  recordKeySet(key, value);
 }
 
 export function removeProfileItem(suffix: string, profileId?: string | null): void {
-  safeRemoveRaw(getProfileStorageKey(suffix, profileId));
-  scheduleDiskSync();
+  const key = getProfileStorageKey(suffix, profileId);
+  safeRemoveRaw(key);
+  recordKeyRemove(key);
 }
 
 /**
@@ -337,13 +341,15 @@ export function migrateLegacyDataToProfile(data: {
     }
 
     for (const item of keysToMigrate) {
-      safeSetRaw(`kitsune_p_${profile.id}_${item.suffix}`, item.value);
+      const targetKey = `kitsune_p_${profile.id}_${item.suffix}`;
+      safeSetRaw(targetKey, item.value);
+      recordKeySet(targetKey, item.value);
       safeRemoveRaw(item.oldKey);
+      recordKeyRemove(item.oldKey);
     }
   }
 
   setActiveProfileId(profile.id);
-  scheduleDiskSync();
   return profile;
 }
 
@@ -358,19 +364,23 @@ export function importLegacyEntriesIntoProfile(
   for (const [k, v] of Object.entries(entries)) {
     if (typeof v !== 'string') continue;
     if (k in LEGACY_TO_SUFFIX_MAP) {
-      safeSetRaw(`kitsune_p_${targetProfileId}_${LEGACY_TO_SUFFIX_MAP[k]}`, v);
+      const targetKey = `kitsune_p_${targetProfileId}_${LEGACY_TO_SUFFIX_MAP[k]}`;
+      safeSetRaw(targetKey, v);
+      recordKeySet(targetKey, v);
     } else if (k.startsWith('kitsune_ps5_state_')) {
       const suffix = k.slice('kitsune_'.length);
-      safeSetRaw(`kitsune_p_${targetProfileId}_${suffix}`, v);
+      const targetKey = `kitsune_p_${targetProfileId}_${suffix}`;
+      safeSetRaw(targetKey, v);
+      recordKeySet(targetKey, v);
     } else if (
       k === PARENT_PIN_KEY ||
       k === PARENT_TOUR_SEEN_KEY ||
-      k === 'kitsune_preferred_voice' ||
       k === 'kitsune_auto_tts_v2'
     ) {
       safeSetRaw(k, v);
+      recordKeySet(k, v);
+    } else if (k === 'kitsune_preferred_voice') {
+      safeSetRaw(k, v);
     }
   }
-  safeSetRaw(LAST_UPDATED_AT_KEY, new Date().toISOString());
-  scheduleDiskSync();
 }
